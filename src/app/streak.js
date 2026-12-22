@@ -29,6 +29,6 @@ export function weekHTML(planned = new Set()) {
   }).join('');
   const titre = n ? `${n} jour${n > 1 ? 's' : ''} d’affilée` : 'Lance ta série';
   const sous = on ? (rec > n ? `Record : ${rec} jours. Reviens demain pour continuer.` : 'Bravo, c’est ton record. Reviens demain pour continuer.')
-    : n ? 'Fais une activité aujourd’hui pour garder ta série.' : 'Un cours, une série ou un exercice par jour suffit.';
+    : n ? 'Fais une activité aujourd’hui pour garder ta série.' : 'Un cours, des questions ou une pratique par jour suffit.';
   return `<div class="stk${n ? ' hot' : ''}${on ? ' done' : ''}"><div class="stk-top"><span class="stk-fl">${FLAME}<b class="num">${n}</b></span><div><b>${titre}</b><small>${sous}</small></div></div><ol class="stk-week" aria-label="Ta semaine">${cells}</ol></div>`;
 }

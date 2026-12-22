@@ -112,7 +112,7 @@ export function previewHTML(d) {
   let ex = '';
   if (d.avecDate && d.examen) {
     const marge = diffD(pv.fin, fromIso(d.examen));
-    ex = marge >= 0 ? `<p class="rf-ok">Prêt ${marge ? `${marge} jour${marge > 1 ? 's' : ''} avant` : 'la veille de'} ton examen.</p>` : `<p class="rf-warn">À ce rythme, tu finis ${-marge} jour${marge < -1 ? 's' : ''} après ton examen : ajoute un jour ou allonge tes séances.</p>`;
+    ex = marge >= 0 ? `<p class="rf-ok">Parcours terminé ${marge ? `${marge} jour${marge > 1 ? 's' : ''} avant` : 'la veille de'} ton examen : de quoi faire tes examens blancs.</p>` : `<p class="rf-warn">À ce rythme, tu finis ${-marge} jour${marge < -1 ? 's' : ''} après ton examen : ajoute un jour ou allonge tes séances.</p>`;
   }
   return `<div class="rf-nums"><div><b class="num">${pv.seances}</b><span>séances</span></div><div><b class="num">${pv.activites}</b><span>activités</span></div><div><b>${court(pv.fin)}</b><span>fin prévue</span></div></div>${ex}`;
 }

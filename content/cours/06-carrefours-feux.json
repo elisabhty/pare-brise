@@ -31,7 +31,7 @@
    "panneau": "A17"
   },
   {
-   "texte": "Rond-point + cédez-le-passage",
+   "texte": "Rond-point + cédez le passage",
    "tag": "Ceux du rond-point passent",
    "panneau": "AB25"
   },
@@ -108,7 +108,7 @@
     ],
     [
      "Les panneaux et marquages",
-     "Stop, cédez-le-passage, route prioritaire"
+     "Stop, cédez le passage, route prioritaire"
     ],
     [
      "La règle générale",
@@ -456,7 +456,7 @@
     "AB25",
     "AB3a"
    ],
-   "dire": "Ce triangle avec trois flèches en cercle annonce un carrefour giratoire : un rond-point. À l’entrée, tu trouves un cédez-le-passage. Tu laisses passer ceux qui sont déjà dans le rond-point : ils arrivent de ta gauche. Ton réflexe à l’entrée ? Un regard à gauche.",
+   "dire": "Rappel du cours 3 : ce triangle avec trois flèches en cercle annonce un carrefour giratoire, un rond-point. À l’entrée, tu trouves un cédez le passage. Tu laisses passer ceux qui sont déjà dans le rond-point : ils arrivent de ta gauche. Ton réflexe à l’entrée ? Un regard à gauche.",
    "etiquettes": [
     [
      "AB25",
@@ -464,7 +464,7 @@
     ],
     [
      "AB3a",
-     "Cédez-le-passage"
+     "Cédez le passage"
     ]
    ],
    "puce": "Ils arrivent de ta gauche",

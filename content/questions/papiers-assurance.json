@@ -34,7 +34,7 @@
   "type": "qcm",
   "q": "Tu achètes une voiture de 3 ans. Son premier contrôle technique a lieu :",
   "choix": [
-   "avant ses 4 ans, comptés depuis sa 1re mise en circulation",
+   "avant ses 4 ans, comptés depuis sa première mise en circulation",
    "4 ans après ton achat"
   ],
   "bonnes": [

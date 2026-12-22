@@ -20,7 +20,7 @@
  "memo": [
   {
    "texte": "Ligne continue",
-   "tag": "Jamais dessus · sauf roues de gauche pour dépasser un vélo ou une trottinette"
+   "tag": "Jamais dessus · sauf roues de gauche pour dépasser un vélo, une trottinette ou un cyclomobile léger"
   },
   {
    "texte": "Ligne d’annonce",
@@ -123,7 +123,7 @@
    "ch": 0,
    "eyebrow": "Ligne continue",
    "titre": "On ne la franchit pas",
-   "dire": "Une ligne continue : tu ne passes pas dessus, ni avec toute la voiture, ni avec une seule roue. Elle est souvent là où tu vois mal devant : un virage, le haut d’une montée. Une voiture peut arriver en face, cachée par le virage. Seule exception : un vélo ou une trottinette devant toi. Pour le dépasser, tu peux rouler dessus avec les roues de gauche, si c’est sans danger.",
+   "dire": "Une ligne continue : tu ne passes pas dessus, ni avec toute la voiture, ni avec une seule roue. Elle est souvent là où tu vois mal devant : un virage, le haut d’une montée. Une voiture peut arriver en face, cachée par le virage. Une exception : un vélo, une trottinette ou un cyclomobile léger devant toi. Pour les dépasser, tu peux rouler dessus avec les roues de gauche, si c’est sans danger.",
    "env": "route",
    "kmh": 50,
    "camera": "poursuite",
@@ -344,7 +344,7 @@
      "règle : on lit son côté"
     ]
    ],
-   "dire": "Cours terminé. Le piège de l’examen : sur une ligne mixte, lis ton côté. Les lignes préparent les dépassements : passe à la pratique, puis au cours suivant.",
+   "dire": "Cours terminé. Le piège de l’examen : sur une ligne mixte, lis ton côté. Les lignes préparent les dépassements. Passe à la pratique, puis au cours suivant.",
    "decor": {
     "env": "route",
     "kmh": 50,

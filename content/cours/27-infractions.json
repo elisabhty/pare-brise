@@ -34,7 +34,7 @@
    "tag": "Délit"
   },
   {
-   "texte": "Alcool de 0,5 à 0,8 g/L",
+   "texte": "Alcool de 0,5 à moins de 0,8 g/L",
    "tag": "135 € et 6 points · dès 0,2 g/L en permis probatoire"
   },
   {
@@ -279,7 +279,7 @@
      "de 40 à 49"
     ]
    ],
-   "dire": "Tu passes devant le radar, un peu trop vite. Pour la vitesse : moins de 5 kilomètres heure de trop, une amende, mais aucun point. 1 point de 5 à 19, 2 points de 20 à 29. 3 points de 30 à 39, 4 points de 40 à 49. À partir de 40 de trop, les policiers peuvent garder ton permis sur-le-champ, jusqu’à 72 heures. Puis le préfet, qui représente l’État, peut le suspendre : jusqu’à 6 mois sans conduire. À 50 de trop ou plus : 6 points, et c’est maintenant un délit. C’est plus grave qu’une amende : tribunal, et prison possible. Et l’alcool ? Entre 0,5 et 0,8 gramme par litre de sang : 135 euros et 6 points. Avec un permis probatoire, celui des premières années, c’est la même sanction dès 0,2 gramme. À 0,8 gramme ou plus, c’est un délit. Autres délits à connaître : les stupéfiants, c’est-à-dire les drogues, et rouler sans assurance.",
+   "dire": "Tu passes devant le radar, un peu trop vite. Pour la vitesse : moins de 5 kilomètres heure de trop, une amende, mais aucun point. 1 point de 5 à 19, 2 points de 20 à 29. 3 points de 30 à 39, 4 points de 40 à 49. À partir de 40 de trop, les policiers peuvent garder ton permis sur-le-champ, jusqu’à 72 heures. Puis le préfet, qui représente l’État, peut le suspendre : jusqu’à 6 mois sans conduire. À 50 de trop ou plus : 6 points, et c’est maintenant un délit. C’est plus grave qu’une amende : tribunal, et prison possible. Et l’alcool ? De 0,5 à moins de 0,8 gramme par litre de sang : 135 euros et 6 points. Avec un permis probatoire, celui des premières années, c’est la même sanction dès 0,2 gramme. À 0,8 gramme ou plus, c’est un délit. Autres délits à connaître : les stupéfiants, c’est-à-dire les drogues, et rouler sans assurance.",
    "vitesse": 50,
    "decor": {
     "env": "route",

@@ -49,7 +49,8 @@
   "q": "Un véhicule est arrêté sur la bande d’arrêt d’urgence, avec une lumière bleue qui tourne. Tu :",
   "choix": [
    "ralentis et changes de voie si tu peux",
-   "klaxonnes"
+   "gardes ta vitesse : il est sur la bande d’urgence",
+   "freines fort, jusqu’à t’arrêter derrière lui"
   ],
   "bonnes": [
    0

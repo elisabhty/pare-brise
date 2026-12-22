@@ -20,7 +20,8 @@
   "q": "Avant de quitter une place de stationnement, tu dois :",
   "choix": [
    "regarder rétroviseur et angle mort",
-   "klaxonner"
+   "mettre le clignotant, puis partir : il te donne la priorité",
+   "regarder seulement dans le rétroviseur intérieur"
   ],
   "bonnes": [
    0

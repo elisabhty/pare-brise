@@ -28,7 +28,7 @@ import { ouvrirSerie } from './fete.js';
 /* ---------- utilitaires d'affichage ---------- */
 export const courseMinutes = c => Math.max(1, Math.round(c.scenes.reduce((a, s) => a + splitSentences(s.dire || '').reduce((b, t) => b + estimate(t) + 180, 0) + 450, 0) / 60000));
 const qCount = c => (practiceOf(c.id) || { situations: [] }).situations.length;
-const status = c => { const st = courseState(c.id); return st.done ? ['done', 'Vu'] : c === nextCourse() ? ['now', st.scene > 0 ? 'En cours' : 'À suivre'] : st.scene > 0 ? ['started', 'En cours'] : ['todo', '']; };
+const status = c => { const st = courseState(c.id); return st.done ? ['done', 'Terminé'] : c === nextCourse() ? ['now', st.scene > 0 ? 'En cours' : 'Prochain cours'] : st.scene > 0 ? ['started', 'En cours'] : ['todo', '']; };
 const pct = (s, t) => (t ? Math.round(s / t * 100) : 0);
 const courseRow = (c, compact) => {
   const [st, tag] = status(c);
@@ -67,7 +67,7 @@ function renderHello() {
   $('#meAv').innerHTML = avatarHTML(p.perso || 'lea');
   const sp = $('#stkPill'); sp.innerHTML = `${FLAME}<b class="num">${n}</b>`; sp.className = 'stk-pill' + (n ? ' hot' : '') + (activeToday() ? ' done' : '');
   sp.setAttribute('aria-label', `${n} jour${n > 1 ? 's' : ''} d’affilée, voir ma série`);
-  const f = doneCount(), t = COURSES.length; $('#acRn').textContent = f; $('#acRt').textContent = t; $('#acRb').style.transform = `scaleX(${Math.max(f / t, 0.012)})`; $('#acRoute').setAttribute('aria-label', `${f} étapes franchies sur ${t}, voir la route`);
+  const f = doneCount(), t = COURSES.length; $('#acRn').textContent = f; $('#acRt').textContent = t; $('#acRb').style.transform = `scaleX(${Math.max(f / t, 0.012)})`; $('#acRoute').setAttribute('aria-label', `${f} cours terminés sur ${t}, voir la route`);
 }
 function renderHome() {
   const c = nextCourse(), st = courseState(c.id);
@@ -126,17 +126,21 @@ async function seatAndPlay(id) {
 let filter = 'tous';
 function renderParcours() {
   const total = COURSES.length, done = doneCount();
-  $('#pStats').innerHTML = `<div><b class="num">${done}/${total}</b><span>cours vus</span></div><div><b class="num">${mastered()}</b><span>questions maîtrisées</span></div><div><b class="num">${toReview().length}</b><span>à revoir</span></div>`;
+  $('#pStats').innerHTML = `<div><b class="num">${done}/${total}</b><span>cours terminés</span></div><div><b class="num">${mastered()}</b><span>questions maîtrisées</span></div><div><b class="num">${toReview().length}</b><span>à revoir</span></div>`;
   $('#pChips').innerHTML = [['tous', 'Tous']].concat(THEMES.map(t => [t.id, t.nom])).map(([id, n]) => { const k = id === 'tous' ? total : coursesOf(id).length; return `<button class="chipb sm" data-f="${id}" aria-pressed="${filter === id}">${esc(n)}<i class="num">${k}</i></button>`; }).join('');
   $$('#pChips .chipb').forEach(b => b.addEventListener('click', () => { Sound.ui('tap'); filter = b.dataset.f; renderParcours(); }));
   // « Tous » : la route suit les numéros, du cours 1 au dernier, avec un panneau à chaque changement de thème ;
   // un thème choisi : ses cours seulement
   const rows = [], n = c => courseNumber(c);
   const blocs = filter === 'tous' ? etapes() : [{ theme: filter, cours: coursesOf(filter) }];
+  const vusThemes = {};
   blocs.forEach(({ theme: id, cours: list }) => {
     const a = list[0], z = list[list.length - 1];
-    const sub = !list.length ? 'Travaux en cours · bientôt' : filter !== 'tous' ? `${list.length} cours` : list.length > 1 ? `Cours ${n(a)} à ${n(z)}` : `Cours ${n(a)}`;
-    rows.push({ type: 'theme', title: theme(id).nom, sub, empty: !list.length });
+    const repete = filter === 'tous' && blocs.filter(b => b.theme === id).length > 1;
+    const suite = repete && vusThemes[id] ? ' (suite)' : '';
+    vusThemes[id] = true;
+    const sub = !list.length ? 'Travaux en cours · bientôt' : filter !== 'tous' ? `${list.length} cours` : (list.length > 1 ? `Cours ${n(a)} à ${n(z)}` : `Cours ${n(a)}`) + (repete ? ` · ${coursesOf(id).length} cours en tout` : '');
+    rows.push({ type: 'theme', title: theme(id).nom + suite, sub, empty: !list.length });
     list.forEach(c => rows.push(courseRowData(c)));
   });
   roadmap($('#pList'), rows);
@@ -156,7 +160,7 @@ function renderFiche(id) {
   $('#fChapters').innerHTML = (c.chapitres || []).map((n, k) => `<li><button data-ch="${k}"><span class="cn">${k + 1}</span><b>${esc(n)}</b><small>${(n => `${n} scène${n > 1 ? 's' : ''}`)(c.scenes.filter(s => (s.ch || 0) === k).length)}</small></button></li>`).join('');
   $$('#fChapters button').forEach(b => b.addEventListener('click', () => { Voice.unlock(); Sound.init(); show('cours', { course: c.id, at: c.scenes.findIndex(s => (s.ch || 0) === +b.dataset.ch), play: true, slate: slateOf(c.id) }); }));
   const pr = practiceOf(c.id), pb = pr && exoBest(pr.id), defis = defisOf(c.id);
-  $('#fSeries').innerHTML = (pr ? `<li><button class="pr-card" data-exo="${pr.id}"><span class="pr-ic">${icon('examen')}</span><div><b>Pratique : ${esc(c.titre)}</b><small>${esc(pr.sous || `${pr.situations.length} situations`)}</small></div><span class="pr-r">${pb ? starsHtml(pb.score) : '<i>Jouer</i>'}</span></button></li>` : '')
+  $('#fSeries').innerHTML = (pr ? `<li><button class="pr-card" data-exo="${pr.id}"><span class="pr-ic">${icon('examen')}</span><div><b>Pratique : ${esc(c.titre)}</b><small>${esc(pr.sous || `${pr.situations.length} situations`)}</small></div><span class="pr-r">${pb ? starsHtml(pb.score) : '<i>Lancer</i>'}</span></button></li>` : '')
     + defis.map(x => { const b = exoBest(x.id); return `<li><button class="cell sub" data-exo="${x.id}"><span class="cell-ic m-${x.meca}">${icon(x.meca)}</span><span class="cell-t"><b>${esc(x.titre)}</b><small>Défi 3D · ${esc(x.sous || '')}</small></span><span class="cell-r">${b ? starsHtml(b.score) : `<em>${esc(x.duree || '')}</em>`}</span></button></li>`; }).join('');
   $('#fMemo').innerHTML = (c.memo || []).map(m => `<li>${m.panneau ? sign(m.panneau) : '<i class="memo-dot"></i>'}<b>${esc(m.texte)}</b><span>${esc(m.tag || '')}</span></li>`).join('');
   $('#fMemoT').hidden = !(c.memo || []).length;
@@ -227,7 +231,7 @@ export function setupScreens() {
   $('#meBtn').addEventListener('click', () => { haptic(); Sound.ui('tap'); openProfil(openSheet, renderHome); });
   document.addEventListener('pb:profil', () => { if (currentScreen() === 'salle') renderHello(); });
   register('parcours', { world: 'monde', amb: 'salle', enter(prev) { renderParcours(); majMonde(); if (MONDE) { surv && surv.oublie(); if (prev === 'salle') MONDE.vue('survol', 900); else MONDE.net('survol'); } } });
-  const carte = i => { const c = COURSES[i]; if (!c) return; const [st, tag] = status(c), k = $('#pvCarte'); k.className = 'pv-carte st-' + st; $('#pvN').textContent = st === 'done' ? '✓' : i + 1; $('#pvK').textContent = [`Étape ${i + 1} sur ${COURSES.length}`, tag].filter(Boolean).join(' · '); $('#pvT').textContent = c.titre; k.dataset.id = c.id; $('#pvIci').hidden = i === rangActuel(); };
+  const carte = i => { const c = COURSES[i]; if (!c) return; const [st, tag] = status(c), k = $('#pvCarte'); k.className = 'pv-carte st-' + st; $('#pvN').textContent = st === 'done' ? '✓' : i + 1; $('#pvK').textContent = [`Étape ${i + 1} sur ${COURSES.length}`, tag || 'À venir'].join(' · '); $('#pvT').textContent = c.titre; k.dataset.id = c.id; $('#pvIci').hidden = i === rangActuel(); };
   const surv = lierSurvol({ choisir: carte, ouvrir: i => show('fiche', { arg: COURSES[i].id }) }); if (!MONDE) carte(rangActuel());
   $('#pvCarte').addEventListener('click', e => { haptic(); Sound.ui('tap'); show('fiche', { arg: e.currentTarget.dataset.id }); });
   $('#pvIci').addEventListener('click', () => { haptic(); Sound.ui('tap'); if (MONDE) MONDE.versBorne(rangActuel()); });

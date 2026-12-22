@@ -96,9 +96,9 @@ export const avatarHTML = (id, cls = '') => `<span class="av ${cls}">${persoSvg(
 /* ---------- arrivée (premier lancement) ---------- */
 const STEPS = ['bienvenue', 'prenom', 'pseudo', 'perso', 'rythme', 'pret'];
 let step = 0, draft = null, rDraft = null, onDone = () => {};
-function footer(label, fn, { off = false, second = null } = {}) {
+function footer(label, fn, { off = false, second = null, hint = '' } = {}) {
   const f = $('#obFoot');
-  f.innerHTML = `<button class="btn" id="obGo"${off ? ' disabled' : ''}>${esc(label)}</button>${second ? `<button class="ob-skip" id="obSkip">${esc(second[0])}</button>` : ''}`;
+  f.innerHTML = `${hint ? `<p class="small" id="obHint" style="text-align:center"${off ? '' : ' hidden'}>${esc(hint)}</p>` : ''}<button class="btn" id="obGo"${off ? ' disabled' : ''}>${esc(label)}</button>${second ? `<button class="ob-skip" id="obSkip">${esc(second[0])}</button>` : ''}`;
   $('#obGo').addEventListener('click', () => { haptic(); Sound.ui('tap'); fn(); });
   if (second) $('#obSkip').addEventListener('click', () => { haptic(); second[1](); });
 }
@@ -114,25 +114,25 @@ function paint() {
   if (MONDE && step === 1) MONDE.vue('face', 520);
   if (MONDE && step) MONDE.plot.joue({ prenom: 'pouce', pseudo: 'montre', perso: 'joie', rythme: 'montre', pret: 'joie' }[k]);
   if (k === 'bienvenue') {
-    c.innerHTML = `${MONDE ? '' : `<div class="ob-hero">${plot({ size: 112, pose: 'coucou', bubble: 'Salut !' })}</div>`}<h1 class="ob-t">Salut, moi c’est <em>Plot</em></h1><p class="ob-p">Je suis ton moniteur. 35 étapes, une route, et le code au bout. Faisons connaissance&nbsp;: une minute, et ton planning est prêt.</p>`;
+    c.innerHTML = `${MONDE ? '' : `<div class="ob-hero">${plot({ size: 112, pose: 'coucou', bubble: 'Salut !' })}</div>`}<h1 class="ob-t">Salut, moi c’est <em>Plot</em></h1><p class="ob-p">Je suis ton moniteur. 35 étapes, une route, et le code au bout. Faisons connaissance&nbsp;: ton prénom, un pseudo, ton rythme — et ton planning est prêt. Tout reste sur ton téléphone.</p>`;
     footer('C’est parti', () => goto(1));
   } else if (k === 'prenom') {
     c.innerHTML = `${dots()}<h1 class="ob-t">Comment tu t’appelles&nbsp;?</h1><p class="ob-p">Je l’utiliserai pour te saluer.</p>
       <label class="ob-field"><span>Ton prénom</span><input id="obPrenom" type="text" maxlength="24" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" placeholder="Ex. Léa" value="${esc(draft.prenom || '')}"></label>
       <div class="ob-hi" id="obHi"${draft.prenom ? '' : ' hidden'}>${plot({ size: 56, mood: 'cheer', pose: 'pouce' })}<div><b id="obHiT">Enchanté, ${esc(draft.prenom || '')}&nbsp;!</b><span>J’ai hâte de te voir au volant.</span></div></div>`;
     const inp = $('#obPrenom');
-    const upd = () => { draft.prenom = inp.value.trim().replace(/\s+/g, ' '); $('#obGo').disabled = !draft.prenom; const hi = $('#obHi'); if (draft.prenom) { if (hi.hidden) { hi.hidden = false; hi.classList.remove('pop'); void hi.offsetWidth; hi.classList.add('pop'); } $('#obHiT').innerHTML = `Enchanté, ${esc(draft.prenom)}&nbsp;!`; } else hi.hidden = true; };
-    footer('Continuer', () => { if (!draft.prenom) return; if (!draft.pseudo) draft.pseudo = pseudoIdees(draft.prenom)[0]; goto(2); }, { off: !draft.prenom });
+    const upd = () => { draft.prenom = inp.value.trim().replace(/\s+/g, ' '); $('#obGo').disabled = !draft.prenom; const hint = $('#obHint'); if (hint) hint.hidden = !!draft.prenom; const hi = $('#obHi'); if (draft.prenom) { if (hi.hidden) { hi.hidden = false; hi.classList.remove('pop'); void hi.offsetWidth; hi.classList.add('pop'); } $('#obHiT').innerHTML = `Enchanté, ${esc(draft.prenom)}&nbsp;!`; } else hi.hidden = true; };
+    footer('Continuer', () => { if (!draft.prenom) return; if (!draft.pseudo) draft.pseudo = pseudoIdees(draft.prenom)[0]; goto(2); }, { off: !draft.prenom, hint: 'Écris ton prénom pour continuer' });
     inp.addEventListener('input', upd); inp.addEventListener('keydown', e => { if (e.key === 'Enter' && draft.prenom) { e.preventDefault(); $('#obGo').click(); } });
     setTimeout(() => inp.focus({ preventScroll: true }), 350);
   } else if (k === 'pseudo') {
-    c.innerHTML = `${dots()}<h1 class="ob-t">Choisis ton <em>pseudo</em></h1><p class="ob-p">C’est ton nom dans la salle de code, à côté de ton personnage.</p>
+    c.innerHTML = `${dots()}<h1 class="ob-t">Choisis ton <em>pseudo</em></h1><p class="ob-p">C’est le nom qui s’affichera à côté de ton personnage, dans l’app.</p>
       <label class="ob-field ob-at"><span>Ton pseudo</span><span class="ob-at-box"><b aria-hidden="true">@</b><input id="obPseudo" type="text" maxlength="15" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="lea_2027" value="${esc(draft.pseudo || '')}"></span></label>
       <p class="ob-ps" id="obPs" aria-live="polite"></p>
       <div class="ob-idees"><span>Idées</span>${pseudoIdees(draft.prenom).map(x => `<button type="button" class="chipb" data-ps="${esc(x)}">@${esc(x)}</button>`).join('')}</div>`;
     const inp = $('#obPseudo');
     const upd = () => { const v = pseudoForme(inp.value); if (inp.value !== v) inp.value = v; draft.pseudo = v; const ok = pseudoOk(v); $('#obPs').textContent = !v ? '' : ok ? `@${v} est à toi.` : '3 à 15 caractères : lettres, chiffres, point ou tiret bas.'; $('#obPs').className = 'ob-ps ' + (ok ? 'ok' : v ? 'ko' : ''); $('#obGo').disabled = !ok; };
-    footer('C’est mon pseudo', () => { if (pseudoOk(draft.pseudo)) goto(3); }, { off: !pseudoOk(draft.pseudo || '') });
+    footer('C’est mon pseudo', () => { if (pseudoOk(draft.pseudo)) goto(3); }, { off: !pseudoOk(draft.pseudo || ''), second: ['Plus tard', () => { if (!pseudoOk(draft.pseudo)) draft.pseudo = pseudoIdees(draft.prenom)[0] || 'eleve.code'; goto(3); }] });
     inp.addEventListener('input', upd); inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#obGo').click(); } });
     $$('[data-ps]', c).forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tick'); inp.value = b.dataset.ps; upd(); }));
     upd();
@@ -144,8 +144,8 @@ function paint() {
     footer('Continuer', () => goto(4));
   } else if (k === 'rythme') {
     c.innerHTML = `${dots()}<h1 class="ob-t">Ton <em>rythme</em></h1><p class="ob-p">Je répartis les leçons, leurs pratiques en 3D et les examens blancs sur tes jours, jusqu’au jour&nbsp;J.</p>${rythmeHTML(rDraft)}`;
-    bindRythme(c, rDraft, () => { $('#obGo').disabled = !rDraft.jours.length; });
-    footer('Créer mon planning', () => { if (!rDraft.jours.length) return; createPlan(draftOut(rDraft)); finish(); }, { second: ['Plus tard', finish] });
+    bindRythme(c, rDraft, () => { $('#obGo').disabled = !rDraft.jours.length; const hint = $('#obHint'); if (hint) hint.hidden = !!rDraft.jours.length; });
+    footer('Créer mon planning', () => { if (!rDraft.jours.length) return; createPlan(draftOut(rDraft)); finish(); }, { off: !rDraft.jours.length, hint: 'Choisis au moins un jour', second: ['Plus tard', finish] });
   } else if (k === 'pret') {
     const i = todayInfo(), nx = i && (i.s ? i.s : i.next), nd = nx ? fromIso(nx.d) : null;
     c.innerHTML = `<div class="ob-hero">${avatarHTML(draft.perso, 'xxl pop')}</div><h1 class="ob-t">Ta place t’attend, <em>${esc(draft.prenom)}</em></h1>

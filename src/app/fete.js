@@ -26,7 +26,7 @@ export function ouvrirSerie({ fete = false } = {}) {
   const ov = $('#serieOv'); if (!ov || ouvert) return; ouvert = true;
   const n = streak(), set = new Set(joursActifs()), fait = activeToday(), rec = record(), pal = PALIERS.find(p => p > n) || n + 1, avant = [0].concat(PALIERS).filter(p => p <= n).pop() || 0, k = (n - avant) / Math.max(1, pal - avant), reste = pal - n;
   const titre = fete ? (n > 1 ? 'Série prolongée' : 'C’est parti') : n ? (fait ? 'Série du jour assurée' : 'Garde ta série') : 'Lance ta série';
-  const sous = fete ? (n > 1 ? 'Chaque jour compte : c’est comme ça qu’on retient.' : 'Premier jour fait. Reviens demain pour enchaîner.') : fait ? 'Reviens demain pour continuer.' : n ? 'Une seule activité aujourd’hui suffit.' : 'Un cours, une série ou une pratique par jour suffit.';
+  const sous = fete ? (n > 1 ? 'Chaque jour compte : c’est comme ça qu’on retient.' : 'Premier jour fait. Reviens demain pour enchaîner.') : fait ? 'Reviens demain pour continuer.' : n ? 'Une seule activité aujourd’hui suffit.' : 'Un cours, des questions ou une pratique par jour suffit.';
   ov.className = 'sr' + (fete ? ' fete' : '') + (n ? ' hot' : ''); ov.hidden = false;
   ov.innerHTML = `<div class="sr-plot" id="srPlot">${has3D ? '' : FLAMME}</div>
     <button class="sr-x" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>

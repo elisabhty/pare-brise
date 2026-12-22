@@ -1,7 +1,7 @@
 /* Exercices immersifs en 3D : on conduit, on réagit, on décide.
    Chaque exercice est décrit en JSON (content/exercices.json) et joué par une « mécanique » :
    freinage · vitesse · distance · feu · priorite · depassement · danger · eclairage. */
-import { $, $$, esc, fr, wait, store, haptic, calme } from './util.js';
+import { $, $$, esc, fr, wait, store, haptic, calme, ordreChoix } from './util.js';
 import { has3D, Engine, SIM } from './world.js';
 import { sign } from './signs.js';
 import { voyantSvg } from './illu.js';
@@ -106,10 +106,10 @@ function makeX(ex) {
     combo(n) { const e = $('#xCombo'); if (!e || n < 3) return; e.innerHTML = `<b class="num">${n}</b> d’affilée`; e.className = 'xcombo ' + (n >= 8 ? 'top' : n >= 5 ? 'fort' : ''); void e.offsetWidth; e.classList.add('on'); Sound.note(n - 1); clearTimeout(X._co); X._co = setTimeout(() => e.classList.remove('on'), 1700); },
     card(html, cls = '') { const c = $('#xCard'); c.className = 'xcard ' + cls; c.innerHTML = html; montreCarte(c); return c; },
     hideCard: cacheCarte,
-    /* question à boutons, renvoie l'index choisi */
+    /* question à boutons, renvoie l'index choisi (d'origine : l'affichage est mélangé, data-i garde l'index du contenu) */
     ask(q, choices, sub = '') {
       return new Promise((res, rej) => {
-        const c = X.card(`<div class="xq"><b>${esc(q)}</b>${sub ? `<p>${esc(sub)}</p>` : ''}</div><div class="xchoices">${choices.map((t, i) => `<button class="xchoice" data-i="${i}">${esc(t)}</button>`).join('')}</div>`, 'xask');
+        const c = X.card(`<div class="xq"><b>${esc(q)}</b>${sub ? `<p>${esc(sub)}</p>` : ''}</div><div class="xchoices">${ordreChoix(choices.length).map(i => `<button class="xchoice" data-i="${i}">${esc(choices[i])}</button>`).join('')}</div>`, 'xask');
         $$('.xchoice', c).forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tap'); X.hideCard(); res(+b.dataset.i); }, { once: true }));
         const off = W.onTick(() => { if (!alive) { off(); rej(new Abort()); } }); unsubs.push(off);
       });
@@ -455,9 +455,12 @@ MECA.examen = async (ex, X) => {
       let st = qcm ? await showSheet(X) : mode === 'image' ? await showStill(X, sc) : await playScene(X, sc);
       // question façon examen : une ou plusieurs bonnes réponses ; « Lequel de ces panneaux » : les panneaux sont les réponses
       const chosen = new Set(), pc = sc.panneauxChoix;
+      // choix mélangés une fois, pour cette question (la carte, même rejouée, ne se re-mélange pas) :
+      // lettre = position à l'écran, data-k = index du contenu, donc chosen/bonnes restent en index d'origine
+      const ordre = ordreChoix((pc || sc.choix).length);
       const answers = pc
-        ? `<div class="xans xsigns n${pc.length}">${pc.map((id, k) => `<button class="xan xsg" data-k="${k}" aria-pressed="false" aria-label="Panneau ${L[k]}"><span class="xsg-s">${sign(id)}</span><i>${L[k]}</i></button>`).join('')}</div>`
-        : `<div class="xans">${sc.choix.map((t, k) => `<button class="xan" data-k="${k}" aria-pressed="false"><i>${L[k]}</i><span>${fr(t)}</span></button>`).join('')}</div>`;
+        ? `<div class="xans xsigns n${pc.length}">${ordre.map((k, pos) => `<button class="xan xsg" data-k="${k}" aria-pressed="false" aria-label="Panneau ${L[pos]}"><span class="xsg-s">${sign(pc[k])}</span><i>${L[pos]}</i></button>`).join('')}</div>`
+        : `<div class="xans">${ordre.map((k, pos) => `<button class="xan" data-k="${k}" aria-pressed="false"><i>${L[pos]}</i><span>${fr(sc.choix[k])}</span></button>`).join('')}</div>`;
       const c = X.card(`<div class="xq">${qcm ? `<span class="xq-k">${blanc ? `Question ${i + 1}` : 'Question de cours'}</span>` : ''}${sc.contexte ? `<p class="xq-ctx">${fr(sc.contexte)}</p>` : ''}<b>${fr(sc.q)}</b>${blanc ? `<span class="xq-multi">${sc.bonnes.length > 1 ? 'Plusieurs réponses' : 'Une seule réponse'}</span>` : sc.bonnes.length > 1 ? '<span class="xq-multi">Plusieurs réponses possibles</span>' : ''}</div>
         ${answers}
         ${blanc ? '<div class="xtimer"><i id="xQbar"></i></div>' : ''}
@@ -488,7 +491,7 @@ MECA.examen = async (ex, X) => {
         X.tick(() => { if (!blanc) return false; const k = (performance.now() - tQ) / limit; const bar = $('#xQbar'); if (bar) bar.style.transform = `scaleX(${Math.max(0, 1 - k)})`; return k >= 1; })]);
       const good = new Set(sc.bonnes), ok = good.size === chosen.size && [...good].every(k => chosen.has(k));
       if (sc.qid) answer(sc.qid, ok);
-      const attendu = [...good].sort().map(k => L[k]).join(' et ');
+      const attendu = [...good].map(k => ordre.indexOf(k)).sort().map(pos => L[pos]).join(' et ');   // les lettres vues à l'écran
       if (blanc) {
         res.push({ nom: sc.q, ok, score: ok ? 100 : 0, cours: sc._cours || null, txt: ok ? 'Bonne réponse' : `${chosen.size ? 'Faux' : 'Temps écoulé'} · attendu ${attendu} : ${sc.explication}` });
         X.mark(i, 'vu');
@@ -506,7 +509,7 @@ MECA.examen = async (ex, X) => {
       if (st && sc.apres) demonstre(X, sc, st);
       $('.xbtns', c).insertAdjacentHTML('beforeend', `<button class="btn" id="xNext">${i + 1 < n ? (modeOf(ex.situations[i + 1]) === 'qcm' ? 'Question suivante' : 'Situation suivante') : 'Voir le résultat'}</button>`);
       requestAnimationFrame(() => frame());
-      res.push({ nom: sc.titre || sc.q, ok, score: ok ? 100 : 0, txt: ok ? 'Bonne réponse' : `Réponse attendue : ${[...good].sort().map(k => L[k]).join(', ')}` });
+      res.push({ nom: sc.titre || sc.q, ok, score: ok ? 100 : 0, txt: ok ? 'Bonne réponse' : `Réponse attendue : ${[...good].map(k => ordre.indexOf(k)).sort().map(pos => L[pos]).join(', ')}` });
       X.mark(i, ok ? 'ok' : 'ko');
       await Promise.race([new Promise(r => $('#xNext', c).addEventListener('click', () => { if (busy) return; haptic(); Sound.ui('tap'); r(); })), X.tick(() => false)]);
       X.hideCard(); X.loupe(null); Labels.clear(); W.setAnchors([]);
@@ -727,7 +730,7 @@ async function decision(ex, X, stage, play, labels, keys) {
     await X.verdict(ok, ok ? 'Bonne décision' : incident ? 'Accident évité de justesse' : 'Mauvaise décision', esc(sc.explication || ''));
   }
   const score = Math.round(res.filter(r => r.ok).length / res.length * 100);
-  return { score, lignes: res, conseil: keys[0] === 'passer' ? 'Regarde d’abord la signalisation, puis les autres usagers : panneau > feu > priorité à droite.' : 'Pour doubler : visibilité, ligne discontinue, personne en face, pas d’intersection. Si un seul manque, on attend.' };
+  return { score, lignes: res, conseil: keys[0] === 'passer' ? 'Regarde d’abord la signalisation, puis les autres usagers : agent > feu > panneau > priorité à droite.' : 'Pour doubler : visibilité, ligne discontinue, personne en face, pas d’intersection. Si un seul manque, on attend.' };
 }
 
 /* ---------- 7. Perception des dangers ---------- */

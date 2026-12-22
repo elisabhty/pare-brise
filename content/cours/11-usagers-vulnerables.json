@@ -162,7 +162,7 @@
      "d’amende"
     ]
    ],
-   "dire": "Tu passes devant un piéton qui voulait traverser. C’est un refus de priorité : 135 euros, et 6 points retirés. Tu perds autant de points qu’en roulant 50 kilomètres heure au-dessus de la limite. Au début de ton permis probatoire, tu as seulement 6 points. Un seul refus, et tu perds ton permis.",
+   "dire": "Tu passes devant un piéton qui voulait traverser. C’est un refus de priorité : 135 euros, et 6 points retirés. Tu perds autant de points qu’en roulant 50 kilomètres heure au-dessus de la limite : là, c’est même un délit. Au début de ton permis probatoire, tu as seulement 6 points. Un seul refus, et tu perds ton permis.",
    "vitesse": 20,
    "decor": {
     "env": "ville",

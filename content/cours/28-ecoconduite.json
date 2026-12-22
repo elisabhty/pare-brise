@@ -91,7 +91,7 @@
      "La consommation grimpe vite avec la vitesse"
     ]
    ],
-   "dire": "Feu rouge au loin : anticipe, lâche l’accélérateur tôt plutôt que de freiner tard. Garde ta vitesse passée, qu’on appelle un rapport : le moteur retient la voiture et ne consomme presque rien. Passe les rapports tôt : vers 2 000 tours en diesel et 2 500 en essence. Ton tableau de bord peut aussi te l’indiquer. Le feu passe au vert : tu repars sans t’être arrêté, en consommant moins. Puis garde une vitesse stable : accélérer puis freiner, ces à-coups consomment. Dernier geste : rouler un peu moins vite. À 110 au lieu de 130, environ 20 pour cent de carburant en moins.",
+   "dire": "Feu rouge au loin : anticipe, lâche l’accélérateur tôt plutôt que de freiner tard. Garde un rapport engagé, sans passer au point mort : le moteur retient la voiture et ne consomme presque rien. Passe les rapports tôt : vers 2 000 tours en diesel et 2 500 en essence. Ton tableau de bord peut aussi te l’indiquer. Le feu passe au vert : tu repars sans t’être arrêté, en consommant moins. Puis garde une vitesse stable : accélérer puis freiner, ces à-coups consomment. Dernier geste : rouler un peu moins vite. À 110 au lieu de 130, environ 20 pour cent de carburant en moins.",
    "vitesse": 70,
    "decor": {
     "env": "route",

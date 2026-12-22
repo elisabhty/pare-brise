@@ -9,12 +9,13 @@ export const LEXIQUE = [
   { mot: 'Accotement', formes: ['accotement', 'accotements', 'bas-côté', 'bas-côtés'], cours: null, def: 'Le bord de la route, à côté de la chaussée. On l’appelle aussi le bas-côté.' },
   { mot: 'Terre-plein central', formes: ['terre-plein', 'terre-pleins'], cours: null, def: 'La bande, souvent en herbe ou en béton, qui sépare les deux sens de circulation.' },
   { mot: 'Intersection', formes: ['intersection', 'intersections', 'carrefour', 'carrefours'], cours: 'priorites', def: 'L’endroit où deux routes ou plus se croisent ou se rejoignent. On dit aussi un carrefour.' },
-  { mot: 'Giratoire', formes: ['giratoire', 'giratoires', 'rond-point', 'ronds-points'], cours: 'carrefours-feux', def: 'Un carrefour en rond autour d’un îlot central, où l’on tourne dans un seul sens. On dit aussi un rond-point.' },
+  { mot: 'Giratoire', formes: ['giratoire', 'giratoires', 'rond-point', 'ronds-points'], cours: 'carrefours-feux', def: 'Un carrefour en rond où ceux qui sont déjà dans l’anneau passent en premier (cédez-le-passage à l’entrée). À ne pas confondre avec le rond-point, où c’est l’inverse.' },
   { mot: 'Priorité à droite', formes: ['priorité à droite'], cours: 'priorites', def: 'Sans panneau, sans feu et sans agent, tu laisses passer ceux qui arrivent de ta droite.' },
   { mot: 'Céder le passage', formes: ['céder le passage', 'cédez le passage', 'cédez-le-passage'], cours: 'priorites', def: 'Laisser passer les autres avant de t’engager. Tu ralentis, et tu t’arrêtes seulement si quelqu’un arrive.' },
   { mot: 'Angle mort', formes: ['angle mort', 'angles morts'], cours: 'changer-direction-voie', def: 'La zone autour de ta voiture que tes rétroviseurs ne montrent pas. Pour la voir, tourne la tête vers l’épaule.' },
   { mot: 'Se déporter', formes: ['se déporter', 'déporter', 'déporte'], cours: 'changer-direction-voie', def: 'Décaler ta voiture sur le côté, sans changer de voie.' },
-  { mot: 'Temps de réaction', formes: ['temps de réaction', 'distance de réaction'], cours: 'distances', def: 'Le temps entre le moment où tu vois un danger et celui où tu commences à freiner : environ une seconde.' },
+  { mot: 'Temps de réaction', formes: ['temps de réaction'], cours: 'distances', def: 'Un temps, pas une distance : entre le moment où tu vois un danger et celui où tu commences à freiner, environ une seconde.' },
+  { mot: 'Distance de réaction', formes: ['distance de réaction', 'distances de réaction'], cours: 'distances', def: 'La distance parcourue pendant ton temps de réaction, avant de commencer à freiner.' },
   { mot: 'Distance de freinage', formes: ['distance de freinage', 'distances de freinage'], cours: 'distances', def: 'La distance parcourue pendant que tu freines, jusqu’à l’arrêt.' },
   { mot: 'Distance d’arrêt', formes: ['distance d’arrêt', 'distances d’arrêt', "distance d'arrêt"], cours: 'distances', def: 'Toute la distance parcourue entre le danger vu et l’arrêt : la distance de réaction, plus la distance de freinage.' },
   { mot: 'Distance de sécurité', formes: ['distance de sécurité', 'distances de sécurité'], cours: 'distances', def: 'L’écart à garder avec le véhicule de devant : au moins 2 secondes.' },
@@ -32,7 +33,9 @@ export const LEXIQUE = [
   { mot: 'Aquaplaning', formes: ['aquaplaning'], cours: 'intemperies', def: 'Quand une couche d’eau fait flotter tes pneus : la voiture ne répond plus. Lâche l’accélérateur et garde le volant droit.' },
   { mot: 'Écoconduite', formes: ['écoconduite', 'éco-conduite'], cours: 'ecoconduite', def: 'Conduire en consommant moins : anticiper, passer les rapports tôt, rouler un peu moins vite.' },
   { mot: 'Crit’Air', formes: ['Crit’Air', "Crit'Air"], cours: 'vehicules-propres', def: 'La vignette collée sur le pare-brise, qui classe la voiture selon sa pollution.' },
-  { mot: 'ZFE', formes: ['ZFE', 'zone à faibles émissions', 'zones à faibles émissions'], cours: 'vehicules-propres', def: 'Zone à faibles émissions : en ville, certaines vignettes Crit’Air n’ont pas le droit d’y rouler.' }
+  { mot: 'ZFE', formes: ['ZFE', 'zone à faibles émissions', 'zones à faibles émissions'], cours: 'vehicules-propres', def: 'Zone à faibles émissions : en ville, certaines vignettes Crit’Air n’ont pas le droit d’y rouler.' },
+  { mot: 'NEPH', formes: ['NEPH'], cours: null, def: 'Numéro d’Enregistrement Préfectoral Harmonisé : ton identifiant de candidat, celui qu’on te demande pour réserver l’examen.' },
+  { mot: 'France Titres', formes: ['France Titres', 'ants.gouv.fr'], cours: null, def: 'L’agence de l’État qui gère les permis de conduire : c’est sur son site, ants.gouv.fr, que tu demandes ton NEPH.' }
 ].sort((a, b) => a.mot.localeCompare(b.mot, 'fr'));
 
 /* « Lire une question » : comment les questions sont posées (pas de règle de conduite ici) */

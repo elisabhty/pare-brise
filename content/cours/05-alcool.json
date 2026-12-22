@@ -83,7 +83,7 @@
    "type": "chiffres",
    "ch": 0,
    "eyebrow": "Permis définitif",
-   "titre": "Taux maximal",
+   "titre": "Dès 0,5, c’est une infraction",
    "vitesse": 50,
    "items": [
     [
@@ -97,7 +97,7 @@
      "dans l’air expiré"
     ]
    ],
-   "dire": "Après le permis probatoire, ton permis devient définitif. Le taux maximal : 0,5 gramme d’alcool par litre de sang. Regarde l’éthylotest : il mesure l’alcool dans ton souffle. C’est la même limite, écrite autrement : 0,25 milligramme par litre d’air expiré. Un verre fait monter le taux d’environ 0,2 à 0,25 gramme. Deux verres peuvent déjà dépasser 0,5.",
+   "dire": "Après le permis probatoire, ton permis devient définitif. Dès 0,5 gramme d’alcool par litre de sang, c’est une infraction. Regarde l’éthylotest : il mesure l’alcool dans ton souffle. C’est la même limite, écrite autrement : 0,25 milligramme par litre d’air expiré. Un verre fait monter le taux d’environ 0,2 à 0,25 gramme. Deux verres peuvent déjà dépasser 0,5.",
    "decor": {
     "env": "ville",
     "kmh": 30,
@@ -165,7 +165,7 @@
      "dans l’air expiré"
     ]
    ],
-   "dire": "En conduite accompagnée, puis pendant ton permis probatoire, la limite est bien plus basse. C’est 0,2 gramme par litre de sang. Dans ton souffle : 0,1 milligramme par litre d’air expiré. Un seul verre peut suffire à la dépasser : pour toi, c’est zéro verre.",
+   "dire": "En conduite accompagnée, puis pendant ton permis probatoire, la limite est bien plus basse. Dès 0,2 gramme d’alcool par litre de sang, c’est une infraction. Dans ton souffle : 0,1 milligramme par litre d’air expiré. Un seul verre peut suffire à la dépasser : pour toi, c’est zéro verre.",
    "decor": {
     "env": "ville",
     "kmh": 30,

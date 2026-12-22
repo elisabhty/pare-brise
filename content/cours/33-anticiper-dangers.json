@@ -260,7 +260,7 @@
    "type": "situation",
    "eyebrow": "Quand ça glisse",
    "titre": "Quand la route glisse",
-   "puce": "Sous la pluie, tu freines plus long",
+   "puce": "Sous la pluie, tu mets plus longtemps à t’arrêter",
    "env": "route",
    "meteo": "pluie",
    "kmh": 80,
@@ -288,7 +288,7 @@
      1.4
     ]
    ],
-   "dire": "Il pleut, et ce triangle annonce une route glissante. Les pneus accrochent moins bien : c’est l’adhérence qui baisse. Tu freines plus long. Roule moins vite, garde plus de distance et évite les gestes brusques. Sous la pluie, certaines limites baissent : 110 au lieu de 130 sur autoroute. Et la limite reste un maximum : si ça glisse, roule encore moins vite.",
+   "dire": "Il pleut, et ce triangle annonce une route glissante. Les pneus accrochent moins bien : c’est l’adhérence qui baisse. Tu mets plus longtemps à t’arrêter. Roule moins vite, garde plus de distance et évite les gestes brusques. Sous la pluie, certaines limites baissent : 110 au lieu de 130 sur autoroute. Et la limite reste un maximum : si ça glisse, roule encore moins vite.",
    "ch": 1
   },
   {
@@ -414,7 +414,7 @@
      "étapes : observer, prévoir, adapter"
     ]
    ],
-   "dire": "Trois étapes : j’observe, je prévois, j’adapte. Je vois le ballon, je pense à l’enfant, je ralentis. Le piège de l’examen : un enfant sur le trottoir peut quand même traverser. Place à la pratique.",
+   "dire": "Trois étapes : j’observe, je prévois, j’adapte. Je vois le ballon, je pense à l’enfant, je ralentis. Le piège de l’examen : un enfant sur le trottoir peut quand même traverser. Passe à la pratique.",
    "ch": 2,
    "decor": {
     "env": "ville",

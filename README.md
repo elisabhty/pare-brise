@@ -6,7 +6,7 @@ Une app iOS (Capacitor 8) de code de la route en 3D.
 
 Dans cette version, **l'app est un moteur** et **le contenu est en JSON**. Tu ajoutes un cours, une série ou des questions en écrivant un fichier dans `content/`, sans toucher au code. Le build vérifie tout le contenu avant de fabriquer l'app.
 
-Contenu fourni : les 10 thèmes officiels, **35 cours** (237 scènes), chacun suivi de sa **pratique en 3D**, 193 questions, 35 séries, 14 défis 3D et un **examen blanc de 40 situations**.
+Contenu fourni : les 10 thèmes officiels, **35 cours** (238 scènes), chacun suivi de sa **pratique en 3D**, 193 questions, 35 séries, 14 défis 3D et un **examen blanc de 40 situations**.
 
 Les cours 2 à 35 viennent du fichier « cours immersifs » (`gen/cours-immersifs-35.json`, intégré par `gen/integrer35.py`) : textes nettoyés des phrases répétées, indications de mise en scène gardées dans le champ `realisation_3d` du fichier source. Les cours 30 à 35 sont plus récents : leurs règles, délais et seuils ont été relus en novembre 2026 avec les retours des élèves testeurs (ci-dessous).
 
