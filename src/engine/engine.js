@@ -13,7 +13,7 @@ window.Engine = E;
 
 let renderer, composer, renderPass, bloom, camera, canvas;
 let W = 1, H = 1, last = 0;
-let region = { top: 0, height: 1 };
+let region = { top: 0, height: 1 }, regTw = null, cadence = 1 / 60;
 let worldName = null;
 const worlds = {};
 let signFactory = () => '';
@@ -652,7 +652,8 @@ function setFov(fovRegion) {
   // la « fenêtre » utile est une bande de l'écran (region) : on décale le centre optique
   const rTop = region.top * H, rH = Math.max(1, region.height * H);
   // simulateur en portrait : le centre optique remonte (comme un objectif décentrable), l'horizon passe vers le tiers haut
-  const bias = worldName === 'sim' && W / rH < 0.8 ? 0.13 : 0;
+  // (progressivement : quand la carte d'une question réduit la fenêtre, le passage de l'un à l'autre ne doit pas se voir)
+  const bk = worldName === 'sim' ? Math.max(0, Math.min(1, (0.95 - W / rH) / 0.23)) : 0, bias = 0.13 * bk * bk * (3 - 2 * bk);
   const yc = rTop + rH * (0.5 - bias);
   const pxPerTan = rH / (2 * Math.tan(THREE.MathUtils.degToRad(fovRegion) / 2));
   let Hf, y0;
@@ -676,7 +677,9 @@ function loop(now) {
   requestAnimationFrame(loop);
   const raw = (now - (last || now)) / 1000; last = now;
   if (paused) return;
-  const dt = Math.min(window.__dtCap || 0.05, raw);
+  // une image en retard (téléphone occupé) ne fait pas bondir la voiture : le pas de temps suit la cadence moyenne
+  let dt = Math.min(window.__dtCap || 0.05, raw); cadence += (dt - cadence) * 0.12; dt = Math.min(dt, cadence * 1.5 + 0.004);
+  if (regTw) { const k = Math.min(1, (now - regTw.t0) / regTw.ms), e = ease.io(Math.max(0, k)); region = { top: regTw.a.top + (regTw.b.top - regTw.a.top) * e, height: regTw.a.height + (regTw.b.height - regTw.a.height) * e }; if (k >= 1) regTw = null; }
   runTweens(now);
   const w = worlds[worldName]; if (!w) return;
   w.update(dt, now / 1000);
@@ -716,7 +719,7 @@ E.init = cv => {
   worlds.studio = buildStudio();
   worlds.sim = buildSim({
     renderer: () => renderer, camera: () => camera, tween, ease, sleep, emit, makeSign, signTex, canvasTex, disposeObj, setFov, flashSign,
-    radial: () => RADIAL, busy: () => worldName !== 'salle', setBloom: v => { if (worldName === 'sim') { bloom.strength = v; bloomOn = wantBloom(); } worlds.sim && (worlds.sim.bloom = v); }
+    xfade: ms => { if (worldName === 'sim') E.xfade(ms); }, radial: () => RADIAL, busy: () => worldName !== 'salle', setBloom: v => { if (worldName === 'sim') { bloom.strength = v; bloomOn = wantBloom(); } worlds.sim && (worlds.sim.bloom = v); }
   });
   resize();
   if ('ResizeObserver' in window) new ResizeObserver(resize).observe(canvas); else window.addEventListener('resize', resize);
@@ -793,6 +796,28 @@ E.xfade = (ms = 560) => {
     x.on = true; x.hold = 3; x.ms = ms; x.mat.uniforms.opacity.value = 1;                       // tenue 3 images : la scène suivante a le temps d'être dessinée
   } catch (e) { if (xf) xf.on = false; if (window.__xfDebug) console.warn('xfade', e); }
 };
+/* pour les tests automatisés de fluidité : où tombent, à l'écran, des points fixes devant la voiture */
+E.sonde = pts => { const v = new THREE.Vector3(); camera.updateMatrixWorld(); return pts.map(p => { v.set(...p).project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; }); };
+/* chaque panneau du simulateur vu par l'élève : place et taille à l'écran, part cachée par un arbre, un immeuble, un véhicule */
+E.panneaux = () => {
+  const L = [], v = new THREE.Vector3(), o = new THREE.Vector3(), rc = new THREE.Raycaster(), sc = worlds[worldName].scene; scene_maj(sc);
+  camera.getWorldPosition(o); const f = camera.getWorldDirection(new THREE.Vector3());
+  sc.traverse(g => {
+    if (!g.userData.signId || !g.userData.front) return;
+    const t = g.userData.size, fr = g.userData.front, P = []; let cache = 0, n = 0;
+    for (const [x, y] of [[0, 0], [-.3, .25], [.3, .25], [-.25, -.25], [.25, -.25], [0, .4]]) {
+      v.set(x, y, 0); fr.localToWorld(v); const d = v.distanceTo(o), dir = v.clone().sub(o).normalize(); n++;
+      rc.set(o, dir); rc.far = d - 0.05; rc.camera = camera;
+      if (rc.intersectObject(sc, true).some(h => { for (let q = h.object; q; q = q.parent) if (q === g || q.visible === false) return false; const m = h.object.material; return !(m && m.transparent && m.opacity < 0.5) && h.object.renderOrder < 50 && !h.object.isSky && h.distance > 0.6; })) cache++;
+      if (!P.length) { v.project(camera); P.push((v.x + 1) / 2 * W, (1 - v.y) / 2 * H, dir.dot(f) > 0 ? 1 : 0, d); }
+    }
+    const a = new THREE.Vector3(0, .5, 0), b = new THREE.Vector3(0, -.5, 0); fr.localToWorld(a).project(camera); fr.localToWorld(b).project(camera);
+    L.push({ id: g.userData.signId, x: Math.round(P[0]), y: Math.round(P[1]), devant: P[2], d: +P[3].toFixed(1), px: Math.round(Math.abs(a.y - b.y) / 2 * H), cache: +(cache / n).toFixed(2), charge: fr.visible });
+  });
+  return L;
+};
+const scene_maj = s => { s.updateMatrixWorld(); camera.updateMatrixWorld(); };
+E.muet = v => { if (!renderer._r) renderer._r = renderer.render.bind(renderer); renderer.render = v ? () => {} : renderer._r; if (!composer._r) composer._r = composer.render.bind(composer); composer.render = v ? () => {} : composer._r; };
 E.xfInfo = () => xf && { on: xf.on, hold: xf.hold, op: xf.mat.uniforms.opacity.value, w: xf.size.x, h: xf.size.y };
 E.xfadeStop = () => { if (xf) xf.on = false; };
 /* Pause du rendu quand l'écran couvre entièrement la 3D (listes, catalogue…) : batterie et fluidité */
@@ -801,10 +826,13 @@ E.pause = v => { paused = !!v; if (!v) last = 0; };
 E.hidden = v => { hidden = !!v; };
 E.info = () => ({ frames: renderer.info.render.frame, hidden, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, programs: (renderer.info.programs || []).length, dpr: renderer.getPixelRatio(), bloom: bloomOn, paused });
 Object.defineProperty(E, 'current', { get: () => worldName });
-E.region = (top, height) => { region = { top, height }; };
+E.region = (top, height) => { regTw = null; region = { top, height }; };
 E.hiRes = on => { if (hiRes === !!on) return; hiRes = !!on; resize(); };
-E.regionPx = (top, bottom) => { if (!canvas) return; const c = canvas.getBoundingClientRect(); region = { top: (top - c.top) / c.height, height: Math.max(40, bottom - top) / c.height }; };
-E.regionFromEl = el => { if (!el || !canvas) return; const r = el.getBoundingClientRect(), c = canvas.getBoundingClientRect(); region = { top: (r.top - c.top) / c.height, height: r.height / c.height }; };
+E.regionPx = (top, bottom) => { if (!canvas) return; regTw = null; const c = canvas.getBoundingClientRect(); region = { top: (top - c.top) / c.height, height: Math.max(40, bottom - top) / c.height }; };
+const bande = el => { const r = el.getBoundingClientRect(), c = canvas.getBoundingClientRect(); return { top: (r.top - c.top) / c.height, height: r.height / c.height }; };
+E.regionFromEl = el => { if (!el || !canvas) return; const b = bande(el); if (regTw && Math.abs(regTw.b.top - b.top) + Math.abs(regTw.b.height - b.height) < 0.004) return; regTw = null; region = b; };
+/* la fenêtre utile change (une carte arrive, grandit ou s'en va) : la caméra y glisse, l'image ne saute pas */
+E.glisse = (el, ms = 460) => { if (!el || !canvas) return; const b = bande(el); if (Math.abs(region.top - b.top) + Math.abs(region.height - b.height) < 0.004) { regTw = null; region = b; return; } regTw = { a: { ...region }, b, t0: performance.now(), ms }; };
 E.pick = (cx, cy) => {
   const w = worlds[worldName]; if (!w) return null;
   const list = w.pickables(); if (!list.length) return null;

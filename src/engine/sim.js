@@ -370,10 +370,14 @@ export function buildSim(K) {
 
   /* ---------- état ---------- */
   const P = { s: 0, v: 0, mode: 'auto', target: 0, gas: 0, brake: 0, decel: 6, x: LANE, lastA: 0 };
+  // la caisse de notre voiture : cap (elle pointe là où elle va), tangage (elle plonge au freinage), roulis (elle penche)
+  const corps = { cap: 0, tang: 0, roul: 0, px: LANE };
   let cfg = { env: 'route', meteo: 'jour' };
   let actors = [], ticks = new Set(), pick = [], anchorList = [], ownMats = [], signs = [], chunks = [];
   let camMode = 'cockpit', camT = { pos: V(0, 0, 0), target: V(0, 0, 0), fov: 58 }, camFree = null;
+  let camFrom = null, camBlend = 1;
   let shakeK = 0, envLen = 1600, stopAtEnd = true, timeScale = 1;
+  const tmpA = V(0, 0, 0), tmpB = V(0, 0, 0);
   const guide = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x34C759, transparent: true, opacity: 0.32, depthWrite: false })); guide.visible = false; s.add(guide);
   let guideLen = 0;
   const lightsCfg = { position: false, croisement: false, route: false, brouillardAv: false, brouillardAr: false, detresse: false, clignotant: null };
@@ -448,6 +452,7 @@ export function buildSim(K) {
     envLen = spec.longueur || 1600; stopAtEnd = spec.stopFin !== false;
     lightsCfg.clignotant = null;
     P.s = spec.depart || 0; P.v = (spec.kmh || 0) / 3.6; P.target = P.v; P.mode = 'auto'; P.gas = P.brake = 0; P.x = spec.voie ?? LANE;
+    corps.cap = corps.tang = corps.roul = 0; corps.px = P.x;
     const env = cfg.env;
     road.scale.x = roadWidth[env]; road.position.set(roadX[env], 0, -200);
     const hadMap = !!roadMat.map; roadMat.map = roadT(env); roadMat.map.repeat.set(1, 520 / (env === 'ville' ? 26 : 24)); if (!hadMap) roadMat.needsUpdate = true;
@@ -635,7 +640,9 @@ export function buildSim(K) {
     const a = { g, S: o.S || 0, x: o.x || 0, y: o.y || 0, vS: o.vS || 0, vx: o.vx || 0, kind: o.kind, len: o.len || 4.2, wid: o.wid || 1.8, alive: true, heading: o.heading, brake: false, data: o.data || {}, tick: null, hit: null };
     g.position.set(a.x, a.y, local(a.S)); if (a.heading !== undefined) g.rotation.y = a.heading;
     run.add(g); own(g); actors.push(a);
-    a.go = (vS = 0, vx = 0) => { a.vS = vS; a.vx = vx; return a; };
+    a.go = (vS = 0, vx = 0) => { a.vS = vS; a.vx = vx; a.but = null; return a; };
+    /* aller vers une vitesse, en accélérant ou en freinant comme un vrai usager (acc en m/s²) */
+    a.vers = (vS = 0, vx = 0, acc = 3) => { a.but = { vS, vx, acc }; return a; };
     a.remove = () => { a.alive = false; run.remove(g); };
     a.dispose = () => {};
     a.ahead = () => a.S - P.s;
@@ -1043,11 +1050,22 @@ export function buildSim(K) {
       if (!a.alive) continue;
       if (a.tick) a.tick(dt, t, a);
       a.g.visible = !a.hidden && Math.abs(a.S - P.s) < 280;
+      if (a.but && dt > 0) {
+        const b = a.but, eS = b.vS - a.vS, ex = b.vx - a.vx, n = Math.hypot(eS, ex), m = b.acc * dt, v0 = Math.hypot(a.vS, a.vx), v1 = Math.hypot(b.vS, b.vx);
+        if (n <= m) { a.vS = b.vS; a.vx = b.vx; a.but = null; a.brake = v1 < 0.05 && a.kind !== 'pieton'; }
+        else { a.vS += eS / n * m; a.vx += ex / n * m; a.brake = v1 < v0 - 0.4; }
+      }
       const dS = a.vS * dt, dx = a.vx * dt;
       a.S += dS; a.x += dx;
       const g = a.g; g.position.set(a.x, a.y, local(a.S));
       const sp = Math.hypot(a.vS, a.vx);
-      if (sp > 0.05 && !a.fixedHeading) g.rotation.y = Math.atan2(-a.vx, a.vS);
+      if (sp > 0.05 && !a.fixedHeading) {
+        // un usager tourne, il ne pivote pas d'un coup : une voiture d'autant plus vite qu'elle roule, un piéton presque aussitôt
+        const cap = Math.atan2(-a.vx, a.vS);
+        if (!a.vu) g.rotation.y = cap;
+        else if (dt > 0) { const e = Math.atan2(Math.sin(cap - g.rotation.y), Math.cos(cap - g.rotation.y)), r = a.kind === 'pieton' || a.kind === 'ballon' ? 11 : Math.min(6, 0.6 + sp); g.rotation.y += e * (1 - Math.exp(-r * dt)); }
+      }
+      a.vu = true;
       const dist = sp * dt;
       if (a.kind === 'pieton') animWalk(g, dist, sp > 2.2);
       else if (a.kind === 'velo') animBike(g, dist);
@@ -1078,18 +1096,35 @@ export function buildSim(K) {
     cote: () => ({ pos: V(-9, 2.2, -6), target: V(2, 1, -16), fov: 50 }),
     bilan: () => ({ pos: V(P.x + 7.5, 12, 21), target: V(P.x, 0, -5), fov: 50 }),
     vue: () => ({ pos: V(P.x - 0.36, 1.25, 0.25), target: V(P.x + 0.4, 0.4, -30), fov: 68 }),
-    arriere: () => ({ pos: V(P.x + 2.6, 4.2, -9), target: V(P.x - 0.4, 0.8, 9), fov: 56 })
+    arriere: () => ({ pos: V(Math.min(P.x + 2.6, 4.4), 4.2, -9), target: V(P.x - 0.4, 0.8, 9), fov: 56 })
   };
+  /* entrer dans la voiture ou en sortir : la caméra ne traverse pas la carrosserie (et notre voiture n'apparaît pas d'un coup).
+     Fondu enchaîné court, puis elle finit son mouvement de l'autre côté. */
+  const dedans = n => n === 'cockpit' || n === 'vue';
+  /* vu d'en haut ou de derrière, un panneau à sa vraie taille fait 12 points de haut : il est agrandi et se tourne vers la caméra */
+  const LOUPE = { drone: 2.7, haut: 2.5, bilan: 2, poursuite: 1.5 };
+  let loupeK = 1;
+  function panneauxLisibles(dt) {
+    const but = LOUPE[camMode] || 1; cam = K.camera(); loupeK += (but - loupeK) * (1 - Math.exp(-7 * dt));
+    if (Math.abs(loupeK - but) < 0.002) loupeK = but;
+    for (const g of signs) { const h = g.userData.head; if (!h) continue; g.scale.setScalar(loupeK); h.rotation.x = loupeK > 1.02 ? -Math.atan2(cam.position.y - 1.8 * loupeK, Math.max(2, Math.abs(cam.position.z - (g.position.z + root.position.z)))) * 0.8 * Math.min(1, (loupeK - 1) / 0.5) : 0; }
+  }
+  function passe(name) {
+    if (!POSES[name] || !POSES[camMode] || dedans(camMode) === dedans(name)) return;
+    if (K.xfade) K.xfade(460);
+    camMode = name; loupeK = LOUPE[name] || 1;
+    const p = POSES[name](), d = dedans(name) ? [0, 0.1, 0.8] : [-0.2, 0.35, 1.5];
+    camT.pos.copy(p.pos).add(tmpA.set(...d)); camT.target.copy(p.target); camT.fov = p.fov; camBlend = 1;
+  }
   function pose(name, ms = 1100) {
     const to = typeof name === 'string' ? POSES[name] : typeof name === 'function' ? name : () => name;
-    if (typeof name === 'string') camMode = name;
+    if (typeof name === 'string') { if (ms) passe(name); camMode = name; }
     const from = { pos: camT.pos.clone(), target: camT.target.clone(), fov: camT.fov };
     camFree = to;
     if (!ms) { const p = to(); camT.pos.copy(p.pos); camT.target.copy(p.target); camT.fov = p.fov; camBlend = 1; return Promise.resolve(); }
     camFrom = from; camBlend = 0;
     return K.tween(ms, e => { camBlend = e; }, K.ease.io);
   }
-  let camFrom = null, camBlend = 1;
   /* caméra libre du lecteur : on tourne autour de la voiture (lacet, hauteur, distance) */
   const orb = { yaw: 0.55, pitch: 0.42, dist: 14, fov: 50 };
   const orbitPose = () => { const t = V(P.x, 0.9, -2), cp = Math.cos(orb.pitch); return { pos: V(P.x + Math.sin(orb.yaw) * cp * orb.dist, 0.9 + Math.sin(orb.pitch) * orb.dist, -2 + Math.cos(orb.yaw) * cp * orb.dist), target: t, fov: orb.fov }; };
@@ -1119,7 +1154,7 @@ export function buildSim(K) {
   }
 
   /* ======================= Boucle ======================= */
-  const tmpA = V(0, 0, 0), tmpB = V(0, 0, 0);
+  const SUN_D = V(-38, 70, 30), OZ = SUN_D.clone().normalize(), OX = V(0, 1, 0).cross(OZ).normalize(), OY = OZ.clone().cross(OX), TX = 64 / 1024, TY = 80 / 1024;
   const W = {
     scene: s,
     bloom: 0.22,
@@ -1168,16 +1203,19 @@ export function buildSim(K) {
       inst('roofP', () => new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-0.5, 0), new THREE.Vector2(0.5, 0), new THREE.Vector2(0, 1)]), { depth: 1, bevelEnabled: false }).translate(0, 0, -0.5), mat('roofM', () => std(0xC2593E, { roughness: 0.8 })), R2);
     },
     /* zoom de la caméra sur un objet (panneau, acteur) sans la déplacer : k = part du regard tournée vers l'objet */
-    regarde(o, fov = 20, ms = 1000, k = 1, dy = 0) {
+    // marge : écart maximal (radians, à l'horizontale) entre le centre de l'image et l'objet ; k augmente tant qu'il est trop près du bord
+    regarde(o, fov = 20, ms = 1000, k = 1, dy = 0, vue = null, marge = 0) {
+      if (vue && vue !== camMode) { if (ms) passe(vue); camMode = vue; }
       const p = new THREE.Vector3(); const obj = o.isObject3D ? (o.userData.head || o) : o.g; obj.getWorldPosition(p); p.y += dy;
-      const base = (POSES[camMode] || POSES.vue)();
+      const base = (POSES[camMode] || POSES.vue)(), az = v => Math.atan2(v.x - base.pos.x, base.pos.z - v.z);
+      if (marge) while (k < 1 && Math.abs(az(p) - az(base.target.clone().lerp(p, k))) > marge) k = Math.min(1, k + 0.03);
       return pose({ pos: base.pos, target: base.target.clone().lerp(p, k), fov }, ms);
     },
     eclaire(g, color = 0xffc629, ms = 1200) { if (g && g.userData && g.userData.halo && K.flashSign) return K.flashSign(g, color, ms); },
     hitbox(a, w = 1.2, h = 2, d = 1.2, dy = 0) { const m = new THREE.Mesh(geo('hit', () => new THREE.BoxGeometry(1, 1, 1)), mat('hitM', () => new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }))); m.scale.set(w, h, d); m.position.y = h / 2 + dy; (a.g || a).add(m); return m; },
     marque(S, x, color = 0x34C759) { const m = new THREE.Mesh(geo('mark', () => new THREE.RingGeometry(0.5, 0.62, 40).rotateX(-Math.PI / 2)), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, depthWrite: false })); ownMats.push(m.material); m.position.set(x, 0.03, local(S)); run.add(m); return m; },
     update(dt, t) {
-      dt *= timeScale;
+      const dtReel = dt; dt *= timeScale;
       // conduite
       const v0 = P.v;
       if (P.mode === 'auto') { const d = P.target - P.v; const acc = d > 0 ? (P.acc || 2.4) : (P.acc || 3.6); P.v += Math.sign(d) * Math.min(Math.abs(d), acc * dt); }
@@ -1191,6 +1229,13 @@ export function buildSim(K) {
       P.lastA = (P.v - v0) / Math.max(dt, 1e-4);
       P.s += P.v * dt;
       root.position.z = P.s;
+      // la caisse suit la conduite : cap vers la trajectoire, nez qui plonge au freinage, léger roulis en changeant de voie
+      if (dt > 1e-4) {
+        const vx = (P.x - corps.px) / dt, cap = clamp(-Math.atan2(vx, Math.max(P.v, 4)), -0.3, 0.3), k = 1 - Math.exp(-8 * dt);
+        corps.roul += (clamp((corps.cap - cap) * 0.35, -0.035, 0.035) - corps.roul) * k;
+        corps.cap += (cap - corps.cap) * k; corps.tang += (clamp(P.lastA, -8, 3) * 0.0042 - corps.tang) * (1 - Math.exp(-6 * dt));
+      }
+      corps.px = P.x;
       for (const c of chunks) c.m.visible = c.S1 > P.s - 40 && c.S0 < P.s + 360;
       const ox = roadX[cfg.env] || 0;
       if (roadMat.map) roadMat.map.offset.y = (P.s / (cfg.env === 'ville' ? 26 : 24)) % 1;
@@ -1203,10 +1248,12 @@ export function buildSim(K) {
       if (rain.visible) { for (let i = 0; i < RAIN_N; i++) { const d = drops[i]; d.y -= 22 * dt; d.z += (P.v * 0.9 + 2) * dt; if (d.y < 0 || d.z > 6) { d.y = 8 + Math.random() * 8; d.z = -Math.random() * 60 + 4; d.x = (Math.random() - 0.5) * 40; } rp[i * 6] = d.x; rp[i * 6 + 1] = d.y; rp[i * 6 + 2] = d.z; rp[i * 6 + 3] = d.x; rp[i * 6 + 4] = d.y + 0.35; rp[i * 6 + 5] = d.z - 0.02 - P.v * 0.012; } rainGeo.attributes.position.needsUpdate = true; }
       if (snow.visible) { const sp = snowGeo.attributes.position.array; for (let i = 0; i < RAIN_N; i++) { const d = drops[i]; d.y -= 1.6 * dt; d.z += (P.v * 0.9 + 0.5) * dt; d.x += Math.sin(t + i) * 0.3 * dt; if (d.y < 0 || d.z > 6) { d.y = 6 + Math.random() * 8; d.z = -Math.random() * 60 + 4; d.x = (Math.random() - 0.5) * 40; } sp[i * 3] = d.x; sp[i * 3 + 1] = d.y; sp[i * 3 + 2] = d.z; } snowGeo.attributes.position.needsUpdate = true; }
       // soleil (ombres qui suivent la voiture)
-      sun.target.position.set(0, 0, -24); sun.position.copy(sun.target.position).add(V(-38, 70, 30));
+      // la carte d'ombres avance avec le décor par pas d'un texel entier : les bords des ombres ne scintillent plus en roulant
+      panneauxLisibles(dtReel);
+      sun.target.position.set(0, 0, -24).addScaledVector(OX, (P.s * OX.z) % TX).addScaledVector(OY, (P.s * OY.z) % TY); sun.position.copy(sun.target.position).add(SUN_D);
       // nous
       hood.position.set(P.x - 0.02, 0.3, -2.0); hood.visible = false;
-      me.position.set(P.x, 0, 0.1); me.visible = camMode !== 'cockpit' && camMode !== 'vue';
+      me.position.set(P.x, 0, 0.1); me.rotation.set(corps.tang, corps.cap, corps.roul); me.visible = camMode !== 'cockpit' && camMode !== 'vue';
       me.userData.wheels.forEach(w => { w.rotation.x -= P.v * dt / 0.35; });
       const lit = lightsCfg.croisement || lightsCfg.route || lightsCfg.position;
       me.userData.tail.emissiveIntensity = (P.lastA < -1.5 || P.brake > 0) ? 3.2 : lit ? 1.4 : 0.25;
@@ -1222,13 +1269,14 @@ export function buildSim(K) {
       if (camBlend < 1 && camFrom) { camT.pos.copy(camFrom.pos).lerp(p.pos, camBlend); camT.target.copy(camFrom.target).lerp(p.target, camBlend); camT.fov = lerp(camFrom.fov, p.fov, camBlend); }
       else { camT.pos.copy(p.pos); camT.target.copy(p.target); camT.fov = p.fov; }
       const cam = K.camera();
-      const sway = camMode === 'cockpit' || camMode === 'vue' ? Math.min(1, P.v / 20) : 0;
+      const sway = camMode === 'cockpit' || camMode === 'vue' ? Math.min(1, P.v / 20) * timeScale : 0;   // image figée : la caméra ne tremble plus
       shakeK *= Math.pow(0.02, dt);
       tmpA.set((Math.random() - 0.5) * shakeK * 0.12, Math.sin(t * 7.1) * 0.006 * sway + (Math.random() - 0.5) * shakeK * 0.1, 0);
       cam.position.copy(camT.pos).add(tmpA);
       tmpB.copy(camT.target);
       cam.lookAt(tmpB);
       if (camMode === 'cockpit') cam.rotateZ(Math.sin(t * 0.6) * 0.003 * sway);
+      if (dedans(camMode)) { cam.rotateY(corps.cap * 0.45); cam.rotateX(corps.tang * 0.8); }
       K.setFov(camT.fov);
     }
   };

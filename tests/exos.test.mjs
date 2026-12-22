@@ -86,3 +86,11 @@ test('« Lequel de ces panneaux » : les panneaux sont les réponses, l’explic
 test('les explications ne commencent pas par un verdict (elles s’affichent aussi après une bonne réponse)', () => {
   exos.flatMap(e => e.situations || []).forEach(s => assert.ok(!/^(Pas tout à fait|Piège classique|Faux|Raté)\b/.test(s.explication), s.explication.slice(0, 60)));
 });
+
+test('chaque situation en 3D montre la réponse : une démonstration après la question', () => {
+  const s3 = exos.filter(e => e.meca === 'examen').flatMap(e => e.situations.map(s => [e.id, s])).filter(([, s]) => s.mode !== 'qcm');
+  assert.ok(s3.length >= 170);
+  s3.forEach(([id, s]) => assert.ok(s.apres && s.apres.action, `${id} : « ${s.q} » n'a pas de démonstration (gen/demonstrations.py)`));
+  const muettes = s3.filter(([, s]) => s.apres.action === 'aucune').length;
+  assert.ok(muettes <= 20, `${muettes} situations 3D sans rien à montrer`);
+});

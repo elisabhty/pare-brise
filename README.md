@@ -240,8 +240,8 @@ La leçon reste une leçon (aucune question), mais on peut s'en servir :
 (`p-<id du cours>` dans `content/exercices.json`) : des situations qui reprennent tout ce que dit la leçon, posées de
 trois façons selon ce qu'il y a à voir (champ `mode`) :
 
-- `video` : la scène se joue quelques secondes (la mise en situation en sous-titre), l'image se fige (rendu à la pleine
-  résolution de l'écran), la caméra zoome sur le panneau ou l'usager, puis le QCM et sa correction. Seulement quand quelque
+- `video` : la scène se joue quelques secondes (la mise en situation en sous-titre), l'image se fige, la caméra se cadre en un
+  seul mouvement sur le panneau ou l'usager pendant que le QCM arrive (puis rendu à la pleine résolution), et la correction. Seulement quand quelque
   chose se passe : un usager qui bouge, un feu dont on s'approche, une démonstration de la bonne conduite (`apres`) ;
 - `image` : l'image figée au moment de décider, sans vidéo d'observation (un panneau à lire, une scène à l'arrêt) ;
 - `qcm` : une question de cours posée directement sur un fond uni, sans décor ni vidéo (taux d'alcool, points, démarches…).
@@ -263,6 +263,30 @@ garde sa mise en situation (`contexte`, le « point de départ » du fichier sou
 verres. »), affichée au-dessus de la question : sans elle, « Que fais-tu ? » ne veut rien dire. Ceux qui n'ont rien à montrer
 en mouvement (`apres: aucune`) deviennent des questions directes.
 
+**Chaque situation 3D montre la réponse** (décembre 2026). Les 180 situations en 3D ont une démonstration : après la réponse, la
+scène reprend et la voiture fait ce qu'il fallait faire. Celles des 70 exercices immersifs viennent de `gen/immersifs.py`, les
+autres de **`gen/demonstrations.py`**, à relancer après `gen/pratique.py` (il pose les champs `apres` dans
+`content/exercices.json`). Vocabulaire complet au-dessus de `demonstre()` (`src/app/exos.js`) : en plus des actions ci-dessus,
+`continuer`, `placer` (se décaler sans clignotant), `repart` (repartir quand la voie est libre), `acteurs` minutés qui accélèrent,
+freinent et tournent, `anneau` (tourner dans le rond-point), `compteur` et `limite`.
+
+**Sans saut** (décembre 2026). Rien ne bouge d'un coup dans les pratiques :
+
+- la carte de la question réduit la fenêtre 3D : la caméra y glisse (`Engine.glisse`, `glideRegion`), l'image ne saute plus ;
+- d'une situation à l'autre, un fondu enchaîné : plus d'écran vide avec un numéro ;
+- la caméra ne traverse plus la carrosserie : entre l'extérieur et la place du conducteur, fondu court (`passe`, `sim.js`) ;
+- notre voiture pointe vers sa trajectoire, plonge au freinage et penche en changeant de voie ; les usagers accélèrent (`vers`)
+  et tournent progressivement ;
+- une image en retard ne fait plus bondir la voiture (`cadence`), les bords des ombres ne scintillent plus ;
+- les panneaux se lisent toujours : la loupe est en haut à gauche (les vrais panneaux sont à droite), elle reste après la
+  réponse et s'affiche aussi dans les défis ; la caméra garde le panneau loin du bord (`marge` de `regarde`) ; vus d'en haut ou
+  de derrière, les panneaux sont agrandis et tournés vers la caméra (`panneauxLisibles`). `Engine.panneaux()` mesure leur place,
+  leur taille et ce qui les cache ;
+- l'image pleine résolution n'est demandée qu'une fois la caméra posée, jamais pendant un mouvement.
+
+`window.__expose = 1` donne `window.__exo` aux tests automatisés (`Engine.sonde` : où tombent à l'écran des points fixes, pour
+mesurer les sauts ; `Engine.muet` : mesurer sans dessiner).
+
 Les mises en situation des leçons peuvent jouer un petit scénario (`script`, minuté sur le temps du simulateur) : dépasser,
 s'arrêter avant un point, changer de voie avec le clignotant, faire repartir un bus, ouvrir une portière, changer un feu
 (`'clignotant'` le fait clignoter), faire freiner un usager (`freiner`), changer de caméra (`camera`), retirer les étiquettes
@@ -272,7 +296,7 @@ Chaque exercice est décrit dans `content/exercices.json` et joué par une **mé
 
 | Mécanique | Ce que fait l'élève | Champs |
 |---|---|---|
-| `examen` | une scène 3D se fige, une question façon examen, une ou plusieurs bonnes réponses parmi A à D, puis l’explication | `situations` : `{ q, choix, bonnes, explication, env, meteo, kmh, camera, compteur, signaux, acteurs, carrefour, giratoire, passage, chevrons, tunnel, rails, marquages, feux }` |
+| `examen` | une scène 3D se fige (ou une image), une question façon examen, une ou plusieurs bonnes réponses parmi A à D, puis l’explication | `situations` : `{ q, choix, bonnes, explication, env, meteo, kmh, camera, compteur, signaux, acteurs, carrefour, giratoire, passage, chevrons, tunnel, rails, marquages, feux }` |
 | `feu` | feu orange : freine si l'arrêt est possible, sinon continue | `kmh`, `distances` |
 | `priorite` | l'image se fige au carrefour : « Je passe » ou « Je cède » | `scenarios` |
 | `depassement` | derrière un véhicule lent : « Je double » ou « Je reste derrière » | `scenarios` |

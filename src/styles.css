@@ -777,7 +777,7 @@ html,body{font-family:var(--f);letter-spacing:-.011em;font-feature-settings:"ss0
 @keyframes xrec{50%{opacity:.3}}
 .xobs i{display:block;width:180px;height:5px;border-radius:99px;background:rgba(20,28,48,.1);overflow:hidden}
 .xobs b{display:block;height:100%;border-radius:inherit;background:var(--accent);transform-origin:left center;transform:scaleX(0)}
-.xzoom{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 66px);z-index:6;display:grid;gap:6px;justify-items:center;padding:12px 12px 8px;border-radius:22px;background:#fff;box-shadow:inset 0 0 0 .5px rgba(20,28,48,.08),0 16px 34px -16px rgba(16,24,40,.55);opacity:0;transform:scale(.55);transform-origin:top right;transition:opacity .25s,transform .5s cubic-bezier(.2,.9,.3,1.25);pointer-events:none}
+.xzoom{position:absolute;left:14px;top:calc(env(safe-area-inset-top) + 66px);z-index:6;display:grid;gap:6px;justify-items:center;padding:12px 12px 8px;border-radius:22px;background:#fff;box-shadow:inset 0 0 0 .5px rgba(20,28,48,.08),0 16px 34px -16px rgba(16,24,40,.55);opacity:0;transform:scale(.55);transform-origin:top left;transition:opacity .25s,transform .5s cubic-bezier(.2,.9,.3,1.25);pointer-events:none}
 .xzoom.on{opacity:1;transform:none}
 .xzoom span{display:block;width:72px}
 .xzoom span svg,.xzoom span img{display:block;width:100%;height:auto}
@@ -2001,3 +2001,19 @@ html.lf .lq p,html.lf .lx-l p,html.lf .jj-note,html.lf .pg-q,html.lf .pg-a{font-
   .ob-card[data-step="rythme"] .ob-p{display:none}
   #v-serie{height:150px;min-height:0}
 }
+
+/* =====================================================================
+   Pratiques 3D : sans saut (décembre 2026)
+   ===================================================================== */
+#v-exo .dash{opacity:1;transition:opacity .35s ease}
+#v-exo .dash.off,#v-exo[style*="bottom"] .dash{opacity:0}
+/* la carte réduit la fenêtre 3D : le tableau de bord s’efface sur place, il ne remonte pas avec elle */
+#v-exo .dash{height:24vh}
+#v-exo[style*="bottom"] .dash{bottom:calc(-1 * var(--carte, 0px))}
+/* après la réponse : les choix ni cochés ni justes se retirent, la scène garde sa place à l'écran */
+.xcard.fini:not(.xqcm) .xan.dim{display:none}
+.xcard.fini:not(.xqcm) .xq-ctx{display:none}
+/* la loupe est du côté opposé aux panneaux de la route ; plus petite sur un petit iPhone */
+@media (max-height:700px){.xzoom{padding:9px 9px 6px;border-radius:18px} .xzoom span{width:54px} .xzoom.multi span{width:46px}}
+.xzoom.petite{padding:8px 8px 5px;border-radius:18px} .xzoom.petite span{width:48px} .xzoom.petite.multi span{width:42px} .xzoom.petite span svg{max-height:48px}
+@media (max-height:700px){.xzoom.petite span{width:38px} .xzoom.petite em{display:none} .xzoom.petite{padding:7px}}

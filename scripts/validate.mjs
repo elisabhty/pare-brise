@@ -35,7 +35,7 @@ export function validate(root = '.') {
     (stg.script || []).forEach(st => { if (['montrer', 'cacher'].includes(st[1]) && !(st[2] >= 0 && st[2] < n)) warn(`${w} : « ${st[1]} » sur un acteur inexistant`); if (st[1] === 'aide' && !(st[2] >= 0 && st[2] < (stg.aides || []).length)) warn(`${w} : « aide » ${st[2]} inexistante`); });
     if (stg.ego && Object.keys(stg.ego).some(x => !['disqueA', 'coffre', 'pneu'].includes(x))) warn(`${w} : ego accepte disqueA, coffre, pneu`);
   };
-  const APRES = ['aucune', 'attendre', 'ralentir', 'distance', 'arret', 'freinage', 'voie', 'inserer', 'garer', 'depasser', 'feux'];
+  const APRES = ['aucune', 'attendre', 'ralentir', 'distance', 'arret', 'freinage', 'voie', 'inserer', 'garer', 'depasser', 'feux', 'continuer', 'placer'];
   const checkMarks = (s, w) => (s.marquages || []).forEach(m => { if (!MARQUES.includes(m[2])) warn(`${w} : marquage inconnu « ${m[2]} » (${MARQUES.join(', ')})`); });
   const SHAPES = ['tri', 'triBas', 'cercle', 'carre', 'octo', 'losange'];
   const uniq = (list, what) => { const seen = new Set(); list.forEach(x => { if (seen.has(x.id)) warn(`${what} en double : ${x.id}`); seen.add(x.id); }); return seen; };
@@ -118,6 +118,7 @@ export function validate(root = '.') {
       checkMarks(s, v);
       [s.camera, s.puis].forEach(cm => { if (cm && !CAMS.includes(cm)) warn(`${v} : caméra inconnue « ${cm} » (${CAMS.join(', ')})`); });
       if (s.apres && !APRES.includes(s.apres.action)) warn(`${v} : démonstration inconnue « ${s.apres.action} » (${APRES.join(', ')})`);
+      if (s.apres) { const na = (s.acteurs || []).length; [].concat(s.apres.acteurs || [], s.apres.feu || [], s.apres.ouvrir ? [s.apres.ouvrir] : [], s.apres.anneau ? [s.apres.anneau] : []).forEach(a => { if (!(a[0] >= 0 && a[0] < na)) warn(`${v} : la démonstration parle de l'usager ${a[0]}, la scène en a ${na}`); }); if (s.mode !== 'qcm' && s.apres.action === 'placer' && s.apres.voie === undefined) warn(`${v} : « placer » demande une voie`); }
       (s.signaux || []).forEach(p => checkSigns([p[0]], v));
       (s.acteurs || []).forEach(a => { if (!ACTEURS.includes(a.type)) warn(`${v} : acteur inconnu « ${a.type} »`); });
       // video : la scène se joue puis se fige · image : image figée, sans vidéo · qcm : question de cours, sans décor

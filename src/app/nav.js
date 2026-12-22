@@ -27,6 +27,13 @@ export function syncRegion() {
   if (el && !el.hidden && el.offsetParent !== null) Engine.regionFromEl(el);
 }
 
+/* même chose, en glissant : une carte vient couvrir une partie de la 3D (ou la libère) */
+export function glideRegion(ms) {
+  if (!has3D || !current) return;
+  const def = screens[current] || {}, el = def.region ? def.region() : $(`#s-${current} .view3d`);
+  if (el && !el.hidden && el.offsetParent !== null) Engine.glisse(el, ms);
+}
+
 /* deux navigations coup sur coup (double toucher, téléphone lent) : seule la dernière aboutit. Sans cela, la première,
    qui attendait son rideau, reprenait la main après la seconde et ramenait l'élève sur le mauvais écran. */
 let navTok = 0, enVol = 0, rideauOublie = false;

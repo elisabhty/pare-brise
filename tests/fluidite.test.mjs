@@ -46,3 +46,19 @@ test('les cours hors route montrent des images, pas la route ; la 3D ne se dessi
   assert.match(player, /const pre = new Image\(\); pre\.src = imgSrc\(nk\)/);      // la suivante est préchargée
   assert.match(scr, /Player\.clearImg\(\)/);
 });
+
+test('dans les pratiques, la fenêtre 3D glisse et les situations s’enchaînent en fondu', () => {
+  const ex = fs.readFileSync('src/app/exos.js', 'utf8'), sim = fs.readFileSync('src/engine/sim.js', 'utf8');
+  const jeu = ex.slice(ex.indexOf('MECA.examen'), ex.indexOf('MECA.feu'));
+  assert.match(jeu, /glideRegion\(/); assert.ok(!/[^e]syncRegion\(\)/.test(jeu), 'syncRegion() pendant une pratique fait sauter l’image');
+  assert.match(ex, /if \(doux\) Engine\.xfade\(/);
+  assert.match(ex, /const live = \(\) => X\.live\(\) && X\.demo === tok/);   // quitter l'exercice arrête la démonstration
+  assert.match(sim, /if \(dedans\(camMode\) === dedans\(name\)\) return|dedans\(camMode\) === dedans\(name\)\) return/);
+});
+
+test('la loupe ne cache pas le panneau de la route et reste pendant la correction', () => {
+  const css = fs.readFileSync('src/styles.css', 'utf8'), ex = fs.readFileSync('src/app/exos.js', 'utf8');
+  assert.match(css, /^\.xzoom\{position:absolute;left:14px/m);
+  const demo = ex.slice(ex.indexOf('function demonstre('), ex.indexOf('MECA.examen'));
+  assert.doesNotMatch(demo, /X\.loupe\(null\)/);
+});

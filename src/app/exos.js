@@ -7,7 +7,7 @@ import { sign } from './signs.js';
 import { EXOS, COURSES, course, courseNumber } from './content.js';
 import { Sound } from './sound.js';
 import { Labels } from './labels.js';
-import { register, show, syncRegion, currentScreen } from './nav.js';
+import { register, show, syncRegion, glideRegion, currentScreen } from './nav.js';
 import { markActive } from './streak.js';
 import { answer, courseState } from './progress.js';
 import { plot, react } from './mascot.js';
@@ -130,11 +130,11 @@ function makeX(ex) {
       bar.style.transition = 'none'; bar.style.transform = 'scaleX(0)'; void bar.offsetWidth;
       bar.style.transition = `transform ${T}s linear`; bar.style.transform = 'scaleX(1)'; el.classList.add('obs');
     },
-    /* loupe : le panneau de la scène, net et lisible, dans un coin de l'image */
-    loupe(ids) {
+    /* loupe : le panneau de la scène, net et lisible, en haut à gauche (les vrais panneaux sont à droite : elle ne les cache pas) */
+    loupe(ids, petite = false) {
       const el = $('#xZoom'); if (!el) return;
       if (!ids || !ids.length) { el.classList.remove('on'); return; }
-      el.innerHTML = ids.slice(0, 3).map(id => `<span>${sign(id)}</span>`).join('') + '<em>Zoom</em>'; el.classList.toggle('n3', ids.length > 2); el.classList.toggle('multi', ids.length > 1); el.style.setProperty('--n', Math.min(3, ids.length));
+      el.innerHTML = ids.slice(0, 3).map(id => `<span>${sign(id)}</span>`).join('') + '<em>Zoom</em>'; el.classList.toggle('petite', petite); el.classList.toggle('n3', ids.length > 2); el.classList.toggle('multi', ids.length > 1); el.style.setProperty('--n', Math.min(3, ids.length));
       el.hidden = false;
       // cadrage serré sur le panneau (un panneau d'agglomération n'occupe que le milieu de son carré)
       $$('svg', el).forEach(sv => { try { const b = sv.getBBox(); if (b.width > 4 && b.height > 4) sv.setAttribute('viewBox', `${(b.x - 2).toFixed(1)} ${(b.y - 2).toFixed(1)} ${(b.width + 4).toFixed(1)} ${(b.height + 4).toFixed(1)}`); } catch (e) {} });
@@ -241,7 +241,7 @@ function stageScene(W, sc, T = 0) {
     ligne, carrefours: cars,
     zones: [].concat(sc.giratoire ? [{ de: sc.giratoire - 4, a: sc.giratoire + 34 }] : [], sc.tunnel ? [{ de: sc.tunnel - 10, a: 900 }] : [], sc.rails ? [{ de: sc.rails - 8, a: sc.rails + 8 }] : []),
     // pas de voiture garée entre nous et un piéton ou un usager au bord de la route : il doit rester bien visible
-    reserve: [d].concat((sc.acteurs || []).flatMap(a => (a.x > 2.4 ? [a.S || 0, (a.S || 0) - 10, (a.S || 0) - 20] : [a.S || 0])), sc.passage ? [sc.passage, sc.passage - 10, sc.passage - 20] : []) });
+    reserve: [d].concat((sc.acteurs || []).flatMap(a => (a.x > 2.4 ? [a.S || 0, (a.S || 0) - 10, (a.S || 0) - 20] : [a.S || 0])), sc.passage ? [sc.passage, sc.passage - 10, sc.passage - 20] : [], sc.libre || []) });
   W.lights(Object.assign({ position: false, croisement: ['nuit', 'brouillard', 'pluie', 'neige'].includes(sc.meteo), route: false, brouillardAv: sc.meteo === 'brouillard', brouillardAr: false, detresse: false, clignotant: null }, sc.feux || {}));
   if (sc.carrefour) W.carrefour(sc.carrefour.S, { ligne: sc.carrefour.ligne, forme: sc.carrefour.forme });
   if (sc.giratoire) W.giratoire(sc.giratoire);
@@ -254,14 +254,14 @@ function stageScene(W, sc, T = 0) {
   const sx = env === 'ville' ? 5.9 : env === 'autoroute' ? 7.2 : 4.4;
   const signs = (sc.signaux || []).map(([id, S, x, t]) => W.panneau(id, S, x ?? sx, { taille: t || 1.2 }));
   // vue du conducteur : le tableau de bord en bas de l'image, comme dans les vidéos de l'examen
-  { const d = $('#v-exo .dash'); if (d) d.hidden = !['vue', 'cockpit'].includes(sc.camera || 'vue'); }
+  dash(dedans(sc.camera || 'vue'));
   const actors = (sc.acteurs || []).map(o => {
     const t = TYPES3D.includes(o.type) ? o.type : 'voiture';
     // positions de la fiche = départ d'un court roulage (tR) : on en déduit la place à l'arrêt sur image, puis le départ de la vidéo
     const vS = o.kmh ? o.kmh / 3.6 : 0, vx = o.vx || 0, x1 = (o.x ?? LANE) + vx * tR;
     // un piéton qui traverse part du trottoir (pas de l'intérieur d'un immeuble) : il attend puis se met en marche
     let xs = x1 - vx * T, attente = 0;
-    if (vx) { const lim = BIG.includes(t) ? 45 : env === 'ville' ? 8.4 : 11; if (Math.abs(xs) > lim && Math.abs(xs) > Math.abs(x1)) { const xc = Math.sign(xs) * lim; attente = T - Math.abs(xc - x1) / Math.abs(vx); xs = xc; } }
+    if (vx) { const lim = BIG.includes(t) ? 100 : env === 'ville' ? 8.4 : 11; if (Math.abs(xs) > lim && Math.abs(xs) > Math.abs(x1)) { const xc = Math.sign(xs) * lim; attente = T - Math.abs(xc - x1) / Math.abs(vx); xs = xc; } }
     const a = t === 'feu' ? W.feu({ S: o.S, x: o.x ?? 5.4, etat: o.etat || 'vert' })
       : W[t]({ S: (o.S ?? 20) + vS * (tR - T), x: xs, couleur: o.couleur, gilet: o.gilet, haut: o.haut, sens: (o.kmh || 0) < 0 ? -1 : 1 });
     if (vS) a.vS = vS;
@@ -271,6 +271,7 @@ function stageScene(W, sc, T = 0) {
     }
     if (o.cap !== undefined) { a.g.rotation.y = o.cap * Math.PI / 180; a.fixedHeading = true; }
     if (o.freine) a.brake = true;
+    if (o.cache) a.hidden = true;   // il n'arrive qu'après la réponse
     if (t === 'portiere' && o.ouverte) a.open(10);
     if (t === 'feu' && o.etat === 'clignotant') { let on = true; a.tick = (dt, tt) => { const k = Math.sin(tt * 6) > 0; if (k !== on) { on = k; a.set(k ? 'clignotant' : 'eteint'); } }; }
     return a;
@@ -281,72 +282,81 @@ function stageScene(W, sc, T = 0) {
    video : la scène se joue quelques secondes puis se fige (il faut observer) ; image : l'image figée au moment de décider,
    sans vidéo (un panneau à lire, une scène à l'arrêt) ; qcm : une question de cours, posée directement, sans décor. */
 const modeOf = sc => sc.mode || 'video';
+const dedans = cam => cam === 'vue' || cam === 'cockpit';
+/* le tableau de bord apparaît et s'efface en fondu, avec la vue du conducteur */
+const dash = on => { const d = $('#v-exo .dash'); if (d) { d.hidden = false; d.classList.toggle('off', !on); } };
 /* la mise en situation, en sous-titre pendant la vidéo (« Un ami propose un café après plusieurs verres. ») */
 function sub(text) { const el = $('#xSub'); if (!el) return; if (!text) { el.classList.remove('on'); return; } el.textContent = text; el.hidden = false; requestAnimationFrame(() => el.classList.add('on')); }
-/* Joue la situation comme une courte vidéo, puis fige l'image et zoome sur le panneau à lire.
-   head : [libellé, numéro] affichés pendant le fondu ; null pour « Revoir la scène ». */
-async function playScene(X, sc, head) {
-  const W = X.W, f = $('#xFade');
-  X.demo = (X.demo || 0) + 1;   // une démonstration en cours s'arrête là
-  if (head) { $('#xFiK').textContent = head[0]; $('#xFiN').textContent = head[1]; }
-  f.classList.toggle('txt', !!head);
-  X.loupe(null);
-  await X.fade(true); $('#s-exo').classList.remove('qcm');
+/* Ouvre le décor d'une situation. D'une situation 3D à la suivante : fondu enchaîné, la nouvelle scène vit déjà dessous.
+   Au départ, ou après une question sur fond uni : un voile très court avec le numéro. */
+async function ouvre(X, head, monter) {
+  const f = $('#xFade'), uni = $('#s-exo').classList.contains('qcm'), doux = X.en3D && !uni && Engine && Engine.xfade;
+  if (doux) Engine.xfade(620);
+  else {
+    if (head) { $('#xFiK').textContent = head[0]; $('#xFiN').textContent = head[1]; }
+    f.classList.toggle('txt', !!head); await X.fade(true);
+  }
+  $('#s-exo').classList.remove('qcm');
   if (Engine.hidden) Engine.hidden(false);
-  if (Engine && Engine.hiRes) Engine.hiRes(false);
-  const st = stageScene(W, sc, OBS); W.slow(0, 0);
-  X.wet(sc.meteo === 'pluie'); X.speedo(!!sc.compteur, sc.limite || null);
-  W.setAnchors(sc.etiquettes ? sc.etiquettes.map(([k]) => ({ id: 'q' + k, obj: st.actors[k], dy: 2.3 })) : []);
-  await X.sleep(head ? 800 : 200);
-  X.fade(false);
+  if (Engine.hiRes) Engine.hiRes(false);
+  $('#v-exo').style.bottom = ''; syncRegion();
+  const st = monter(); X.en3D = true;
+  if (!doux) { await X.sleep(head ? 380 : 120); f.classList.remove('txt'); X.fade(false); }
+  return st;
+}
+/* Image figée : la caméra se cadre, en un seul mouvement, sur ce qu'il faut lire (le panneau, sinon l'usager à observer) */
+function cadre(X, sc, st, ms) {
+  const W = X.W, cam = sc.puis || sc.camera || 'vue', proche = a => { const e = a.S - W.player.s; return !a.hidden && a.kind !== 'feu' && e > 6 && e < 90; };
+  const sign = st.signs[sc.cle ?? 0], key = sign || (sc.focus !== undefined ? st.actors[sc.focus] : st.actors.find(proche));
+  // un panneau seul se regarde de plus près ; avec d'autres usagers, le cadre reste large. Il finit toujours loin du bord.
+  const seul = sign && !(sc.acteurs || []).length, fov = seul ? 27 : 34;
+  if (key && dedans(cam)) { if (sign) { W.regarde(sign, fov, ms, 0.55, 0, cam, seul ? 0.12 : 0.15); W.eclaire(sign, 0xffc629, 1300); } else W.regarde(key, 36, ms, 0.55, 0.9, cam); }
+  else if (sc.puis) W.pose(sc.puis, ms);
+  if (sc.puis) dash(dedans(sc.puis));
+  // l'image passe en pleine résolution une fois la caméra posée (pas pendant qu'elle bouge)
+  const tok = X.demo; setTimeout(() => { if (X.live() && X.demo === tok && W.timeScale === 0 && Engine.hiRes) Engine.hiRes(true); }, ms + 520);
+}
+/* loupe et étiquettes, une fois la scène arrêtée */
+function reperes(X, sc) {
+  if (sc.signaux && sc.signaux.length) X.loupe(sc.signaux.map(g => g[0]), !dedans(X.W.camMode));   // vus d'en haut, les panneaux sont déjà agrandis dans la scène
+  if (sc.etiquettes) Labels.set(sc.etiquettes.map(([k]) => 'q' + k), sc.etiquettes.map(e => [e[1], e[2]]), 'exo');
+}
+const poseReperes = (X, sc, st) => X.W.setAnchors(sc.etiquettes ? sc.etiquettes.map(([k]) => ({ id: 'q' + k, obj: st.actors[k], dy: 2.3 })) : []);
+/* Joue la situation comme une courte vidéo, puis fige l'image.
+   head : [libellé, numéro] affichés pendant le voile du départ ; null pour « Revoir la scène ». */
+async function playScene(X, sc, head) {
+  const W = X.W;
+  X.demo = (X.demo || 0) + 1;   // une démonstration en cours s'arrête là
+  X.loupe(null); sub(null); Labels.clear();
+  const st = await ouvre(X, head, () => {
+    const o = stageScene(W, sc, OBS); W.slow(X.en3D ? 1 : 0, 0);
+    X.wet(sc.meteo === 'pluie'); X.speedo(!!sc.compteur, sc.limite || null); poseReperes(X, sc, o); return o;
+  });
   // la vidéo : quelques secondes à vitesse réelle, avec une barre de progression
   const { v, d } = rollOf(sc);
   X.obs(true, OBS); sub(sc.contexte);
   W.slow(1, 0);
-  if (v > 0) await X.tick(() => W.player.s >= d - v * 0.25); else await X.sleep((OBS - 0.25) * 1000);
-  await W.slow(0, 500);
+  if (v > 0) await X.tick(() => W.player.s >= d - v * 0.3); else await X.sleep((OBS - 0.3) * 1000);
+  await W.slow(0, 600);
   X.obs(false);
-  if (Engine && Engine.hiRes) Engine.hiRes(true);   // image figée : rendu à la pleine résolution de l'écran
-  // arrêt sur image : la caméra se rapproche du panneau, puis recule pour montrer toute la scène
-  // sans panneau : on se rapproche de l'usager à observer (piéton, ballon, cycliste…)
-  // vue extérieure pendant la vidéo, puis place du conducteur au moment de décider
-  if (sc.puis) { const d = $('#v-exo .dash'); await W.pose(sc.puis, 900); if (d) d.hidden = !['vue', 'cockpit'].includes(sc.puis); }
-  const cam = sc.puis || sc.camera || 'vue', proche = a => { const e = a.S - W.player.s; return a.kind !== 'feu' && e > 6 && e < 90; };
-  const sign = st.signs[sc.cle ?? 0], key = sign || (sc.focus !== undefined ? st.actors[sc.focus] : st.actors.find(proche));
-  if (key && (cam === 'vue' || cam === 'cockpit')) {
-    if (sign) { W.eclaire(sign, 0xffc629, 1300); await W.regarde(sign, 17, 1000, 1); }
-    else await W.regarde(key, 24, 1000, 0.85, 0.9);
-    await X.sleep(800);
-    await (sign ? W.regarde(sign, 34, 800, 0.55) : W.regarde(key, 36, 800, 0.55, 0.9));
-  } else await X.sleep(400);
-  sub(null);
-  if (sc.signaux && sc.signaux.length) X.loupe(sc.signaux.map(g => g[0]));
-  if (sc.etiquettes) Labels.set(sc.etiquettes.map(([k]) => 'q' + k), sc.etiquettes.map(e => [e[1], e[2]]), 'exo');
+  cadre(X, sc, st, 1000);
+  await X.sleep(420);   // la question arrive pendant que la caméra finit son mouvement
+  sub(null); reperes(X, sc);
   return st;
 }
 /* Image figée : la scène est posée directement au moment de décider, cadrée sur ce qu'il faut lire. Pas de vidéo. */
 async function showStill(X, sc, head) {
-  const W = X.W, f = $('#xFade');
+  const W = X.W;
   X.demo = (X.demo || 0) + 1;
-  $('#xFiK').textContent = head[0]; $('#xFiN').textContent = head[1]; f.classList.add('txt');
-  X.loupe(null); sub(null);
-  await X.fade(true); $('#s-exo').classList.remove('qcm');
-  if (Engine.hidden) Engine.hidden(false);
-  const st = stageScene(W, sc, 0); W.slow(0, 0);
-  X.wet(sc.meteo === 'pluie'); X.speedo(!!sc.compteur, sc.limite || null);
-  W.setAnchors(sc.etiquettes ? sc.etiquettes.map(([k]) => ({ id: 'q' + k, obj: st.actors[k], dy: 2.3 })) : []);
-  await X.tick(() => true);   // une image du nouveau décor d'abord : la position des panneaux est alors à jour pour cadrer
-  const cam = sc.puis || sc.camera || 'vue';
-  if (sc.puis) { W.pose(sc.puis, 0); const d = $('#v-exo .dash'); if (d) d.hidden = !['vue', 'cockpit'].includes(sc.puis); }
-  const proche = a => { const e = a.S - W.player.s; return a.kind !== 'feu' && e > 6 && e < 90; };
-  const sign = st.signs[sc.cle ?? 0], key = sign || (sc.focus !== undefined ? st.actors[sc.focus] : st.actors.find(proche));
-  if (key && (cam === 'vue' || cam === 'cockpit')) { if (sign) W.regarde(sign, 34, 0, 0.55); else W.regarde(key, 36, 0, 0.55, 0.9); }
-  if (Engine && Engine.hiRes) Engine.hiRes(true);
-  await X.sleep(650);
-  f.classList.remove('txt'); X.fade(false);
-  if (sign) W.eclaire(sign, 0xffc629, 1300);
-  if (sc.signaux && sc.signaux.length) X.loupe(sc.signaux.map(g => g[0]));
-  if (sc.etiquettes) Labels.set(sc.etiquettes.map(([k]) => 'q' + k), sc.etiquettes.map(e => [e[1], e[2]]), 'exo');
+  X.loupe(null); sub(null); Labels.clear();
+  const st = await ouvre(X, head, () => {
+    const o = stageScene(W, Object.assign({}, sc, sc.puis ? { camera: sc.puis } : {}), 0); W.slow(0, 0);
+    X.wet(sc.meteo === 'pluie'); X.speedo(!!sc.compteur, sc.limite || null); poseReperes(X, sc, o); return o;
+  });
+  await X.sleep(260);    // la scène entière d'abord, puis le cadrage
+  cadre(X, Object.assign({}, sc, { puis: undefined, camera: sc.puis || sc.camera }), st, 900);
+  await X.sleep(420);
+  reperes(X, sc);
   return st;
 }
 /* Question de cours : un fond uni, la question s'affiche tout de suite (la 3D n'est plus dessinée derrière) */
@@ -354,45 +364,69 @@ async function showSheet(X, head) {
   const f = $('#xFade');
   X.demo = (X.demo || 0) + 1;
   X.loupe(null); sub(null); Labels.clear(); X.W.setAnchors([]); X.speedo(false, null); X.wet(false);
-  { const d = $('#v-exo .dash'); if (d) d.hidden = true; }
-  if (!f.classList.contains('on')) { $('#xFiK').textContent = head[0]; $('#xFiN').textContent = head[1]; f.classList.add('txt'); await X.fade(true); await X.sleep(420); }
+  if (!f.classList.contains('on')) { $('#xFiK').textContent = head[0]; $('#xFiN').textContent = head[1]; f.classList.add('txt'); await X.fade(true); await X.sleep(260); }
+  dash(false);
   f.classList.remove('txt'); $('#s-exo').classList.add('qcm');
   if (Engine.hidden) Engine.hidden(true);
   return null;
 }
 /* Après la réponse : la scène reprend et la voiture fait ce qu'il fallait faire, pendant que la correction s'affiche.
-   apres : { action, kmh, S (point d'arrêt), voie, cote, feux, acteurs: [[i, km/h, vx]], feu: [[i, état, s]], ouvrir: [i, s], camera, duree } */
+   apres : { action, … }, écrites dans gen/demonstrations.py :
+     continuer / ralentir / distance (kmh, acc) · arret (S : point d'arrêt, acc : freine au dernier moment, repart : [s, km/h])
+     freinage (bandes réaction + freinage) · placer (voie, kmh : se décaler sans clignotant) · voie (voie, cote, attente)
+     inserer, garer, depasser (attente), feux, attendre, aucune
+   et, pour toutes : feux, compteur + limite, camera, duree, ouvrir : [i, s], feu : [[i, état, s]],
+     acteurs : [[i, km/h, vx, s, acc]] (il accélère, freine et tourne comme un vrai usager), anneau : [i, km/h] (il tourne dans le rond-point). */
 function demonstre(X, sc, st) {
   const W = X.W, a = sc.apres, tok = X.demo, k = a.action;
-  const live = () => X.demo === tok && Engine.current === 'sim';
-  const at = (s, fn) => setTimeout(() => { if (live()) fn(); }, s * 1000);
+  const live = () => X.live() && X.demo === tok && Engine.current === 'sim';   // quitter l'exercice arrête aussi la démonstration
+  // les gestes sont minutés sur le temps du simulateur : un téléphone lent ne les décale pas par rapport aux usagers
+  let t = 0; const prevus = [], off = W.onTick(dt => { if (!live()) { off(); return; } t += dt; for (const p of prevus) if (!p.fait && t >= p.s) { p.fait = true; p.fn(); } });
+  const at = (s, fn) => { if (s <= 0) fn(); else prevus.push({ s, fn }); };
   const cam = a.camera || sc.puis || sc.camera || 'vue';
-  X.loupe(null);
-  W.pose(cam, 900); { const d = $('#v-exo .dash'); if (d) d.hidden = !['vue', 'cockpit'].includes(cam); }
-  if (k === 'aucune') return;
-  W.slow(1, 500);
-  const stopAt = S => { const v = W.player.v; if (v < 0.2) return; const dd = Math.max(1.5, S - FRONT - W.player.s); W.auto(0, Math.max(0.5, v * v / (2 * dd))); };
-  (a.acteurs || []).forEach(([i, kmh, vx]) => { const o = st.actors[i]; if (o) o.go((kmh || 0) / 3.6, vx || 0); });
-  (a.feu || []).forEach(([i, etat, t]) => at(t || 0, () => { const o = st.actors[i]; if (o && o.set) o.set(etat); }));
+  if (Engine.hiRes) Engine.hiRes(false);   // la loupe reste : la correction parle du panneau, même une fois dépassé
+  W.pose(cam, 1100); dash(dedans(cam));
+  if (k === 'aucune') { off(); return; }
+  W.slow(1, 600);
+  // la limite à côté du compteur, sauf si la loupe montre déjà ce panneau
+  if (a.compteur) X.speedo(true, a.limite && !(sc.signaux || []).some(g => g[0] === 'B14:' + a.limite || g[0] === 'B' + a.limite) ? a.limite : null);
+  const arrete = () => W.player.v < 0.1;
+  const stopAt = (S, acc) => {
+    const reste = () => Math.max(0.4, S - FRONT - W.player.s), v0 = W.player.v; if (v0 < 0.2) return;
+    if (!acc || v0 * v0 / (2 * acc) >= reste()) { W.auto(0, Math.max(0.5, v0 * v0 / (2 * reste()))); return; }
+    const o = W.onTick(() => { if (!live()) { o(); return; } const v = W.player.v; if (v * v / (2 * acc) >= reste()) { o(); W.auto(0, Math.max(0.5, v * v / (2 * reste()))); } });
+  };
+  (a.acteurs || []).forEach(([i, kmh, vx, s, acc]) => at(s || 0, () => { const o = st.actors[i]; if (o) { o.hidden = false; o.fixedHeading = false; o.vers((kmh || 0) / 3.6, vx || 0, acc || (o.kind === 'pieton' ? 2.6 : o.kind === 'ballon' ? 9 : 3.2)); } }));
+  (a.feu || []).forEach(([i, etat, s]) => at(s || 0, () => { const o = st.actors[i]; if (o && o.set) o.set(etat); }));
   if (a.ouvrir) at(a.ouvrir[1] || 0.8, () => { const o = st.actors[a.ouvrir[0]]; if (o && o.open) o.open(700); });
+  if (a.anneau && sc.giratoire) {
+    const o = st.actors[a.anneau[0]], R = 10.5, cS = sc.giratoire + 14, v = (a.anneau[1] || 20) / 3.6; let th = Math.atan2(o.S - cS, o.x), u = 0;
+    o.fixedHeading = true; o.vS = o.vx = 0;
+    o.tick = dt => { u = Math.min(v, u + 2.5 * dt); th += u / R * dt; o.x = R * Math.cos(th); o.S = cS + R * Math.sin(th); o.g.rotation.y = th; o.g.userData.wheels && o.g.userData.wheels.forEach(w => { w.rotation.x -= u * dt / 0.35; }); };
+  }
   if (a.feux && k !== 'garer') W.lights(a.feux);
   const kmh0 = W.player.v * 3.6;
   if (k === 'ralentir' || k === 'distance') W.auto(a.kmh ?? Math.max(10, kmh0 * 0.6), a.acc || 2);
-  else if (k === 'arret') { if (a.S !== undefined) stopAt(a.S); else W.auto(0, a.acc || 2.5); }
-  else if (k === 'freinage') { const v = W.player.v; W.bandes(W.player.s + FRONT, v, v * v / 12); at(1, () => W.auto(0, 6)); }
-  else if (k === 'voie') { W.lights({ clignotant: a.cote || (a.voie < W.player.x ? 'g' : 'd') }); if (a.kmh) W.auto(a.kmh, 2); at(a.attente ?? 0.9, () => W.lane(a.voie, 2400)); at(3.8, () => W.lights({ clignotant: null })); }
+  else if (k === 'continuer') { if (a.kmh) W.auto(a.kmh, a.acc || 2); }
+  else if (k === 'placer') { if (a.kmh) W.auto(a.kmh, a.acc || 2.2); at(a.attente || 0, () => W.lane(a.voie, a.ms || 2000)); }
+  else if (k === 'arret') { if (a.S !== undefined) stopAt(a.S, a.acc); else W.auto(0, a.acc || 2.5); }
+  else if (k === 'freinage') { const v = W.player.v, dec = W.player.decel; W.bandes(W.player.s + FRONT, v, v * v / (2 * dec)); at(1, () => W.auto(0, dec)); }
+  else if (k === 'voie') { const c = a.cote || (a.voie < W.player.x ? 'g' : 'd'), s = a.attente ?? 0.9; W.lights({ clignotant: c }); if (a.kmh) W.auto(a.kmh, a.acc || 2); at(s, () => W.lane(a.voie, a.ms || 2400)); at(s + (a.ms || 2400) / 1000 + 0.4, () => W.lights({ clignotant: null })); }
   else if (k === 'inserer') { W.lights({ clignotant: 'g' }); W.auto(a.kmh || 100, 2.2); at(a.attente || 1.6, () => W.lane(a.voie ?? LANE, 2600)); at((a.attente || 1.6) + 3, () => W.lights({ clignotant: null })); }
   else if (k === 'garer') { W.lights({ clignotant: 'd' }); at(0.6, () => W.lane(a.voie, 2600)); if (a.S !== undefined) stopAt(a.S); else W.auto(0, a.acc || 1.6); at(3.4, () => W.lights(Object.assign({ clignotant: null }, a.feux || {}))); }
   else if (k === 'depasser') {
-    const o = st.actors[a.i || 0]; W.lights({ clignotant: 'g' });
-    at(0.6, () => { W.lane(a.voie ?? -LANE, 1600); W.auto(a.kmh || 60, 3); });
-    at(1.8, () => W.lights({ clignotant: null }));
-    let back = false; const off = W.onTick(() => {
-      if (!live()) { off(); return; }
-      if (!back && o && W.player.s - FRONT > o.S + (o.len || 2) / 2 + 7) { back = true; W.lights({ clignotant: 'd' }); at(0.7, () => W.lane(LANE, 1600)); at(2.6, () => { W.lights({ clignotant: null }); off(); }); }
+    const o = st.actors[a.i || 0], s0 = a.attente || 0; let lance = false, back = false;
+    at(s0, () => W.lights({ clignotant: 'g' }));
+    at(s0 + 0.6, () => { lance = true; W.lane(a.voie ?? -LANE, 1800); W.auto(a.kmh || 60, 3); });
+    at(s0 + 1.8, () => W.lights({ clignotant: null }));
+    const o2 = W.onTick(() => {
+      if (!live()) { o2(); return; }
+      if (lance && !back && o && W.player.s - FRONT > o.S + (o.len || 2) / 2 + 7) { back = true; o2(); W.lights({ clignotant: 'd' }); at(t + 0.7, () => W.lane(LANE, 1800)); at(t + 2.6, () => W.lights({ clignotant: null })); }
     });
   }
-  at(a.duree || 6, () => W.slow(0, 700));
+  // à l'arrêt, puis on repart quand la voie est libre
+  if (a.repart) at(a.repart[0], () => { const o3 = W.onTick(() => { if (!live()) { o3(); return; } if (arrete()) { o3(); W.auto(a.repart[1], 1.8); } }); });
+  at(a.duree || 6, () => W.slow(0, 900));
 }
 MECA.examen = async (ex, X) => {
   const W = X.W, res = [], L = 'ABCD', blanc = ex.mode === 'blanc', n = ex.situations.length, v3 = $('#v-exo');
@@ -420,17 +454,16 @@ MECA.examen = async (ex, X) => {
         $$('.xan', c).forEach(x => x.setAttribute('aria-pressed', chosen.has(+x.dataset.k)));
         $('#xOk', c).disabled = !chosen.size; haptic(); Sound.ui('tick');
       }));
-      const frame = () => { if (qcm || c.hidden || !c.classList.contains('on')) return; v3.style.bottom = Math.round(c.getBoundingClientRect().height + 20) + 'px'; syncRegion(); };
+      const frame = () => { if (qcm || c.hidden || !c.classList.contains('on')) return; const h = Math.round(c.offsetHeight + 20) + 'px'; v3.style.setProperty('--carte', h); v3.style.bottom = h; glideRegion(680); };
       requestAnimationFrame(() => requestAnimationFrame(frame));
       // « Revoir la scène » : la carte s'efface, la vidéo est rejouée, puis la carte revient telle quelle
       let busy = false;
       const replay = async () => {
         if (busy) return; busy = true; haptic(); Sound.ui('tap');
-        c.classList.remove('on'); X.loupe(null); Labels.clear(); v3.style.bottom = ''; syncRegion();
-        await wait(260); c.hidden = true;
+        c.classList.remove('on'); X.loupe(null); Labels.clear();
+        setTimeout(() => { if (busy) c.hidden = true; }, 260);
         try { st = await playScene(X, sc, null); } catch (e) { busy = false; return; }
-        c.hidden = false; requestAnimationFrame(() => { c.classList.add('on'); requestAnimationFrame(frame); });
-        busy = false;
+        busy = false; c.hidden = false; requestAnimationFrame(() => { c.classList.add('on'); requestAnimationFrame(frame); });
       };
       const rb = $('#xReplay', c); if (rb) rb.addEventListener('click', () => { replay(); });
       const tQ = performance.now(), limit = 20000;
@@ -442,13 +475,14 @@ MECA.examen = async (ex, X) => {
       if (blanc) {
         res.push({ nom: sc.q, ok, score: ok ? 100 : 0, cours: sc._cours || null, txt: ok ? 'Bonne réponse' : `${chosen.size ? 'Faux' : 'Temps écoulé'} · attendu ${attendu} : ${sc.explication}` });
         X.mark(i, 'vu');
-        Sound.ui('tap'); X.hideCard(); X.loupe(null); Labels.clear(); v3.style.bottom = ''; syncRegion();
+        Sound.ui('tap'); X.hideCard(); X.loupe(null); Labels.clear();   // la fenêtre se rouvre avec la scène suivante, sous le fondu
         continue;
       }
       $$('.xan', c).forEach(b => { const k = +b.dataset.k; b.classList.add(good.has(k) ? 'good' : chosen.has(k) ? 'bad' : 'dim'); b.disabled = true; });
       $('#xOk', c).remove();
       if (ok) { Sound.ui('ok'); haptic('ok'); } else { Sound.ui('ko'); haptic('ko'); }
-      const montre = st && sc.apres && sc.apres.action && sc.apres.action !== 'aucune';
+      c.classList.add('fini');   // les réponses ni choisies ni justes s'effacent : la scène garde sa place
+      const montre = st && sc.apres && !['aucune', 'continuer', 'attendre'].includes(sc.apres.action);
       $('.xbtns', c).insertAdjacentHTML('beforebegin', `<div class="xexp ${ok ? 'ok' : 'ko'}"><b>${ok ? fr(sc.bien || 'Bonne réponse') : `Réponse\u00a0: ${attendu}${montre ? ' · regarde la scène' : ''}`}</b><p>${fr(sc.explication)}</p></div>`);
       if (st && sc.apres) demonstre(X, sc, st);
       $('.xbtns', c).insertAdjacentHTML('beforeend', `<button class="btn" id="xNext">${i + 1 < n ? (modeOf(ex.situations[i + 1]) === 'qcm' ? 'Question suivante' : 'Situation suivante') : 'Voir le résultat'}</button>`);
@@ -457,9 +491,8 @@ MECA.examen = async (ex, X) => {
       X.mark(i, ok ? 'ok' : 'ko');
       await Promise.race([new Promise(r => $('#xNext', c).addEventListener('click', () => { if (busy) return; haptic(); Sound.ui('tap'); r(); })), X.tick(() => false)]);
       X.hideCard(); X.loupe(null); Labels.clear(); W.setAnchors([]);
-      v3.style.bottom = ''; syncRegion();
     }
-  } finally { offL(); sub(null); if (Engine.hidden) Engine.hidden(false); $('#s-exo').classList.remove('qcm'); { const f = $('#xFade'); if (f) f.classList.remove('on', 'txt'); } }
+  } finally { offL(); sub(null); v3.style.bottom = ''; glideRegion(420); if (Engine.hidden) Engine.hidden(false); $('#s-exo').classList.remove('qcm'); { const f = $('#xFade'); if (f) f.classList.remove('on', 'txt'); } }
   const nOk = res.filter(r => r.ok).length, score = Math.round(nOk / res.length * 100);
   if (blanc) vusBlanc(ex.situations);
   if (blanc) { const pass = nOk >= Math.ceil(res.length * 0.875); return { score, total: `${nOk} / ${res.length}`, lignes: res, conseil: pass ? `Reçu : ${nOk} bonnes réponses sur ${res.length}. Il en faut 35 sur 40 le jour J.` : `Pas encore : ${nOk} sur ${res.length}. Il faut 35 bonnes réponses sur 40. Relis les corrections ci-dessus.` }; }
@@ -529,14 +562,16 @@ function mover(W, a, { axis, dir, speed, stopAt, wait }) {
     const acc = target > d.cur ? 2.6 : d.panic ? 9 : 4;
     d.cur += Math.sign(target - d.cur) * Math.min(Math.abs(target - d.cur), acc * dt);
     a.brake = target < d.cur - 0.2 || (d.cur < 0.2 && d.go);
-    if (axis === 'x') { a.vx = dir * d.cur; a.vS = 0; } else { a.vS = dir * d.cur; a.vx = 0; }
+    if (axis === 'x') { a.vx = dir * d.cur; a.vS = 0; } else { a.vS = dir * d.cur; a.vx = d.vx || 0; }
   };
   return a;
 }
 
 function stagePriorite(sc, X) {
   const W = X.W, Sc = 100, w = 7, env = sc.env || 'ville', gir = sc.ctrl === 'giratoire';
-  W.load({ env, meteo: sc.meteo || 'jour', kmh: sc.kmh || 30, longueur: 300, depart: 12, carrefours: gir ? [] : [Sc], zones: gir ? [{ de: Sc - 4, a: Sc + 34 }] : [], reserve: [Sc - 8, Sc + 8], graine: 31, camera: 'cockpit' });
+  // on démarre juste assez loin pour lire le panneau d'annonce, s'il y en a un : pas de rue vide à parcourir
+  const depart = gir || sc.ctrl === 'prioritaire' || sc.annonce || (sc.panneaux || []).length ? 34 : 50;
+  W.load({ env, meteo: sc.meteo || 'jour', kmh: sc.kmh || 30, longueur: 300, depart, carrefours: gir ? [] : [Sc], zones: gir ? [{ de: Sc - 4, a: Sc + 34 }] : [], reserve: [Sc - 8, Sc + 8], graine: 31, camera: 'cockpit' });
   W.lights({ croisement: sc.meteo === 'nuit', position: false, route: false, brouillardAv: false, brouillardAr: false });
   const sx = env === 'ville' ? 6.3 : 4.5;
   let ring = null;
@@ -561,7 +596,7 @@ function stagePriorite(sc, X) {
     else if (o.depuis === 'gauche') { a = (o.type === 'velo' ? W.velo : ['ambulance', 'police', 'pompiers'].includes(o.type) ? W[o.type] : W.voiture)({ S: Sc - 1.75, x: -41, couleur: o.couleur }); a.g.rotation.y = -Math.PI / 2; mover(W, a, { axis: 'x', dir: 1, speed: sp, stopAt: -6.6, wait: cede }); a.place = eta => { a.x = -(9.5 + sp * eta * 0.85); }; a.conflict = () => a.x > -7.5 && a.x < 3.5; a.dist = () => -3.5 - a.x; }
     else if (o.depuis === 'face') { a = (o.type === 'bus' ? W.bus : W.voiture)({ S: Sc + 48, x: -LANE, couleur: o.couleur, sens: -1 }); a.g.rotation.y = Math.PI; mover(W, a, { axis: 'S', dir: -1, speed: sp, stopAt: Sc + w / 2 + 2.4, wait: cede }); a.place = eta => { a.S = Sc + 12 + sp * eta * 0.85; }; a.conflict = () => a.S < Sc + w / 2 + 2 && a.S > Sc - w / 2 - 2; a.dist = () => a.S - (Sc + w / 2); }
     else if (o.depuis === 'pieton') { a = W.pieton({ S: o.S ? Sc + o.S : Sc + w / 2 + 3, x: o.x ?? 6.4, haut: pick(SHIRTS) }); a.g.rotation.y = Math.PI / 2; mover(W, a, { axis: 'x', dir: -1, speed: 1.4, stopAt: -8, wait: false }); a.conflict = () => a.x < 3.8 && a.x > -0.2; a.dist = () => 0; a.ped = true; }
-    else if (o.depuis === 'derriere') { a = (['police', 'pompiers'].includes(o.type) ? W[o.type] : W.ambulance)({ S: -48, x: LANE }); mover(W, a, { axis: 'S', dir: 1, speed: ms(55), wait: false }); a.urgence = true; a.conflict = () => false; a.dist = () => 99; }
+    else if (o.depuis === 'derriere') { a = (['police', 'pompiers'].includes(o.type) ? W[o.type] : W.ambulance)({ S: depart - 60, x: LANE }); mover(W, a, { axis: 'S', dir: 1, speed: ms(55), wait: false }); a.urgence = true; a.conflict = () => false; a.dist = () => 99; }
     else if (o.depuis === 'anneau') {
       a = W.voiture({ S: Sc, x: -12, couleur: o.couleur }); a.fixedHeading = true; const R = ring.R, cS = Sc + 14; let th = 1.5 * Math.PI - 14 / R - sp * 4 / R;
       a.data = { go: false, cur: 0, speed: sp, panic: false };
@@ -578,8 +613,11 @@ async function playPriorite(st, sc, choice, X) {
   const amb = st.actors.find(a => a.urgence);
   if (amb) {
     if (!passer) { W.lane(3.0, 1300); W.auto(0, 3); } else { W.auto(sc.kmh || 30); }
-    await X.tick(() => { if (amb.S > W.player.s - 14 && passer) { amb.data.speed = W.player.v; Sound.ui('horn'); return true; } if (amb.S > W.player.s + 25) return true; return false; });
-    if (!passer) { amb.x = -LANE; await X.sleep(1800); W.lane(LANE, 1000); W.auto(25); } else { await X.sleep(2000); }
+    await X.tick(() => {
+      // la voie s'ouvre : il se déporte et passe à gauche, sans nous traverser
+      if (!passer) amb.data.vx = amb.S > W.player.s - 30 && amb.x > -0.9 ? -2.2 : 0;
+      if (amb.S > W.player.s - 14 && passer) { amb.data.speed = W.player.v; Sound.ui('horn'); return true; } if (amb.S > W.player.s + 25) return true; return false; });
+    if (!passer) { amb.data.vx = 0; await X.sleep(1800); W.lane(LANE, 1000); W.auto(25); } else { await X.sleep(2000); }
     return;
   }
   st.actors.forEach(a => { if (a.data) a.data.go = true; });
@@ -644,9 +682,9 @@ async function decision(ex, X, stage, play, labels, keys) {
   const list = ex.scenarios;
   for (let i = 0; i < list.length; i++) {
     const sc = list[i]; X.step(i + 1, list.length);
-    if (i) await X.fade(true);
+    if (i && Engine.xfade) Engine.xfade(620);
+    X.loupe(null);
     const st = await stage(sc, X);
-    if (i) { await wait(120); X.fade(false); }
     X.speedo(true, sc.limite || null); X.wet(sc.meteo === 'pluie');
     X.msg(`<b>${esc(sc.titre || '')}</b>${sc.contexte ? `<span>${esc(sc.contexte)}</span>` : ''}`, '', 2600);
     if (keys[0] === 'passer') {
@@ -656,6 +694,8 @@ async function decision(ex, X, stage, play, labels, keys) {
       if (st.siren) { Sound.ui('siren'); X.msg('<b>Sirène deux tons</b><span>Un véhicule d’urgence arrive par la droite.</span>', 'ko', 2400); }
     } else await X.sleep(sc.attente || 2600);
     await W.slow(0.02, 500); X.speedo(false);
+    // les panneaux rencontrés sur ce trajet, en grand : celui de l'annonce est déjà derrière nous quand la question arrive
+    X.loupe([...new Set(W.signs.filter(g => g.userData.signId).map(g => g.userData.signId))], true);
     W.pose(keys[0] === 'passer' ? 'drone' : 'poursuite', 1300);
     const c = await X.ask(sc.question || (keys[0] === 'passer' ? 'Tu passes ou tu cèdes ?' : 'Tu doubles maintenant ?'), labels, sc.indice || '');
     const choice = keys[c], ok = choice === sc.bonne;
@@ -664,7 +704,6 @@ async function decision(ex, X, stage, play, labels, keys) {
     if (ok) { Sound.ui('ok'); haptic('ok'); } else { Sound.ui('ko'); haptic('ko'); }
     res.push({ nom: sc.titre, ok, score: ok ? 100 : 0, txt: ok ? 'Bonne décision' : 'À revoir' });
     await X.verdict(ok, ok ? 'Bonne décision' : incident ? 'Accident évité de justesse' : 'Mauvaise décision', esc(sc.explication || ''));
-    W.pose('cockpit', 600);
   }
   const score = Math.round(res.filter(r => r.ok).length / res.length * 100);
   return { score, lignes: res, conseil: keys[0] === 'passer' ? 'Regarde d’abord la signalisation, puis les autres usagers : panneau > feu > priorité à droite.' : 'Pour doubler : visibilité, ligne discontinue, personne en face, pas d’intersection. Si un seul manque, on attend.' };
@@ -695,7 +734,7 @@ MECA.danger = async (ex, X) => {
   const W = X.W, res = [];
   for (let i = 0; i < ex.scenes.length; i++) {
     const sc = ex.scenes[i]; X.step(i + 1, ex.scenes.length);
-    if (i) await X.fade(true);
+    if (i && Engine.xfade) Engine.xfade(620);
     const items = sc.elements.map(([t, d]) => ({ t, d }));
     // la rue défile quelques secondes avant l'arrêt sur image : la voiture part un peu plus loin en arrière
     const EXTRA = 2.2;
@@ -705,7 +744,6 @@ MECA.danger = async (ex, X) => {
     (sc.panneaux || []).forEach(([id, d, x]) => W.panneau(id, d, x));
     const els = items.map(it => PERC[it.t](W, it.d + 18));
     els.forEach(e => { const a = e.obj; if (a && a.vS) a.S -= a.vS * EXTRA; });
-    if (i) { await wait(120); X.fade(false); }
     X.speedo(true);
     W.auto(18);
     X.obs(true, 1.3 + EXTRA + 0.3);
@@ -760,14 +798,13 @@ MECA.eclairage = async (ex, X) => {
   const W = X.W, res = [];
   for (let i = 0; i < ex.situations.length; i++) {
     const sc = ex.situations[i]; X.step(i + 1, ex.situations.length);
-    if (i) await X.fade(true);
+    if (i && Engine.xfade) Engine.xfade(620);
     W.load({ env: sc.env || 'route', meteo: sc.meteo || 'nuit', kmh: sc.kmh ?? 50, longueur: 2400, graine: 60 + i, camera: sc.camera || 'cockpit', zones: sc.tunnel ? [{ de: 30, a: 900 }] : [] });
     if (sc.tunnel) W.tunnel(40, 900);
     if (sc.bouchon) [0, 6.4, 12.8].forEach((d, k) => { const c = W.voiture({ S: sc.bouchon + d, x: LANE, couleur: [0x2E3440, 0xE84A4A, 0x9AA3AF][k] }); c.brake = true; });
     if (sc.kmh === 0) W.auto(0);
     const cur = { position: false, croisement: false, route: false, brouillardAv: false, brouillardAr: false, detresse: false };
     W.lights(cur);
-    if (i) { await wait(120); X.fade(false); }
     if (sc.enFace) { const c = W.voiture({ S: 260, x: -LANE, couleur: 0x9AA3AF, sens: -1 }); c.vS = -ms(60); c.g.rotation.y = Math.PI; }
     if (sc.devant) { const c = W.voiture({ S: 26, x: LANE, couleur: 0x2E3440 }); c.vS = ms(sc.kmh || 50); }
     if (sc.bouchon && sc.kmh) { const stopAt = sc.bouchon - 9; const t0 = W.onTick(() => { const rem = stopAt - (W.player.s + FRONT); if (rem < W.player.v * W.player.v / 6 + 6) { W.auto(0, 3); t0(); } }); }
@@ -908,3 +945,6 @@ export function setupExos() {
   $('#xQuit').addEventListener('click', () => { haptic(); stopRun(); show(retourX); });
 }
 export const Exos = { run: runExo, list: () => EXOS };
+
+/* pour les tests automatisés de fluidité */
+if (typeof window !== 'undefined' && window.__expose) window.__exo = { Engine, SIM, run: runExo, ex: id => EXOS.find(e => e.id === id) };

@@ -142,7 +142,10 @@
      ]
     ],
     "graine": 39,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "continuer"
+    }
    },
    {
     "q": "Ici, je peux m’arrêter quelques instants pour déposer un passager.",
@@ -164,7 +167,19 @@
      ]
     ],
     "graine": 46,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "garer",
+     "voie": 4.3,
+     "S": 19,
+     "duree": 6
+    },
+    "libre": [
+     2,
+     11,
+     20,
+     29
+    ]
    },
    {
     "q": "À ce panneau, je dois :",
@@ -183,11 +198,21 @@
     "signaux": [
      [
       "AB3a",
-      24
+      23.3,
+      4.7
      ]
     ],
     "graine": 53,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 10,
+     "acc": 1.6
+    },
+    "carrefour": {
+     "S": 28,
+     "ligne": "cedez"
+    }
    },
    {
     "q": "Si personne n’arrive, je peux passer sans marquer l’arrêt.",
@@ -205,11 +230,26 @@
     "signaux": [
      [
       "AB4",
-      24
+      23.3,
+      4.7
      ]
     ],
     "graine": 60,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "arret",
+     "S": 23.8,
+     "acc": 2.4,
+     "repart": [
+      2,
+      22
+     ],
+     "duree": 8
+    },
+    "carrefour": {
+     "S": 28,
+     "ligne": "stop"
+    }
    },
    {
     "q": "Ce panneau signale :",
@@ -234,7 +274,12 @@
      ]
     ],
     "graine": 67,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 18,
+     "acc": 2
+    }
    },
    {
     "q": "À partir de ce panneau :",
@@ -257,7 +302,14 @@
      ]
     ],
     "graine": 74,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 80,
+     "acc": 2.2,
+     "compteur": true,
+     "limite": 80
+    }
    },
    {
     "q": "Lequel de ces panneaux m’oblige à tourner à droite ?",
@@ -296,7 +348,10 @@
      ]
     ],
     "graine": 88,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "continuer"
+    }
    },
    {
     "q": "Lequel de ces deux panneaux est une interdiction ?",
@@ -406,7 +461,14 @@
       26
      ]
     ],
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 70,
+     "acc": 3,
+     "compteur": true,
+     "limite": 70
+    }
    },
    {
     "titre": "Entrée d’agglomération",
@@ -429,7 +491,14 @@
       27
      ]
     ],
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 50,
+     "acc": 4.5,
+     "compteur": true,
+     "limite": 50
+    }
    },
    {
     "titre": "Pluie sur autoroute",
@@ -452,7 +521,14 @@
       28
      ]
     ],
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 110,
+     "acc": 1.6,
+     "compteur": true,
+     "limite": 110
+    }
    },
    {
     "titre": "Zone 30",
@@ -474,7 +550,14 @@
       22
      ]
     ],
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 30,
+     "acc": 2.5,
+     "compteur": true,
+     "limite": 30
+    }
    },
    {
     "titre": "Jeune conducteur",
@@ -498,7 +581,14 @@
      ]
     ],
     "contexte": "Permis probatoire, temps sec.",
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 110,
+     "acc": 2.5,
+     "compteur": true,
+     "limite": 110
+    }
    },
    {
     "titre": "Pluie sur route",
@@ -522,7 +612,14 @@
       26
      ]
     ],
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 80,
+     "acc": 2.5,
+     "compteur": true,
+     "limite": 80
+    }
    },
    {
     "q": "Autoroute, il pleut. Ta vitesse maximale ?",
@@ -577,7 +674,14 @@
      ]
     ],
     "graine": 81,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 50,
+     "acc": 3.2,
+     "compteur": true,
+     "limite": 50
+    }
    },
    {
     "q": "Il pleut, sur une route à chaussées séparées limitée à 110. Je roule au maximum à :",
@@ -610,7 +714,14 @@
     "compteur": true,
     "limite": 130,
     "graine": 95,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 110,
+     "acc": 2.5,
+     "compteur": true,
+     "limite": 110
+    }
    },
    {
     "q": "Brouillard, visibilité inférieure à 50 m. Sur autoroute, je roule au maximum à :",
@@ -629,7 +740,14 @@
     "kmh": 50,
     "compteur": true,
     "graine": 102,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 50,
+     "acc": 2.5,
+     "compteur": true,
+     "limite": 50
+    }
    }
   ]
  },
@@ -747,7 +865,17 @@
       4.7
      ]
     ],
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "arret",
+     "S": 23.8,
+     "acc": 2.4,
+     "repart": [
+      2,
+      20
+     ],
+     "duree": 8
+    }
    },
    {
     "titre": "Pas de panneau",
@@ -783,7 +911,34 @@
       "couleur": 3829232
      }
     ],
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "arret",
+     "S": 15.8,
+     "acteurs": [
+      [
+       0,
+       0,
+       -6
+      ],
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       1,
+       0,
+       5,
+       7
+      ]
+     ],
+     "repart": [
+      3.6,
+      20
+     ],
+     "duree": 9.5
+    }
    },
    {
     "titre": "Cédez-le-passage",
@@ -820,7 +975,23 @@
       "couleur": 3829232
      }
     ],
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "arret",
+     "S": 15.8,
+     "acteurs": [
+      [
+       0,
+       0,
+       6
+      ]
+     ],
+     "repart": [
+      3.6,
+      20
+     ],
+     "duree": 8
+    }
    },
    {
     "titre": "Route prioritaire",
@@ -856,7 +1027,19 @@
       "couleur": 15223370
      }
     ],
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "continuer",
+     "acteurs": [
+      [
+       0,
+       0,
+       -5,
+       3.4
+      ]
+     ],
+     "duree": 7
+    }
    },
    {
     "titre": "Tourner à gauche",
@@ -885,7 +1068,31 @@
       "couleur": 3122042
      }
     ],
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "continuer",
+     "acteurs": [
+      [
+       0,
+       -12,
+       0,
+       3.9
+      ],
+      [
+       0,
+       -7,
+       4,
+       4.7
+      ],
+      [
+       0,
+       0,
+       5.5,
+       5.8
+      ]
+     ],
+     "duree": 8
+    }
    },
    {
     "titre": "Stop et vélo",
@@ -920,7 +1127,23 @@
       "vx": -4
      }
     ],
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "arret",
+     "S": 15.8,
+     "acteurs": [
+      [
+       0,
+       0,
+       -4.5
+      ]
+     ],
+     "repart": [
+      3.8,
+      20
+     ],
+     "duree": 8
+    }
    },
    {
     "q": "Lequel te rend prioritaire à la prochaine intersection seulement ?",
@@ -974,7 +1197,12 @@
      ]
     ],
     "graine": 81,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 14,
+     "acc": 2
+    }
    },
    {
     "q": "Ce panneau me rend prioritaire :",
@@ -997,7 +1225,10 @@
      ]
     ],
     "graine": 88,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "continuer"
+    }
    },
    {
     "q": "Ce panneau annonce :",
@@ -1021,7 +1252,12 @@
      ]
     ],
     "graine": 95,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 12,
+     "acc": 2
+    }
    },
    {
     "q": "Tu arrives au rond-point. Une voiture y tourne déjà, à ta gauche. Je :",
@@ -1140,7 +1376,13 @@
       "couleur": 3028032
      }
     ],
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "distance",
+     "kmh": 66,
+     "acc": 1.6,
+     "duree": 7
+    }
    },
    {
     "titre": "Distance d’arrêt",
@@ -1157,7 +1399,12 @@
     "env": "route",
     "kmh": 50,
     "compteur": true,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "freinage",
+     "camera": "poursuite",
+     "duree": 6
+    }
    },
    {
     "q": "À 70 km/h sur sol sec, distance d’arrêt ?",
@@ -1190,12 +1437,17 @@
     "acteurs": [
      {
       "type": "biche",
-      "S": 30,
+      "S": 46,
       "x": -6
      }
     ],
     "graine": 46,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "freinage",
+     "camera": "poursuite",
+     "duree": 6
+    }
    },
    {
     "q": "À 110 km/h sur sol sec, ma distance d’arrêt est d’environ :",
@@ -1233,7 +1485,12 @@
      ]
     ],
     "graine": 60,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "freinage",
+     "camera": "poursuite",
+     "duree": 7
+    }
    },
    {
     "q": "Sur sol mouillé, la distance d’arrêt est multipliée par environ :",
@@ -1273,7 +1530,10 @@
      }
     ],
     "graine": 74,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "continuer"
+    }
    },
    {
     "q": "Ma distance de réaction s’allonge si :",
@@ -1293,7 +1553,12 @@
     "kmh": 70,
     "compteur": true,
     "graine": 81,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "freinage",
+     "camera": "poursuite",
+     "duree": 7
+    }
    }
   ]
  },
@@ -1521,7 +1786,12 @@
       24
      ]
     ],
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 28,
+     "acc": 2
+    }
    },
    {
     "titre": "Annonce",
@@ -1554,7 +1824,25 @@
       "etat": "vert"
      }
     ],
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "arret",
+     "S": 53.8,
+     "acc": 2.4,
+     "feu": [
+      [
+       0,
+       "orange",
+       1.6
+      ],
+      [
+       0,
+       "rouge",
+       4.4
+      ]
+     ],
+     "duree": 9
+    }
    },
    {
     "titre": "Feu vert",
@@ -1589,7 +1877,23 @@
       "vx": -1.2
      }
     ],
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "arret",
+     "S": 15.8,
+     "acteurs": [
+      [
+       1,
+       0,
+       -1.4
+      ]
+     ],
+     "repart": [
+      4.4,
+      18
+     ],
+     "duree": 8
+    }
    },
    {
     "titre": "Giratoire",
@@ -1615,7 +1919,17 @@
       "couleur": 15223370
      }
     ],
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "arret",
+     "S": 17.2,
+     "acc": 1.6,
+     "anneau": [
+      0,
+      22
+     ],
+     "duree": 7
+    }
    },
    {
     "titre": "Feu clignotant",
@@ -1649,7 +1963,23 @@
       "couleur": 15223370
      }
     ],
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "arret",
+     "S": 15.8,
+     "acteurs": [
+      [
+       1,
+       0,
+       -6
+      ]
+     ],
+     "repart": [
+      3.6,
+      20
+     ],
+     "duree": 8
+    }
    },
    {
     "q": "Un agent te fait signe de passer, mais ton feu est rouge. Que fais-tu ?",
@@ -1697,7 +2027,18 @@
      ]
     ],
     "graine": 67,
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "continuer",
+     "feu": [
+      [
+       0,
+       "rouge",
+       2.6
+      ]
+     ],
+     "duree": 5
+    }
    },
    {
     "q": "Un feu orange clignote. Tu as la priorité ?",
@@ -1725,7 +2066,12 @@
      }
     ],
     "graine": 74,
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 10,
+     "acc": 2
+    }
    },
    {
     "q": "Tu prends la première sortie du rond-point. Tu te places :",
@@ -1753,11 +2099,25 @@
      {
       "type": "voiture",
       "S": 24.6,
-      "x": -7.4
+      "x": -7.4,
+      "cap": -135
      }
     ],
     "graine": 81,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 8,
+     "acc": 2,
+     "feux": {
+      "clignotant": "d"
+     },
+     "anneau": [
+      0,
+      20
+     ],
+     "duree": 6
+    }
    },
    {
     "q": "Qui commande en premier dans un carrefour ?",
@@ -1964,7 +2324,10 @@
     "kmh": 20,
     "camera": "poursuite",
     "graine": 53,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "continuer"
+    }
    },
    {
     "q": "Des flèches inclinées au milieu de la voie indiquent :",
@@ -1982,7 +2345,10 @@
     "camera": "haut",
     "ligne": "discontinue",
     "graine": 60,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "continuer"
+    }
    },
    {
     "q": "Sur une ligne mixte, quelle ligne compte pour toi ?",
@@ -2008,7 +2374,12 @@
      }
     ],
     "graine": 67,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "distance",
+     "kmh": 48,
+     "acc": 1.2
+    }
    }
   ]
  },
@@ -2045,7 +2416,7 @@
     "signaux": [
      [
       "A1a",
-      52
+      27
      ]
     ],
     "acteurs": [
@@ -2058,7 +2429,8 @@
     ],
     "apres": {
      "action": "distance",
-     "kmh": 25
+     "kmh": 25,
+     "acc": 2
     },
     "graine": 5,
     "mode": "video"
@@ -2127,7 +2499,12 @@
       "kmh": 28
      }
     ],
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "distance",
+     "kmh": 24,
+     "acc": 1
+    }
    },
    {
     "titre": "Dépasser ?",
@@ -2158,7 +2535,15 @@
       "couleur": 15223370
      }
     ],
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "depasser",
+     "i": 0,
+     "voie": -1.75,
+     "kmh": 60,
+     "attente": 3,
+     "duree": 11
+    }
    },
    {
     "titre": "On me dépasse",
@@ -2186,7 +2571,32 @@
       "couleur": 15223370
      }
     ],
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "placer",
+     "voie": 2.35,
+     "kmh": 66,
+     "acteurs": [
+      [
+       0,
+       95,
+       0
+      ],
+      [
+       0,
+       95,
+       1.5,
+       3.2
+      ],
+      [
+       0,
+       95,
+       0,
+       5.4
+      ]
+     ],
+     "duree": 7
+    }
    },
    {
     "q": "Un véhicule devant toi tourne à gauche. Par où le dépasses-tu ?",
@@ -2223,7 +2633,12 @@
      ]
     ],
     "graine": 53,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 38,
+     "acc": 2
+    }
    },
    {
     "q": "Ce panneau interdit de dépasser :",
@@ -2247,7 +2662,10 @@
      ]
     ],
     "graine": 60,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "continuer"
+    }
    },
    {
     "q": "Pour dépasser un cycliste, tes roues peuvent-elles rouler sur une ligne continue ?",
@@ -2273,7 +2691,14 @@
      }
     ],
     "graine": 67,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "depasser",
+     "i": 0,
+     "voie": -0.1,
+     "kmh": 42,
+     "duree": 8
+    }
    },
    {
     "q": "On te dépasse. Que dois-tu faire ?",
@@ -2299,7 +2724,32 @@
      }
     ],
     "graine": 74,
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "placer",
+     "voie": 2.35,
+     "kmh": 66,
+     "acteurs": [
+      [
+       0,
+       95,
+       0
+      ],
+      [
+       0,
+       95,
+       1.5,
+       3.4
+      ],
+      [
+       0,
+       95,
+       0,
+       5.6
+      ]
+     ],
+     "duree": 7
+    }
    },
    {
     "q": "À l’approche d’une intersection où tu n’as pas la priorité, dépasser est :",
@@ -2334,7 +2784,20 @@
      }
     ],
     "graine": 81,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "distance",
+     "kmh": 38,
+     "acc": 1.6,
+     "acteurs": [
+      [
+       0,
+       32,
+       0,
+       0.6
+      ]
+     ]
+    }
    }
   ]
  },
@@ -2427,7 +2890,10 @@
       21
      ]
     ],
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "continuer"
+    }
    },
    {
     "titre": "Portière",
@@ -2449,7 +2915,17 @@
       "x": 4.6
      }
     ],
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "placer",
+     "voie": 0.75,
+     "kmh": 18,
+     "ouvrir": [
+      0,
+      1.5
+     ],
+     "duree": 6
+    }
    },
    {
     "q": "Ce panneau interdit :",
@@ -2473,7 +2949,10 @@
      ]
     ],
     "graine": 39,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "aucune"
+    }
    },
    {
     "q": "Stationner sur un passage piéton est considéré comme :",
@@ -2497,7 +2976,12 @@
      }
     ],
     "graine": 46,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 10,
+     "acc": 2
+    }
    },
    {
     "q": "Avant d’ouvrir ta portière côté rue, tu dois :",
@@ -2523,7 +3007,11 @@
      }
     ],
     "graine": 53,
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "attendre",
+     "duree": 6
+    }
    },
    {
     "q": "Avec ta voiture, tu dois décharger un colis volumineux. Peux-tu t’arrêter sur une place « Livraison » ?",
@@ -2630,7 +3118,15 @@
       27
      ]
     ],
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 130,
+     "acc": 2.2,
+     "compteur": true,
+     "limite": 130,
+     "duree": 7
+    }
    },
    {
     "titre": "Chevrons",
@@ -2656,7 +3152,13 @@
       "couleur": 3028032
      }
     ],
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "distance",
+     "kmh": 92,
+     "acc": 1.6,
+     "duree": 7
+    }
    },
    {
     "titre": "Corridor de sécurité",
@@ -2679,7 +3181,16 @@
       "x": 4.9
      }
     ],
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "voie",
+     "voie": -1.75,
+     "cote": "g",
+     "kmh": 88,
+     "attente": 0.3,
+     "ms": 1700,
+     "duree": 6
+    }
    },
    {
     "titre": "Bouchon",
@@ -2724,7 +3235,15 @@
       "couleur": 10134447
      }
     ],
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "arret",
+     "S": 66,
+     "feux": {
+      "detresse": true
+     },
+     "duree": 6
+    }
    },
    {
     "titre": "Panne sur autoroute",
@@ -2761,7 +3280,11 @@
       "couleur": 15223370
      }
     ],
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "attendre",
+     "duree": 6
+    }
    },
    {
     "q": "Sur la voie d’insertion, qui est prioritaire ?",
@@ -2799,7 +3322,10 @@
      }
     ],
     "graine": 67,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "continuer"
+    }
    },
    {
     "q": "En cas de panne sur autoroute, tu attends les secours :",
@@ -2833,7 +3359,11 @@
      }
     ],
     "graine": 74,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "attendre",
+     "duree": 6
+    }
    },
    {
     "q": "Un chevron d’écart avec la voiture de devant, c’est :",
@@ -2859,7 +3389,13 @@
      }
     ],
     "graine": 81,
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "distance",
+     "kmh": 92,
+     "acc": 1.6,
+     "duree": 7
+    }
    },
    {
     "q": "Un véhicule est arrêté sur la bande d’arrêt d’urgence, avec une lumière bleue qui tourne. Tu :",
@@ -2883,7 +3419,17 @@
      }
     ],
     "graine": 88,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "voie",
+     "voie": -1.75,
+     "cote": "g",
+     "kmh": 66,
+     "acc": 4,
+     "attente": 0.2,
+     "ms": 1500,
+     "duree": 6
+    }
    },
    {
     "q": "Ce panneau indique :",
@@ -2905,7 +3451,10 @@
      ]
     ],
     "graine": 95,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "continuer"
+    }
    },
    {
     "q": "Il pleut. Sur autoroute, tu roules au maximum à :",
@@ -2924,7 +3473,14 @@
     "kmh": 110,
     "compteur": true,
     "graine": 102,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 110,
+     "acc": 2.5,
+     "compteur": true,
+     "limite": 110
+    }
    }
   ]
  },
@@ -3054,7 +3610,12 @@
       "cap": 90
      }
     ],
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 17,
+     "acc": 2
+    }
    },
    {
     "titre": "Piéton",
@@ -3078,7 +3639,24 @@
       "cap": 90
      }
     ],
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "arret",
+     "S": 28.6,
+     "acteurs": [
+      [
+       0,
+       0,
+       -1.5,
+       2.4
+      ]
+     ],
+     "repart": [
+      7.4,
+      18
+     ],
+     "duree": 11
+    }
    },
    {
     "titre": "Ballon",
@@ -3107,7 +3685,25 @@
       "cap": 90
      }
     ],
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "arret",
+     "acc": 3.6,
+     "acteurs": [
+      [
+       0,
+       0,
+       -2.4
+      ],
+      [
+       1,
+       0,
+       -2.4,
+       0.9
+      ]
+     ],
+     "duree": 6
+    }
    },
    {
     "titre": "Bus à l’arrêt",
@@ -3136,7 +3732,13 @@
       "cap": 90
      }
     ],
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "placer",
+     "voie": 1.0,
+     "kmh": 13,
+     "duree": 7
+    }
    },
    {
     "titre": "Hors passage",
@@ -3159,7 +3761,23 @@
       "vx": -1.2
      }
     ],
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "arret",
+     "S": 25,
+     "acteurs": [
+      [
+       0,
+       0,
+       -1.4
+      ]
+     ],
+     "repart": [
+      4.4,
+      18
+     ],
+     "duree": 8
+    }
    },
    {
     "q": "Un piéton attend au bord du trottoir et regarde la route, prêt à traverser. Tu :",
@@ -3196,7 +3814,24 @@
      }
     ],
     "graine": 67,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "arret",
+     "S": 24.6,
+     "acteurs": [
+      [
+       0,
+       0,
+       -1.5,
+       1.8
+      ]
+     ],
+     "repart": [
+      6.8,
+      18
+     ],
+     "duree": 10
+    }
    },
    {
     "q": "Refuser la priorité à un piéton retire :",
@@ -3246,7 +3881,23 @@
       "B52",
       24
      ]
-    ]
+    ],
+    "apres": {
+     "action": "arret",
+     "S": 17.6,
+     "acteurs": [
+      [
+       0,
+       0,
+       -0.9
+      ]
+     ],
+     "repart": [
+      4.2,
+      12
+     ],
+     "duree": 8
+    }
    },
    {
     "q": "Ce panneau annonce :",
@@ -3268,7 +3919,12 @@
      ]
     ],
     "graine": 88,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 14,
+     "acc": 2
+    }
    },
    {
     "q": "Un ballon traverse la rue devant toi. Tu :",
@@ -3297,7 +3953,25 @@
      }
     ],
     "graine": 95,
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "arret",
+     "acc": 4,
+     "acteurs": [
+      [
+       0,
+       0,
+       -2.4
+      ],
+      [
+       1,
+       0,
+       -2.4,
+       0.9
+      ]
+     ],
+     "duree": 6
+    }
    }
   ]
  },
@@ -3417,7 +4091,14 @@
       "kmh": 20
      }
     ],
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "depasser",
+     "i": 0,
+     "voie": -0.15,
+     "kmh": 42,
+     "duree": 8
+    }
    },
    {
     "titre": "Angle mort",
@@ -3444,7 +4125,23 @@
       "kmh": 15
      }
     ],
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 4,
+     "acc": 2,
+     "feux": {
+      "clignotant": "d"
+     },
+     "acteurs": [
+      [
+       0,
+       19,
+       0
+      ]
+     ],
+     "duree": 7
+    }
    },
    {
     "q": "Un enfant de 9 ans circule à vélo. Le casque est :",
@@ -3482,7 +4179,14 @@
      }
     ],
     "graine": 46,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "depasser",
+     "i": 0,
+     "voie": 0.6,
+     "kmh": 38,
+     "duree": 8
+    }
    },
    {
     "q": "L’âge minimum pour conduire une trottinette électrique est :",
@@ -3538,7 +4242,23 @@
      }
     ],
     "graine": 67,
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 4,
+     "acc": 2,
+     "feux": {
+      "clignotant": "d"
+     },
+     "acteurs": [
+      [
+       0,
+       22,
+       0
+      ]
+     ],
+     "duree": 7
+    }
    },
    {
     "q": "Ce panneau signale :",
@@ -3561,7 +4281,10 @@
      ]
     ],
     "graine": 74,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "continuer"
+    }
    }
   ]
  },
@@ -3700,7 +4423,30 @@
       "x": 4.4
      }
     ],
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "arret",
+     "S": 22,
+     "acteurs": [
+      [
+       0,
+       16,
+       -1.2,
+       1
+      ],
+      [
+       0,
+       22,
+       0,
+       3.6
+      ]
+     ],
+     "repart": [
+      5,
+      18
+     ],
+     "duree": 9
+    }
    },
    {
     "titre": "Poids lourd",
@@ -3723,7 +4469,13 @@
       "kmh": 50
      }
     ],
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "distance",
+     "kmh": 38,
+     "acc": 1.2,
+     "duree": 7
+    }
    },
    {
     "q": "Bouchon sur autoroute : une moto arrive entre ta voie et celle de gauche. Tu :",
@@ -3759,7 +4511,13 @@
      }
     ],
     "graine": 46,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "placer",
+     "voie": 2.3,
+     "kmh": 24,
+     "duree": 6
+    }
    },
    {
     "q": "La vitesse d’une moto qui arrive est :",
@@ -3787,7 +4545,11 @@
      }
     ],
     "graine": 53,
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "attendre",
+     "duree": 5
+    }
    },
    {
     "q": "Pour dépasser un poids lourd, il faut :",
@@ -3887,9 +4649,26 @@
      }
     ],
     "apres": {
-     "action": "ralentir",
+     "action": "placer",
+     "voie": 2.7,
      "kmh": 15,
-     "camera": "arriere"
+     "ms": 1600,
+     "camera": "arriere",
+     "acteurs": [
+      [
+       0,
+       60,
+       -2.4,
+       0.3
+      ],
+      [
+       0,
+       62,
+       0,
+       1.7
+      ]
+     ],
+     "duree": 7
     },
     "graine": 12,
     "mode": "video"
@@ -3917,7 +4696,27 @@
       "kmh": 40
      }
     ],
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "placer",
+     "voie": 2.4,
+     "kmh": 12,
+     "acteurs": [
+      [
+       0,
+       44,
+       -2.2,
+       0.5
+      ],
+      [
+       0,
+       58,
+       0,
+       1.9
+      ]
+     ],
+     "duree": 7
+    }
    },
    {
     "titre": "Gyrophare orange",
@@ -3940,7 +4739,12 @@
       "kmh": 22
      }
     ],
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "distance",
+     "kmh": 20,
+     "acc": 1.2
+    }
    },
    {
     "q": "Une voiture de police, feux bleus et sirène, arrive derrière toi. Tu :",
@@ -3990,7 +4794,12 @@
      }
     ],
     "graine": 53,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "distance",
+     "kmh": 23,
+     "acc": 1.8
+    }
    },
    {
     "q": "Pour laisser passer un véhicule prioritaire, tu :",
@@ -4031,7 +4840,10 @@
      }
     ],
     "graine": 67,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "aucune"
+    }
    }
   ]
  },
@@ -4144,7 +4956,12 @@
       "haut": 2764342
      }
     ],
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "placer",
+     "voie": 0.9,
+     "kmh": 30
+    }
    },
    {
     "titre": "Feux de route",
@@ -4177,7 +4994,17 @@
     "feux": {
      "route": true
     },
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 42,
+     "acc": 2,
+     "feux": {
+      "route": false,
+      "croisement": true,
+      "brouillardAv": true
+     }
+    }
    },
    {
     "titre": "Garé la nuit",
@@ -4199,7 +5026,10 @@
      "position": true,
      "croisement": false
     },
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "aucune"
+    }
    },
    {
     "q": "Brouillard épais. Tu peux allumer :",
@@ -4266,7 +5096,13 @@
      "croisement": true
     },
     "graine": 74,
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "placer",
+     "voie": 2.15,
+     "kmh": 40,
+     "duree": 7
+    }
    },
    {
     "q": "Tu suis une voiture la nuit, de près. Tes feux :",
@@ -4291,7 +5127,13 @@
      }
     ],
     "graine": 81,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "distance",
+     "kmh": 50,
+     "acc": 1.2,
+     "duree": 7
+    }
    },
    {
     "q": "Les feux de route sont utilisables :",
@@ -4311,7 +5153,10 @@
      "route": true
     },
     "graine": 88,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "continuer"
+    }
    }
   ]
  },
@@ -4420,7 +5265,14 @@
       22
      ]
     ],
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 50,
+     "acc": 2.5,
+     "compteur": true,
+     "limite": 50
+    }
    },
    {
     "titre": "Neige",
@@ -4437,7 +5289,12 @@
     "env": "route",
     "meteo": "neige",
     "kmh": 40,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "freinage",
+     "camera": "poursuite",
+     "duree": 9
+    }
    },
    {
     "titre": "Aquaplaning",
@@ -4454,7 +5311,12 @@
     "meteo": "pluie",
     "kmh": 100,
     "compteur": true,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 72,
+     "acc": 1
+    }
    },
    {
     "q": "Vent fort, tu dépasses un camion. Tu :",
@@ -4523,7 +5385,12 @@
     "meteo": "neige",
     "kmh": 40,
     "graine": 74,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 24,
+     "acc": 1
+    }
    },
    {
     "q": "Ce panneau signale :",
@@ -4546,7 +5413,12 @@
      ]
     ],
     "graine": 81,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 42,
+     "acc": 1.5
+    }
    }
   ]
  },
@@ -4705,7 +5577,10 @@
      }
     ],
     "graine": 46,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "aucune"
+    }
    },
    {
     "q": "Dans ce tunnel, ni panneau ni ligne continue n’interdit de dépasser. Tu peux doubler ?",
@@ -4734,7 +5609,12 @@
     "env": "route",
     "kmh": 50,
     "graine": 60,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 36,
+     "acc": 0.8
+    }
    },
    {
     "q": "Incendie dans un tunnel. Tu :",
@@ -5805,7 +6685,10 @@
      }
     ],
     "graine": 39,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "aucune"
+    }
    },
    {
     "q": "Tu appelles les secours. Que donnes-tu en premier ?",
@@ -6111,7 +6994,14 @@
      ]
     ],
     "graine": 46,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 80,
+     "acc": 3,
+     "compteur": true,
+     "limite": 80
+    }
    },
    {
     "q": "Ne pas boucler sa ceinture retire :",
@@ -6172,7 +7062,8 @@
     ],
     "apres": {
      "action": "arret",
-     "S": 79.6
+     "S": 79.6,
+     "duree": 12
     },
     "graine": 5,
     "mode": "video"
@@ -6430,7 +7321,7 @@
     "signaux": [
      [
       "C12",
-      6
+      24
      ]
     ],
     "acteurs": [
@@ -6484,7 +7375,9 @@
     ],
     "apres": {
      "action": "arret",
-     "S": 20
+     "S": 20,
+     "acc": 1.2,
+     "duree": 8
     },
     "graine": 12,
     "mode": "video"
@@ -6522,7 +7415,23 @@
      }
     ],
     "graine": 25,
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 6,
+     "acc": 2,
+     "feux": {
+      "clignotant": "d"
+     },
+     "acteurs": [
+      [
+       0,
+       21,
+       0
+      ]
+     ],
+     "duree": 7
+    }
    },
    {
     "q": "Mon clignotant est allumé. Les autres usagers doivent me laisser passer :",
@@ -6550,7 +7459,14 @@
      }
     ],
     "graine": 32,
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "voie",
+     "voie": -1.75,
+     "cote": "g",
+     "attente": 3,
+     "duree": 7
+    }
    },
    {
     "q": "Une voiture roule à ma gauche, légèrement en arrière. Je peux changer de voie maintenant :",
@@ -6578,7 +7494,21 @@
      }
     ],
     "graine": 39,
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "voie",
+     "voie": -1.75,
+     "cote": "g",
+     "attente": 3.4,
+     "acteurs": [
+      [
+       0,
+       124,
+       0
+      ]
+     ],
+     "duree": 8
+    }
    },
    {
     "q": "Pour changer de file, c’est-à-dire de voie, je dois :",
@@ -6609,7 +7539,14 @@
      }
     ],
     "graine": 46,
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "voie",
+     "voie": -1.75,
+     "cote": "g",
+     "attente": 0.6,
+     "duree": 6
+    }
    },
    {
     "q": "Je tourne à droite. Un cycliste continue tout droit à ma droite :",
@@ -6640,7 +7577,20 @@
      }
     ],
     "graine": 53,
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 4,
+     "acc": 2,
+     "acteurs": [
+      [
+       0,
+       20,
+       0
+      ]
+     ],
+     "duree": 6
+    }
    },
    {
     "q": "Je veux tourner à gauche. Une voiture arrive en face et va tout droit :",
@@ -6670,7 +7620,13 @@
      }
     ],
     "graine": 60,
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "arret",
+     "S": 15.8,
+     "acc": 1.4,
+     "duree": 7
+    }
    },
    {
     "q": "Je mets mon clignotant :",
@@ -6694,7 +7650,12 @@
      "clignotant": "d"
     },
     "graine": 67,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 20,
+     "acc": 1.2
+    }
    }
   ]
  },
@@ -6819,7 +7780,7 @@
     "signaux": [
      [
       "C12",
-      4
+      19
      ]
     ],
     "carrefour": {
@@ -6856,7 +7817,15 @@
      }
     ],
     "graine": 32,
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "voie",
+     "voie": 1.75,
+     "cote": "d",
+     "kmh": 17,
+     "attente": 0.8,
+     "duree": 6
+    }
    },
    {
     "q": "La voie de droite est réservée aux bus et elle est vide. Je peux l’emprunter :",
@@ -6891,7 +7860,10 @@
      ]
     ],
     "graine": 39,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "continuer"
+    }
    },
    {
     "q": "Sur la voie d’insertion, je dois :",
@@ -6922,7 +7894,13 @@
      }
     ],
     "graine": 46,
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "inserer",
+     "kmh": 104,
+     "attente": 2.4,
+     "duree": 8
+    }
    },
    {
     "q": "J’ai manqué ma sortie sur une voie rapide. Je :",
@@ -6948,7 +7926,10 @@
      }
     ],
     "graine": 53,
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "continuer"
+    }
    },
    {
     "q": "Des flèches de rabattement apparaissent dans ma voie. Je :",
@@ -6994,7 +7975,15 @@
      }
     ],
     "graine": 60,
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "voie",
+     "voie": 1.75,
+     "cote": "d",
+     "kmh": 21,
+     "attente": 1.2,
+     "duree": 6
+    }
    },
    {
     "q": "Ce panneau m’annonce :",
@@ -7017,7 +8006,12 @@
      ]
     ],
     "graine": 67,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 36,
+     "acc": 2
+    }
    }
   ]
  },
@@ -7141,7 +8135,13 @@
      }
     ],
     "graine": 25,
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "arret",
+     "S": 19.8,
+     "acc": 1.6,
+     "duree": 6
+    }
    },
    {
     "q": "Feu orange clignotant, aucun panneau. Je cède le passage :",
@@ -7175,7 +8175,24 @@
      }
     ],
     "graine": 32,
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "arret",
+     "S": 15.8,
+     "acc": 1.6,
+     "acteurs": [
+      [
+       1,
+       0,
+       -5
+      ]
+     ],
+     "repart": [
+      3.4,
+      15
+     ],
+     "duree": 8
+    }
    },
    {
     "q": "Je tourne à gauche. En plus des voitures d’en face, je surveille :",
@@ -7214,7 +8231,13 @@
      }
     ],
     "graine": 39,
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "arret",
+     "S": 15.8,
+     "acc": 1.2,
+     "duree": 7
+    }
    },
    {
     "q": "Un tramway arrive au carrefour. Je :",
@@ -7243,7 +8266,17 @@
      }
     ],
     "graine": 46,
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "arret",
+     "S": 17.6,
+     "acc": 1.6,
+     "repart": [
+      4.6,
+      15
+     ],
+     "duree": 9
+    }
    },
    {
     "q": "Mon feu est vert, mais la file est arrêtée juste après le carrefour. Je :",
@@ -7282,7 +8315,31 @@
      }
     ],
     "graine": 53,
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "arret",
+     "S": 15.8,
+     "acc": 1.6,
+     "acteurs": [
+      [
+       2,
+       22,
+       0,
+       3.4
+      ],
+      [
+       1,
+       20,
+       0,
+       4
+      ]
+     ],
+     "repart": [
+      6.2,
+      18
+     ],
+     "duree": 11
+    }
    },
    {
     "q": "Un camion garé masque la rue à droite. Pas de panneau. Je :",
@@ -7311,7 +8368,13 @@
      }
     ],
     "graine": 60,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 7,
+     "acc": 1.6,
+     "duree": 7
+    }
    },
    {
     "q": "La voiture d’en face tourne aussi à gauche. Je :",
@@ -7341,7 +8404,10 @@
      }
     ],
     "graine": 67,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "aucune"
+    }
    }
   ]
  },
@@ -7451,16 +8517,40 @@
       "type": "ballon",
       "S": 24,
       "x": 2.6,
-      "vx": -2.0
+      "vx": -2
      },
      {
       "type": "camion",
       "S": 30,
       "x": 4.5
+     },
+     {
+      "type": "enfant",
+      "S": 23,
+      "x": 8.2,
+      "cache": true
      }
     ],
     "graine": 25,
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "arret",
+     "acc": 4,
+     "acteurs": [
+      [
+       0,
+       0,
+       -2.6
+      ],
+      [
+       2,
+       0,
+       -2.6,
+       0.7
+      ]
+     ],
+     "duree": 6
+    }
    },
    {
     "q": "Un camion est garé au bord de la rue. Je :",
@@ -7483,7 +8573,12 @@
      }
     ],
     "graine": 32,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "placer",
+     "voie": 1.0,
+     "kmh": 17
+    }
    },
    {
     "q": "En roulant, je regarde surtout :",
@@ -7513,7 +8608,10 @@
      }
     ],
     "graine": 39,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "continuer"
+    }
    },
    {
     "q": "Il commence à pleuvoir. Je :",
@@ -7541,7 +8639,12 @@
      }
     ],
     "graine": 46,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "distance",
+     "kmh": 60,
+     "acc": 1.4
+    }
    },
    {
     "q": "Je roule à hauteur d’une voiture, dans son angle mort. Je :",
@@ -7566,7 +8669,12 @@
      }
     ],
     "graine": 53,
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "distance",
+     "kmh": 96,
+     "acc": 1.6
+    }
    },
    {
     "q": "Près d’une école, des enfants marchent sur le trottoir. Je :",
@@ -7584,7 +8692,7 @@
     "signaux": [
      [
       "A13a",
-      14
+      22
      ]
     ],
     "acteurs": [
@@ -7602,7 +8710,12 @@
      }
     ],
     "graine": 60,
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "ralentir",
+     "kmh": 16,
+     "acc": 2
+    }
    },
    {
     "q": "La voiture devant moi freine fort sans raison visible. Je pense d’abord :",
@@ -7633,7 +8746,29 @@
      }
     ],
     "graine": 67,
-    "mode": "video"
+    "mode": "video",
+    "apres": {
+     "action": "arret",
+     "S": 17.2,
+     "acteurs": [
+      [
+       1,
+       0,
+       -1.5
+      ],
+      [
+       0,
+       18,
+       0,
+       5.6
+      ]
+     ],
+     "repart": [
+      6.4,
+      16
+     ],
+     "duree": 9
+    }
    }
   ]
  },
@@ -7728,7 +8863,16 @@
     "env": "route",
     "kmh": 70,
     "graine": 39,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "garer",
+     "voie": 4.0,
+     "acc": 3.2,
+     "feux": {
+      "detresse": true
+     },
+     "duree": 8
+    }
    },
    {
     "q": "Mes essuie-glaces laissent des traces sur le pare-brise. Je :",
@@ -7779,7 +8923,10 @@
      "clignotant": "d"
     },
     "graine": 60,
-    "mode": "image"
+    "mode": "image",
+    "apres": {
+     "action": "aucune"
+    }
    },
    {
     "q": "Un voyant orange s’allume. Je :",
