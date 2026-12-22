@@ -3,10 +3,11 @@
   "id": "pp20-1",
   "cours": "permis-points",
   "type": "qcm",
-  "q": "En probatoire, tu as 6 points. Tu refuses la priorité à un piéton (6 points). Ton permis :",
+  "q": "En probatoire, j’ai 6 points, et je refuse la priorité à un piéton. Mon permis :",
   "choix": [
    "n’est plus valable",
-   "reste valable avec 0 point"
+   "reste valable, avec 2 points",
+   "est suspendu pendant 6 mois"
   ],
   "bonnes": [
    0
@@ -20,6 +21,7 @@
   "q": "Après une conduite accompagnée, la période probatoire dure :",
   "choix": [
    "2 ans",
+   "1 an",
    "3 ans"
   ],
   "bonnes": [
@@ -33,9 +35,9 @@
   "type": "qcm",
   "q": "En période probatoire :",
   "choix": [
-   "ton taux d’alcool maximal est 0,2 g/L",
+   "mon taux d’alcool maximal est 0,2 g/L",
    "le disque « A » est obligatoire",
-   "tu peux rouler à 130 sur autoroute"
+   "je peux rouler à 130 sur autoroute"
   ],
   "bonnes": [
    0,
@@ -49,9 +51,9 @@
   "type": "qcm",
   "q": "Un stage de sensibilisation volontaire rend :",
   "choix": [
-   "2 points",
-   "4 points",
-   "6 points"
+   "jusqu’à 2 points",
+   "jusqu’à 4 points",
+   "jusqu’à 6 points"
   ],
   "bonnes": [
    1

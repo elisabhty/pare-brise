@@ -21,28 +21,32 @@
  "memo": [
   {
    "texte": "Ballon, camion garé, voiture qui freine",
-   "tag": "des indices"
+   "tag": "Des indices : ralentis"
   },
   {
    "texte": "Près d’une école",
-   "tag": "ralentir, et regarder les trottoirs",
+   "tag": "Ralentis, regarde les trottoirs",
    "panneau": "A13a"
   },
   {
    "texte": "Route glissante",
-   "tag": "moins vite, et plus de distance",
+   "tag": "Moins vite, plus de distance",
    "panneau": "A4"
   },
   {
-   "texte": "L’angle mort des autres",
-   "tag": "ralentir, ou dépasser franchement"
+   "texte": "Dans l’angle mort d’une voiture",
+   "tag": "N’y reste pas : ralentis, ou dépasse"
+  },
+  {
+   "texte": "Ton regard",
+   "tag": "Loin, les côtés, les rétros, et tu recommences"
   }
  ],
  "scenes": [
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 33 · Conducteur",
+   "eyebrow": "Cours 33 · Le conducteur",
    "titre": "Anticiper les dangers",
    "sous": "voir le risque avant qu’il apparaisse",
    "vitesse": 30,
@@ -133,38 +137,166 @@
      "type": "voiture",
      "S": 42,
      "x": 1.75,
-     "kmh": 70,
-     "couleur": 10134447
-    },
-    {
-     "type": "biche",
-     "S": 200,
-     "x": -6.5,
-     "cap": 90
+     "couleur": 10134447,
+     "kmh": 70
     }
-   ],
-   "etiquettes": [
-    [
-     1,
-     "Au loin",
-     "un animal au bord de la route"
-    ]
-   ],
-   "script": [
-    [
-     5.5,
-     "vitesse",
-     50,
-     1.5
-    ]
    ],
    "dire": "Tu roules sur une route, derrière une voiture. Regarde loin, regarde les côtés de la route, et regarde tes rétros, chacun à son tour. Si tu regardes seulement la voiture devant, tu rates cette biche, là-bas. Et ce triangle annonce un virage : si tu ne vois pas sa sortie, ralentis avant, pas dedans.",
    "ch": 0,
-   "signaux": [
-    [
-     "A1a",
-     95
-    ]
+   "aides": [
+    {
+     "type": "repere",
+     "ego": true,
+     "dx": 0,
+     "dz": 70,
+     "hauteur": 2.4,
+     "p": 1,
+     "texte": [
+      "1. Au loin",
+      ""
+     ]
+    },
+    {
+     "type": "repere",
+     "ego": true,
+     "dx": 7.5,
+     "dz": 24,
+     "hauteur": 1.6,
+     "p": 1.3,
+     "texte": [
+      "2. Les côtés",
+      ""
+     ]
+    },
+    {
+     "type": "repere",
+     "ego": true,
+     "dx": -6,
+     "dz": 18,
+     "hauteur": 1.6,
+     "p": 1.6,
+     "texte": [
+      "3. Les rétros",
+      "puis tu recommences"
+     ]
+    }
+   ],
+   "plans": [
+    {
+     "p": 2,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 62,
+      "cadre": {
+       "oeil": [
+        -9,
+        -1.8,
+        5.6
+       ],
+       "vise": [
+        22,
+        0.6,
+        0.8
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 46
+      },
+      "ligne": "discontinue",
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 30,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 62
+       },
+       {
+        "type": "biche",
+        "S": 118,
+        "x": -5.6,
+        "cap": -90
+       }
+      ],
+      "script": [
+       [
+        "p2+2.6",
+        "vitesse",
+        40,
+        2.6
+       ],
+       [
+        "p2+2.4",
+        "freiner",
+        0,
+        34,
+        3
+       ]
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.4,
+        "acteur": 1,
+        "p": 2,
+        "texte": [
+         "Une biche",
+         "tu l’as vue de loin"
+        ]
+       }
+      ]
+     },
+     "titre": "Au-delà de la voiture",
+     "eyebrow": "Le regard"
+    },
+    {
+     "p": 3,
+     "decor": {
+      "env": "route",
+      "camera": "poursuite",
+      "kmh": 62,
+      "ligne": "continue",
+      "virage": 2.2,
+      "signaux": [
+       [
+        "A1a",
+        58,
+        4.4,
+        1.8
+       ]
+      ],
+      "acteurs": [],
+      "script": [
+       [
+        "p3+2.6",
+        "vitesse",
+        38,
+        2.4
+       ]
+      ],
+      "loupes": [
+       {
+        "p": 3,
+        "signe": "A1a"
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Ralentis avant",
+         "pas dans le virage"
+        ],
+        "ego": true,
+        "p": 3
+       }
+      ]
+     },
+     "titre": "Un virage sans visibilité",
+     "eyebrow": "Le regard"
+    }
    ]
   },
   {
@@ -172,7 +304,7 @@
    "eyebrow": "Caché",
    "titre": "Un camion garé peut cacher un piéton",
    "env": "ville",
-   "kmh": 30,
+   "kmh": 22,
    "camera": "cockpit",
    "acteurs": [
     {
@@ -182,79 +314,424 @@
     },
     {
      "type": "pieton",
-     "S": 46.2,
-     "x": 4.6,
+     "S": 47.4,
+     "x": 4.4,
      "cap": 90
     }
    ],
-   "etiquettes": [
-    [
-     1,
-     "Caché",
-     "il peut traverser"
-    ]
-   ],
    "script": [
     [
-     1.2,
+     2,
      "vitesse",
-     15,
+     12,
      2
     ]
    ],
    "dire": "Un camion garé cache une partie du trottoir. Un piéton masqué par le camion peut traverser : tu le verrais au dernier moment. Ralentis, et augmente ton attention. Regarde sous le camion : tu peux voir des pieds. Et garde ton pied prêt à freiner.",
-   "ch": 1
+   "ch": 1,
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 14,
+      "cadre": {
+       "oeil": [
+        17,
+        -5.6,
+        11.5
+       ],
+       "vise": [
+        41,
+        3.4,
+        0.4
+       ],
+       "fov": 46,
+       "large": 52
+      },
+      "depart": 16,
+      "libre": [
+       24,
+       32,
+       40,
+       48
+      ],
+      "acteurs": [
+       {
+        "type": "camion",
+        "S": 36,
+        "x": 4.5
+       },
+       {
+        "type": "pieton",
+        "S": 43.6,
+        "x": 4.4,
+        "cap": 90,
+        "haut": 16743050
+       }
+      ],
+      "script": [
+       [
+        "p2",
+        "vitesse",
+        6,
+        2
+       ]
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.0,
+        "acteur": 1,
+        "p": 1,
+        "texte": [
+         "Caché",
+         "il peut traverser"
+        ]
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Ralentis",
+         "redouble d’attention"
+        ],
+        "ego": true,
+        "p": 2
+       }
+      ]
+     },
+     "titre": "Derrière le camion",
+     "eyebrow": "Vu d’en haut"
+    },
+    {
+     "p": 3,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 5,
+      "cadre": {
+       "oeil": [
+        33.2,
+        -5.4,
+        0.36
+       ],
+       "vise": [
+        37.2,
+        5.6,
+        0.9
+       ],
+       "fov": 30,
+       "large": 20
+      },
+      "depart": 4,
+      "libre": [
+       24,
+       32,
+       40,
+       48
+      ],
+      "acteurs": [
+       {
+        "type": "camion",
+        "S": 36,
+        "x": 4.5
+       },
+       {
+        "type": "pieton",
+        "S": 36.7,
+        "x": 6.3,
+        "kmh": 0.9,
+        "haut": 16743050
+       }
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 0.7,
+        "acteur": 1,
+        "p": 3,
+        "hauteur": 1.1,
+        "texte": [
+         "Des pieds",
+         "sous le camion"
+        ]
+       }
+      ]
+     },
+     "titre": "Regarde dessous",
+     "eyebrow": "Caché"
+    },
+    {
+     "p": 4,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 14,
+      "cadre": {
+       "oeil": [
+        17,
+        -5.6,
+        11.5
+       ],
+       "vise": [
+        41,
+        3.4,
+        0.4
+       ],
+       "fov": 46,
+       "large": 52
+      },
+      "depart": 20,
+      "libre": [
+       24,
+       32,
+       40,
+       48
+      ],
+      "acteurs": [
+       {
+        "type": "camion",
+        "S": 36,
+        "x": 4.5
+       },
+       {
+        "type": "pieton",
+        "S": 43.6,
+        "x": 4.4,
+        "cap": 90,
+        "haut": 16743050
+       }
+      ],
+      "script": [
+       [
+        0.2,
+        "arret",
+        38
+       ],
+       [
+        0.6,
+        "vers",
+        1,
+        0,
+        -1.3,
+        4
+       ]
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Pied prêt",
+         "tu peux freiner tout de suite"
+        ],
+        "ego": true,
+        "p": 4
+       }
+      ]
+     },
+     "titre": "Prêt à freiner",
+     "eyebrow": "Caché"
+    }
+   ]
   },
   {
    "type": "situation",
    "eyebrow": "L’école",
    "titre": "Près d’une école",
    "env": "ville",
-   "kmh": 30,
-   "camera": "poursuite",
+   "kmh": 26,
+   "camera": "plan",
    "signaux": [
     [
      "A13a",
-     14
+     36,
+     6.2,
+     1.8
     ]
    ],
    "acteurs": [
     {
      "type": "enfant",
-     "S": 40,
-     "x": 6.6,
-     "kmh": 3.5
-    },
-    {
-     "type": "enfant",
-     "S": 47,
-     "x": 6.9,
-     "cap": 90
-    },
-    {
-     "type": "enfant",
-     "S": 55,
-     "x": 6.4,
+     "S": 38,
+     "x": 7.0,
      "kmh": 3
+    },
+    {
+     "type": "enfant",
+     "S": 44,
+     "x": 7.3,
+     "kmh": -2.4
+    },
+    {
+     "type": "pieton",
+     "S": 50,
+     "x": 7.0,
+     "kmh": -2
     }
    ],
-   "etiquettes": [
-    [
-     1,
-     "Des enfants",
-     "imprévisibles"
-    ]
-   ],
-   "script": [
-    [
-     0.8,
-     "vitesse",
-     18,
-     1.6
-    ]
-   ],
    "dire": "Près d’une école, ce triangle te prévient : attention, des enfants. Ils peuvent courir sur la chaussée, là où roulent les voitures, sans regarder. Ralentis, regarde les trottoirs, et prépare-toi à freiner.",
-   "ch": 1
+   "ch": 1,
+   "libre": [
+    20,
+    28,
+    36,
+    44
+   ],
+   "loupes": [
+    {
+     "p": 0,
+     "signe": "A13a",
+     "fin": 1
+    }
+   ],
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 20,
+      "cadre": {
+       "oeil": [
+        19.5,
+        -1.2,
+        3.9
+       ],
+       "vise": [
+        31.4,
+        3.5,
+        0.4
+       ],
+       "fov": 40,
+       "large": 42
+      },
+      "depart": -4,
+      "libre": [
+       24,
+       31,
+       38
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 25.2,
+        "x": 4.6,
+        "couleur": 3829232
+       },
+       {
+        "type": "enfant",
+        "S": 31,
+        "x": 6.6,
+        "cap": 90
+       },
+       {
+        "type": "enfant",
+        "S": 33,
+        "x": 7.2,
+        "kmh": -2
+       }
+      ],
+      "script": [
+       [
+        "p1+1",
+        "vers",
+        1,
+        0,
+        -2.4,
+        6
+       ],
+       [
+        "p1+0.6",
+        "arret",
+        27.6
+       ],
+       [
+        "p1+3.4",
+        "vers",
+        1,
+        0,
+        0,
+        6
+       ]
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 0.8,
+        "acteur": 1,
+        "p": 1,
+        "texte": [
+         "Il court",
+         "sans regarder"
+        ]
+       }
+      ]
+     },
+     "titre": "Ils ne regardent pas",
+     "eyebrow": "L’école"
+    },
+    {
+     "p": 2,
+     "decor": {
+      "env": "ville",
+      "camera": "plan",
+      "kmh": 26,
+      "signaux": [
+       [
+        "A13a",
+        60,
+        6.2,
+        1.8
+       ]
+      ],
+      "libre": [
+       20,
+       28,
+       36,
+       44
+      ],
+      "acteurs": [
+       {
+        "type": "enfant",
+        "S": 38,
+        "x": 6.9,
+        "kmh": 2.4
+       },
+       {
+        "type": "enfant",
+        "S": 46,
+        "x": 7.2,
+        "kmh": -2
+       }
+      ],
+      "script": [
+       [
+        0.4,
+        "vitesse",
+        14,
+        2
+       ]
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Ralentis",
+         "pied prêt à freiner"
+        ],
+        "ego": true,
+        "p": 2
+       }
+      ]
+     },
+     "titre": "Ralentis",
+     "eyebrow": "L’école"
+    }
+   ]
   },
   {
    "type": "situation",
@@ -263,70 +740,251 @@
    "puce": "Sous la pluie, tu mets plus longtemps à t’arrêter",
    "env": "route",
    "meteo": "pluie",
-   "kmh": 80,
+   "kmh": 66,
    "camera": "cockpit",
    "signaux": [
     [
      "A4",
-     26
+     66
     ]
    ],
    "acteurs": [
     {
      "type": "voiture",
-     "S": 36,
+     "S": 44,
      "x": 1.75,
-     "kmh": 70,
-     "couleur": 15223370
+     "couleur": 15223370,
+     "kmh": 66
     }
    ],
-   "script": [
-    [
-     1.6,
-     "vitesse",
-     55,
-     1.4
-    ]
-   ],
    "dire": "Il pleut, et ce triangle annonce une route glissante. Les pneus accrochent moins bien : c’est l’adhérence qui baisse. Tu mets plus longtemps à t’arrêter. Roule moins vite, garde plus de distance et évite les gestes brusques. Sous la pluie, certaines limites baissent : 110 au lieu de 130 sur autoroute. Et la limite reste un maximum : si ça glisse, roule encore moins vite.",
-   "ch": 1
+   "ch": 1,
+   "loupes": [
+    {
+     "p": 0,
+     "signe": "A4",
+     "gauche": true,
+     "fin": 1
+    }
+   ],
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 62,
+      "cadre": {
+       "oeil": [
+        5.6,
+        7.4,
+        1.9
+       ],
+       "vise": [
+        0.2,
+        1.8,
+        1.15
+       ],
+       "fov": 42,
+       "suit": true,
+       "large": 42
+      },
+      "ligne": "discontinue",
+      "aides": [
+       {
+        "type": "eau",
+        "ego": true,
+        "dz": 0.2,
+        "long": 8,
+        "large": 3.4,
+        "p": 1
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Moins d’adhérence",
+         "les pneus accrochent moins"
+        ],
+        "ego": true,
+        "p": 1
+       }
+      ],
+      "meteo": "pluie",
+      "feux": {
+       "croisement": true
+      }
+     },
+     "titre": "L’adhérence baisse",
+     "eyebrow": "Quand ça glisse"
+    },
+    {
+     "p": 2,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 60,
+      "cadre": {
+       "oeil": [
+        -13,
+        3.6,
+        13
+       ],
+       "vise": [
+        27,
+        0.6,
+        0
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 48
+      },
+      "ligne": "discontinue",
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 66,
+        "x": 1.75,
+        "couleur": 15223370,
+        "kmh": 60
+       }
+      ],
+      "script": [
+       [
+        "p3+0.4",
+        "vitesse",
+        44,
+        1.6
+       ]
+      ],
+      "aides": [
+       {
+        "type": "bandes",
+        "reac": 18,
+        "frein": 36,
+        "p": 2,
+        "fin": 3,
+        "textes": [
+         [
+          "54 m pour t’arrêter",
+          "au lieu de 36"
+         ],
+         [
+          "",
+          ""
+         ]
+        ]
+       },
+       {
+        "type": "zone",
+        "ego": true,
+        "dz": 30,
+        "long": 50,
+        "large": 2.4,
+        "couleur": "vert",
+        "opacite": 0.2,
+        "p": 3,
+        "texte": [
+         "Moins vite, plus loin",
+         "sans geste brusque"
+        ],
+        "etiquette": 0
+       }
+      ],
+      "meteo": "pluie",
+      "feux": {
+       "croisement": true
+      }
+     },
+     "titre": "Plus long à arrêter",
+     "eyebrow": "Quand ça glisse"
+    },
+    {
+     "p": 4,
+     "decor": {
+      "env": "autoroute",
+      "camera": "plan",
+      "kmh": 104,
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 70,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 104
+       }
+      ],
+      "script": [
+       [
+        "p5+0.6",
+        "vitesse",
+        84,
+        1.4
+       ]
+      ],
+      "loupes": [
+       {
+        "p": 4,
+        "signe": "B14:110",
+        "texte": "Autoroute, sous la pluie"
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Un maximum",
+         "si ça glisse, encore moins"
+        ],
+        "ego": true,
+        "p": 5
+       }
+      ],
+      "meteo": "pluie",
+      "feux": {
+       "croisement": true
+      }
+     },
+     "titre": "110, pas 130",
+     "eyebrow": "Quand ça glisse"
+    }
+   ]
   },
   {
    "type": "situation",
    "eyebrow": "Ta marge",
    "titre": "Garder de la marge autour de toi",
    "env": "autoroute",
-   "kmh": 110,
-   "camera": "drone",
-   "chevrons": true,
+   "kmh": 108,
+   "camera": "fixe",
    "acteurs": [
     {
      "type": "voiture",
      "S": 70,
      "x": 1.75,
-     "kmh": 110,
-     "couleur": 10134447
+     "couleur": 10134447,
+     "kmh": 108
     },
     {
      "type": "voiture",
-     "S": 6,
+     "S": 4.4,
      "x": -1.75,
-     "kmh": 110,
-     "couleur": 3122042
+     "couleur": 3122042,
+     "kmh": 108
     }
-   ],
-   "etiquettes": [
-    [
-     1,
-     "Son angle mort",
-     "n’y reste pas"
-    ]
    ],
    "script": [
     [
-     3.6,
+     "p2+0.4",
      "vitesse",
-     100,
+     92,
+     2
+    ],
+    [
+     "p3+0.6",
+     "vitesse",
+     104,
      1
     ]
    ],
@@ -335,74 +993,209 @@
    "aides": [
     {
      "type": "zone",
+     "long": 5.6,
+     "large": 2.4,
+     "couleur": "rouge",
      "acteur": 1,
      "dx": 3.5,
-     "dz": -2.6,
-     "long": 5.2,
+     "dz": -3.0,
+     "p": 1,
+     "fin": 2,
+     "texte": [
+      "Tu es là",
+      "elle ne te voit pas"
+     ],
+     "etiquette": 0
+    },
+    {
+     "type": "cible",
+     "rayon": 1.8,
+     "acteur": 1,
+     "p": 0,
+     "fin": 1,
+     "texte": [
+      "À ta gauche",
+      "juste devant toi"
+     ]
+    },
+    {
+     "type": "repere",
+     "hauteur": 2.0,
+     "texte": [
+      "Ralentis",
+      "ou dépasse franchement"
+     ],
+     "ego": true,
+     "p": 2,
+     "fin": 3
+    },
+    {
+     "type": "zone",
+     "ego": true,
+     "dz": 24,
+     "long": 40,
      "large": 2.4,
-     "couleur": "rouge"
+     "couleur": "vert",
+     "opacite": 0.22,
+     "p": 3,
+     "texte": [
+      "Ta marge",
+      "pour t’échapper"
+     ],
+     "etiquette": 0
     }
-   ]
+   ],
+   "cadre": {
+    "oeil": [
+     -16,
+     -2.6,
+     8.6
+    ],
+    "vise": [
+     8,
+     0.2,
+     0.3
+    ],
+    "fov": 46,
+    "suit": true,
+    "large": 48
+   }
   },
   {
    "type": "situation",
    "eyebrow": "Tout bouge",
    "titre": "Le danger change en quelques secondes",
    "env": "ville",
-   "kmh": 30,
-   "camera": "cockpit",
-   "passage": 62,
+   "kmh": 18,
+   "camera": "fixe",
+   "passage": 78,
    "acteurs": [
     {
      "type": "voiture",
-     "S": 24,
+     "S": 15,
      "x": 1.75,
-     "kmh": 30,
-     "couleur": 3829232
+     "couleur": 3829232,
+     "kmh": 18
     },
     {
      "type": "pieton",
-     "S": 62,
-     "x": 6.2,
-     "cap": 90
+     "S": 78,
+     "x": 5.4,
+     "cap": 90,
+     "haut": 16743050
     },
     {
      "type": "velo",
-     "S": 110,
+     "S": 104,
      "x": -2.7,
-     "kmh": -18
+     "kmh": -13
     }
-   ],
-   "etiquettes": [
-    [
-     1,
-     "Il attend",
-     "il va traverser"
-    ]
    ],
    "script": [
     [
-     2.6,
+     "p1+3.6",
      "freiner",
      0,
      0,
-     3.6
+     2.2
     ],
     [
-     2.9,
+     "p2+2.2",
      "arret",
-     49
+     61
     ],
     [
-     6.6,
-     "acteur",
+     "p4+0.6",
+     "vers",
      1,
      0,
-     -1.25
+     -1.2,
+     4
     ]
    ],
    "dire": "Devant toi, une voiture freine, un vélo arrive en face, et un piéton attend au passage piéton. Regarde comment la scène bouge, pas une seule image. Le plus urgent ici : la voiture qui freine devant toi. Freine aussi. Puis surveille le piéton : il va traverser.",
-   "ch": 2
+   "ch": 2,
+   "cadre": {
+    "oeil": [
+     -10,
+     -2.4,
+     6.4
+    ],
+    "vise": [
+     20,
+     1.4,
+     0.4
+    ],
+    "fov": 46,
+    "suit": true,
+    "large": 50
+   },
+   "depart": 0,
+   "libre": [
+    46,
+    54,
+    62,
+    70,
+    78,
+    86
+   ],
+   "aides": [
+    {
+     "type": "cible",
+     "rayon": 1.8,
+     "acteur": 0,
+     "p": 0.2,
+     "fin": 1,
+     "texte": [
+      "1",
+      ""
+     ]
+    },
+    {
+     "type": "cible",
+     "rayon": 1.2,
+     "acteur": 2,
+     "p": 0.45,
+     "fin": 1,
+     "texte": [
+      "2",
+      ""
+     ]
+    },
+    {
+     "type": "cible",
+     "rayon": 1.0,
+     "acteur": 1,
+     "p": 0.7,
+     "fin": 1,
+     "texte": [
+      "3",
+      ""
+     ]
+    },
+    {
+     "type": "cible",
+     "rayon": 1.8,
+     "acteur": 0,
+     "couleur": "rouge",
+     "p": 2,
+     "fin": 4,
+     "texte": [
+      "Le plus urgent",
+      "elle freine"
+     ]
+    },
+    {
+     "type": "cible",
+     "rayon": 1.0,
+     "acteur": 1,
+     "p": 4,
+     "texte": [
+      "Et lui",
+      "il va traverser"
+     ]
+    }
+   ]
   },
   {
    "type": "fin",
@@ -446,7 +1239,7 @@
   }
  ],
  "piege": [
-  "L’enfant est sur le trottoir : croire qu’il n’y a pas de danger.",
-  "Il peut quand même traverser : ralentis."
+  "Les enfants sont sur le trottoir : il n’y a pas de danger.",
+  "Ils peuvent traverser sans regarder : ralentis."
  ]
 }

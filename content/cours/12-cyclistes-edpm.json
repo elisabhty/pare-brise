@@ -23,28 +23,40 @@
    "tag": "1 m en agglomération · 1,50 m hors agglomération"
   },
   {
+   "texte": "Ligne continue",
+   "tag": "Tes roues de gauche peuvent passer dessus, si personne n’arrive"
+  },
+  {
+   "texte": "Avant de tourner à droite",
+   "tag": "Rétroviseur, puis tourne la tête : l’angle mort"
+  },
+  {
    "texte": "Piste cyclable obligatoire",
-   "tag": "Réservée aux vélos · interdite à ta voiture",
+   "tag": "Pour les vélos et les trottinettes, jamais pour ta voiture",
    "panneau": "B22a"
   },
   {
    "texte": "Trottinette électrique",
-   "tag": "14 ans minimum · une seule personne · 25 km/h maximum"
+   "tag": "14 ans minimum · une seule personne · 25 km/h"
   },
   {
-   "texte": "Avant de tourner à droite",
-   "tag": "Rétroviseur, puis tourne la tête : angle mort"
+   "texte": "Où roule-t-elle ?",
+   "tag": "Sur la piste cyclable, jamais sur le trottoir"
   },
   {
    "texte": "Casque à vélo",
-   "tag": "Obligatoire pour un enfant de moins de 12 ans"
+   "tag": "Obligatoire avant 12 ans"
+  },
+  {
+   "texte": "Casque à trottinette",
+   "tag": "Obligatoire dans certains départements, conseillé partout"
   }
  ],
  "scenes": [
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 12 · Usagers",
+   "eyebrow": "Cours 12 · Les autres usagers",
    "titre": "Vélos et trottinettes",
    "sous": "partager la route",
    "dire": "Regarde : une piste cyclable longe la route, juste à côté de toi. Voitures, vélos, trottinettes et piétons se partagent la rue. Cours numéro 12 : les vélos et les trottinettes. Ils vont moins vite que toi, et ils sont beaucoup plus fragiles.",
@@ -128,46 +140,355 @@
    "ch": 0,
    "eyebrow": "Dépasser un vélo",
    "titre": "Laisse de la place",
-   "dire": "Devant toi, un cycliste. Pour le dépasser, laisse au moins un mètre dans une agglomération, c’est-à-dire la ville ou le village. Hors agglomération, un mètre cinquante. Si la route est trop étroite, tu attends. Une trottinette électrique se dépasse de la même façon. Et à vélo, un enfant de moins de 12 ans doit porter un casque.",
-   "env": "route",
-   "kmh": 20,
-   "camera": "haut",
+   "dire": "Devant toi, un cycliste. Pour le dépasser, laisse au moins un mètre dans une agglomération, c’est-à-dire la ville ou le village. Hors agglomération, un mètre cinquante. Si la route est trop étroite, tu attends. Garde cette place : une portière peut s’ouvrir devant lui, et il s’écarte d’un coup. Une trottinette électrique se dépasse de la même façon. Et à vélo, un enfant de moins de 12 ans doit porter un casque.",
+   "env": "ville",
+   "kmh": 18,
+   "camera": "fixe",
    "acteurs": [
     {
      "type": "velo",
-     "S": 14,
-     "x": 2.7,
-     "kmh": 20
+     "S": 9,
+     "x": 3.5,
+     "kmh": 18
     }
-   ],
-   "etiquettes": [
-    [
-     0,
-     "1,50 m",
-     "hors agglomération",
-     2
-    ]
-   ],
-   "script": [
-    [
-     "p1+1.5",
-     "depasser",
-     0,
-     {
-      "x": 0.1,
-      "kmh": 40,
-      "marge": 6
-     }
-    ]
    ],
    "aides": [
     {
      "type": "zone",
-     "acteur": 0,
-     "dx": -1.15,
      "long": 2.2,
-     "large": 1.5,
-     "couleur": "orange"
+     "large": 1.0,
+     "couleur": "orange",
+     "acteur": 0,
+     "dx": -0.9,
+     "p": 1,
+     "texte": [
+      "1 m",
+      "en agglomération"
+     ],
+     "etiquette": 0
+    }
+   ],
+   "cadre": {
+    "oeil": [
+     -8.5,
+     -1.2,
+     6.8
+    ],
+    "vise": [
+     9,
+     2.0,
+     0.2
+    ],
+    "fov": 44,
+    "suit": true,
+    "large": 44
+   },
+   "ligne": "discontinue",
+   "sansGarees": true,
+   "plans": [
+    {
+     "p": 2,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 20,
+      "cadre": {
+       "oeil": [
+        -8.5,
+        -1.2,
+        6.8
+       ],
+       "vise": [
+        9,
+        1.5,
+        0.2
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 44
+      },
+      "ligne": "discontinue",
+      "acteurs": [
+       {
+        "type": "velo",
+        "S": 9,
+        "x": 2.9,
+        "kmh": 20
+       }
+      ],
+      "aides": [
+       {
+        "type": "zone",
+        "long": 2.2,
+        "large": 1.5,
+        "couleur": "orange",
+        "acteur": 0,
+        "dx": -1.15,
+        "p": 2,
+        "texte": [
+         "1,50 m",
+         "hors agglomération"
+        ],
+        "etiquette": 0
+       }
+      ]
+     }
+    },
+    {
+     "p": 3,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 16,
+      "cadre": {
+       "oeil": [
+        -9,
+        -1.2,
+        7.5
+       ],
+       "vise": [
+        14,
+        0.6,
+        0.2
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 46
+      },
+      "chaussee": 5.2,
+      "ligne": [],
+      "voie": 1.0,
+      "acteurs": [
+       {
+        "type": "velo",
+        "S": 9,
+        "x": 1.9,
+        "kmh": 16
+       },
+       {
+        "type": "voiture",
+        "S": 64,
+        "x": -1.15,
+        "couleur": 15223370,
+        "kmh": -26
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Trop étroit",
+         "tu attends derrière"
+        ],
+        "ego": true,
+        "p": 3
+       }
+      ]
+     }
+    },
+    {
+     "p": 4,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 15,
+      "cadre": {
+       "oeil": [
+        -7.5,
+        -0.6,
+        5.6
+       ],
+       "vise": [
+        13,
+        3.0,
+        0.3
+       ],
+       "fov": 42,
+       "suit": true,
+       "large": 44
+      },
+      "ligne": "discontinue",
+      "sansGarees": true,
+      "acteurs": [
+       {
+        "type": "velo",
+        "S": 11,
+        "x": 3.7,
+        "kmh": 15
+       },
+       {
+        "type": "portiere",
+        "S": 25,
+        "x": 4.7
+       }
+      ],
+      "script": [
+       [
+        "p4+1.1",
+        "ouvrir",
+        1
+       ],
+       [
+        "p4+1.5",
+        "vers",
+        0,
+        13,
+        -1.5,
+        5
+       ],
+       [
+        "p4+2.4",
+        "vers",
+        0,
+        14,
+        0,
+        4
+       ]
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.0,
+        "acteur": 0,
+        "p": 4,
+        "fin": 4.45
+       },
+       {
+        "type": "zone",
+        "long": 2.2,
+        "large": 1.0,
+        "couleur": "orange",
+        "acteur": 0,
+        "dx": -0.9,
+        "p": 4.45,
+        "texte": [
+         "Il s’écarte",
+         "garde ton mètre"
+        ],
+        "etiquette": 0
+       }
+      ]
+     },
+     "titre": "La portière",
+     "eyebrow": "Pourquoi cette place ?"
+    },
+    {
+     "p": 5,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 20,
+      "cadre": {
+       "oeil": [
+        -8.5,
+        -1.2,
+        6.8
+       ],
+       "vise": [
+        9,
+        2.0,
+        0.2
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 44
+      },
+      "ligne": "discontinue",
+      "sansGarees": true,
+      "acteurs": [
+       {
+        "type": "trottinette",
+        "S": 10,
+        "x": 3.5,
+        "kmh": 18
+       }
+      ],
+      "script": [
+       [
+        "p5+0.2",
+        "depasser",
+        0,
+        {
+         "x": 0.2,
+         "kmh": 40,
+         "marge": 6
+        }
+       ]
+      ],
+      "aides": [
+       {
+        "type": "zone",
+        "long": 1.8,
+        "large": 1.0,
+        "couleur": "orange",
+        "acteur": 0,
+        "dx": -0.9,
+        "p": 5,
+        "texte": [
+         "Trottinette",
+         "la même distance"
+        ],
+        "etiquette": 0
+       }
+      ]
+     },
+     "titre": "Comme un vélo",
+     "eyebrow": "Une trottinette"
+    },
+    {
+     "p": 6,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        24,
+        0.4,
+        2.0
+       ],
+       "vise": [
+        31,
+        3.4,
+        0.9
+       ],
+       "fov": 42,
+       "large": 44
+      },
+      "depart": -20,
+      "sansGarees": true,
+      "acteurs": [
+       {
+        "type": "velo",
+        "S": 26.5,
+        "x": 4.4,
+        "kmh": 5,
+        "taille": 0.72,
+        "haut": 16743050
+       },
+       {
+        "type": "velo",
+        "S": 25,
+        "x": 2.6,
+        "kmh": 5
+       }
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 0.8,
+        "acteur": 0,
+        "p": 6,
+        "texte": [
+         "Moins de 12 ans",
+         "casque obligatoire"
+        ]
+       }
+      ]
+     },
+     "titre": "Le casque",
+     "eyebrow": "À vélo, un enfant"
     }
    ]
   },
@@ -178,33 +499,122 @@
    "titre": "Avant de tourner à droite",
    "dire": "Tu vas tourner à droite. Un cycliste peut remonter le long de ta voiture, dans ton angle mort, que tes rétroviseurs ne montrent pas. Regarde ton rétroviseur, puis tourne la tête.",
    "env": "ville",
-   "kmh": 15,
-   "camera": "drone",
+   "kmh": 16,
+   "camera": "fixe",
    "acteurs": [
     {
      "type": "velo",
-     "S": 2,
-     "x": 3.0,
-     "kmh": 22
+     "S": 4,
+     "x": 3.9,
+     "kmh": 17
     }
-   ],
-   "etiquettes": [
-    [
-     0,
-     "Angle mort",
-     "invisible dans le rétroviseur"
-    ]
    ],
    "aides": [
     {
      "type": "zone",
+     "long": 5.2,
+     "large": 1.9,
+     "couleur": "rouge",
      "ego": true,
      "dx": 2.05,
      "dz": -2.6,
+     "p": 1,
+     "fin": 2,
+     "texte": [
+      "Angle mort",
+      "le vélo est caché"
+     ],
+     "etiquette": 0
+    },
+    {
+     "type": "zone",
      "long": 5.2,
-     "large": 2.0,
-     "couleur": "rouge"
+     "large": 1.9,
+     "couleur": "rouge",
+     "ego": true,
+     "dx": 2.05,
+     "dz": -2.6,
+     "p": 2
+    },
+    {
+     "type": "cible",
+     "rayon": 1.1,
+     "acteur": 0,
+     "p": 1,
+     "fin": 2
+    },
+    {
+     "type": "repere",
+     "hauteur": 2.0,
+     "texte": [
+      "Rétro, puis tête",
+      "il passe avant toi"
+     ],
+     "ego": true,
+     "p": 2
     }
+   ],
+   "cadre": {
+    "oeil": [
+     19,
+     -3.4,
+     7.5
+    ],
+    "vise": [
+     38,
+     3.4,
+     0.4
+    ],
+    "fov": 44,
+    "large": 48
+   },
+   "depart": 14,
+   "voie": 1.75,
+   "libre": [
+    20,
+    28,
+    36
+   ],
+   "carrefour": {
+    "S": 46
+   },
+   "script": [
+    [
+     0,
+     "clignotant",
+     "d"
+    ],
+    [
+     0.4,
+     "arret",
+     40
+    ],
+    [
+     "p1",
+     "avec",
+     0,
+     -2.7,
+     2.4
+    ],
+    [
+     "p2+0.4",
+     "vers",
+     0,
+     20,
+     0,
+     3
+    ],
+    [
+     "p2+3.2",
+     "tourne",
+     "d",
+     46
+    ],
+    [
+     "p2+3.2",
+     "vitesse",
+     14
+    ]
    ]
   },
   {
@@ -216,7 +626,7 @@
     "B22a",
     "C24a"
    ],
-   "dire": "Regarde ce rond bleu avec un vélo : piste cyclable obligatoire. Elle est réservée aux vélos : y rouler ou t’y arrêter, c’est interdit pour toi. Au feu, le sas vélo, c’est une case avec un vélo peint au sol. Arrête-toi à la première ligne, avant la case. Les vélos attendent devant toi, bien visibles. Le sas est pour les vélos, parfois aussi pour les scooters de 50, si un panneau le permet. Ta voiture, jamais. Certaines rues sont à sens unique pour les voitures, mais à double sens pour les vélos. Ce panneau carré bleu te prévient à l’entrée : des vélos peuvent arriver en face, sur ta gauche.",
+   "dire": "Regarde ce rond bleu avec un vélo : piste cyclable obligatoire. Elle est réservée aux vélos et aux trottinettes électriques : y rouler ou t’y arrêter, c’est interdit pour toi. Au feu, le sas vélo, c’est une case avec un vélo peint au sol. Arrête-toi à la première ligne, avant la case. Les vélos attendent devant toi, bien visibles. Le sas est pour les vélos, parfois aussi pour les scooters de 50, si un panneau le permet. Ta voiture, jamais. Certaines rues sont à sens unique pour les voitures, mais à double sens pour les vélos. Ce panneau carré bleu te prévient à l’entrée : des vélos peuvent arriver en face, sur ta gauche.",
    "etiquettes": [
     [
      "B22a",
@@ -227,10 +637,323 @@
      "Double sens cyclable : des vélos en face"
     ]
    ],
-   "puce": "Interdit aux voitures",
+   "puce": "Les espaces des vélos",
    "sync": [
     0.54,
     7.22
+   ],
+   "notes": [
+    [
+     2,
+     {
+      "sur": "Au feu rouge",
+      "nom": "Le sas vélo",
+      "sous": "La case peinte au sol",
+      "vue": "sas"
+     }
+    ],
+    [
+     7,
+     null
+    ]
+   ],
+   "decor": {
+    "env": "ville",
+    "camera": "fixe",
+    "kmh": 20,
+    "cadre": {
+     "oeil": [
+      -9,
+      -1.6,
+      7.2
+     ],
+     "vise": [
+      15,
+      2.6,
+      0.2
+     ],
+     "fov": 44,
+     "suit": true,
+     "large": 46
+    },
+    "sansGarees": true,
+    "signaux": [
+     [
+      "B22a",
+      30,
+      6.2,
+      1.7
+     ]
+    ],
+    "marquages": [
+     [
+      16,
+      4.4,
+      "velo"
+     ],
+     [
+      40,
+      4.4,
+      "velo"
+     ],
+     [
+      64,
+      4.4,
+      "velo"
+     ]
+    ],
+    "acteurs": [
+     {
+      "type": "velo",
+      "S": 13,
+      "x": 4.4,
+      "kmh": 19
+     },
+     {
+      "type": "velo",
+      "S": 21,
+      "x": 4.4,
+      "kmh": 20
+     }
+    ],
+    "aides": [
+     {
+      "type": "zone",
+      "long": 450,
+      "large": 1.7,
+      "couleur": "vert",
+      "S": 175,
+      "x": 4.4,
+      "opacite": 0.32,
+      "contour": false,
+      "p": 0
+     },
+     {
+      "type": "repere",
+      "hauteur": 2.0,
+      "texte": [
+       "Ta voiture",
+       "ni rouler, ni s’arrêter dessus"
+      ],
+      "ego": true,
+      "p": 1
+     }
+    ]
+   },
+   "plans": [
+    {
+     "p": 2,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 18,
+      "cadre": {
+       "oeil": [
+        25.5,
+        -1.6,
+        10.5
+       ],
+       "vise": [
+        40.2,
+        1.9,
+        0
+       ],
+       "fov": 42,
+       "large": 46
+      },
+      "depart": 18,
+      "libre": [
+       20,
+       28,
+       36
+      ],
+      "carrefour": {
+       "S": 46
+      },
+      "sas": 41.8,
+      "acteurs": [
+       {
+        "type": "feu",
+        "S": 41.4,
+        "x": 5.3,
+        "etat": "rouge"
+       },
+       {
+        "type": "velo",
+        "S": 38.6,
+        "x": 1.0
+       },
+       {
+        "type": "velo",
+        "S": 39.6,
+        "x": 2.6
+       },
+       {
+        "type": "moto",
+        "S": 24,
+        "x": 3.4,
+        "cache": true
+       }
+      ],
+      "script": [
+       [
+        0.2,
+        "arret",
+        36.4
+       ],
+       [
+        "p5+2.6",
+        "montrer",
+        3
+       ],
+       [
+        "p5+2.8",
+        "vers",
+        3,
+        14,
+        -0.3,
+        4
+       ],
+       [
+        "p5+5",
+        "vers",
+        3,
+        0,
+        0,
+        4
+       ]
+      ],
+      "loupes": [
+       {
+        "p": 2,
+        "feu": "rouge"
+       }
+      ],
+      "aides": [
+       {
+        "type": "zone",
+        "long": 4.2,
+        "large": 3.4,
+        "couleur": "vert",
+        "S": 39.5,
+        "x": 1.75,
+        "opacite": 0.3,
+        "p": 2,
+        "fin": 3,
+        "texte": [
+         "Le sas vélo",
+         "la case des vélos"
+        ],
+        "etiquette": 0
+       },
+       {
+        "type": "zone",
+        "long": 0.7,
+        "large": 3.4,
+        "couleur": "jaune",
+        "S": 37.2,
+        "x": 1.75,
+        "opacite": 0.85,
+        "contour": false,
+        "p": 3,
+        "fin": 4,
+        "texte": [
+         "Première ligne",
+         "tu t’arrêtes ici"
+        ],
+        "etiquette": 0
+       },
+       {
+        "type": "cible",
+        "rayon": 1.1,
+        "acteur": 1,
+        "p": 4,
+        "fin": 5,
+        "texte": [
+         "Bien visibles",
+         "devant toi"
+        ]
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Ta voiture",
+         "jamais dans le sas"
+        ],
+        "ego": true,
+        "p": 6
+       }
+      ]
+     }
+    },
+    {
+     "p": 7,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 18,
+      "cadre": {
+       "oeil": [
+        -8,
+        -0.4,
+        5.8
+       ],
+       "vise": [
+        15,
+        -0.6,
+        0.4
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 46
+      },
+      "sansGarees": true,
+      "ligne": [],
+      "signaux": [
+       [
+        "C24a",
+        44,
+        6.0,
+        1.7
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "velo",
+        "S": 92,
+        "x": -2.6,
+        "kmh": -16
+       },
+       {
+        "type": "velo",
+        "S": 104,
+        "x": -2.8,
+        "kmh": -15,
+        "haut": 16743050
+       },
+       {
+        "type": "voiture",
+        "S": 26,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 18
+       }
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.1,
+        "acteur": 0,
+        "p": 7,
+        "texte": [
+         "En face, à ta gauche",
+         "ils ont le droit"
+        ]
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -256,83 +979,74 @@
      "Sauf panneau, et alors au pas"
     ]
    ],
-   "dire": "Regarde ces trottinettes électriques : pour le code, ce sont des « EDPM », engins de déplacement personnel motorisés. Pour en conduire une : 14 ans au moins, et une seule personne, sans passager. Maximum 25 kilomètres heure : elle ne peut pas aller plus vite. Le trottoir est interdit. Exception : un panneau l’autorise, et alors on roule au pas, à la vitesse d’un piéton. Toi, en voiture, tu dépasses une trottinette comme un vélo.",
+   "dire": "Regarde ces trottinettes électriques : pour le code, ce sont des « EDPM », engins de déplacement personnel motorisés. Pour en conduire une : 14 ans au moins, et une seule personne, sans passager. Maximum 25 kilomètres heure : elle ne peut pas aller plus vite. Elle roule sur la piste cyclable s’il y en a une, jamais sur le trottoir. Exception : un panneau autorise le trottoir, et alors on roule au pas, à la vitesse d’un piéton. Toi, en voiture, tu dépasses une trottinette comme un vélo.",
    "decor": {
     "env": "ville",
-    "kmh": 22,
-    "camera": "plan",
-    "marquages": [
-     [
-      45,
-      3.3,
-      "velo"
-     ]
-    ],
+    "camera": "fixe",
+    "kmh": 18,
+    "cadre": {
+     "oeil": [
+      -8.5,
+      -1.2,
+      6.8
+     ],
+     "vise": [
+      9,
+      2.0,
+      0.2
+     ],
+     "fov": 44,
+     "suit": true,
+     "large": 44
+    },
+    "sansGarees": true,
+    "ligne": "discontinue",
     "acteurs": [
      {
       "type": "trottinette",
-      "S": 17,
-      "x": 3.2,
-      "kmh": 20
+      "S": 9,
+      "x": 3.6,
+      "kmh": 18
      },
      {
       "type": "trottinette",
-      "S": 90,
-      "x": -3.0,
-      "kmh": -18,
-      "haut": 16742938
-     },
-     {
-      "type": "pieton",
-      "S": 40,
-      "x": 6.7,
-      "kmh": 3.4
-     },
-     {
-      "type": "trottinette",
-      "S": 60,
-      "x": 6.5,
-      "kmh": 10,
-      "haut": 3122042
+      "S": 15,
+      "x": 3.8,
+      "kmh": 18,
+      "haut": 16743050
      }
     ],
     "aides": [
      {
-      "type": "zone",
-      "S": 175.0,
-      "x": 3.3,
-      "long": 450,
-      "large": 1.35,
-      "couleur": "vert",
-      "opacite": 0.32,
-      "contour": false
-     },
-     {
       "type": "cible",
+      "rayon": 1.0,
       "acteur": 0,
-      "rayon": 0.9,
-      "item": 0
-     },
-     {
-      "type": "repere",
-      "acteur": 0,
-      "hauteur": 2.4,
-      "item": 1,
+      "p": 0,
+      "fin": 1,
       "texte": [
-       "25 km/h",
-       "au maximum"
+       "Trottinette",
+       "un « EDPM »"
       ]
      },
      {
-      "type": "zone",
-      "acteur": 3,
-      "long": 2.2,
-      "large": 1.2,
-      "couleur": "rouge",
-      "item": 3,
+      "type": "cible",
+      "rayon": 1.0,
+      "acteur": 0,
+      "p": 1,
+      "fin": 2,
       "texte": [
-       "Trottoir",
-       "interdit"
+       "14 ans minimum",
+       "une seule personne"
+      ]
+     },
+     {
+      "type": "cible",
+      "rayon": 1.0,
+      "acteur": 0,
+      "p": 2,
+      "texte": [
+       "25 km/h",
+       "au maximum"
       ]
      }
     ]
@@ -342,6 +1056,158 @@
     2.0,
     3.77,
     5.53
+   ],
+   "plans": [
+    {
+     "p": 3,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 14,
+      "cadre": {
+       "oeil": [
+        -7,
+        0.4,
+        5.2
+       ],
+       "vise": [
+        10,
+        5.4,
+        0.4
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 46
+      },
+      "sansGarees": true,
+      "acteurs": [
+       {
+        "type": "trottinette",
+        "S": 9,
+        "x": 7.2,
+        "kmh": 14,
+        "haut": 16743050
+       },
+       {
+        "type": "pieton",
+        "S": 17,
+        "x": 7.6,
+        "kmh": 3
+       },
+       {
+        "type": "pieton",
+        "S": 34,
+        "x": 6.9,
+        "kmh": -3,
+        "haut": 3829232
+       }
+      ],
+      "script": [
+       [
+        "p4",
+        "vers",
+        0,
+        4,
+        0,
+        2
+       ],
+       [
+        "p4",
+        "vitesse",
+        5,
+        2
+       ]
+      ],
+      "aides": [
+       {
+        "type": "zone",
+        "long": 3,
+        "large": 1.6,
+        "couleur": "rouge",
+        "acteur": 0,
+        "p": 3,
+        "fin": 4,
+        "texte": [
+         "Trottoir",
+         "interdit"
+        ],
+        "etiquette": 0
+       },
+       {
+        "type": "cible",
+        "rayon": 1.0,
+        "acteur": 0,
+        "p": 4,
+        "couleur": "vert",
+        "texte": [
+         "Si un panneau l’autorise",
+         "au pas"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "p": 5,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 20,
+      "cadre": {
+       "oeil": [
+        -8.5,
+        -1.2,
+        6.8
+       ],
+       "vise": [
+        9,
+        2.0,
+        0.2
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 44
+      },
+      "sansGarees": true,
+      "ligne": "discontinue",
+      "acteurs": [
+       {
+        "type": "trottinette",
+        "S": 10,
+        "x": 3.5,
+        "kmh": 18
+       }
+      ],
+      "script": [
+       [
+        "p5",
+        "depasser",
+        0,
+        {
+         "x": 0.2,
+         "kmh": 40,
+         "marge": 6
+        }
+       ]
+      ],
+      "aides": [
+       {
+        "type": "zone",
+        "long": 1.8,
+        "large": 1.0,
+        "couleur": "orange",
+        "acteur": 0,
+        "dx": -0.9,
+        "p": 5,
+        "texte": [
+         "1 m",
+         "comme un vélo"
+        ],
+        "etiquette": 0
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -366,49 +1232,83 @@
    "dire": "Cours terminé. Retiens le réflexe angle mort chaque fois que tu tournes à droite. Le piège de l’examen : regarder seulement le rétroviseur.",
    "decor": {
     "env": "ville",
-    "kmh": 25,
-    "camera": "plan",
+    "camera": "fixe",
+    "kmh": 16,
+    "cadre": {
+     "oeil": [
+      19,
+      -3.4,
+      7.5
+     ],
+     "vise": [
+      38,
+      3.4,
+      0.4
+     ],
+     "fov": 44,
+     "large": 48
+    },
+    "depart": 14,
+    "libre": [
+     20,
+     28,
+     36
+    ],
+    "carrefour": {
+     "S": 46
+    },
     "acteurs": [
      {
       "type": "velo",
-      "S": 22,
-      "x": 3.2,
-      "kmh": 18
-     },
-     {
-      "type": "trottinette",
-      "S": 45,
-      "x": 3.2,
-      "kmh": 19
+      "S": 4,
+      "x": 3.9,
+      "kmh": 17
      }
+    ],
+    "script": [
+     [
+      0,
+      "clignotant",
+      "d"
+     ],
+     [
+      0.4,
+      "arret",
+      40
+     ]
     ],
     "aides": [
      {
       "type": "zone",
-      "S": 175.0,
-      "x": 3.3,
-      "long": 450,
-      "large": 1.35,
-      "couleur": "vert",
-      "opacite": 0.32,
-      "contour": false
-     },
-     {
-      "type": "zone",
+      "long": 5.2,
+      "large": 1.9,
+      "couleur": "rouge",
       "ego": true,
       "dx": 2.05,
       "dz": -2.6,
-      "long": 5.2,
-      "large": 2.0,
-      "couleur": "rouge",
-      "p": 1
+      "p": 1,
+      "texte": [
+       "Angle mort",
+       "à droite"
+      ],
+      "etiquette": 0
+     },
+     {
+      "type": "repere",
+      "hauteur": 2.0,
+      "texte": [
+       "Tourne la tête",
+       "le rétro ne suffit pas"
+      ],
+      "ego": true,
+      "p": 2
      }
     ]
    }
   }
  ],
  "piege": [
-  "Avant de tourner à droite, regarder seulement le rétroviseur.",
+  "Avant de tourner à droite, le rétroviseur suffit.",
   "Rétroviseur, puis tourne la tête : l’angle mort."
  ]
 }

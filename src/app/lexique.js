@@ -9,11 +9,11 @@ export const LEXIQUE = [
   { mot: 'Accotement', formes: ['accotement', 'accotements', 'bas-côté', 'bas-côtés'], cours: null, def: 'Le bord de la route, à côté de la chaussée. On l’appelle aussi le bas-côté.' },
   { mot: 'Terre-plein central', formes: ['terre-plein', 'terre-pleins'], cours: null, def: 'La bande, souvent en herbe ou en béton, qui sépare les deux sens de circulation.' },
   { mot: 'Intersection', formes: ['intersection', 'intersections', 'carrefour', 'carrefours'], cours: 'priorites', def: 'L’endroit où deux routes ou plus se croisent ou se rejoignent. On dit aussi un carrefour.' },
-  { mot: 'Giratoire', formes: ['giratoire', 'giratoires', 'rond-point', 'ronds-points'], cours: 'carrefours-feux', def: 'Un carrefour en rond où ceux qui sont déjà dans l’anneau passent en premier (cédez-le-passage à l’entrée). À ne pas confondre avec le rond-point, où c’est l’inverse.' },
+  { mot: 'Giratoire', formes: ['giratoire', 'giratoires', 'rond-point', 'ronds-points'], cours: 'carrefours-feux', def: 'Un carrefour en rond : on cède le passage à l’entrée. On dit souvent rond-point. Sans cédez-le-passage à l’entrée, c’est la priorité à droite : très rare.' },
   { mot: 'Priorité à droite', formes: ['priorité à droite'], cours: 'priorites', def: 'Sans panneau, sans feu et sans agent, tu laisses passer ceux qui arrivent de ta droite.' },
   { mot: 'Céder le passage', formes: ['céder le passage', 'cédez le passage', 'cédez-le-passage'], cours: 'priorites', def: 'Laisser passer les autres avant de t’engager. Tu ralentis, et tu t’arrêtes seulement si quelqu’un arrive.' },
   { mot: 'Angle mort', formes: ['angle mort', 'angles morts'], cours: 'changer-direction-voie', def: 'La zone autour de ta voiture que tes rétroviseurs ne montrent pas. Pour la voir, tourne la tête vers l’épaule.' },
-  { mot: 'Se déporter', formes: ['se déporter', 'déporter', 'déporte'], cours: 'changer-direction-voie', def: 'Décaler ta voiture sur le côté, sans changer de voie.' },
+  { mot: 'Se déporter', formes: ['se déporter', 'me déporter', 'déporter', 'déporte'], cours: 'changer-direction-voie', def: 'Décaler sa voiture sur le côté, dans sa voie ou pour en changer.' },
   { mot: 'Temps de réaction', formes: ['temps de réaction'], cours: 'distances', def: 'Un temps, pas une distance : entre le moment où tu vois un danger et celui où tu commences à freiner, environ une seconde.' },
   { mot: 'Distance de réaction', formes: ['distance de réaction', 'distances de réaction'], cours: 'distances', def: 'La distance parcourue pendant ton temps de réaction, avant de commencer à freiner.' },
   { mot: 'Distance de freinage', formes: ['distance de freinage', 'distances de freinage'], cours: 'distances', def: 'La distance parcourue pendant que tu freines, jusqu’à l’arrêt.' },
@@ -28,9 +28,17 @@ export const LEXIQUE = [
   { mot: 'Sas vélo', formes: ['sas vélo', 'sas vélos'], cours: 'carrefours-feux', def: 'L’espace devant le feu, entre deux lignes, réservé aux vélos. Une voiture s’arrête à la première ligne.' },
   { mot: 'EDPM', formes: ['EDPM'], cours: 'cyclistes-edpm', def: 'Engin de déplacement personnel motorisé : une trottinette électrique, par exemple.' },
   { mot: 'Usagers vulnérables', formes: ['usagers vulnérables', 'usager vulnérable'], cours: 'usagers-vulnerables', def: 'Ceux qui sont peu protégés en cas de choc : piétons, cyclistes, utilisateurs de trottinette, motards.' },
-  { mot: 'Permis probatoire', formes: ['permis probatoire', 'période probatoire', 'probatoire'], cours: 'permis-points', def: 'Les premières années du permis : 6 points au départ, pendant 3 ans, ou 2 ans après la conduite accompagnée.' },
+  { mot: 'Permis probatoire', formes: ['permis probatoire', 'période probatoire', 'probatoire'], cours: 'permis-points', def: 'Les premières années du permis : 3 ans, ou 2 ans après la conduite accompagnée. Tu commences avec 6 points.' },
   { mot: 'Délit', formes: ['délit', 'délits'], cours: 'permis-points', def: 'Une infraction grave, jugée au tribunal.' },
-  { mot: 'Aquaplaning', formes: ['aquaplaning'], cours: 'intemperies', def: 'Quand une couche d’eau fait flotter tes pneus : la voiture ne répond plus. Lâche l’accélérateur et garde le volant droit.' },
+  { mot: 'Aquaplanage (aquaplaning)', formes: ['aquaplaning', 'aquaplanage'], cours: 'intemperies', def: 'Tes pneus flottent sur une couche d’eau, et la voiture ne répond plus. Lâche l’accélérateur et garde le volant droit.' },
+  { mot: 'Arrêt', formes: ['l’arrêt et le stationnement', 'l’arrêt ou le stationnement', 'arrêt ou stationnement'], cours: 'arret-stationnement', def: 'S’arrêter un court moment pour faire monter ou descendre quelqu’un, ou pour charger. Tu restes au volant ou tout près.' },
+  { mot: 'Stationnement', formes: ['stationnement', 'stationner', 'stationné', 'stationnés'], cours: 'arret-stationnement', def: 'Rester sur place sans faire monter ou descendre quelqu’un, ni charger. Même moteur allumé, même au volant, c’est du stationnement.' },
+  { mot: 'Dépassement', formes: ['dépassement', 'dépassements'], cours: 'depassement', def: 'Passer devant un véhicule qui roule dans le même sens que toi. On dit aussi doubler.' },
+  { mot: 'Infraction', formes: ['infraction', 'infractions'], cours: 'infractions', def: 'Une règle du Code de la route qu’on n’a pas respectée : contravention (une amende) ou délit (le tribunal).' },
+  { mot: 'Vitesse retenue', formes: ['vitesse retenue', 'excès retenu'], cours: 'infractions', def: 'La vitesse mesurée par le radar, moins une marge. C’est elle qui compte pour l’amende et les points.' },
+  { mot: 'Rapport', formes: ['rapport', 'rapports'], cours: 'ecoconduite', def: 'Une vitesse de la boîte : la première, la deuxième… Plus le rapport est haut, moins le moteur tourne vite.' },
+  { mot: 'Témoin d’usure', formes: ['témoin d’usure', 'témoins d’usure'], cours: 'entretien', def: 'Un petit relief au fond des rainures du pneu. S’il affleure, le pneu est usé : il faut le changer.' },
+  { mot: 'Chevrons', formes: ['chevron', 'chevrons'], cours: 'marquages', def: 'Des flèches en V : peintes au sol, elles aident à garder ses distances ; sur un panneau, elles montrent un virage serré.' },
   { mot: 'Écoconduite', formes: ['écoconduite', 'éco-conduite'], cours: 'ecoconduite', def: 'Conduire en consommant moins : anticiper, passer les rapports tôt, rouler un peu moins vite.' },
   { mot: 'Crit’Air', formes: ['Crit’Air', "Crit'Air"], cours: 'vehicules-propres', def: 'La vignette collée sur le pare-brise, qui classe la voiture selon sa pollution.' },
   { mot: 'ZFE', formes: ['ZFE', 'zone à faibles émissions', 'zones à faibles émissions'], cours: 'vehicules-propres', def: 'Zone à faibles émissions : en ville, certaines vignettes Crit’Air n’ont pas le droit d’y rouler.' },
@@ -52,17 +60,33 @@ export const LIRE = [
 const FORMES = LEXIQUE.flatMap(l => l.formes.map(f => [f, l])).sort((a, b) => b[0].length - a[0].length);
 const echap = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const RE = new RegExp(`(^|[^\\p{L}’'-])(${FORMES.map(([f]) => echap(f)).join('|')})(?=$|[^\\p{L}’'-])`, 'giu');
+/* « pour qu'il te voie » : c'est le verbe voir, pas une voie de circulation */
+const verbe = (src, debut, mot) => mot.toLowerCase() === 'voie' && /(?:^|[^\p{L}])(?:te|me|se|le|ne|nous|vous|on|il|elle|qui|je|tu)\s$/iu.test(String(src).slice(Math.max(0, debut - 9), debut));
 export const motDe = forme => { const f = String(forme).toLowerCase(); const x = FORMES.find(([k]) => k.toLowerCase() === f); return x ? x[1] : null; };
 
+/* souligne les mots du lexique dans un élément déjà affiché (question, contexte, explication, texte du cours), sans toucher à sa mise en
+   forme : chaque mot une seule fois par élément */
+export function souligne(el) {
+  const vus = new Set(), textes = []; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); while (w.nextNode()) textes.push(w.currentNode);
+  textes.forEach(t => {
+    if (t.parentElement.closest('.lx,button.lx')) return;
+    const src = t.nodeValue, frag = document.createDocumentFragment(); let last = 0, n = 0;
+    src.replace(RE, (m, avant, mot, i) => {
+      const l = motDe(mot), debut = i + avant.length; if (!l || vus.has(l.mot) || verbe(src, debut, mot)) return m; vus.add(l.mot); n++;
+      frag.append(src.slice(last, debut)); const b = document.createElement(el.closest('button') ? 'span' : 'a'); if (b.tagName === 'A') { b.setAttribute('role', 'button'); b.tabIndex = 0; } b.className = 'lx'; b.dataset.lx = l.mot; b.textContent = mot; frag.append(b); last = debut + mot.length; return m;
+    });
+    if (n) { frag.append(src.slice(last)); t.replaceWith(frag); }
+  });
+}
 /* le texte d'une question, avec les mots du lexique soulignés (chaque mot une seule fois) ; esc : la fonction d'échappement */
 export function lexify(texte, esc) {
   const vus = new Set();
   let out = '', last = 0;
   String(texte).replace(RE, (m, avant, mot, i) => {
     const l = motDe(mot); const debut = i + avant.length;
-    if (!l || vus.has(l.mot)) return m;
+    if (!l || vus.has(l.mot) || verbe(texte, debut, mot)) return m;
     vus.add(l.mot);
-    out += esc(String(texte).slice(last, debut)) + `<button type="button" class="lx" data-lx="${esc(l.mot)}">${esc(mot)}</button>`;
+    out += esc(String(texte).slice(last, debut)) + `<a role="button" tabindex="0" class="lx" data-lx="${esc(l.mot)}">${esc(mot)}</a>`;   // un lien, pas un bouton : le « ? » ou le guillemet qui suit reste sur la même ligne
     last = debut + mot.length;
     return m;
   });

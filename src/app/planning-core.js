@@ -1,30 +1,40 @@
 /* Cœur du planning et de la série, sans DOM (testé à part).
-   Une activité : { id, min } — « c:cours », « s:série », « x:exercice 3D », « b:n » (examen blanc n°n).
+   Une activité : { id, min } — « c:cours » (« c:cours~1 », « c:cours~2 » quand le cours se fait en deux fois), « s:série », « x:exercice 3D », « b:n » (examen blanc n°n).
    Un plan : { jours: [0..6] (0 = lundi), minutes, examen: 'AAAA-MM-JJ' | null, cree, sessions: [{ d, items: [id] }] }. */
 import { iso, fromIso, addD, wd } from './dates.js';
 
 /* ---------- Série (jours d'activité d'affilée) ---------- */
-/* La série reste vivante jusqu'à la fin de la journée : si rien n'est fait aujourd'hui, on compte à partir d'hier. */
-export function streakOf(days, t) {
+/* La série reste vivante jusqu'à la fin de la journée : si rien n'est fait aujourd'hui, on compte à partir d'hier.
+   jours : les jours choisis dans le planning (0 = lundi). Un jour de repos ne casse pas la série : celle qui révise trois soirs par
+   semaine et qui les tient tous a une série, elle aussi. Sans planning, tous les jours comptent. */
+const repos = (d, jours) => !!(jours && jours.length && !jours.includes(wd(d)));
+export function streakOf(days, t, jours = null) {
   const set = days instanceof Set ? days : new Set(days);
   let d = set.has(iso(t)) ? t : addD(t, -1), n = 0;
-  while (set.has(iso(d))) { n++; d = addD(d, -1); }
+  if (!set.size) return 0; const debut = [...set].sort()[0];
+  while (iso(d) >= debut) { if (set.has(iso(d))) n++; else if (!repos(d, jours)) break; d = addD(d, -1); }
   return n;
 }
-export function bestStreak(days) {
+export function bestStreak(days, jours = null) {
   const list = [...new Set(days)].sort(); let best = 0, run = 0, prev = null;
-  list.forEach(s => { const d = fromIso(s); run = prev && iso(addD(prev, 1)) === s ? run + 1 : 1; best = Math.max(best, run); prev = d; });
+  list.forEach(s => { let d = prev && addD(prev, 1); while (d && iso(d) < s && repos(d, jours)) d = addD(d, 1); run = d && iso(d) === s ? run + 1 : 1; best = Math.max(best, run); prev = fromIso(s); });
   return best;
 }
+/* le prochain jour de révision après t : demain sans planning, sinon le prochain jour choisi */
+export function prochainJour(t, jours = null) { let d = addD(t, 1), g = 0; while (repos(d, jours) && g++ < 7) d = addD(d, 1); return d; }
 
 /* ---------- Ordre du parcours ---------- */
 /* Pour chaque cours : le cours, sa série de questions, puis ses exercices 3D. Les examens blancs arrivent à 60 % et 85 % du
    programme, puis deux à la fin, juste avant le jour J. */
-export function buildOrder(courses, { seriesOf, exosOf, minCours, minSerie, minExo, blancMin = 25 }) {
+/* un cours peut se faire en deux fois (parties : [minutes, minutes]) : la première séance d'un débutant reste courte */
+export const refDe = id => id.slice(2).split('~')[0];
+export const partieDe = id => +(id.split('~')[1] || 0);
+export function buildOrder(courses, { seriesOf, exosOf, minCours, minSerie, minExo, parties = () => null, blancMin = 25 }) {
   const out = [], n = courses.length;
   const marks = { [Math.ceil(n * 0.6)]: 1, [Math.ceil(n * 0.85)]: 2 };
   courses.forEach((c, i) => {
-    out.push({ id: 'c:' + c.id, min: minCours(c) });
+    const p = parties(c);
+    if (p) p.forEach((min, k) => out.push({ id: `c:${c.id}~${k + 1}`, min })); else out.push({ id: 'c:' + c.id, min: minCours(c) });
     seriesOf(c).forEach(s => out.push({ id: 's:' + s.id, min: minSerie(s) }));
     exosOf(c).forEach(e => out.push({ id: 'x:' + e.id, min: minExo(e) }));
     if (marks[i + 1]) out.push({ id: 'b:' + marks[i + 1], min: blancMin });

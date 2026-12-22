@@ -1,0 +1,1417 @@
+{
+ "attention": "Profils simulés.",
+ "votes": {
+  "Nolan": {
+   "nom": "Nolan",
+   "votes": {
+    "B1": {
+     "v": "pour",
+     "pourquoi": "Moi Plot je l'aime bien, et ceux qui le trouvent bébé auront juste à activer le réglage."
+    },
+    "B2": {
+     "v": "pour",
+     "pourquoi": "Le cours 1 dure 5:32 et les panneaux comme le STOP j'en connais déjà, je préfère jouer direct."
+    },
+    "B3": {
+     "v": "pour",
+     "pourquoi": "Mon arrivée a été super rapide, une question de plus à toucher ça passe, mais une seule."
+    },
+    "B4": {
+     "v": "pour",
+     "pourquoi": "« Un parking » pour un triangle de virage, c'est cadeau : je gagne sans réfléchir."
+    },
+    "B5": {
+     "v": "pour",
+     "pourquoi": "J'ai cherché une raison de revenir et à part la flamme j'ai pas trouvé de défi."
+    },
+    "B6": {
+     "v": "a",
+     "pourquoi": "Les étoiles c'est comme dans Brawl Stars, mais là j'ai vu « 0 étoiles » sans savoir à quoi elles servent."
+    },
+    "B7": {
+     "v": "a",
+     "pourquoi": "Je veux sortir direct sans fenêtre en plus, tant que je retrouve ma question après."
+    },
+    "B8": {
+     "v": "b",
+     "pourquoi": "La grande fenêtre de série m'est tombée dessus en revenant à l'accueil et j'ai dû toucher « Continuer » pour passer."
+    },
+    "B9": {
+     "v": "a",
+     "pourquoi": "Le chapitre 2 dure à lui seul environ 3 minutes, j'aurais décroché."
+    },
+    "B10": {
+     "v": "a",
+     "pourquoi": "« Bien vu ! » ça va, les phrases neutres ça fait contrôle au lycée."
+    },
+    "B11": {
+     "v": "a",
+     "pourquoi": "« NEPH » tout seul je comprends rien, avec « ton numéro de candidat » à côté oui."
+    },
+    "B12": {
+     "v": "b",
+     "pourquoi": "Sur mon écran j'arrivais à lire, pas besoin d'une question de plus au début."
+    },
+    "B13": {
+     "v": "a",
+     "pourquoi": "Quand je me suis trompé au STOP j'ai eu « regarde la scène » et je n'aurais pas touché « Revoir » tout seul."
+    },
+    "B14": {
+     "v": "sans avis",
+     "pourquoi": "J'ai pris celui avec des lunettes et ça m'allait."
+    }
+   },
+   "objections_A": [
+    {
+     "point": "A8",
+     "pourquoi": "Complètes oui (il manquait 3 réglages sur 5 au cours 21), mais pas en phrases : je veux des lignes numérotées très courtes, sinon je lis pas."
+    }
+   ],
+   "priorites": [
+    "A2",
+    "A1",
+    "B9"
+   ],
+   "idee": "Un duel avec un pote sur 5 panneaux, chacun son score : j'ai cherché un truc comme ça pour revenir demain et il n'y avait que la série."
+  },
+  "Lina": {
+   "nom": "Lina",
+   "votes": {
+    "B1": {
+     "v": "pour",
+     "pourquoi": "Plot ne m'a pas gênée, et un réglage discret laisse le choix à ceux que la grande fenêtre ou le cône agacent."
+    },
+    "B2": {
+     "v": "pour",
+     "pourquoi": "Avec 32 cours qui me restent avant Pâques, pouvoir valider à 88 % ce que je sais déjà me ferait gagner du temps, et ce seuil est cohérent avec le 35 sur 40."
+    },
+    "B3": {
+     "v": "pour",
+     "pourquoi": "Je suis en conduite accompagnée et une question à l'arrivée pourrait adapter les étapes de Mon examen à ma situation."
+    },
+    "B4": {
+     "v": "pour",
+     "pourquoi": "Des réponses comme « Le véhicule le plus rapide » ou « un demi-tour obligatoire » s'éliminent sans réfléchir, je préfère me tromper maintenant que le jour J."
+    },
+    "B5": {
+     "v": "pour",
+     "pourquoi": "5 questions rapides sur mes cours m'aideraient à ne pas oublier, surtout si mes erreurs reviennent dedans."
+    },
+    "B6": {
+     "v": "a",
+     "pourquoi": "J'ai eu 2 étoiles avec 10 sur 14 sans savoir ce qu'elles valent : il faut dire que 3 étoiles veut dire au niveau de l'examen."
+    },
+    "B7": {
+     "v": "a",
+     "pourquoi": "Si ma place est gardée, pas besoin de me demander si je suis sûre à chaque fois."
+    },
+    "B8": {
+     "v": "b",
+     "pourquoi": "La grande fenêtre des 3 jours d'affilée m'a obligée à toucher un bouton avant de revoir mon accueil."
+    },
+    "B9": {
+     "v": "sans avis",
+     "pourquoi": "J'avais déjà fait le cours 1 avant d'essayer, je ne l'ai pas revu."
+    },
+    "B10": {
+     "v": "a",
+     "pourquoi": "Le ton me va, à condition qu'il soit juste : « c'est acquis » avec 10 sur 14 ne l'était pas."
+    },
+    "B11": {
+     "v": "a",
+     "pourquoi": "Le jour de l'examen et pour mes démarches j'aurai les mots officiels comme NEPH, autant les apprendre expliqués."
+    },
+    "B12": {
+     "v": "b",
+     "pourquoi": "Le texte à 100 % me convient, une question de plus à l'arrivée ne me servirait pas."
+    },
+    "B13": {
+     "v": "a",
+     "pourquoi": "Quand la correction disait « regarde la scène », la voiture rouge avait disparu : je veux voir le bon geste directement."
+    },
+    "B14": {
+     "v": "sans avis",
+     "pourquoi": "Les personnages n'ont rien changé à ma façon de réviser."
+    }
+   },
+   "objections_A": [],
+   "priorites": [
+    "A1",
+    "A6",
+    "A8"
+   ],
+   "idee": "Dans Mon examen, à côté de « Il te reste 32 cours », afficher « À ton rythme, tu seras au niveau vers le … » avec les examens blancs comptés, pour savoir si je serai prête avant Pâques."
+  },
+  "Théo": {
+   "nom": "Théo",
+   "votes": {
+    "B1": {
+     "v": "pour",
+     "pourquoi": "Moi Plot je l'aime bien, et ceux que ça gêne auront leur réglage."
+    },
+    "B2": {
+     "v": "pour",
+     "pourquoi": "J'apprends mieux en faisant sur la route en 3D, donc me tester d'abord ça me va, avec les questions lues."
+    },
+    "B3": {
+     "v": "adapter",
+     "pourquoi": "J'avais déjà 6 écrans de texte à l'arrivée : si on ajoute cette question, il faut 4 grosses cases avec une image, lues par la voix."
+    },
+    "B4": {
+     "v": "pour",
+     "pourquoi": "Avec de vraies erreurs j'apprends les pièges, mais les réponses doivent rester courtes et lues à voix haute."
+    },
+    "B5": {
+     "v": "pour",
+     "pourquoi": "5 questions c'est court, je peux le faire sans me fatiguer si on me les lit."
+    },
+    "B6": {
+     "v": "b",
+     "pourquoi": "« Réussi » ou « à refaire » je comprends tout de suite, sans explication à lire."
+    },
+    "B7": {
+     "v": "a",
+     "pourquoi": "J'ai quitté à la 8 et je suis revenu à 1 : si la place est gardée, pas besoin de me demander, juste un message très court."
+    },
+    "B8": {
+     "v": "b",
+     "pourquoi": "Un bandeau avec la flamme suffit, ça me fait moins à lire et pas de bouton à chercher."
+    },
+    "B9": {
+     "v": "a",
+     "pourquoi": "4 minutes pour le cours 2 ça allait, mais 6 minutes et 7 familles d'un coup je décroche."
+    },
+    "B10": {
+     "v": "a",
+     "pourquoi": "« Bien vu ! » c'est court et ça donne envie de continuer."
+    },
+    "B11": {
+     "v": "a",
+     "pourquoi": "Le jour de l'examen je peux tomber sur le mot officiel, donc le mot simple d'abord puis l'autre expliqué et dit à voix haute."
+    },
+    "B12": {
+     "v": "a",
+     "pourquoi": "Je l'ai trouvée par hasard derrière un petit Aa pendant que le chrono tournait : il faut me la proposer dès le début, avec un aperçu."
+    },
+    "B13": {
+     "v": "a",
+     "pourquoi": "Voir le bon geste m'aide plus qu'un paragraphe, et je ne penserai pas à toucher « Revoir »."
+    },
+    "B14": {
+     "v": "sans avis",
+     "pourquoi": "Ça ne me concerne pas, mais je n'ai rien contre."
+    }
+   },
+   "objections_A": [],
+   "priorites": [
+    "A4",
+    "A1",
+    "B12"
+   ],
+   "idee": "Dans le piège de l'examen, ne jamais écrire la mauvaise réponse en gros (« répondre 130 ») : montrer 110 en vert et 130 barré, parce que moi je retiens ce que je vois en premier."
+  },
+  "Aminata": {
+   "nom": "Aminata",
+   "votes": {
+    "B1": {
+     "v": "pour",
+     "pourquoi": "Plot ne m'a pas gênée, mais dans le bus je préfère pouvoir couper ses grandes fenêtres."
+    },
+    "B2": {
+     "v": "pour",
+     "pourquoi": "J'ai 20 minutes de trajet : si je maîtrise déjà un sujet, autant passer direct à la pratique."
+    },
+    "B3": {
+     "v": "pour",
+     "pourquoi": "Ça ne me change presque rien tant que c'est une seule question, un seul toucher."
+    },
+    "B4": {
+     "v": "pour",
+     "pourquoi": "Avec « Ouvrir la portière » comme choix, j'ai répondu sans même regarder la scène."
+    },
+    "B5": {
+     "v": "pour",
+     "pourquoi": "5 questions, ça tient dans le bus, à condition que ce soit faisable sans son et d'une main."
+    },
+    "B6": {
+     "v": "b",
+     "pourquoi": "J'ai eu 88 sur 100 et deux étoiles sans savoir à quoi servait la troisième ; « réussi / à refaire » me suffit."
+    },
+    "B7": {
+     "v": "a",
+     "pourquoi": "Quand mon arrêt arrive, je veux sortir en un geste en sachant que ma place est gardée."
+    },
+    "B8": {
+     "v": "b",
+     "pourquoi": "Après la pratique, la grande fenêtre de série m'a demandé un toucher de plus pour rien."
+    },
+    "B9": {
+     "v": "sans avis",
+     "pourquoi": "J'ai déjà fait les 12 premiers cours, je n'ai pas revu le cours 1 pendant ce test."
+    },
+    "B10": {
+     "v": "a",
+     "pourquoi": "« Bien vu ! » ne m'a pas dérangée, l'important est que l'explication dessous soit juste."
+    },
+    "B11": {
+     "v": "a",
+     "pourquoi": "À l'examen je peux tomber sur le mot officiel, donc je veux le voir au moins une fois expliqué."
+    },
+    "B12": {
+     "v": "b",
+     "pourquoi": "Le texte à 100 % me va et je ne veux pas un écran de plus à l'arrivée."
+    },
+    "B13": {
+     "v": "a",
+     "pourquoi": "Sans le son, revoir le bon geste tout seul m'aide à comprendre, tant que je peux passer à la suite sans attendre."
+    },
+    "B14": {
+     "v": "sans avis",
+     "pourquoi": "Plus de choix ne me gêne pas, mais je ne l'ai pas ressenti comme un manque."
+    }
+   },
+   "objections_A": [
+    {
+     "point": "A4",
+     "pourquoi": "Si la voix est coupée, rien ne doit être lu : dans le bus sans écouteurs je ne veux jamais de son. Et le bouton son de l'accueil doit couper aussi la voix, ce qui n'était pas le cas."
+    },
+    {
+     "point": "A6",
+     "pourquoi": "Expliquer ne suffit pas si le texte est à côté : sous le panneau d'autoroute, « Le piège » parlait du corridor de sécurité. Il faut vérifier chaque piège question par question."
+    }
+   ],
+   "priorites": [
+    "A1",
+    "B4",
+    "A2"
+   ],
+   "idee": "Un seul réglage « Sans son », accessible dès l'accueil, qui coupe musique, bruitages et voix partout et reste actif : sur l'accueil j'avais coupé le son et le cours 13 a quand même parlé."
+  },
+  "Enzo": {
+   "nom": "Enzo",
+   "votes": {
+    "B1": {
+     "v": "pour",
+     "pourquoi": "Plot ne m'a pas gêné, mais avec le réglage discret ceux qui le trouvent enfantin ont leur solution et moi je peux couper le grand écran de félicitations."
+    },
+    "B2": {
+     "v": "pour",
+     "pourquoi": "J'ai filé droit à la conduite en 3D sans regarder un seul cours avant : me tester d'abord, c'est exactement ma façon de faire."
+    },
+    "B3": {
+     "v": "sans avis",
+     "pourquoi": "Je prépare juste l'examen ; tant que la question se passe en un geste comme le reste de l'arrivée, ça me va."
+    },
+    "B4": {
+     "v": "pour",
+     "pourquoi": "Au cours 8, Te coller au tracteur ou accélérer pour qu'elle passe plus vite, ça se devine sans rien savoir : aucun défi."
+    },
+    "B5": {
+     "v": "pour",
+     "pourquoi": "Un défi court avec un score me ferait rouvrir l'app, surtout s'il y a aussi des situations en 3D et pas que du QCM."
+    },
+    "B6": {
+     "v": "a",
+     "pourquoi": "J'ai fini Qui passe à 30 sur 100 avec trois étoiles grises : j'ai envie d'aller les chercher, mais il faut dire ce qu'elles donnent."
+    },
+    "B7": {
+     "v": "a",
+     "pourquoi": "J'ai quitté des défis plusieurs fois pour en essayer un autre : une confirmation à chaque fois m'aurait saoulé."
+    },
+    "B8": {
+     "v": "b",
+     "pourquoi": "Après mon défi j'ai eu le score puis encore un grand écran de série avec Continuer : un bandeau suffit."
+    },
+    "B9": {
+     "v": "sans avis",
+     "pourquoi": "Je n'ai pas lancé le cours 1, je ne peux pas juger sa longueur."
+    },
+    "B10": {
+     "v": "a",
+     "pourquoi": "Les messages que j'ai vus, comme Bonne décision ou Accident évité de justesse, sont directs et ne me prennent pas pour un gamin."
+    },
+    "B11": {
+     "v": "sans avis",
+     "pourquoi": "Je n'ai croisé aucun de ces mots pendant mon essai."
+    },
+    "B12": {
+     "v": "b",
+     "pourquoi": "Je lis très bien à 100 %, pas besoin d'un écran de plus à l'arrivée."
+    },
+    "B13": {
+     "v": "adapter",
+     "pourquoi": "Toujours, mais seulement après une erreur, en quelques secondes, avec un bouton Passer et avec l'autre usager bien à l'écran : quand on m'a dit accident évité, je n'ai rien vu."
+    },
+    "B14": {
+     "v": "sans avis",
+     "pourquoi": "Ça ne change rien pour moi, et si ça aide d'autres à se reconnaître, pourquoi pas."
+    }
+   },
+   "objections_A": [],
+   "priorites": [
+    "A1",
+    "B13",
+    "B4"
+   ],
+   "idee": "Faire réagir la voiture dès que je touche Freiner : au Feu orange j'ai freiné au vert, le compteur est resté à 50 et on m'a dit ensuite que continuer était la bonne réponse."
+  },
+  "Chloé": {
+   "nom": "Chloé",
+   "votes": {
+    "B1": {
+     "v": "pour",
+     "pourquoi": "Plot ne me gêne pas, mais quand il occupe la moitié de l'écran sur une question de cours il ne m'apprend rien, donc que chacun puisse le réduire."
+    },
+    "B2": {
+     "v": "pour",
+     "pourquoi": "Après 26 cours et un échec à 33, je veux trouver vite mes trous sans tout réécouter, à condition que chaque erreur soit expliquée et renvoie au cours."
+    },
+    "B3": {
+     "v": "pour",
+     "pourquoi": "J'ai raté il y a trois semaines et ni l'accueil ni « Mon examen » n'en disent rien : « J'ai déjà raté le code » doit déclencher un vrai plan de reprise, et pouvoir se choisir après l'arrivée."
+    },
+    "B4": {
+     "v": "pour",
+     "pourquoi": "« Accélérer pour le regonfler » ne teste rien : je préfère me tromper chez moi que le jour J."
+    },
+    "B5": {
+     "v": "adapter",
+     "pourquoi": "Utile seulement si les 5 questions viennent d'abord de mes erreurs, sinon c'est un compteur de plus à côté des questions à revoir."
+    },
+    "B6": {
+     "v": "b",
+     "pourquoi": "Après ma pratique j'avais « 57 / 100 », une étoile et « 4/7 » : le dernier chiffre suffit, avec « à refaire »."
+    },
+    "B7": {
+     "v": "a",
+     "pourquoi": "Si la place est vraiment gardée, inutile de demander, mais cela ne vaut pas pour l'examen blanc, où il faut une confirmation."
+    },
+    "B8": {
+     "v": "b",
+     "pourquoi": "En quittant mon examen blanc, je suis tombée sur une grande fenêtre de série alors que je venais de perdre 12 réponses."
+    },
+    "B9": {
+     "v": "sans avis",
+     "pourquoi": "Je n'ai pas revu le cours 1 pendant mon essai."
+    },
+    "B10": {
+     "v": "adapter",
+     "pourquoi": "Le ton m'est égal si l'explication suit : « On la retravaille » puis limiteur contre régulateur, c'était très bien."
+    },
+    "B11": {
+     "v": "a",
+     "pourquoi": "Je veux le terme exact, expliqué une fois : « excès retenu » est arrivé dans une correction sans que je l'aie entendu au cours 27."
+    },
+    "B12": {
+     "v": "b",
+     "pourquoi": "À 100 % je lis sans peine, le bouton Aa suffit pour moi."
+    },
+    "B13": {
+     "v": "b",
+     "pourquoi": "Je lis d'abord le pourquoi, et la scène rejouée ne sert que si elle montre la bonne chose : au feu rouge, on me disait de la regarder et le feu n'y était plus."
+    },
+    "B14": {
+     "v": "sans avis",
+     "pourquoi": "Je n'ai rien vécu dans l'app qui me permette d'en juger."
+    }
+   },
+   "objections_A": [
+    {
+     "point": "A2",
+     "pourquoi": "La correction ne parle que de la pratique, alors que j'ai quitté l'examen blanc après 12 réponses en un toucher, sans confirmation, et que tout a disparu : il faut au moins demander avant et garder la correction des réponses données."
+    }
+   ],
+   "priorites": [
+    "A2",
+    "B3",
+    "A1"
+   ],
+   "idee": "Sous chaque règle chiffrée, un « D'où ça vient » avec l'article du Code et la date de mise à jour : au cours 27 j'entends que 50 km/h de trop est « maintenant un délit » et je voudrais pouvoir le vérifier."
+  },
+  "Mehdi": {
+   "nom": "Mehdi",
+   "votes": {
+    "B1": {
+     "v": "pour",
+     "pourquoi": "Plot m'aide à savoir quoi faire, mais à la réouverture j'ai eu sa fête en plein écran à fermer avant de pouvoir bosser."
+    },
+    "B2": {
+     "v": "pour",
+     "pourquoi": "Les vélos je les connais de la rue : avec 5 minutes entre deux courses, je veux me tester d'abord."
+    },
+    "B3": {
+     "v": "sans avis",
+     "pourquoi": "Je prépare l'examen, l'accueil actuel me va à peu près."
+    },
+    "B4": {
+     "v": "pour",
+     "pourquoi": "« L'ignorer » ou « Accélérer pour passer », j'ai répondu sans réfléchir : je préfère me tromper maintenant que le jour J."
+    },
+    "B5": {
+     "v": "pour",
+     "pourquoi": "5 questions c'est pile ma pause, tant que ça reste facultatif et sans fenêtre qui m'interrompt."
+    },
+    "B6": {
+     "v": "sans avis",
+     "pourquoi": "Je n'ai fini aucune pratique, je n'ai pas vu les étoiles."
+    },
+    "B7": {
+     "v": "a",
+     "pourquoi": "Je suis coupé tout le temps et souvent je ferme l'appli d'un coup : il faut garder la place, pas me poser une question."
+    },
+    "B8": {
+     "v": "b",
+     "pourquoi": "J'ai rouvert et « 3 jours d'affilée ! » m'a bloqué l'écran jusqu'à ce que je touche « Merci Plot ! »."
+    },
+    "B9": {
+     "v": "a",
+     "pourquoi": "6 minutes c'est plus long que ma pause, deux séances de 3 je les finis."
+    },
+    "B10": {
+     "v": "sans avis",
+     "pourquoi": "« Bien vu ! » et « Bonne réponse » me vont pareil, c'est l'explication dessous que je lis."
+    },
+    "B11": {
+     "v": "a",
+     "pourquoi": "Le NEPH et les EDPM, il faudra que je les reconnaisse ailleurs, donc mot simple d'abord puis le vrai mot."
+    },
+    "B12": {
+     "v": "b",
+     "pourquoi": "Le bouton Aa est visible dans les questions, pas besoin d'un écran de plus à l'arrivée."
+    },
+    "B13": {
+     "v": "a",
+     "pourquoi": "Sur les 1,50 m, voir la voiture s'écarter du vélo avec la correction m'a parlé, sans avoir à toucher un bouton de plus."
+    },
+    "B14": {
+     "v": "sans avis",
+     "pourquoi": "Ça ne change rien pour moi."
+    }
+   },
+   "objections_A": [
+    {
+     "point": "A2",
+     "pourquoi": "Garder la place dans la pratique ne suffit pas : l'accueil me renvoyait au cours 3 alors que je venais de suivre le 12, il doit reprendre la dernière activité, cours ou pratique."
+    }
+   ],
+   "priorites": [
+    "A2",
+    "A1",
+    "A3"
+   ],
+   "idee": "Sur l'accueil, un seul gros bouton « Reprendre là où tu t'es arrêté » vers ma dernière activité, visible en entier sans défiler."
+  },
+  "Oksana": {
+   "nom": "Oksana",
+   "votes": {
+    "B1": {
+     "v": "pour",
+     "pourquoi": "Plot ne me gêne pas, et un réglage discret laisse le choix à ceux qu'il agace."
+    },
+    "B2": {
+     "v": "pour",
+     "pourquoi": "Je conduisais déjà dans mon pays, donc pour certains cours je veux d'abord me tester et gagner du temps."
+    },
+    "B3": {
+     "v": "adapter",
+     "pourquoi": "Aucun choix n'est pour moi : il faut ajouter « J'ai un permis d'un autre pays », avec des phrases simples."
+    },
+    "B4": {
+     "v": "pour",
+     "pourquoi": "« Recule » pendant le temps de réaction, je trouve la bonne réponse sans rien apprendre ; mais les nouvelles réponses doivent rester en mots simples."
+    },
+    "B5": {
+     "v": "sans avis",
+     "pourquoi": "Je ne l'ai pas essayé."
+    },
+    "B6": {
+     "v": "sans avis",
+     "pourquoi": "Je n'ai pas vu les étoiles, je n'ai pas fini la pratique."
+    },
+    "B7": {
+     "v": "a",
+     "pourquoi": "J'ai quitté à la question 8 sans message et j'ai recommencé à 1 : « Ta place est gardée » me suffit."
+    },
+    "B8": {
+     "v": "b",
+     "pourquoi": "J'ouvrais « S'entraîner » et une grande fenêtre « Premier cours bouclé » est arrivée devant, je n'ai pas compris pourquoi."
+    },
+    "B9": {
+     "v": "a",
+     "pourquoi": "Avec mon français, 6 minutes de mots nouveaux d'un coup, c'est fatigant."
+    },
+    "B10": {
+     "v": "b",
+     "pourquoi": "Je comprends « Bonne réponse », mais les expressions comme « Tu gères » ne sont pas claires pour moi."
+    },
+    "B11": {
+     "v": "a",
+     "pourquoi": "Le jour de l'examen je verrai le mot officiel, donc je dois l'apprendre, mais avec le mot simple d'abord."
+    },
+    "B12": {
+     "v": "a",
+     "pourquoi": "J'ai trouvé « Lecture facile » seulement en descendant très bas dans « S'entraîner »."
+    },
+    "B13": {
+     "v": "a",
+     "pourquoi": "Je comprends mieux une image qu'une explication, et quand on me dit « regarde la scène » elle doit me montrer l'erreur."
+    },
+    "B14": {
+     "v": "sans avis",
+     "pourquoi": "J'ai trouvé un personnage qui me va."
+    }
+   },
+   "objections_A": [],
+   "priorites": [
+    "A1",
+    "B11",
+    "A2"
+   ],
+   "idee": "Toucher n'importe quel mot difficile, dans le texte du cours et dans les questions, pour avoir son explication simple : j'ai dû chercher le Lexique tout en bas, et « chevron » n'y était pas."
+  },
+  "Julien": {
+   "nom": "Julien",
+   "votes": {
+    "B1": {
+     "v": "pour",
+     "pourquoi": "Plot ne m'a pas gêné, et un réglage laisse le choix à ceux qu'il agace sans le retirer aux autres."
+    },
+    "B2": {
+     "v": "pour",
+     "pourquoi": "J'ai refait le cours 6 alors qu'il était terminé ; pour un cours qu'on connaît déjà, tester d'abord gagne du temps, à condition que les questions couvrent tout le cours."
+    },
+    "B3": {
+     "v": "sans avis",
+     "pourquoi": "Je prépare simplement l'examen, ça ne changerait presque rien pour moi."
+    },
+    "B4": {
+     "v": "pour",
+     "pourquoi": "À la première question du cours 6, les choix étaient « T'arrêter », « Accélérer » et « Klaxonner » : on trouve sans rien savoir."
+    },
+    "B5": {
+     "v": "sans avis",
+     "pourquoi": "Je n'ai rien vécu qui me fasse dire que ça me manque ou que ce serait de trop."
+    },
+    "B6": {
+     "v": "sans avis",
+     "pourquoi": "Je n'ai pas terminé de série, je n'ai donc pas vu les étoiles."
+    },
+    "B7": {
+     "v": "a",
+     "pourquoi": "Puisque la place sera gardée (A2), une confirmation à chaque sortie ne protège plus rien ; le message « question 6 sur 13 » suffit."
+    },
+    "B8": {
+     "v": "b",
+     "pourquoi": "La fenêtre « Série prolongée » s'est ouverte quand je voulais aller m'entraîner et il a fallu la fermer."
+    },
+    "B9": {
+     "v": "sans avis",
+     "pourquoi": "J'avais déjà fait le cours 1 et je ne l'ai pas rejoué."
+    },
+    "B10": {
+     "v": "sans avis",
+     "pourquoi": "« Bonne réponse » me convenait ; ce qui me manque est un signe juste ou faux, pas un autre ton."
+    },
+    "B11": {
+     "v": "a",
+     "pourquoi": "L'accueil m'affiche « Étape 1 : mon NEPH » ; il faut connaître le mot officiel pour les démarches, mais expliqué une fois."
+    },
+    "B12": {
+     "v": "b",
+     "pourquoi": "Avec le texte à 100 % je n'ai pas eu de souci de taille, le bouton Aa suffit une fois réparé."
+    },
+    "B13": {
+     "v": "a",
+     "pourquoi": "Quand je me suis trompé, le texte disait « regarde la scène » avec un feu minuscule ; il faut la rejouer avec le bon geste et le feu en gros plan, avec un moyen de passer."
+    },
+    "B14": {
+     "v": "sans avis",
+     "pourquoi": "Cela ne change rien à mon usage et je n'ai rien remarqué à ce sujet."
+    }
+   },
+   "objections_A": [
+    {
+     "point": "A1",
+     "pourquoi": "Montrer l'objet ne suffit pas : un feu présent mais minuscule, ou figé éteint pendant qu'il « clignote », reste illisible ; il faut un zoom avec la lampe allumée bien visible par sa position."
+    },
+    {
+     "point": "A7",
+     "pourquoi": "Il manque le plus grave pour un daltonien : juste ou faux n'est signalé que par vert et rouge (cases et barre de progression) ; il faut une coche et une croix, à corriger sans vote, comme le planning qui accepte un examen en 2020."
+    }
+   ],
+   "priorites": [
+    "A1",
+    "A2",
+    "B4"
+   ],
+   "idee": "Après chaque réponse, une coche sur la bonne, une croix et « Ta réponse » sur la mauvaise, et des traits de progression ratés hachurés : en pratique du cours 6, je ne distinguais mes erreurs que par la couleur."
+  },
+  "Sarah": {
+   "nom": "Sarah",
+   "votes": {
+    "B1": {
+     "v": "pour",
+     "pourquoi": "Plot m'a encouragée sans me gronder, je le garde, et le réglage discret laisse le choix à ceux que ça agace."
+    },
+    "B2": {
+     "v": "sans avis",
+     "pourquoi": "Je n'ai pas eu ce besoin, je découvre encore les cours."
+    },
+    "B3": {
+     "v": "sans avis",
+     "pourquoi": "Je prépare simplement l'examen, l'accueil actuel me concerne déjà."
+    },
+    "B4": {
+     "v": "pour",
+     "pourquoi": "« Boire un café suffit » s'élimine sans avoir suivi le cours ; je préfère me tromper chez moi qu'à l'examen, avec l'explication douce que j'ai eue."
+    },
+    "B5": {
+     "v": "adapter",
+     "pourquoi": "Oui s'il reste facultatif et s'il ne devient pas une obligation les soirs de repos : j'ai déjà une pastille rouge « 2 à faire » qui me culpabilise."
+    },
+    "B6": {
+     "v": "sans avis",
+     "pourquoi": "Je n'ai jamais fini une pratique, je n'ai pas vu les étoiles."
+    },
+    "B7": {
+     "v": "a",
+     "pourquoi": "Quand un enfant appelle je n'ai qu'une main : on sort tout de suite, à condition que la place soit vraiment gardée et que le message le dise."
+    },
+    "B8": {
+     "v": "b",
+     "pourquoi": "La grande fenêtre « 3 jours d'affilée » m'a fait plaisir mais demande un geste de plus ; un bandeau avec la même phrase me suffit."
+    },
+    "B9": {
+     "v": "b",
+     "pourquoi": "Sur le cours 5 j'ai retrouvé mon passage après fermeture, donc les chapitres suffisent si la reprise marche partout."
+    },
+    "B10": {
+     "v": "a",
+     "pourquoi": "Le ton chaleureux (« C'est fait pour aujourd'hui, Sarah ! ») m'encourage quand je suis fatiguée."
+    },
+    "B11": {
+     "v": "a",
+     "pourquoi": "L'accueil me dit « Étape 1 : mon NEPH » et il faudra bien reconnaître ce mot dans les démarches : le mot simple puis le mot officiel expliqué."
+    },
+    "B12": {
+     "v": "b",
+     "pourquoi": "Le texte m'allait à 100 %, je ne veux pas une question de plus à l'arrivée."
+    },
+    "B13": {
+     "v": "sans avis",
+     "pourquoi": "Je n'ai fait que des questions de cours, pas de scène en 3D à rejouer."
+    },
+    "B14": {
+     "v": "sans avis",
+     "pourquoi": "Je n'ai rien vécu dans l'app qui me fasse trancher."
+    }
+   },
+   "objections_A": [],
+   "priorites": [
+    "A2",
+    "A9",
+    "A3"
+   ],
+   "idee": "J'ai fermé l'appli au milieu du cours 5 et l'accueil ne me proposait que le cours 3 : tant qu'un cours est commencé, mettre en haut de l'accueil « Reprendre : Alcool et conduite, chapitre 1 »."
+  },
+  "David": {
+   "nom": "David",
+   "votes": {
+    "B1": {
+     "v": "pour",
+     "pourquoi": "Plot ne m'a pas gêné, et un réglage laisse le choix à ceux qu'il agace."
+    },
+    "B2": {
+     "v": "pour",
+     "pourquoi": "Si je connais déjà, me tester avec du texte et des images m'évite de relire tout un cours dans ma deuxième langue."
+    },
+    "B3": {
+     "v": "sans avis",
+     "pourquoi": "Je n'ai rien vécu là-dessus."
+    },
+    "B4": {
+     "v": "pour",
+     "pourquoi": "« Je tourne au hasard » ou « accélères » se devinent tout de suite, mais les nouvelles réponses doivent rester en français simple : le piège doit être la règle, pas la phrase."
+    },
+    "B5": {
+     "v": "sans avis",
+     "pourquoi": "Je ne l'ai pas utilisé."
+    },
+    "B6": {
+     "v": "sans avis",
+     "pourquoi": "Les étoiles ne m'ont pas marqué pendant la pratique."
+    },
+    "B7": {
+     "v": "a",
+     "pourquoi": "Si ma place est gardée, pas besoin d'une question de plus à lire."
+    },
+    "B8": {
+     "v": "a",
+     "pourquoi": "Un bandeau qui part tout seul, je risque de ne pas avoir fini de le lire ; une fenêtre attend que je la ferme."
+    },
+    "B9": {
+     "v": "sans avis",
+     "pourquoi": "Je n'ai pas refait le cours 1 pendant l'essai."
+    },
+    "B10": {
+     "v": "b",
+     "pourquoi": "« Pas tout à fait : retiens ceci » est clair pour moi ; les expressions familières sont moins directes en français écrit."
+    },
+    "B11": {
+     "v": "a",
+     "pourquoi": "L'examen emploie les mots officiels, et au cours 14 « gyrophare » est bien expliqué une fois avec des mots simples."
+    },
+    "B12": {
+     "v": "b",
+     "pourquoi": "Les sous-titres sont déjà assez gros pour moi ; mon problème est la suite de la phrase en gris pâle, pas la taille."
+    },
+    "B13": {
+     "v": "a",
+     "pourquoi": "Je comprends par l'image : voir le bon geste m'explique mieux qu'un paragraphe."
+    },
+    "B14": {
+     "v": "sans avis",
+     "pourquoi": "Cela ne change rien à ce que j'ai vécu."
+    }
+   },
+   "objections_A": [
+    {
+     "point": "A1",
+     "pourquoi": "Il faut aussi les sons : au cours 14, la sirène, les feux bleus et les pompiers doivent se voir (gyrophare qui clignote, pictogramme sirène avec sa direction), pas seulement les objets nommés."
+    },
+    {
+     "point": "A5",
+     "pourquoi": "Quand la voix est coupée ou qu'on n'entend pas, le chrono doit quand même laisser le temps de lire la question et les réponses avant de partir."
+    }
+   ],
+   "priorites": [
+    "A1",
+    "B13",
+    "B4"
+   ],
+   "idee": "Un écran « Si tu n'entends pas » au cours 25 : un exemple de SMS au 114 (où, quoi, combien, dangers) et attendre la réponse, parce que juste après le 114 le cours ne montre qu'un appel avec la voix."
+  },
+  "Fatou": {
+   "nom": "Fatou",
+   "votes": {
+    "B1": {
+     "v": "pour",
+     "pourquoi": "Plot m'a accueillie et me dit quoi faire ensuite, je veux le garder ; le réglage discret ne me gêne pas tant qu'il n'est pas mis d'office."
+    },
+    "B2": {
+     "v": "sans avis",
+     "pourquoi": "Je pars de zéro, je ne connais encore aucun cours."
+    },
+    "B3": {
+     "v": "pour",
+     "pourquoi": "Les démarches m'angoissent : si je dis que je prépare l'examen pour la première fois, l'appli peut me guider pas à pas, NEPH compris."
+    },
+    "B4": {
+     "v": "pour",
+     "pourquoi": "Avec « Oui si tu klaxonnes » je trouve sans avoir appris, et j'ai peur de me croire prête alors que non ; il faudra une explication claire et gentille après chaque erreur."
+    },
+    "B5": {
+     "v": "pour",
+     "pourquoi": "Cinq questions, c'est court et ça me ferait revenir après le travail, à condition que ce ne soit pas obligatoire."
+    },
+    "B6": {
+     "v": "sans avis",
+     "pourquoi": "J'ai quitté la pratique avant la fin, je n'ai pas vu les étoiles."
+    },
+    "B7": {
+     "v": "a",
+     "pourquoi": "J'ai quitté la pratique du cours 7 à la septième question sans savoir si c'était gardé : un message « Ta place est gardée » me rassurerait sans me demander encore de choisir."
+    },
+    "B8": {
+     "v": "b",
+     "pourquoi": "La grande fenêtre « 1 jour d'affilée » est arrivée quand je voulais aller dans S'entraîner et j'ai dû la fermer."
+    },
+    "B9": {
+     "v": "sans avis",
+     "pourquoi": "Je n'ai pas suivi le cours 1, seulement le 7 qui est court."
+    },
+    "B10": {
+     "v": "a",
+     "pourquoi": "« Bien vu ! » m'a encouragée, et avec ma peur des examens un ton sec me ferait penser à une copie corrigée."
+    },
+    "B11": {
+     "v": "a",
+     "pourquoi": "NEPH est écrit sur les papiers et les sites officiels, je dois le reconnaître, mais on doit me l'expliquer là où je le lis et pas seulement dans le Lexique."
+    },
+    "B12": {
+     "v": "a",
+     "pourquoi": "J'ai trouvé Lecture facile par hasard tout en bas de S'entraîner ; si on me la propose au début, je sais qu'elle existe."
+    },
+    "B13": {
+     "v": "a",
+     "pourquoi": "Quand je me suis trompée sur la ligne d'annonce on me disait de regarder la scène et je ne voyais qu'une ligne continue : il faut me remontrer d'office le bon moment."
+    },
+    "B14": {
+     "v": "sans avis",
+     "pourquoi": "J'ai trouvé un personnage sans difficulté, mais je comprends que les plus âgés veuillent se reconnaître."
+    }
+   },
+   "objections_A": [],
+   "priorites": [
+    "A1",
+    "B11",
+    "B3"
+   ],
+   "idee": "Une page « Le jour J, comment ça se passe », lisible avant toute réservation (quoi emporter, déroulé, durée, résultat, conseils contre le stress) : aujourd'hui l'étape 4 ne propose que de noter ma session."
+  },
+  "Laurent": {
+   "nom": "Laurent",
+   "votes": {
+    "B1": {
+     "v": "pour",
+     "pourquoi": "Le cône ne m'a pas gêné, mais sa fenêtre plein écran de série m'est tombée dessus entre deux cours : qui veut travailler doit pouvoir le réduire."
+    },
+    "B2": {
+     "v": "pour",
+     "pourquoi": "Le cours 30 m'a pris près de trois minutes pour des choses que je sais déjà ; une pratique d'abord montre tout de suite où l'élève pèche, à condition qu'elle soit moins facile qu'aujourd'hui."
+    },
+    "B3": {
+     "v": "pour",
+     "pourquoi": "J'ai des élèves qui ont raté ou qui repassent après annulation : ils n'ont pas les mêmes besoins qu'un débutant, et une seule question à l'arrivée ne coûte rien."
+    },
+    "B4": {
+     "v": "pour",
+     "pourquoi": "« Personne », « Tourner sans regarder », « S'arrêter sur ses rails » : on trouve sans avoir appris, et on se plante le jour J."
+    },
+    "B5": {
+     "v": "sans avis",
+     "pourquoi": "Je ne l'ai pas vécu dans l'app ; j'avais déjà 30 questions à revoir qui me semblent plus utiles."
+    },
+    "B6": {
+     "v": "b",
+     "pourquoi": "J'ai eu 89 sur 100, deux étoiles et « c'est acquis » : à l'examen on est reçu ou à refaire, les étoiles ne disent rien de plus."
+    },
+    "B7": {
+     "v": "a",
+     "pourquoi": "J'ai quitté des pratiques exprès pour passer à la suite : si la place est gardée, une confirmation à chaque fois ne sert à rien."
+    },
+    "B8": {
+     "v": "b",
+     "pourquoi": "La grande fenêtre « Série prolongée » s'est mise entre moi et le cours suivant et il a fallu toucher Continuer."
+    },
+    "B9": {
+     "v": "sans avis",
+     "pourquoi": "Je n'ai pas suivi le cours 1."
+    },
+    "B10": {
+     "v": "a",
+     "pourquoi": "« Bien vu ! » ne m'a pas dérangé et l'explication qui suit est claire : c'est elle qui compte."
+    },
+    "B11": {
+     "v": "a",
+     "pourquoi": "Le lexique le fait bien pour NEPH et EDPM, et l'élève rencontrera ces mots le jour J ou dans ses démarches."
+    },
+    "B12": {
+     "v": "b",
+     "pourquoi": "À 100 % je lis tout sans peine, et « Lecture facile » est déjà bien visible dans S'entraîner."
+    },
+    "B13": {
+     "v": "adapter",
+     "pourquoi": "Rejouer le bon geste d'office après une erreur, et garder « Revoir la scène » après une bonne réponse : la correction me disait « regarde la scène » alors que l'élève ne sait pas quoi y chercher."
+    },
+    "B14": {
+     "v": "sans avis",
+     "pourquoi": "Je n'ai rien vu dans mon essai qui me permette de juger ; à l'auto-école j'ai des élèves de tous âges."
+    }
+   },
+   "objections_A": [],
+   "priorites": [
+    "A1",
+    "B4",
+    "A8"
+   ],
+   "idee": "Sur une question à plusieurs réponses ratée, marquer « coché par toi » et « oublié » : au cours 30 je n'avais coché que D et les trois lignes sont passées au vert sans que je voie ce qui me manquait."
+  },
+  "Nathalie": {
+   "nom": "Nathalie",
+   "votes": {
+    "B1": {
+     "v": "pour",
+     "pourquoi": "Plot structure bien l'accueil, mais en géant sur la question de cours et en fenêtre de fête il prend toute la place : un mode discret laisse le choix."
+    },
+    "B2": {
+     "v": "sans avis",
+     "pourquoi": "Je n'ai pas eu à sauter un cours que je connaissais."
+    },
+    "B3": {
+     "v": "sans avis",
+     "pourquoi": "Je prépare l'examen, l'accueil actuel me convient et je n'ai pas vécu les autres cas."
+    },
+    "B4": {
+     "v": "pour",
+     "pourquoi": "Des réponses comme « Tous doivent s'arrêter » sur une voie d'insertion s'éliminent sans réfléchir."
+    },
+    "B5": {
+     "v": "contre",
+     "pourquoi": "J'ai déjà une séance du planning, des questions à revoir, une série et un piège du jour : l'accueil n'a pas besoin d'un bloc de plus."
+    },
+    "B6": {
+     "v": "a",
+     "pourquoi": "Elles donnent un repère rapide au résultat, mais mon unique étoile pour 57 sur 100 ne disait pas à quoi elle sert."
+    },
+    "B7": {
+     "v": "a",
+     "pourquoi": "Une fois la place gardée, un message discret suffit et une confirmation à chaque fois serait une fenêtre de trop."
+    },
+    "B8": {
+     "v": "b",
+     "pourquoi": "La grande fenêtre « 3 jours d'affilée ! » m'est tombée dessus alors que j'arrivais sur S'entraîner pour faire autre chose."
+    },
+    "B9": {
+     "v": "sans avis",
+     "pourquoi": "J'avais déjà fait le cours 1 et je ne l'ai pas suivi pendant ce test."
+    },
+    "B10": {
+     "v": "b",
+     "pourquoi": "Des phrases sobres qui disent quoi retenir vieillissent mieux, et je suis une adulte."
+    },
+    "B11": {
+     "v": "a",
+     "pourquoi": "Le NEPH me sera demandé sur le site officiel, je dois donc connaître le vrai mot, expliqué simplement."
+    },
+    "B12": {
+     "v": "b",
+     "pourquoi": "Le bouton Aa est déjà visible dans les séries et je n'ai pas eu besoin qu'on me le propose à l'arrivée."
+    },
+    "B13": {
+     "v": "a",
+     "pourquoi": "La correction me dit « regarde la scène » : elle doit alors montrer le bon geste sans que j'aie à le demander, avec la possibilité de passer."
+    },
+    "B14": {
+     "v": "pour",
+     "pourquoi": "Sur la page profil, les huit personnages ont tous l'air jeunes ; des cheveux gris élargiraient le choix."
+    }
+   },
+   "objections_A": [
+    {
+     "point": "A1",
+     "pourquoi": "D'accord mais incomplet : une image présente ne sert à rien si le sous-titre ou une étiquette la recouvre, comme ma voiture dans les chevrons et le titre du corridor."
+    }
+   ],
+   "priorites": [
+    "A1",
+    "A7",
+    "B4"
+   ],
+   "idee": "Réserver dans chaque scène une zone que ni titre, ni étiquette, ni sous-titre ne peut couvrir, et y cadrer toujours ma voiture et l'objet dont parle la voix : dans le cours 10, ma voiture disparaissait sous le sous-titre."
+  },
+  "Rachid": {
+   "nom": "Rachid",
+   "votes": {
+    "B1": {
+     "v": "pour",
+     "pourquoi": "Le plot a occupé la moitié de l'écran sur mes questions du cours 20 alors que j'attendais une route, donc « Plot discret » doit aussi le rapetisser là."
+    },
+    "B2": {
+     "v": "pour",
+     "pourquoi": "J'ai pu ouvrir le cours 20 sans faire le 13, mais rien ne m'a permis de valider ce que je sais sans me farcir le cours."
+    },
+    "B3": {
+     "v": "pour",
+     "pourquoi": "Mon permis est annulé et je n'ai rien trouvé pour moi, ni dans le cours 20 ni dans la demande de NEPH : il faut que ce choix change vraiment le contenu, pas juste l'accueil."
+    },
+    "B4": {
+     "v": "pour",
+     "pourquoi": "« Attendre une infraction » comme réponse, j'ai coché sans réfléchir ; je préfère me tromper chez moi que le jour de l'examen."
+    },
+    "B5": {
+     "v": "adapter",
+     "pourquoi": "Cinq questions ça me va entre deux livraisons, mais prises dans mes erreurs et mes thèmes faibles, pas seulement dans les cours que j'ai suivis."
+    },
+    "B6": {
+     "v": "b",
+     "pourquoi": "J'ai eu 88 sur 100, deux étoiles, 7 sur 8 et un record sur le même écran : « réussi » ou « à refaire » me suffit."
+    },
+    "B7": {
+     "v": "a",
+     "pourquoi": "Quand je dois partir je pars, pas besoin qu'on me demande si je suis sûr du moment que ma place est gardée."
+    },
+    "B8": {
+     "v": "b",
+     "pourquoi": "La grande fenêtre de série m'est tombée dessus en revenant au parcours et j'ai dû la fermer pour continuer."
+    },
+    "B9": {
+     "v": "sans avis",
+     "pourquoi": "Je l'avais déjà fait, je n'ai rien vécu dessus."
+    },
+    "B10": {
+     "v": "b",
+     "pourquoi": "J'ai 52 ans, « Bonne réponse » et l'explication me suffisent."
+    },
+    "B11": {
+     "v": "a",
+     "pourquoi": "Les mots officiels je les retrouverai sur les papiers et à l'examen, autant les apprendre avec une explication courte."
+    },
+    "B12": {
+     "v": "b",
+     "pourquoi": "J'ai lu sans mal à 100 % et le bouton Aa est là pour ceux qui en ont besoin, pas la peine d'une étape de plus à l'arrivée."
+    },
+    "B13": {
+     "v": "b",
+     "pourquoi": "J'ai pas le temps de revoir une scène d'office, le bouton « Revoir la scène » est déjà sous mon pouce."
+    },
+    "B14": {
+     "v": "sans avis",
+     "pourquoi": "Les personnages ne changent rien à ce que je viens chercher."
+    }
+   },
+   "objections_A": [],
+   "priorites": [
+    "B3",
+    "B2",
+    "B4"
+   ],
+   "idee": "Une fiche « Ce qui a changé depuis ton permis » pour ceux qui repassent le code : au cours 20, j'ai dû repérer moi-même les nouveautés comme le permis à 17 ans depuis 2024."
+  },
+  "Martine": {
+   "nom": "Martine",
+   "votes": {
+    "B1": {
+     "v": "pour",
+     "pourquoi": "Plot ne m'a pas gênée, mais à la fin du cours sa bulle « Cours terminé, bravo ! » à côté du grand titre « Cours terminé » prenait de la place avec mon gros texte : un réglage discret me va."
+    },
+    "B2": {
+     "v": "pour",
+     "pourquoi": "Je regarderai tous les cours, mais un bouton en plus ne m'oblige à rien et peut aider ceux qui en savent déjà."
+    },
+    "B3": {
+     "v": "pour",
+     "pourquoi": "J'ai raté deux fois à 25 ans et l'accueil me parle comme à n'importe qui ; j'aimerais qu'il en tienne compte."
+    },
+    "B4": {
+     "v": "pour",
+     "pourquoi": "Au cours 9, une réponse portait sa propre explication (« m'écarte un peu : la portière peut s'ouvrir ») face à une réponse absurde : je n'ai rien eu à réfléchir."
+    },
+    "B5": {
+     "v": "adapter",
+     "pourquoi": "D'accord s'il reste facultatif et entre dans les minutes de mon planning, parce que j'avais choisi un rythme et je ne veux pas une tâche de plus."
+    },
+    "B6": {
+     "v": "a",
+     "pourquoi": "J'ai eu 88 sur 100 et deux étoiles sur trois sans savoir ce qu'il me fallait pour la troisième ni à quoi elle sert."
+    },
+    "B7": {
+     "v": "a",
+     "pourquoi": "Si ma place est vraiment gardée et que le message l'écrit en gros, une question de confirmation est inutile."
+    },
+    "B8": {
+     "v": "b",
+     "pourquoi": "La grande fenêtre « 3 jours d'affilée ! » m'est tombée dessus quand je voulais ouvrir S'entraîner ; un bandeau suffit, s'il reste assez longtemps pour que je le lise."
+    },
+    "B9": {
+     "v": "sans avis",
+     "pourquoi": "J'avais déjà fait le cours 1 avant cet essai et je ne l'ai pas rouvert."
+    },
+    "B10": {
+     "v": "a",
+     "pourquoi": "« Bien vu ! » suivi de l'explication m'a encouragée, et quand je me suis trompée « Réponse : B » restait correct et clair."
+    },
+    "B11": {
+     "v": "a",
+     "pourquoi": "« Demande ton NEPH » avec juste dessous « Ton numéro de candidat » m'aide : je veux le mot simple et le mot que je lirai sur les démarches."
+    },
+    "B12": {
+     "v": "a",
+     "pourquoi": "Je n'ai vu l'interrupteur « Lecture facile » qu'en descendant presque au bas de S'entraîner."
+    },
+    "B13": {
+     "v": "a",
+     "pourquoi": "À ma seule erreur, la correction s'affichait sur une vue où je ne voyais plus le panneau et il n'y avait pas de bouton Revoir."
+    },
+    "B14": {
+     "v": "pour",
+     "pourquoi": "À 57 ans avec des lunettes, cela me ferait plaisir de me reconnaître, même si ça passe après les corrections."
+    }
+   },
+   "objections_A": [],
+   "priorites": [
+    "A1",
+    "A7",
+    "A6"
+   ],
+   "idee": "Quand le texte de l'iPhone est agrandi, réduire automatiquement l'image ou la mascotte pour que le bouton principal et l'explication soient visibles sans chercher (page du cours 9 et dernière question de la pratique)."
+  },
+  "Gérard": {
+   "nom": "Gérard",
+   "votes": {
+    "B1": {
+     "v": "pour",
+     "pourquoi": "Moi le plot me plaît, il ne me gronde pas, et ceux que ça agace auront leur réglage."
+    },
+    "B2": {
+     "v": "sans avis",
+     "pourquoi": "Je repasse tout depuis le début, je ne m'en servirais pas."
+    },
+    "B3": {
+     "v": "pour",
+     "pourquoi": "Je viens pour accompagner ma petite-fille et on m'a envoyé demander un NEPH."
+    },
+    "B4": {
+     "v": "pour",
+     "pourquoi": "« Une panne moteur » pour un ballon qui roule, je n'ai même pas eu à réfléchir."
+    },
+    "B5": {
+     "v": "sans avis",
+     "pourquoi": "Je ne l'ai pas essayé."
+    },
+    "B6": {
+     "v": "sans avis",
+     "pourquoi": "Je n'ai pas vu d'étoiles, je suis sorti avant la fin."
+    },
+    "B7": {
+     "v": "b",
+     "pourquoi": "Je touche souvent à côté et j'ai peur de tout effacer : qu'on me demande avant de sortir, et qu'on me dise que ma place est gardée."
+    },
+    "B8": {
+     "v": "a",
+     "pourquoi": "Un bandeau qui s'en va tout seul, je n'ai pas le temps de le lire."
+    },
+    "B9": {
+     "v": "a",
+     "pourquoi": "Cinq minutes et demie d'un coup avec sept familles de panneaux, c'est beaucoup pour ma tête."
+    },
+    "B10": {
+     "v": "a",
+     "pourquoi": "Le « Bien vu ! » suivi de l'explication m'a fait plaisir."
+    },
+    "B11": {
+     "v": "a",
+     "pourquoi": "NEPH m'est tombé dessus sans prévenir, mais il faut quand même que je le reconnaisse sur les papiers."
+    },
+    "B12": {
+     "v": "a",
+     "pourquoi": "Je ne serais jamais allé chercher ça dans le profil et je ne sais pas ce que veut dire « Aa »."
+    },
+    "B13": {
+     "v": "a",
+     "pourquoi": "Je n'irai pas toujours toucher « Revoir », et voir le bon geste m'aide plus que de le lire."
+    },
+    "B14": {
+     "v": "pour",
+     "pourquoi": "Utile : il n'y avait que des jeunes, j'ai pris le barbu faute de mieux."
+    }
+   },
+   "objections_A": [],
+   "priorites": [
+    "A1",
+    "A7",
+    "A2"
+   ],
+   "idee": "Quand on change un réglage du lecteur sans le vouloir (vitesse passée à 1,25×), afficher en gros ce qui a changé avec un bouton « Remettre comme avant »."
+  },
+  "Monique": {
+   "nom": "Monique",
+   "votes": {
+    "B1": {
+     "v": "pour",
+     "pourquoi": "Le cône prenait près de la moitié de l'écran sur les questions de cours ; en mode discret je veux aussi un bouton Continuer à la place de « Merci Plot ! »."
+    },
+    "B2": {
+     "v": "pour",
+     "pourquoi": "Je conduis depuis 45 ans : je veux aller droit à ce que j'ai oublié sans repasser par ce que je sais."
+    },
+    "B3": {
+     "v": "pour",
+     "pourquoi": "« Mon examen » me demandait de faire ma demande de NEPH alors que j'ai le permis ; il faudrait aussi montrer « ce qui a changé » à ceux qui se remettent à niveau."
+    },
+    "B4": {
+     "v": "pour",
+     "pourquoi": "Klaxonner ou éblouir un piéton, cela ne teste rien ; je préfère me tromper et apprendre."
+    },
+    "B5": {
+     "v": "adapter",
+     "pourquoi": "Cinq questions, oui, mais facultatives et sans série à défendre : une fenêtre m'a déjà fêté mes 3 jours sans que je demande rien."
+    },
+    "B6": {
+     "v": "sans avis",
+     "pourquoi": "J'ai quitté la pratique à la question 8 et je n'ai pas vu les étoiles."
+    },
+    "B7": {
+     "v": "a",
+     "pourquoi": "Si ma place est vraiment gardée, pas besoin de me demander confirmation : il suffit de me le dire clairement, avec le numéro de la question."
+    },
+    "B8": {
+     "v": "b",
+     "pourquoi": "La grande fenêtre est venue couvrir l'onglet S'entraîner au moment où je cherchais mes erreurs."
+    },
+    "B9": {
+     "v": "b",
+     "pourquoi": "Un cours entier avec des chapitres me convient, à condition de pouvoir reprendre au chapitre où je me suis arrêtée."
+    },
+    "B10": {
+     "v": "b",
+     "pourquoi": "Je n'aime pas ce qui fait enfantin : « Bonne réponse » et l'explication me suffisent."
+    },
+    "B11": {
+     "v": "a",
+     "pourquoi": "Le mot officiel est celui qu'on retrouve sur les papiers et à l'examen, il faut le connaître, mais expliqué."
+    },
+    "B12": {
+     "v": "a",
+     "pourquoi": "Sur ma tablette les sous-titres gris et les menus sont petits ; je préfère qu'on me le propose au début."
+    },
+    "B13": {
+     "v": "b",
+     "pourquoi": "Je suis lente et méthodique : je veux d'abord lire l'explication, puis toucher « Revoir la scène » quand je suis prête."
+    },
+    "B14": {
+     "v": "pour",
+     "pourquoi": "Dans mon profil il y a huit personnages et aucun aux cheveux gris."
+    }
+   },
+   "objections_A": [],
+   "priorites": [
+    "B3",
+    "A1",
+    "B2"
+   ],
+   "idee": "Une page « Ce qui a changé depuis mon permis » : les règles nouvelles, datées, avec quelques questions, car je n'ai rien trouvé de tel en cherchant dans les onglets."
+  },
+  "Jean-Pierre": {
+   "nom": "Jean-Pierre",
+   "votes": {
+    "B1": {
+     "v": "pour",
+     "pourquoi": "Le cône me paraît enfantin, mais qu'on le laisse aux jeunes pourvu que je puisse le rendre discret : en question de cours, il occupait la moitié de mon écran."
+    },
+    "B2": {
+     "v": "adapter",
+     "pourquoi": "D'accord pour se tester d'abord, mais un seuil unique ne suffit pas : j'ai eu 9 sur 9 à des questions dont les mauvaises réponses se devinaient, il faut d'abord les rendre sérieuses et montrer le piège du cours avant de valider."
+    },
+    "B3": {
+     "v": "sans avis",
+     "pourquoi": "Je prépare l'examen et les démarches affichées ne m'ont pas gêné."
+    },
+    "B4": {
+     "v": "pour",
+     "pourquoi": "« S'arrêter sans raison » dans le tunnel ne trompe personne ; on n'apprend qu'en écartant une erreur vraisemblable."
+    },
+    "B5": {
+     "v": "adapter",
+     "pourquoi": "Utile s'il reprend mes erreurs et des cours déjà vus : j'ai trouvé dans « À revoir » une question du cours 24 que je n'avais pas suivi."
+    },
+    "B6": {
+     "v": "a",
+     "pourquoi": "J'ai reçu trois étoiles avec « Sans faute, ou presque. » après 9 sur 9 : qu'on dise ce qu'elles valent, et avec une phrase exacte."
+    },
+    "B7": {
+     "v": "sans avis",
+     "pourquoi": "Je n'ai pas quitté de pratique en cours de route."
+    },
+    "B8": {
+     "v": "a",
+     "pourquoi": "La fenêtre de la série se lisait bien et un seul bouton la fermait ; un bandeau qui s'enfuit ne me laisse pas le temps de lire avec mes lunettes."
+    },
+    "B9": {
+     "v": "sans avis",
+     "pourquoi": "J'avais déjà fait le cours 1 et n'en ai relu que la fiche mémo."
+    },
+    "B10": {
+     "v": "b",
+     "pourquoi": "« Tu gères. » n'a pas sa place dans une leçon, et « Presque ! » quand il n'y a que deux réponses est tout simplement faux."
+    },
+    "B11": {
+     "v": "a",
+     "pourquoi": "On part du connu : le mot simple, puis le mot officiel expliqué, car on le retrouvera le jour de l'examen ou dans les démarches."
+    },
+    "B12": {
+     "v": "a",
+     "pourquoi": "Beaucoup d'explications sont en petites lettres grises ; qu'on me le propose à l'arrivée au lieu de me le faire chercher tout en bas de « S'entraîner »."
+    },
+    "B13": {
+     "v": "adapter",
+     "pourquoi": "Je n'ai pas vu cette reprise, n'ayant réussi que des bonnes réponses en 3D ; la scène devrait surtout montrer exactement ce que dit la correction."
+    },
+    "B14": {
+     "v": "sans avis",
+     "pourquoi": "Des cheveux gris ne me feraient pas de peine, mais je préfère qu'on dessine d'abord les camions et les routes étroites qui manquent."
+    }
+   },
+   "objections_A": [
+    {
+     "point": "A8",
+     "pourquoi": "Compléter ne suffit pas : il faut aussi employer le même mot partout, la fiche du cours 6 disant « rond-point » là où le lexique dit « giratoire » et soutient que le rond-point est l'inverse."
+    }
+   ],
+   "priorites": [
+    "A1",
+    "B4",
+    "A8"
+   ],
+   "idee": "Que chaque « Le piège » affiché sous une correction porte sur la question posée : on m'a parlé de café pour le taux d'alcool et des yeux sur la route pour le limiteur."
+  },
+  "Suzanne": {
+   "nom": "Suzanne",
+   "votes": {
+    "B1": {
+     "v": "pour",
+     "pourquoi": "Plot ne m'a pas grondée et je le garde, mais celles que cela gêne peuvent bien le faire tout petit."
+    },
+    "B2": {
+     "v": "sans avis",
+     "pourquoi": "Moi j'ai besoin de voir le cours avant les questions, ce bouton n'est pas pour moi."
+    },
+    "B3": {
+     "v": "pour",
+     "pourquoi": "Mon mari conduisait et je dois reprendre le volant au village : on m'a pourtant proposé de demander un NEPH sans me demander pourquoi j'étais là."
+    },
+    "B4": {
+     "v": "pour",
+     "pourquoi": "Je préfère apprendre les vraies erreurs, puisque quand je me suis trompée l'explication en une phrase m'a aidée."
+    },
+    "B5": {
+     "v": "adapter",
+     "pourquoi": "Cinq questions me vont, mais sans chronomètre et sans que je me sente punie si je saute un jour."
+    },
+    "B6": {
+     "v": "sans avis",
+     "pourquoi": "Je ne suis pas allée assez loin pour voir des étoiles."
+    },
+    "B7": {
+     "v": "b",
+     "pourquoi": "Mes mains tremblent et la croix m'a fait sortir à la question 6 sans rien demander : je veux qu'on me demande, avec un gros bouton « Continuer »."
+    },
+    "B8": {
+     "v": "a",
+     "pourquoi": "Je lis lentement, un bandeau serait parti avant que j'aie fini, alors que la fenêtre des 3 jours m'a attendue."
+    },
+    "B9": {
+     "v": "sans avis",
+     "pourquoi": "Je n'ai pas refait le cours 1 pendant mon essai."
+    },
+    "B10": {
+     "v": "a",
+     "pourquoi": "« Bien vu ! » m'a fait plaisir et m'a donné du courage."
+    },
+    "B11": {
+     "v": "a",
+     "pourquoi": "« NEPH » ne me disait rien, c'est « Ton numéro de candidat » qui m'a éclairée, et il faut quand même connaître le mot pour les papiers."
+    },
+    "B12": {
+     "v": "a",
+     "pourquoi": "Avec ma vue, les petites légendes sous les triangles et les sièges m'ont fait plisser les yeux, et je n'irais pas chercher le réglage dans le profil."
+    },
+    "B13": {
+     "v": "sans avis",
+     "pourquoi": "Mes questions étaient écrites, je n'ai vu aucune scène en 3D après une erreur."
+    },
+    "B14": {
+     "v": "pour",
+     "pourquoi": "Je me suis demandé si tout cela était fait pour des jeunes, voir des cheveux gris me mettrait à ma place."
+    }
+   },
+   "objections_A": [],
+   "priorites": [
+    "A2",
+    "A1",
+    "B12"
+   ],
+   "idee": "Laisser choisir « tu » ou « vous » à l'arrivée et éviter les accords au masculin : « si toi, tu n'es pas attaché » m'a fait sentir que ce n'était pas à moi qu'on parlait."
+  }
+ }
+}

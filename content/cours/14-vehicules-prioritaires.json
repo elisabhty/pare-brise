@@ -18,43 +18,43 @@
  ],
  "memo": [
   {
-   "texte": "Feux bleus et sirène",
-   "tag": "Ils passent avant tout le monde, même si ton feu est vert"
+   "texte": "Feux bleus et sirène à deux tons",
+   "tag": "Police, pompiers, SAMU : ils passent avant tout le monde"
   },
   {
-   "texte": "Faciliter le passage",
-   "tag": "Calme, serre-toi à droite, pas de freinage brusque"
-  },
-  {
-   "texte": "Gyrophare orange",
-   "tag": "Un danger, pas une priorité : ralentis"
+   "texte": "Pour les aider",
+   "tag": "Calme, serre à droite, pas de freinage brusque"
   },
   {
    "texte": "Au feu rouge",
-   "tag": "Décale-toi, sans franchir le feu ni traverser"
-  },
-  {
-   "texte": "Ambulance privée",
-   "tag": "Pas prioritaire, mais aide-la à passer"
+   "tag": "Décale-toi, sans franchir le feu"
   },
   {
    "texte": "Feux bleus sans sirène",
-   "tag": "Priorité pas garantie : facilite quand même son passage"
+   "tag": "Aide-le quand même à passer"
+  },
+  {
+   "texte": "Ambulance privée, trois tons",
+   "tag": "Pas prioritaire, mais aide-la à passer"
+  },
+  {
+   "texte": "Lumière orange",
+   "tag": "Un danger, pas une priorité : ralentis"
   }
  ],
  "scenes": [
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 14 · Usagers",
+   "eyebrow": "Cours 14 · Les autres usagers",
    "titre": "Véhicules prioritaires",
    "sous": "laisser passer l’urgence",
    "dire": "Au loin, tu entends une sirène. Regarde : un véhicule prioritaire approche, et tu lui fais de la place. Cours numéro 14 : les véhicules prioritaires. En intervention, quelqu’un attend leur aide : chaque seconde compte.",
    "vitesse": 40,
    "decor": {
     "env": "ville",
-    "kmh": 25,
     "camera": "plan",
+    "kmh": 25,
     "acteurs": [
      {
       "type": "pompiers",
@@ -89,9 +89,14 @@
     ],
     "aides": [
      {
-      "type": "cible",
+      "type": "sirene",
       "acteur": 0,
-      "rayon": 1.6,
+      "p": 0
+     },
+     {
+      "type": "cible",
+      "rayon": 2.4,
+      "acteur": 0,
       "p": 1
      }
     ]
@@ -102,48 +107,402 @@
    "ch": 0,
    "eyebrow": "Ils arrivent",
    "titre": "Feux bleus et sirène",
-   "dire": "Des feux bleus, et une sirène à deux tons : deux notes qui alternent. Police, gendarmerie, pompiers et SAMU : avec ces deux signaux, ils passent avant tout le monde. Le SAMU, ce sont les médecins d’urgence. Même si ton feu est vert, même si tu as la priorité : tu les laisses passer. Une ambulance privée n’est pas prioritaire, mais tu l’aides aussi à passer. Un véhicule avec des feux bleus, mais sans sirène : sa priorité n’est pas garantie. Facilite quand même son passage, sans te mettre en danger.",
+   "dire": "Des feux bleus, et une sirène à deux tons : deux notes qui alternent. Police, gendarmerie, pompiers et SAMU : avec ces deux signaux, ils passent avant tout le monde. Le SAMU, ce sont les médecins d’urgence. Même si ton feu est vert, même si tu as la priorité : tu les laisses passer. Une ambulance privée, avec une sirène à trois tons, n’est pas prioritaire, mais tu l’aides aussi à passer. Un véhicule avec des feux bleus, mais sans sirène : sa priorité n’est pas garantie. Facilite quand même son passage, sans te mettre en danger.",
    "env": "ville",
-   "kmh": 25,
-   "camera": "drone",
+   "kmh": 0,
+   "camera": "fixe",
    "acteurs": [
     {
      "type": "pompiers",
-     "S": -110,
-     "kmh": 40,
-     "x": -1.3
+     "S": -44,
+     "x": -1.6,
+     "kmh": 27
     }
    ],
-   "etiquettes": [
-    [
-     0,
-     "Prioritaire",
-     "feux bleus et sirène"
-    ]
+   "cadre": {
+    "oeil": [
+     17,
+     0.6,
+     3.4
+    ],
+    "vise": [
+     -10,
+     -0.9,
+     1.0
+    ],
+    "fov": 42,
+    "large": 42
+   },
+   "depart": 60,
+   "sansGarees": true,
+   "loupes": [
+    {
+     "p": 0,
+     "dessin": "sirene",
+     "texte": "Deux tons",
+     "fin": 1
+    }
    ],
-   "script": [
-    [
-     "p1",
-     "clignotant",
-     "d"
-    ],
-    [
-     "p1+0.3",
-     "voie",
-     2.7,
-     1600
-    ],
-    [
-     "p1+0.3",
-     "vitesse",
-     8,
-     3
-    ],
-    [
-     "p3+4",
-     "clignotant",
-     null
-    ]
+   "aides": [
+    {
+     "type": "sirene",
+     "acteur": 0,
+     "p": 0
+    }
+   ],
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        8,
+        -0.4,
+        6.4
+       ],
+       "vise": [
+        27,
+        -0.4,
+        0.5
+       ],
+       "fov": 42,
+       "large": 44
+      },
+      "depart": -60,
+      "sansGarees": true,
+      "ligne": [],
+      "acteurs": [
+       {
+        "type": "police",
+        "S": 24,
+        "x": -2.0,
+        "cap": 180,
+        "gyro": true
+       },
+       {
+        "type": "gendarmerie",
+        "S": 24,
+        "x": 1.6,
+        "cap": 180
+       },
+       {
+        "type": "pompiers",
+        "S": 33,
+        "x": -2.6,
+        "cap": 180
+       },
+       {
+        "type": "samu",
+        "S": 32,
+        "x": 1.9,
+        "cap": 180
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 1.7,
+        "texte": [
+         "Police",
+         ""
+        ],
+        "acteur": 0,
+        "p": 1,
+        "fin": 2
+       },
+       {
+        "type": "repere",
+        "hauteur": 1.7,
+        "texte": [
+         "Gendarmerie",
+         ""
+        ],
+        "acteur": 1,
+        "p": 1.2,
+        "fin": 2
+       },
+       {
+        "type": "repere",
+        "hauteur": 3.1,
+        "texte": [
+         "Pompiers",
+         ""
+        ],
+        "acteur": 2,
+        "p": 1.35,
+        "fin": 2
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.8,
+        "texte": [
+         "SAMU",
+         ""
+        ],
+        "acteur": 3,
+        "p": 1.5,
+        "fin": 2
+       },
+       {
+        "type": "cible",
+        "rayon": 2.2,
+        "acteur": 3,
+        "p": 2,
+        "hauteur": 2.9,
+        "texte": [
+         "Le SAMU",
+         "les médecins d’urgence"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "p": 3,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 22,
+      "cadre": {
+       "oeil": [
+        25,
+        4.2,
+        9.5
+       ],
+       "vise": [
+        46.5,
+        1.4,
+        0.6
+       ],
+       "fov": 42,
+       "large": 48
+      },
+      "depart": 12,
+      "carrefour": {
+       "S": 46
+      },
+      "acteurs": [
+       {
+        "type": "feu",
+        "S": 41.4,
+        "x": 5.3,
+        "etat": "vert"
+       },
+       {
+        "type": "samu",
+        "S": 44.3,
+        "x": -46,
+        "vx": 10.5
+       }
+      ],
+      "script": [
+       [
+        "p3+0.6",
+        "arret",
+        38.6
+       ]
+      ],
+      "loupes": [
+       {
+        "p": 3,
+        "feu": "vert",
+        "texte": "Vert pour toi"
+       }
+      ],
+      "aides": [
+       {
+        "type": "sirene",
+        "acteur": 1,
+        "p": 3
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Tu t’arrêtes",
+         "même au vert"
+        ],
+        "ego": true,
+        "p": 3
+       }
+      ]
+     }
+    },
+    {
+     "p": 4,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 24,
+      "cadre": {
+       "oeil": [
+        -27,
+        -1.6,
+        13
+       ],
+       "vise": [
+        3,
+        0.8,
+        0.4
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 48
+      },
+      "sansGarees": true,
+      "acteurs": [
+       {
+        "type": "ambulance",
+        "S": -14,
+        "x": 1.5,
+        "kmh": 26
+       }
+      ],
+      "script": [
+       [
+        "p4+1.2",
+        "clignotant",
+        "d"
+       ],
+       [
+        "p4+1.4",
+        "voie",
+        3.4,
+        1800
+       ],
+       [
+        "p4+1.6",
+        "vitesse",
+        12,
+        2
+       ],
+       [
+        "p4+1.6",
+        "vers",
+        0,
+        30,
+        -1.0,
+        3
+       ],
+       [
+        "p4+3.6",
+        "vers",
+        0,
+        34,
+        0,
+        3
+       ]
+      ],
+      "loupes": [
+       {
+        "p": 4,
+        "dessin": "sirene3",
+        "texte": "Trois tons",
+        "fin": 5
+       }
+      ],
+      "aides": [
+       {
+        "type": "sirene",
+        "acteur": 0,
+        "p": 4,
+        "fin": 5
+       },
+       {
+        "type": "cible",
+        "rayon": 2.1,
+        "acteur": 0,
+        "p": 4,
+        "texte": [
+         "Ambulance privée",
+         "tu l’aides à passer"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "p": 5,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 24,
+      "cadre": {
+       "oeil": [
+        -27,
+        -1.6,
+        13
+       ],
+       "vise": [
+        3,
+        0.8,
+        0.4
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 48
+      },
+      "sansGarees": true,
+      "acteurs": [
+       {
+        "type": "police",
+        "S": -11,
+        "x": 1.6,
+        "kmh": 24.5
+       }
+      ],
+      "script": [
+       [
+        "p6+0.4",
+        "clignotant",
+        "d"
+       ],
+       [
+        "p6+0.6",
+        "voie",
+        3.4,
+        1800
+       ],
+       [
+        "p6+0.8",
+        "vitesse",
+        12,
+        2
+       ],
+       [
+        "p6+1",
+        "vers",
+        0,
+        30,
+        -1.0,
+        3
+       ],
+       [
+        "p6+3",
+        "vers",
+        0,
+        34,
+        0,
+        3
+       ]
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 1.7,
+        "texte": [
+         "Feux bleus seuls",
+         "pas de sirène"
+        ],
+        "acteur": 0,
+        "p": 5
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -161,21 +520,48 @@
      "Pour libérer le passage"
     ],
     [
+     "Sans le son",
+     "Les rétroviseurs : feux bleus, voitures qui se rangent"
+    ],
+    [
      "Au feu rouge",
      "Te décaler, sans franchir le feu"
     ]
    ],
-   "dire": "La sirène approche : garde ton calme, car un freinage brusque surprendrait la voiture derrière toi. Serre-toi à droite pour libérer le passage au véhicule prioritaire. Tu es arrêté au feu rouge, et des pompiers arrivent derrière toi ? Cherche d’abord à te décaler pour leur laisser de la place. Tu peux bouger un peu, si c’est sans danger et sans franchir le feu. Mais ne traverse pas le carrefour au rouge pour leur ouvrir la route.",
+   "dire": "La sirène approche : garde ton calme, car un freinage brusque surprendrait la voiture derrière toi. Serre-toi à droite pour libérer le passage au véhicule prioritaire. Tu n’entends pas la sirène ? Surveille tes rétroviseurs : des feux bleus, des voitures qui se rangent. Tu attends au feu rouge, et des pompiers arrivent derrière toi ? Cherche d’abord à te décaler pour leur laisser de la place. Tu peux bouger un peu, si c’est sans danger et sans franchir le feu. Mais ne traverse pas le carrefour au rouge pour leur ouvrir la route.",
    "decor": {
     "env": "ville",
-    "kmh": 30,
-    "camera": "plan",
+    "camera": "fixe",
+    "kmh": 26,
+    "cadre": {
+     "oeil": [
+      -27,
+      -1.6,
+      13
+     ],
+     "vise": [
+      3,
+      0.8,
+      0.4
+     ],
+     "fov": 46,
+     "suit": true,
+     "large": 48
+    },
+    "sansGarees": true,
     "acteurs": [
      {
+      "type": "voiture",
+      "S": -11,
+      "x": 1.75,
+      "couleur": 15223370,
+      "kmh": 26
+     },
+     {
       "type": "pompiers",
-      "S": 175,
-      "x": -1.75,
-      "kmh": -50
+      "S": -46,
+      "x": 0.6,
+      "kmh": 42
      }
     ],
     "script": [
@@ -185,52 +571,331 @@
       "d"
      ],
      [
-      "p1",
+      "p1+0.2",
       "voie",
-      2.9,
-      1800
+      3.6,
+      1900
      ],
      [
-      "p1",
+      "p1+0.4",
       "vitesse",
-      6,
+      14,
+      1.6
+     ],
+     [
+      "p1+0.4",
+      "vers",
+      0,
+      14,
+      0.9,
+      1.4
+     ],
+     [
+      "p1+0.6",
+      "vers",
+      1,
+      44,
+      -1.2,
       3
      ],
      [
-      "p2+2",
-      "clignotant",
-      null
+      "p1+2.6",
+      "vers",
+      0,
+      13,
+      0,
+      2
+     ],
+     [
+      "p1+2.6",
+      "vers",
+      1,
+      44,
+      0,
+      3
      ]
     ],
     "aides": [
      {
-      "type": "cible",
-      "acteur": 0,
-      "rayon": 1.6,
-      "item": 0
+      "type": "sirene",
+      "acteur": 1,
+      "p": 0
      },
      {
-      "type": "zone",
-      "ego": true,
-      "dx": -2.2,
-      "dz": 22,
-      "long": 34,
-      "large": 2.6,
-      "couleur": "vert",
-      "opacite": 0.18,
-      "item": 1,
+      "type": "cible",
+      "rayon": 1.7,
+      "acteur": 0,
+      "p": 0,
+      "fin": 1,
       "texte": [
-       "Passage libre",
-       "pour les pompiers"
+       "Derrière toi",
+       "elle serait surprise"
+      ]
+     },
+     {
+      "type": "repere",
+      "hauteur": 2.0,
+      "texte": [
+       "Serre-toi à droite",
+       "doucement"
       ],
-      "etiquette": 0
+      "ego": true,
+      "p": 1
      }
     ]
    },
    "sync": [
     0.18,
     1.0,
-    2.05
+    2.05,
+    4.05
+   ],
+   "plans": [
+    {
+     "p": 2,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 26,
+      "cadre": {
+       "oeil": [
+        -27,
+        -1.6,
+        13
+       ],
+       "vise": [
+        3,
+        0.8,
+        0.4
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 48
+      },
+      "sansGarees": true,
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": -11,
+        "x": 2.6,
+        "couleur": 15223370,
+        "kmh": 22
+       },
+       {
+        "type": "voiture",
+        "S": -20,
+        "x": 2.9,
+        "couleur": 10134447,
+        "kmh": 20
+       },
+       {
+        "type": "police",
+        "S": -52,
+        "x": -0.4,
+        "kmh": 46
+       }
+      ],
+      "script": [
+       [
+        "p3+0.6",
+        "clignotant",
+        "d"
+       ],
+       [
+        "p3+0.8",
+        "voie",
+        3.6,
+        1800
+       ],
+       [
+        "p3+0.8",
+        "vitesse",
+        16,
+        2
+       ],
+       [
+        "p3+0.4",
+        "vers",
+        0,
+        16,
+        0.6,
+        2
+       ],
+       [
+        "p3+2",
+        "vers",
+        0,
+        16,
+        0,
+        2
+       ]
+      ],
+      "loupes": [
+       {
+        "p": 2,
+        "dessin": "regarder",
+        "texte": "Dans ton rétro",
+        "fin": 4
+       }
+      ],
+      "aides": [
+       {
+        "type": "sirene",
+        "acteur": 2,
+        "p": 2
+       },
+       {
+        "type": "cible",
+        "rayon": 1.7,
+        "acteur": 1,
+        "p": 3,
+        "texte": [
+         "Elle se range",
+         "un signe pour toi"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "p": 4,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        21,
+        -4.6,
+        8.0
+       ],
+       "vise": [
+        41,
+        2.6,
+        0.6
+       ],
+       "fov": 44,
+       "large": 50
+      },
+      "depart": 36.4,
+      "carrefour": {
+       "S": 46
+      },
+      "sansGarees": true,
+      "acteurs": [
+       {
+        "type": "feu",
+        "S": 41.4,
+        "x": 5.3,
+        "etat": "rouge"
+       },
+       {
+        "type": "pompiers",
+        "S": 4,
+        "x": 1.0,
+        "kmh": 34
+       }
+      ],
+      "script": [
+       [
+        0.2,
+        "vers",
+        1,
+        0,
+        0,
+        3.2
+       ],
+       [
+        "p5+0.8",
+        "clignotant",
+        "d"
+       ],
+       [
+        "p5+1",
+        "vitesse",
+        5,
+        2
+       ],
+       [
+        "p5+1.2",
+        "voie",
+        3.7,
+        2200
+       ],
+       [
+        "p6+0.2",
+        "arret",
+        40.2
+       ],
+       [
+        "p6+2.4",
+        "vers",
+        1,
+        14,
+        -1.15,
+        2
+       ],
+       [
+        "p6+4.8",
+        "vers",
+        1,
+        18,
+        0,
+        2
+       ]
+      ],
+      "loupes": [
+       {
+        "p": 4,
+        "feu": "rouge"
+       }
+      ],
+      "aides": [
+       {
+        "type": "sirene",
+        "acteur": 1,
+        "p": 4
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Décale-toi",
+         "pour leur laisser la place"
+        ],
+        "ego": true,
+        "p": 5,
+        "fin": 6
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Sans danger",
+         "et sans franchir le feu"
+        ],
+        "ego": true,
+        "p": 6,
+        "fin": 7
+       },
+       {
+        "type": "zone",
+        "long": 7,
+        "large": 11,
+        "couleur": "rouge",
+        "S": 46,
+        "x": 0,
+        "p": 7,
+        "opacite": 0.35,
+        "texte": [
+         "Pas au rouge",
+         "même pour les pompiers"
+        ],
+        "etiquette": 0
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -241,62 +906,282 @@
    "items": [
     [
      "Gyrophare orange",
-     "Dépanneuse, engin de chantier, convoi exceptionnel"
+     "Véhicule lent, ou danger"
+    ],
+    [
+     "Dépanneuse, chantier",
+     "Ralentis avant d’y arriver"
+    ],
+    [
+     "Convoi exceptionnel",
+     "Très large, ou très long"
     ],
     [
      "Pas une priorité",
-     "Un signal de danger : ralentis"
+     "Un signal de danger"
     ]
    ],
-   "dire": "Sur le toit d’un véhicule, une lumière orange tourne : c’est un gyrophare. Orange, il signale un véhicule lent ou un danger : une dépanneuse, un engin de chantier. Ou un convoi exceptionnel, c’est-à-dire un camion très large ou très long. Pas une priorité de passage : un signal de danger. Alors ralentis, et sois prudent.",
+   "dire": "Sur le toit d’un véhicule, une lumière orange tourne : c’est un gyrophare. Orange, il signale un véhicule lent ou un danger : une dépanneuse, un engin de chantier. Ou un convoi exceptionnel, c’est-à-dire un camion très large ou très long. Pas une priorité de passage : un signal de danger. Alors ralentis, et fais attention.",
    "decor": {
     "env": "route",
-    "kmh": 35,
-    "camera": "plan",
+    "camera": "fixe",
+    "kmh": 0,
+    "cadre": {
+     "oeil": [
+      14,
+      -1.6,
+      4.4
+     ],
+     "vise": [
+      27,
+      3.0,
+      1.6
+     ],
+     "fov": 42,
+     "large": 44
+    },
+    "depart": -40,
     "ligne": "discontinue",
     "acteurs": [
      {
-      "type": "voiture",
-      "S": 30,
-      "x": 1.75,
-      "kmh": 18,
-      "gyro": "orange",
-      "couleur": 16756768
+      "type": "depanneuse",
+      "S": 28,
+      "x": 3.6,
+      "charge": 3829232
      },
      {
-      "type": "camion",
-      "S": 46,
-      "kmh": 18,
-      "couleur": 16756768
+      "type": "pieton",
+      "S": 23.4,
+      "x": 4.6,
+      "gilet": true,
+      "cap": 20
      }
-    ],
-    "script": [
-     [
-      0.4,
-      "vitesse",
-      18,
-      2
-     ]
     ],
     "aides": [
      {
-      "type": "plots",
-      "S": 44,
-      "x": -0.4,
-      "n": 8,
-      "pas": 3.5
-     },
-     {
       "type": "cible",
+      "rayon": 2.6,
       "acteur": 0,
-      "rayon": 1.5,
-      "item": 0
+      "p": 0,
+      "hauteur": 3.0,
+      "texte": [
+       "Gyrophare orange",
+       "attention"
+      ]
      }
     ]
    },
    "sync": [
-    1.0,
-    3.13
+    0.2,
+    1.3,
+    2.05,
+    3.1
+   ],
+   "plans": [
+    {
+     "p": 1.5,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 34,
+      "cadre": {
+       "oeil": [
+        -9,
+        -2.4,
+        6.4
+       ],
+       "vise": [
+        26,
+        2.0,
+        0.8
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 46
+      },
+      "ligne": "discontinue",
+      "acteurs": [
+       {
+        "type": "tracteur",
+        "S": 36,
+        "x": 1.9,
+        "kmh": 6
+       },
+       {
+        "type": "pieton",
+        "S": 46,
+        "x": 3.6,
+        "gilet": true,
+        "cap": 180,
+        "geste": "signe"
+       }
+      ],
+      "script": [
+       [
+        "p1+3.4",
+        "vitesse",
+        14,
+        3
+       ]
+      ],
+      "aides": [
+       {
+        "type": "plots",
+        "S": 30,
+        "x": 3.9,
+        "n": 8,
+        "pas": 3.2
+       },
+       {
+        "type": "cible",
+        "rayon": 2.4,
+        "acteur": 0,
+        "p": 1.5,
+        "hauteur": 3.2,
+        "texte": [
+         "Un chantier",
+         "engin lent"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "p": 2,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 26,
+      "cadre": {
+       "oeil": [
+        -6,
+        -3.4,
+        7.2
+       ],
+       "vise": [
+        32,
+        -0.8,
+        1.0
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 48
+      },
+      "ligne": "discontinue",
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 48,
+        "x": -1.75,
+        "couleur": 15905331,
+        "kmh": -24,
+        "gyro": "orange"
+       },
+       {
+        "type": "camion",
+        "S": 74,
+        "x": -1.2,
+        "kmh": -24,
+        "convoi": true
+       }
+      ],
+      "script": [
+       [
+        "p2+0.6",
+        "clignotant",
+        "d"
+       ],
+       [
+        "p2+0.8",
+        "voie",
+        2.8,
+        1800
+       ],
+       [
+        "p2+0.8",
+        "vitesse",
+        10,
+        3
+       ]
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 3.0,
+        "acteur": 1,
+        "p": 2,
+        "hauteur": 3.8,
+        "texte": [
+         "Convoi exceptionnel",
+         "très large"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "p": 3,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 44,
+      "cadre": {
+       "oeil": [
+        -9,
+        -2.4,
+        6.4
+       ],
+       "vise": [
+        26,
+        2.0,
+        0.8
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 46
+      },
+      "ligne": "discontinue",
+      "acteurs": [
+       {
+        "type": "tracteur",
+        "S": 46,
+        "x": 1.9,
+        "kmh": 14
+       }
+      ],
+      "script": [
+       [
+        "p4",
+        "vitesse",
+        14,
+        3.4
+       ]
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 2.4,
+        "acteur": 0,
+        "p": 3,
+        "hauteur": 3.2,
+        "texte": [
+         "Danger",
+         "pas une priorité"
+        ]
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Tu ralentis",
+         ""
+        ],
+        "ego": true,
+        "p": 4
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -316,22 +1201,60 @@
    ],
    "dire": "Cours terminé. Le piège de l’examen : orange, c’est un danger, pas une priorité. Passe à la pratique.",
    "decor": {
-    "env": "ville",
-    "kmh": 25,
-    "camera": "plan",
+    "env": "route",
+    "camera": "fixe",
+    "kmh": 40,
+    "cadre": {
+     "oeil": [
+      -9,
+      -2.4,
+      6.4
+     ],
+     "vise": [
+      26,
+      2.0,
+      0.8
+     ],
+     "fov": 44,
+     "suit": true,
+     "large": 46
+    },
+    "ligne": "discontinue",
     "acteurs": [
      {
-      "type": "pompiers",
-      "S": 150,
-      "x": -1.75,
-      "kmh": -45
+      "type": "depanneuse",
+      "S": 50,
+      "x": 2.2,
+      "kmh": 12,
+      "charge": 15223370
+     }
+    ],
+    "script": [
+     [
+      "p1+0.8",
+      "vitesse",
+      12,
+      3.2
+     ]
+    ],
+    "aides": [
+     {
+      "type": "cible",
+      "rayon": 2.6,
+      "acteur": 0,
+      "p": 1,
+      "hauteur": 3.0,
+      "texte": [
+       "Orange : danger",
+       "pas une priorité"
+      ]
      }
     ]
    }
   }
  ],
  "piege": [
-  "Prendre un gyrophare orange pour un véhicule prioritaire.",
-  "Orange : un danger, pas une priorité. Tu ralentis."
+  "Une lumière orange qui tourne : un véhicule prioritaire.",
+  "Un danger, pas une priorité : tu ralentis."
  ]
 }

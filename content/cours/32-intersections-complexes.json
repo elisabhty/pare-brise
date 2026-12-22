@@ -20,27 +20,35 @@
  ],
  "memo": [
   {
-   "texte": "Agent, puis feux, puis panneaux",
-   "tag": "qui commande, dans cet ordre"
+   "texte": "Qui commande ?",
+   "tag": "L’agent, les feux, les panneaux, puis la priorité à droite"
   },
   {
-   "texte": "Pas d’agent, de feu ni de panneau",
-   "tag": "priorité à droite"
+   "texte": "Tu tournes à gauche",
+   "tag": "La voiture d’en face, tout droit, passe d’abord"
   },
   {
-   "texte": "Tourner à gauche",
-   "tag": "laisse passer la voiture d’en face qui va tout droit"
+   "texte": "Vous tournez tous les deux à gauche",
+   "tag": "Vous vous croisez, puis chacun tourne derrière l’autre"
   },
   {
-   "texte": "Rails de tramway",
-   "tag": "ne jamais s’y arrêter"
+   "texte": "Tramway",
+   "tag": "Il est prioritaire"
+  },
+  {
+   "texte": "Rails",
+   "tag": "Ne t’y arrête jamais"
+  },
+  {
+   "texte": "Feu vert, carrefour bouché",
+   "tag": "Tu attends"
   }
  ],
  "scenes": [
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 32 · Circulation",
+   "eyebrow": "Cours 32 · La circulation routière",
    "titre": "Les intersections complexes",
    "sous": "comprendre les trajectoires qui se croisent",
    "vitesse": 30,
@@ -137,91 +145,427 @@
    "titre": "Agent, feux, panneaux, priorité à droite",
    "puce": "Feu orange clignotant : pas de priorité",
    "env": "ville",
-   "kmh": 22,
-   "camera": "drone",
+   "kmh": 12,
+   "camera": "fixe",
    "carrefour": {
-    "S": 34
+    "S": 46
    },
    "acteurs": [
     {
      "type": "feu",
-     "S": 29.5,
-     "x": 5.2,
-     "etat": "clignotant"
+     "S": 41.4,
+     "x": 5.3,
+     "etat": "vert"
     },
     {
      "type": "voiture",
-     "S": 35.75,
-     "x": 40,
-     "vx": -4.5,
-     "couleur": 15223370
+     "S": 47.75,
+     "x": 46,
+     "couleur": 15223370,
+     "vx": -6.5
+    },
+    {
+     "type": "voiture",
+     "S": 44.25,
+     "x": -58,
+     "couleur": 3829232,
+     "vx": 7
     }
-   ],
-   "etiquettes": [
-    [
-     1,
-     "Il vient de ta droite",
-     "priorité à droite"
-    ]
    ],
    "script": [
     [
-     0.6,
+     0.4,
      "arret",
-     30
-    ],
-    [
-     10.0,
-     "vitesse",
-     15,
-     1.5
+     38.6
     ]
    ],
    "dire": "Tu arrives à un carrefour : quatre niveaux décident qui passe, du plus fort au plus faible. Un : l’agent qui dirige la circulation. Deux : les feux. Trois : les panneaux. Quatre : pas d’agent, pas de feu, pas de panneau ? Priorité à droite. Ici, le feu clignote orange : il ne donne pas la priorité, et sans panneau, c’est la priorité à droite.",
-   "ch": 0
+   "ch": 0,
+   "cadre": {
+    "oeil": [
+     22,
+     4.5,
+     13
+    ],
+    "vise": [
+     46.5,
+     3.0,
+     0
+    ],
+    "fov": 42,
+    "large": 50
+   },
+   "depart": 25,
+   "aides": [
+    {
+     "type": "repere",
+     "hauteur": 2.0,
+     "texte": [
+      "Qui passe ?",
+      "quatre niveaux"
+     ],
+     "ego": true,
+     "p": 0
+    }
+   ],
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        25,
+        4.2,
+        9.5
+       ],
+       "vise": [
+        46.5,
+        1.4,
+        0.6
+       ],
+       "fov": 42,
+       "large": 48
+      },
+      "depart": 36.4,
+      "carrefour": {
+       "S": 46
+      },
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 45.2,
+        "x": 0.4,
+        "gilet": true,
+        "cap": 180,
+        "geste": "ecartes"
+       },
+       {
+        "type": "feu",
+        "S": 41.4,
+        "x": 5.3,
+        "etat": "vert"
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "S": 45.2,
+        "x": 0.4,
+        "hauteur": 2.2,
+        "p": 1,
+        "texte": [
+         "L’agent",
+         "plus fort que tout"
+        ]
+       }
+      ]
+     },
+     "titre": "1. L’agent",
+     "eyebrow": "Qui commande ?"
+    },
+    {
+     "p": 2,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        25,
+        4.2,
+        9.5
+       ],
+       "vise": [
+        46.5,
+        1.4,
+        0.6
+       ],
+       "fov": 42,
+       "large": 48
+      },
+      "depart": 36.4,
+      "carrefour": {
+       "S": 46
+      },
+      "acteurs": [
+       {
+        "type": "feu",
+        "S": 41.4,
+        "x": 5.3,
+        "etat": "rouge"
+       },
+       {
+        "type": "voiture",
+        "S": 47.75,
+        "x": 26,
+        "couleur": 15223370,
+        "vx": -7
+       },
+       {
+        "type": "voiture",
+        "S": 44.25,
+        "x": -34,
+        "couleur": 3829232,
+        "vx": 8
+       }
+      ],
+      "loupes": [
+       {
+        "p": 2,
+        "feu": "rouge"
+       }
+      ]
+     },
+     "titre": "2. Les feux",
+     "eyebrow": "Qui commande ?"
+    },
+    {
+     "p": 3,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        25,
+        4.2,
+        9.5
+       ],
+       "vise": [
+        46.5,
+        1.4,
+        0.6
+       ],
+       "fov": 42,
+       "large": 48
+      },
+      "depart": 36.4,
+      "carrefour": {
+       "S": 46
+      },
+      "signaux": [
+       [
+        "AB4",
+        40.4,
+        6.2,
+        1.7
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 47.75,
+        "x": 26,
+        "couleur": 15223370,
+        "vx": -7
+       },
+       {
+        "type": "voiture",
+        "S": 44.25,
+        "x": -34,
+        "couleur": 3829232,
+        "vx": 8
+       }
+      ],
+      "loupes": [
+       {
+        "p": 3,
+        "signe": "AB4"
+       }
+      ]
+     },
+     "titre": "3. Les panneaux",
+     "eyebrow": "Qui commande ?"
+    },
+    {
+     "p": 4,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 16,
+      "cadre": {
+       "oeil": [
+        25,
+        4.2,
+        9.5
+       ],
+       "vise": [
+        46.5,
+        1.4,
+        0.6
+       ],
+       "fov": 42,
+       "large": 48
+      },
+      "depart": 24,
+      "carrefour": {
+       "S": 46
+      },
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 47.75,
+        "x": 34,
+        "couleur": 15223370,
+        "vx": -4.2
+       }
+      ],
+      "script": [
+       [
+        0.3,
+        "arret",
+        39
+       ]
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.8,
+        "acteur": 0,
+        "p": 4,
+        "texte": [
+         "Elle vient de ta droite",
+         "elle passe d’abord"
+        ]
+       }
+      ]
+     },
+     "titre": "4. Priorité à droite",
+     "eyebrow": "Qui commande ?"
+    },
+    {
+     "p": 6,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 18,
+      "cadre": {
+       "oeil": [
+        25,
+        4.2,
+        9.5
+       ],
+       "vise": [
+        46.5,
+        1.4,
+        0.6
+       ],
+       "fov": 42,
+       "large": 48
+      },
+      "depart": 20,
+      "carrefour": {
+       "S": 46
+      },
+      "acteurs": [
+       {
+        "type": "feu",
+        "S": 41.4,
+        "x": 5.3,
+        "etat": "clignotant"
+       },
+       {
+        "type": "voiture",
+        "S": 47.75,
+        "x": 38,
+        "couleur": 15223370,
+        "vx": -4.4
+       }
+      ],
+      "script": [
+       [
+        0.4,
+        "arret",
+        39
+       ],
+       [
+        "p6+5.6",
+        "vitesse",
+        12,
+        1.4
+       ]
+      ],
+      "loupes": [
+       {
+        "p": 6,
+        "feu": "clignotant",
+        "texte": "Pas de priorité"
+       }
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.8,
+        "acteur": 1,
+        "p": 6,
+        "texte": [
+         "Sans panneau",
+         "priorité à droite"
+        ]
+       }
+      ]
+     },
+     "titre": "Feu orange clignotant",
+     "eyebrow": "Qui commande ?"
+    }
+   ]
   },
   {
    "type": "situation",
    "eyebrow": "Tourner à gauche",
    "titre": "Tourner à gauche face à une voiture",
    "env": "ville",
-   "kmh": 22,
-   "camera": "drone",
+   "kmh": 16,
+   "camera": "fixe",
    "carrefour": {
-    "S": 34
+    "S": 46
    },
    "acteurs": [
     {
      "type": "voiture",
-     "S": 96,
+     "S": 110,
      "x": -1.75,
-     "kmh": -38,
-     "couleur": 3829232
+     "couleur": 3829232,
+     "kmh": -28
+    },
+    {
+     "type": "velo",
+     "S": 118,
+     "x": -3.4,
+     "kmh": -15
     },
     {
      "type": "pieton",
-     "S": 24,
-     "x": -7.4,
-     "kmh": 4.5
+     "S": 40.6,
+     "x": -8.2,
+     "kmh": 3.2,
+     "haut": 16743050
     }
-   ],
-   "etiquettes": [
-    [
-     0,
-     "Il va tout droit",
-     "il passe avant toi"
-    ]
    ],
    "script": [
     [
-     0.5,
+     0.4,
      "clignotant",
      "g"
     ],
     [
-     0.9,
+     0.6,
      "arret",
-     31
+     42.4
+    ],
+    [
+     "p3+5",
+     "tourne",
+     "g",
+     46
+    ],
+    [
+     "p3+5",
+     "vitesse",
+     14
     ]
    ],
    "dire": "Tu veux tourner à gauche : ton clignotant fait tic-tac. Une voiture arrive en face et continue tout droit. Elle passe avant toi : laisse-la passer avant de lui couper la route. Laisse aussi passer les vélos d’en face, et les piétons qui traversent la rue où tu vas.",
@@ -231,148 +575,282 @@
      "type": "fleche",
      "points": [
       [
-       29,
+       41,
        1.75
       ],
       [
-       33,
-       1.4
+       44.6,
+       1.3
       ],
       [
-       34.5,
-       -1.0
+       47,
+       -1.4
       ],
       [
-       35.75,
-       -5
+       47.75,
+       -5.4
       ],
       [
-       35.75,
-       -18
+       47.75,
+       -16
       ]
      ],
-     "couleur": "orange"
+     "couleur": "orange",
+     "p": 0,
+     "fin": 3
     },
     {
-     "type": "fleche",
-     "points": [
-      [
-       62,
-       -1.75
-      ],
-      [
-       20,
-       -1.75
-      ]
-     ],
-     "couleur": "vert",
-     "p": 1
+     "type": "cible",
+     "rayon": 1.8,
+     "acteur": 0,
+     "p": 1,
+     "fin": 3,
+     "texte": [
+      "Elle va tout droit",
+      "elle passe avant toi"
+     ]
+    },
+    {
+     "type": "cible",
+     "rayon": 1.1,
+     "acteur": 1,
+     "p": 3,
+     "texte": [
+      "Le vélo aussi",
+      ""
+     ]
+    },
+    {
+     "type": "cible",
+     "rayon": 1.0,
+     "acteur": 2,
+     "p": 3,
+     "texte": [
+      "Et le piéton",
+      "il traverse ta rue"
+     ]
     }
-   ]
+   ],
+   "cadre": {
+    "oeil": [
+     22,
+     4.5,
+     13
+    ],
+    "vise": [
+     46.5,
+     3.0,
+     0
+    ],
+    "fov": 42,
+    "large": 50
+   },
+   "depart": 16
   },
   {
    "type": "situation",
    "eyebrow": "Face à face",
    "titre": "Deux véhicules tournent à gauche",
    "env": "ville",
-   "kmh": 18,
-   "camera": "drone",
+   "kmh": 0,
+   "camera": "fixe",
    "carrefour": {
-    "S": 32
+    "S": 46
    },
    "acteurs": [
     {
      "type": "voiture",
-     "S": 38.5,
+     "S": 55.2,
      "x": -1.75,
-     "couleur": 15905331
+     "couleur": 15905331,
+     "cap": 180,
+     "clignotant": "g"
     }
-   ],
-   "etiquettes": [
-    [
-     0,
-     "Il tourne aussi",
-     "à gauche, en face"
-    ]
    ],
    "script": [
     [
-     0.4,
-     "clignotant",
-     "g"
+     "p3",
+     "trajet",
+     0,
+     [
+      [
+       52.4,
+       -1.75
+      ],
+      [
+       47.6,
+       -1.5
+      ],
+      [
+       44.9,
+       0.6
+      ],
+      [
+       44.25,
+       4.6
+      ],
+      [
+       44.25,
+       12
+      ],
+      [
+       44.25,
+       50
+      ]
+     ],
+     17
     ],
     [
-     0.8,
-     "arret",
-     28.5
+     "p3",
+     "suivre",
+     [
+      [
+       37.2,
+       1.75
+      ],
+      [
+       40,
+       1.75
+      ],
+      [
+       44.6,
+       1.4
+      ],
+      [
+       47.2,
+       -0.9
+      ],
+      [
+       47.75,
+       -5
+      ],
+      [
+       47.75,
+       -14
+      ],
+      [
+       47.75,
+       -50
+      ]
+     ]
+    ],
+    [
+     "p3",
+     "vitesse",
+     17,
+     2
     ]
    ],
    "dire": "Toi et la voiture d’en face, vous tournez tous les deux à gauche. S’il y a des marquages au sol, suis-les : ils montrent par où passer. Sans marquage, regarde les flèches : vous vous croisez d’abord, comme sur une route normale. Puis chacun tourne derrière l’autre voiture.",
    "ch": 1,
    "aides": [
     {
-     "type": "fleche",
-     "points": [
-      [
-       24,
-       1.75
-      ],
-      [
-       33,
-       1.75
-      ],
-      [
-       36,
-       0.6
-      ],
-      [
-       35,
-       -3
-      ],
-      [
-       33.75,
-       -8
-      ],
-      [
-       33.75,
-       -16
-      ]
+     "type": "repere",
+     "hauteur": 2.0,
+     "texte": [
+      "Toi",
+      "à gauche"
      ],
-     "couleur": "vert",
-     "p": 2
+     "ego": true,
+     "p": 0,
+     "fin": 1
+    },
+    {
+     "type": "cible",
+     "rayon": 1.8,
+     "acteur": 0,
+     "p": 0,
+     "fin": 1,
+     "texte": [
+      "Elle aussi",
+      "à sa gauche"
+     ]
     },
     {
      "type": "fleche",
      "points": [
       [
-       42,
+       39,
+       1.75
+      ],
+      [
+       44.6,
+       1.4
+      ],
+      [
+       47.2,
+       -0.9
+      ],
+      [
+       47.75,
+       -5
+      ],
+      [
+       47.75,
+       -15
+      ]
+     ],
+     "couleur": "vert",
+     "p": 1
+    },
+    {
+     "type": "fleche",
+     "points": [
+      [
+       53,
        -1.75
       ],
       [
-       31,
-       -1.75
+       47.6,
+       -1.5
       ],
       [
-       28,
-       -0.6
+       44.9,
+       0.6
       ],
       [
-       29,
-       3
+       44.25,
+       4.6
       ],
       [
-       30.25,
-       8
-      ],
-      [
-       30.25,
-       16
+       44.25,
+       15
       ]
      ],
      "couleur": "orange",
-     "p": 2
+     "p": 1
+    },
+    {
+     "type": "repere",
+     "hauteur": 1.2,
+     "texte": [
+      "Vous vous croisez",
+      "puis chacun tourne derrière l’autre"
+     ],
+     "p": 2,
+     "fin": 3,
+     "S": 46,
+     "x": 0.0
     }
-   ]
+   ],
+   "cadre": {
+    "oeil": [
+     22,
+     4.5,
+     13
+    ],
+    "vise": [
+     46.5,
+     3.0,
+     0
+    ],
+    "fov": 42,
+    "large": 50
+   },
+   "depart": 36.6,
+   "feux": {
+    "clignotant": "g"
+   }
   },
   {
    "type": "situation",
@@ -380,114 +858,494 @@
    "titre": "Le tramway est prioritaire",
    "env": "ville",
    "kmh": 22,
-   "camera": "poursuite",
+   "camera": "fixe",
    "carrefour": {
-    "S": 32
+    "S": 50
    },
-   "rails": 32,
+   "rails": 50,
    "acteurs": [
     {
      "type": "tram",
-     "S": 32,
-     "x": 46,
-     "vx": -8.5
+     "S": 50,
+     "x": 84,
+     "vx": -8.2
     }
-   ],
-   "etiquettes": [
-    [
-     0,
-     "Tramway",
-     "tu le laisses passer"
-    ]
    ],
    "script": [
     [
-     0.6,
+     0.5,
      "arret",
-     26
-    ],
-    [
-     10.4,
-     "vitesse",
-     18,
-     1.5
+     42
     ]
    ],
-   "dire": "Des rails traversent le carrefour : repère les feux, les panneaux, et ce tramway qui arrive. Le tramway est prioritaire : il ne peut pas t’éviter, et il met longtemps à s’arrêter. Laisse-le passer. Au carrefour à feux, il a ses propres feux. Ton feu est vert ? Tu peux passer, en restant attentif. Mais s’il traverse déjà, ne t’engage jamais devant lui. Et si tu risques de rester bloqué sur les rails, attends avant.",
-   "ch": 1
+   "dire": "Des rails traversent le carrefour : repère les feux, les panneaux, et ce tramway qui arrive. Le tramway est prioritaire : il ne peut pas t’éviter, et il met longtemps à s’arrêter. Laisse-le passer. Au carrefour à feux, il a ses propres feux. Ton feu est vert ? Tu peux passer, en faisant attention. Mais s’il traverse déjà, ne t’engage jamais devant lui. Et si tu risques de t’arrêter sur les rails, attends avant.",
+   "ch": 1,
+   "cadre": {
+    "oeil": [
+     24,
+     4.6,
+     12
+    ],
+    "vise": [
+     48,
+     1.6,
+     0.4
+    ],
+    "fov": 44,
+    "large": 52
+   },
+   "depart": 4,
+   "aides": [
+    {
+     "type": "cible",
+     "rayon": 2.6,
+     "acteur": 0,
+     "p": 0,
+     "fin": 1,
+     "hauteur": 3.8,
+     "texte": [
+      "Un tramway",
+      "il arrive"
+     ]
+    },
+    {
+     "type": "repere",
+     "hauteur": 2.0,
+     "texte": [
+      "Il est prioritaire",
+      "il ne peut pas t’éviter"
+     ],
+     "ego": true,
+     "p": 1
+    }
+   ],
+   "plans": [
+    {
+     "p": 3,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        24,
+        4.6,
+        12
+       ],
+       "vise": [
+        48,
+        1.6,
+        0.4
+       ],
+       "fov": 44,
+       "large": 52
+      },
+      "depart": 40,
+      "carrefour": {
+       "S": 50
+      },
+      "rails": 50,
+      "acteurs": [
+       {
+        "type": "feu",
+        "S": 45.4,
+        "x": 5.3,
+        "etat": "rouge"
+       },
+       {
+        "type": "tram",
+        "S": 50,
+        "x": 60,
+        "vx": -7.4
+       }
+      ],
+      "script": [
+       [
+        "p4",
+        "feu",
+        0,
+        "vert"
+       ],
+       [
+        "p5+0.2",
+        "vitesse",
+        18,
+        1.6
+       ]
+      ],
+      "loupes": [
+       {
+        "p": 3,
+        "dessin": "feutram",
+        "texte": "Son feu à lui",
+        "fin": 4
+       },
+       {
+        "p": 4,
+        "feu": "vert"
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Tu peux passer",
+         "en faisant attention"
+        ],
+        "ego": true,
+        "p": 5
+       }
+      ]
+     },
+     "titre": "Avec des feux",
+     "eyebrow": "Le tramway"
+    },
+    {
+     "p": 6,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        24,
+        4.6,
+        12
+       ],
+       "vise": [
+        48,
+        1.6,
+        0.4
+       ],
+       "fov": 44,
+       "large": 52
+      },
+      "depart": 40,
+      "carrefour": {
+       "S": 50
+      },
+      "rails": 50,
+      "acteurs": [
+       {
+        "type": "feu",
+        "S": 45.4,
+        "x": 5.3,
+        "etat": "vert"
+       },
+       {
+        "type": "tram",
+        "S": 50,
+        "x": 18,
+        "vx": -6.4
+       }
+      ],
+      "loupes": [
+       {
+        "p": 6,
+        "feu": "vert"
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Il traverse déjà",
+         "tu attends, même au vert"
+        ],
+        "ego": true,
+        "p": 6
+       }
+      ]
+     },
+     "titre": "Vert, mais il traverse",
+     "eyebrow": "Le tramway"
+    },
+    {
+     "p": 7,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        24,
+        4.6,
+        12
+       ],
+       "vise": [
+        48,
+        1.6,
+        0.4
+       ],
+       "fov": 44,
+       "large": 52
+      },
+      "depart": 40,
+      "carrefour": {
+       "S": 50
+      },
+      "rails": 50,
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 56.6,
+        "x": 1.75,
+        "couleur": 3028032,
+        "freine": true
+       },
+       {
+        "type": "voiture",
+        "S": 62.6,
+        "x": 1.75,
+        "couleur": 10134447,
+        "freine": true
+       },
+       {
+        "type": "voiture",
+        "S": 68.6,
+        "x": 1.75,
+        "couleur": 15223370,
+        "freine": true
+       }
+      ],
+      "aides": [
+       {
+        "type": "zone",
+        "S": 50,
+        "x": 1.75,
+        "long": 5,
+        "large": 3.2,
+        "couleur": "rouge",
+        "opacite": 0.5,
+        "p": 7,
+        "texte": [
+         "Jamais arrêté ici",
+         "sur les rails"
+        ],
+        "etiquette": 0
+       }
+      ]
+     },
+     "titre": "Pas sur les rails",
+     "eyebrow": "Le tramway"
+    }
+   ]
   },
   {
    "type": "situation",
    "eyebrow": "Vert, mais bouché",
    "titre": "Feu vert, carrefour bouché : tu attends",
    "env": "ville",
-   "kmh": 22,
-   "camera": "drone",
+   "kmh": 20,
+   "camera": "fixe",
    "carrefour": {
-    "S": 34,
-    "ligne": "feu"
+    "S": 46
    },
    "acteurs": [
     {
      "type": "feu",
-     "S": 29.5,
-     "x": 5.2,
+     "S": 41.4,
+     "x": 5.3,
      "etat": "vert"
     },
     {
      "type": "voiture",
-     "S": 41.5,
+     "S": 53.4,
      "x": 1.75,
-     "freine": true,
-     "couleur": 3028032
+     "couleur": 3028032,
+     "freine": true
     },
     {
      "type": "voiture",
-     "S": 47,
+     "S": 59,
      "x": 1.75,
-     "couleur": 10134447
+     "couleur": 10134447,
+     "freine": true
     },
     {
      "type": "voiture",
-     "S": 52.5,
+     "S": 64.6,
      "x": 1.75,
-     "couleur": 3829232
-    },
-    {
-     "type": "pieton",
-     "S": 39,
-     "x": -6.5,
-     "vx": 1.1
+     "couleur": 3829232,
+     "freine": true
     }
-   ],
-   "etiquettes": [
-    [
-     1,
-     "Plus de place",
-     "tu attends avant le carrefour"
-    ],
-    [
-     4,
-     "Piéton",
-     "il traverse, tu le laisses passer"
-    ]
    ],
    "script": [
     [
-     0.8,
+     0.6,
      "arret",
-     29.5
+     40.4
     ]
    ],
    "dire": "Feu vert, mais après le carrefour, la file est arrêtée. Même au vert, n’avance pas si tu risques de bloquer le carrefour. Et si tu tournes, laisse passer les piétons qui traversent au feu vert.",
-   "ch": 2
+   "ch": 2,
+   "cadre": {
+    "oeil": [
+     22,
+     4.5,
+     13
+    ],
+    "vise": [
+     46.5,
+     3.0,
+     0
+    ],
+    "fov": 42,
+    "large": 50
+   },
+   "depart": 14,
+   "loupes": [
+    {
+     "p": 0,
+     "feu": "vert"
+    }
+   ],
+   "aides": [
+    {
+     "type": "cible",
+     "rayon": 1.8,
+     "acteur": 1,
+     "p": 0,
+     "fin": 1,
+     "texte": [
+      "File arrêtée",
+      "plus de place"
+     ]
+    },
+    {
+     "type": "zone",
+     "S": 46,
+     "x": 1.75,
+     "long": 7,
+     "large": 3.4,
+     "couleur": "rouge",
+     "opacite": 0.45,
+     "p": 1,
+     "fin": 2,
+     "texte": [
+      "Ne bloque pas",
+      "le carrefour"
+     ],
+     "etiquette": 0
+    }
+   ],
+   "plans": [
+    {
+     "p": 2,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        22,
+        4.5,
+        13
+       ],
+       "vise": [
+        46.5,
+        3.0,
+        0
+       ],
+       "fov": 42,
+       "large": 50
+      },
+      "depart": 36.4,
+      "carrefour": {
+       "S": 46
+      },
+      "feux": {
+       "clignotant": "d"
+      },
+      "acteurs": [
+       {
+        "type": "feu",
+        "S": 41.4,
+        "x": 5.3,
+        "etat": "vert"
+       },
+       {
+        "type": "pieton",
+        "S": 40.4,
+        "x": 9.6,
+        "kmh": 4.2,
+        "haut": 16743050
+       },
+       {
+        "type": "pieton",
+        "S": 52,
+        "x": 9.2,
+        "kmh": -3.6
+       }
+      ],
+      "script": [
+       [
+        "p2+1",
+        "suivre",
+        [
+         [
+          37,
+          1.75
+         ],
+         [
+          40,
+          2.2
+         ],
+         [
+          42.4,
+          4.4
+         ],
+         [
+          43.2,
+          5.6
+         ]
+        ]
+       ],
+       [
+        "p2+1",
+        "vitesse",
+        9,
+        2
+       ],
+       [
+        "p2+2.8",
+        "vitesse",
+        0,
+        5
+       ]
+      ],
+      "loupes": [
+       {
+        "p": 2,
+        "feu": "vert"
+       }
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.0,
+        "acteur": 1,
+        "p": 2,
+        "texte": [
+         "Le piéton traverse",
+         "il passe d’abord"
+        ]
+       }
+      ]
+     },
+     "titre": "Tu tournes ? Les piétons d’abord",
+     "eyebrow": "Au feu vert"
+    }
+   ]
   },
   {
    "type": "situation",
    "eyebrow": "Sans visibilité",
    "titre": "Une rue cachée sur ta droite",
    "env": "ville",
-   "kmh": 25,
+   "kmh": 18,
    "camera": "cockpit",
    "carrefour": {
     "S": 46,
@@ -496,45 +1354,112 @@
    "acteurs": [
     {
      "type": "camion",
-     "S": 36,
+     "S": 34,
      "x": 4.5
     },
     {
      "type": "voiture",
      "S": 47.75,
-     "x": 30,
-     "vx": -4.2,
+     "x": 60,
      "couleur": 15223370
     }
    ],
-   "etiquettes": [
-    [
-     1,
-     "Il arrive",
-     "de la rue masquée"
-    ]
-   ],
    "script": [
     [
-     0.6,
+     "p0+3",
      "vitesse",
-     10,
+     8,
      2
-    ],
-    [
-     2.8,
-     "arret",
-     41
-    ],
-    [
-     11.4,
-     "vitesse",
-     14,
-     1.2
     ]
    ],
    "dire": "Devant toi, un camion garé cache une rue sur ta droite. Pas de panneau : priorité à droite, une voiture peut sortir de cette rue. Ralentis pour pouvoir t’arrêter, et avance doucement jusqu’à bien voir la rue.",
-   "ch": 2
+   "ch": 2,
+   "depart": -6,
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 10,
+      "cadre": {
+       "oeil": [
+        19,
+        -6.0,
+        15
+       ],
+       "vise": [
+        42,
+        5.4,
+        0
+       ],
+       "fov": 46,
+       "large": 56
+      },
+      "depart": 20,
+      "libre": [
+       24,
+       32,
+       40
+      ],
+      "carrefour": {
+       "S": 46,
+       "forme": "T-droite"
+      },
+      "acteurs": [
+       {
+        "type": "camion",
+        "S": 32,
+        "x": 4.5
+       },
+       {
+        "type": "voiture",
+        "S": 47.75,
+        "x": 36,
+        "couleur": 15223370,
+        "vx": -4.0
+       }
+      ],
+      "script": [
+       [
+        "p2",
+        "vitesse",
+        6,
+        2
+       ],
+       [
+        "p2+0.6",
+        "arret",
+        40.5
+       ]
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.8,
+        "acteur": 1,
+        "p": 1,
+        "texte": [
+         "Tu ne la vois pas",
+         "elle a la priorité"
+        ]
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Avance doucement",
+         "jusqu’à bien voir"
+        ],
+        "ego": true,
+        "p": 2
+       }
+      ]
+     },
+     "titre": "Derrière le camion",
+     "eyebrow": "Vu d’en haut"
+    }
+   ]
   },
   {
    "type": "fin",
@@ -554,66 +1479,188 @@
    "ch": 2,
    "decor": {
     "env": "ville",
-    "kmh": 25,
-    "camera": "proche",
+    "camera": "fixe",
+    "kmh": 16,
+    "cadre": {
+     "oeil": [
+      25,
+      4.2,
+      9.5
+     ],
+     "vise": [
+      46.5,
+      1.4,
+      0.6
+     ],
+     "fov": 42,
+     "large": 48
+    },
+    "depart": 16,
     "carrefour": {
      "S": 46
     },
     "acteurs": [
      {
-      "type": "voiture",
-      "S": 47.75,
-      "x": 30,
-      "vx": -7,
-      "couleur": 15223370
+      "type": "pieton",
+      "S": 45.2,
+      "x": 0.4,
+      "gilet": true,
+      "cap": 180,
+      "geste": "ecartes"
      },
      {
-      "type": "voiture",
-      "S": 44.25,
-      "x": -40,
-      "vx": 8,
-      "couleur": 3829232
-     },
-     {
-      "type": "velo",
-      "S": 47.75,
-      "x": 62,
-      "vx": -4.5
-     },
-     {
-      "type": "voiture",
-      "S": 47.75,
-      "x": 95,
-      "vx": -7.5,
-      "couleur": 10134447
-     },
-     {
-      "type": "voiture",
-      "S": 44.25,
-      "x": -110,
-      "vx": 8,
-      "couleur": 3122042
-     },
-     {
-      "type": "voiture",
-      "S": 47.75,
-      "x": 150,
-      "vx": -7,
-      "couleur": 3028032
+      "type": "feu",
+      "S": 41.4,
+      "x": 5.3,
+      "etat": "vert"
      }
     ],
     "script": [
      [
       0.3,
       "arret",
-      39
+      38.6
      ]
     ]
-   }
+   },
+   "plans": [
+    {
+     "p": 2,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        22,
+        4.5,
+        13
+       ],
+       "vise": [
+        46.5,
+        3.0,
+        0
+       ],
+       "fov": 42,
+       "large": 50
+      },
+      "depart": 40,
+      "voie": 1.3,
+      "carrefour": {
+       "S": 46
+      },
+      "feux": {
+       "clignotant": "g"
+      },
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 84,
+        "x": -1.75,
+        "couleur": 3829232,
+        "kmh": -26
+       },
+       {
+        "type": "pieton",
+        "S": 40.6,
+        "x": -8.2,
+        "kmh": 3
+       }
+      ],
+      "aides": [
+       {
+        "type": "fleche",
+        "points": [
+         [
+          43,
+          1.3
+         ],
+         [
+          46,
+          0
+         ],
+         [
+          47.75,
+          -5
+         ],
+         [
+          47.75,
+          -15
+         ]
+        ],
+        "couleur": "orange",
+        "p": 2
+       },
+       {
+        "type": "cible",
+        "rayon": 1.8,
+        "acteur": 0,
+        "p": 3,
+        "texte": [
+         "Tu coupes sa route",
+         "il passe d’abord"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "p": 4,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        24,
+        4.6,
+        12
+       ],
+       "vise": [
+        48,
+        1.6,
+        0.4
+       ],
+       "fov": 44,
+       "large": 52
+      },
+      "depart": 40,
+      "carrefour": {
+       "S": 50
+      },
+      "rails": 50,
+      "acteurs": [
+       {
+        "type": "tram",
+        "S": 50,
+        "x": 40,
+        "vx": -7
+       }
+      ],
+      "aides": [
+       {
+        "type": "zone",
+        "S": 50,
+        "x": 1.75,
+        "long": 5,
+        "large": 3.2,
+        "couleur": "rouge",
+        "opacite": 0.5,
+        "p": 4,
+        "texte": [
+         "Jamais arrêté",
+         "sur les rails"
+        ],
+        "etiquette": 0
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "piege": [
-  "Feu vert, mais le carrefour est bouché : avancer quand même.",
+  "Feu vert, mais carrefour bouché : j’avance quand même.",
   "Tu attends : n’avance pas si tu risques de bloquer le carrefour."
  ]
 }

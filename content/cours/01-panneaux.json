@@ -81,7 +81,7 @@
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 1 · Signalisation",
+   "eyebrow": "Cours 1 · La circulation routière",
    "titre": "Reconnaître les panneaux",
    "sous": "en un coup d’œil",
    "dire": "Bienvenue dans ton premier cours de Code de la route ! Aujourd’hui, tu vas apprendre à reconnaître les panneaux de signalisation. À la fin de ce cours, tu sauras identifier les grandes familles de panneaux en un coup d’œil."
@@ -111,7 +111,142 @@
    ],
    "grand": "7",
    "texte": "règles essentielles",
-   "dire": "Tu arrives dans une ville que tu ne connais pas. Les panneaux se succèdent : danger, interdiction, obligation, indication. Tu n’as pas à les apprendre un par un. Leur forme, leur couleur et leur symbole te disent déjà l’essentiel. Voici les 7 règles pour les reconnaître."
+   "dire": "Tu arrives dans une ville que tu ne connais pas. Les panneaux se succèdent : danger, interdiction, obligation, indication. Tu n’as pas à les apprendre un par un. Leur forme, leur couleur et leur symbole te disent déjà l’essentiel. Voici les 7 règles pour les reconnaître.",
+   "grandP": 4,
+   "decor": {
+    "env": "ville",
+    "camera": "poursuite",
+    "kmh": 27,
+    "libre": [
+     0,
+     8,
+     16,
+     24,
+     32,
+     40,
+     48,
+     56,
+     64,
+     72,
+     80,
+     88,
+     96,
+     104,
+     112,
+     120,
+     128,
+     136,
+     144
+    ],
+    "sansGarees": true,
+    "signaux": [
+     [
+      "EB10",
+      26,
+      6.2,
+      1.7
+     ],
+     [
+      "A14",
+      40,
+      6.2,
+      1.6
+     ],
+     [
+      "B14:30",
+      50,
+      -6.2,
+      1.6
+     ],
+     [
+      "B22a",
+      60,
+      6.2,
+      1.6
+     ],
+     [
+      "C20a",
+      70,
+      -6.2,
+      1.6
+     ],
+     [
+      "AB4",
+      80,
+      6.2,
+      1.6
+     ],
+     [
+      "A13a",
+      90,
+      -6.2,
+      1.6
+     ],
+     [
+      "B1",
+      100,
+      6.2,
+      1.6
+     ],
+     [
+      "C1a",
+      110,
+      -6.2,
+      1.6
+     ],
+     [
+      "AB6",
+      120,
+      6.2,
+      1.6
+     ],
+     [
+      "B6a1",
+      130,
+      -6.2,
+      1.6
+     ],
+     [
+      "B3",
+      140,
+      6.2,
+      1.6
+     ],
+     [
+      "A17",
+      150,
+      -6.2,
+      1.6
+     ],
+     [
+      "B21a1",
+      160,
+      6.2,
+      1.6
+     ]
+    ],
+    "acteurs": [
+     {
+      "type": "pieton",
+      "S": 34,
+      "x": 7.4,
+      "kmh": 3.4
+     },
+     {
+      "type": "pieton",
+      "S": 66,
+      "x": -7.2,
+      "kmh": -3
+     },
+     {
+      "type": "voiture",
+      "S": 150,
+      "x": -1.75,
+      "couleur": 3829232,
+      "kmh": -24
+     }
+    ]
+   }
   },
   {
    "type": "famille",
@@ -419,7 +554,8 @@
     1.28,
     1.42,
     1.56
-   ]
+   ],
+   "entier": true
   },
   {
    "type": "fin",
@@ -444,7 +580,7 @@
   }
  ],
  "piege": [
-  "Prendre un rond bleu bordé de rouge pour une obligation.",
-  "Bord rouge = interdiction, même sur fond bleu."
+  "Rond bleu bordé de rouge : une obligation.",
+  "Une interdiction : le bord rouge l’emporte, même sur fond bleu."
  ]
 }

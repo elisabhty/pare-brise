@@ -46,11 +46,11 @@
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 31 · Circulation",
+   "eyebrow": "Cours 31 · La circulation routière",
    "titre": "Se positionner sur la chaussée",
    "sous": "choisir la bonne voie au bon moment",
    "vitesse": 90,
-   "dire": "Tu roules sur une grande route à plusieurs voies. La chaussée, c’est la partie de la route où roulent les voitures : elle peut avoir plusieurs voies. Bien placé, tu roules sans gêner les autres, et tu prépares déjà ta prochaine direction. D’abord, la règle générale : en France, on roule à droite.",
+   "dire": "Tu roules sur une grande route à plusieurs voies. La chaussée, c’est la partie de la route où roulent les voitures : elle peut avoir plusieurs voies. À la bonne place, tu roules sans gêner les autres, et tu prépares déjà ta prochaine direction. D’abord, la règle générale : en France, on roule à droite.",
    "decor": {
     "env": "autoroute",
     "kmh": 100,
@@ -102,46 +102,180 @@
    "titre": "Rester à droite en circulation normale",
    "env": "autoroute",
    "kmh": 110,
-   "camera": "drone",
+   "camera": "fixe",
    "voie": -1.75,
    "acteurs": [
     {
      "type": "camion",
-     "S": 14,
+     "S": 10,
      "x": 1.75,
      "kmh": 88
+    },
+    {
+     "type": "voiture",
+     "S": 120,
+     "x": 1.75,
+     "couleur": 10134447,
+     "kmh": 108
     }
    ],
    "script": [
     [
-     "p2",
+     "p1+1.4",
      "clignotant",
      "d"
     ],
     [
-     "p2+1",
+     "p1+2.4",
      "voie",
      1.75,
-     2400
+     2600
     ],
     [
-     "p2+4",
+     "p1+5.4",
      "clignotant",
      null
     ]
    ],
    "dire": "Tu dépasses un camion par la gauche. Sur route et sur autoroute, roule sur la voie la plus à droite : c’est ta voie normale. La voie de gauche sert à dépasser : ensuite, tu reviens à droite. En ville, avec plusieurs voies dans ton sens, choisis plutôt ta voie selon ta direction.",
-   "ch": 0
+   "ch": 0,
+   "cadre": {
+    "oeil": [
+     -16,
+     -2.6,
+     8.6
+    ],
+    "vise": [
+     8,
+     0.2,
+     0.3
+    ],
+    "fov": 46,
+    "suit": true,
+    "large": 48
+   },
+   "aides": [
+    {
+     "type": "repere",
+     "hauteur": 2.0,
+     "texte": [
+      "Tu dépasses",
+      "par la gauche"
+     ],
+     "ego": true,
+     "p": 0,
+     "fin": 1
+    },
+    {
+     "type": "repere",
+     "hauteur": 2.0,
+     "texte": [
+      "Voie de droite",
+      "ta place normale"
+     ],
+     "ego": true,
+     "p": 1
+    }
+   ],
+   "plans": [
+    {
+     "p": 3,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 26,
+      "cadre": {
+       "oeil": [
+        6,
+        0,
+        14
+       ],
+       "vise": [
+        40,
+        0,
+        0
+       ],
+       "fov": 44,
+       "large": 44
+      },
+      "depart": -4,
+      "voie": -1.75,
+      "sansGarees": true,
+      "ligne": "discontinue",
+      "carrefour": {
+       "S": 66
+      },
+      "marquages": [
+       [
+        36,
+        -1.75,
+        "gauche"
+       ],
+       [
+        36,
+        1.75,
+        "tout-droit-droite"
+       ],
+       [
+        52,
+        -1.75,
+        "gauche"
+       ],
+       [
+        52,
+        1.75,
+        "tout-droit-droite"
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 22,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 24
+       }
+      ],
+      "script": [
+       [
+        "p3+1.2",
+        "clignotant",
+        "g"
+       ],
+       [
+        "p3+1.4",
+        "vitesse",
+        16,
+        2
+       ]
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "En ville",
+         "la voie de ta direction"
+        ],
+        "ego": true,
+        "p": 3
+       }
+      ]
+     },
+     "titre": "En ville, selon ta direction",
+     "eyebrow": "Ta place"
+    }
+   ]
   },
   {
    "type": "situation",
    "eyebrow": "Les flèches",
    "titre": "Lire les flèches au sol",
    "env": "ville",
-   "kmh": 30,
-   "camera": "drone",
+   "kmh": 10,
+   "camera": "fixe",
    "carrefour": {
-    "S": 70
+    "S": 74
    },
    "signaux": [
     [
@@ -161,12 +295,22 @@
      "tout-droit-droite"
     ],
     [
-     52,
+     48,
      -1.75,
      "gauche"
     ],
     [
-     52,
+     48,
+     1.75,
+     "tout-droit-droite"
+    ],
+    [
+     64,
+     -1.75,
+     "gauche"
+    ],
+    [
+     64,
      1.75,
      "tout-droit-droite"
     ]
@@ -174,55 +318,90 @@
    "acteurs": [
     {
      "type": "voiture",
-     "S": 16,
+     "S": 18,
      "x": -1.75,
-     "kmh": 28,
-     "couleur": 3122042
+     "couleur": 3122042,
+     "kmh": 10
     }
-   ],
-   "script": [
-    [
-     1.0,
-     "vitesse",
-     12,
-     2.0
-    ]
    ],
    "dire": "Tu roules dans une rue à sens unique, et un carrefour approche : regarde les flèches peintes au sol. Ici, la voie de gauche, c’est pour tourner à gauche. La voie de droite, c’est pour aller tout droit ou à droite. Place-toi tôt, sans traverser plusieurs voies au dernier moment : ça surprend les autres.",
    "ch": 0,
    "aides": [
     {
-     "type": "repere",
+     "type": "zone",
+     "long": 44,
+     "large": 3.0,
+     "couleur": "bleu",
+     "S": 52,
+     "x": -1.75,
+     "opacite": 0.22,
+     "p": 1,
+     "fin": 2,
+     "texte": [
+      "À gauche",
+      "pour tourner à gauche"
+     ],
+     "etiquette": 0
+    },
+    {
+     "type": "zone",
+     "long": 44,
+     "large": 3.0,
+     "couleur": "vert",
      "S": 52,
      "x": 1.75,
-     "hauteur": 0.5,
+     "opacite": 0.22,
+     "p": 2,
      "texte": [
-      "Flèche au sol",
+      "À droite",
       "tout droit ou à droite"
      ],
-     "p": 2
+     "etiquette": 0
     },
     {
      "type": "repere",
-     "S": 30,
-     "x": -1.75,
-     "hauteur": 0.5,
+     "hauteur": 2.0,
      "texte": [
-      "Flèche à gauche",
-      "pour tourner à gauche"
+      "Place-toi tôt",
+      ""
      ],
-     "p": 1,
-     "fin": 2
+     "ego": true,
+     "p": 3
     }
-   ]
+   ],
+   "cadre": {
+    "oeil": [
+     12,
+     0,
+     13
+    ],
+    "vise": [
+     40,
+     0,
+     0
+    ],
+    "fov": 44,
+    "large": 42
+   },
+   "depart": 9,
+   "loupes": [
+    {
+     "p": 0,
+     "signe": "C12",
+     "texte": "Sens unique",
+     "fin": 1
+    }
+   ],
+   "sansGarees": true,
+   "ligne": "discontinue"
   },
   {
    "type": "situation",
    "eyebrow": "Les voies réservées",
    "titre": "Voie de bus : réservée, même vide",
    "env": "ville",
-   "kmh": 25,
-   "camera": "poursuite",
+   "kmh": 24,
+   "camera": "fixe",
    "voie": -1.75,
    "ligne": "continue",
    "marquages": [
@@ -232,76 +411,261 @@
      "bus"
     ],
     [
-     52,
+     50,
      1.75,
      "bus"
     ],
     [
-     80,
+     76,
      1.75,
      "bus"
     ],
     [
-     108,
+     102,
+     1.75,
+     "bus"
+    ],
+    [
+     128,
      1.75,
      "bus"
     ]
    ],
-   "acteurs": [
+   "acteurs": [],
+   "dire": "Regarde la voie de droite : le mot BUS est peint au sol. Une voie de bus est réservée aux bus : même vide, tu n’as pas le droit d’y rouler. Pareil pour une piste cyclable. Elles restent libres, pour que bus et vélos passent vite. Lis toujours les panneaux et les marquages au sol.",
+   "ch": 0,
+   "cadre": {
+    "oeil": [
+     -10,
+     0,
+     8.4
+    ],
+    "vise": [
+     17,
+     0.4,
+     0
+    ],
+    "fov": 46,
+    "suit": true,
+    "large": 48
+   },
+   "sansGarees": true,
+   "aides": [
     {
-     "type": "bus",
-     "S": 42,
+     "type": "zone",
+     "long": 600,
+     "large": 3.2,
+     "couleur": "rouge",
+     "S": 250,
      "x": 1.75,
-     "kmh": 25
+     "opacite": 0.2,
+     "contour": false,
+     "p": 1
+    },
+    {
+     "type": "repere",
+     "ego": true,
+     "dx": 3.5,
+     "dz": 9,
+     "hauteur": 0.8,
+     "p": 0,
+     "fin": 1,
+     "texte": [
+      "Le mot « BUS »",
+      "peint au sol"
+     ]
+    },
+    {
+     "type": "repere",
+     "ego": true,
+     "dx": 3.5,
+     "dz": 9,
+     "hauteur": 0.8,
+     "p": 1,
+     "texte": [
+      "Même vide",
+      "interdite pour toi"
+     ]
     }
    ],
-   "etiquettes": [
-    [
-     0,
-     "Voie de bus",
-     "réservée, même si elle semble libre"
-    ]
-   ],
-   "dire": "Regarde la voie de droite : le mot BUS est peint au sol. Une voie de bus est réservée aux bus : même vide, tu n’as pas le droit d’y rouler. Pareil pour une piste cyclable. Elles restent libres, pour que bus et vélos passent vite. Lis toujours les panneaux et les marquages au sol.",
-   "ch": 0
+   "plans": [
+    {
+     "p": 2,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 20,
+      "cadre": {
+       "oeil": [
+        -9,
+        -1.6,
+        7.2
+       ],
+       "vise": [
+        15,
+        2.6,
+        0.2
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 46
+      },
+      "sansGarees": true,
+      "marquages": [
+       [
+        16,
+        4.4,
+        "velo"
+       ],
+       [
+        40,
+        4.4,
+        "velo"
+       ],
+       [
+        64,
+        4.4,
+        "velo"
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "velo",
+        "S": 12,
+        "x": 4.4,
+        "kmh": 21
+       }
+      ],
+      "aides": [
+       {
+        "type": "zone",
+        "long": 450,
+        "large": 1.7,
+        "couleur": "vert",
+        "S": 175,
+        "x": 4.4,
+        "opacite": 0.32,
+        "contour": false,
+        "p": 2
+       },
+       {
+        "type": "repere",
+        "ego": true,
+        "dx": 2.7,
+        "dz": 8,
+        "hauteur": 1.8,
+        "p": 2,
+        "texte": [
+         "Piste cyclable",
+         "réservée aux vélos"
+        ]
+       }
+      ]
+     },
+     "titre": "Une piste cyclable aussi",
+     "eyebrow": "Les voies réservées"
+    },
+    {
+     "p": 3,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 14,
+      "cadre": {
+       "oeil": [
+        -10,
+        0,
+        8.4
+       ],
+       "vise": [
+        17,
+        0.4,
+        0
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 48
+      },
+      "voie": -1.75,
+      "marquages": [
+       [
+        24,
+        1.75,
+        "bus"
+       ],
+       [
+        50,
+        1.75,
+        "bus"
+       ],
+       [
+        76,
+        1.75,
+        "bus"
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "bus",
+        "S": -14,
+        "x": 1.75,
+        "kmh": 34
+       },
+       {
+        "type": "velo",
+        "S": 26,
+        "x": 1.9,
+        "kmh": 20
+       }
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 2.6,
+        "acteur": 0,
+        "p": 3,
+        "texte": [
+         "Le bus passe",
+         "sans attendre"
+        ]
+       }
+      ],
+      "ligne": "continue",
+      "sansGarees": true
+     }
+    }
+   ]
   },
   {
    "type": "situation",
    "eyebrow": "L’insertion",
    "titre": "S’insérer sur une autoroute",
    "env": "autoroute",
-   "kmh": 70,
-   "camera": "drone",
+   "kmh": 62,
+   "camera": "fixe",
    "voie": 5.0,
    "acteurs": [
     {
-     "type": "camion",
-     "S": 60,
+     "type": "voiture",
+     "S": -42,
      "x": 1.75,
-     "kmh": 100
+     "couleur": 15223370,
+     "kmh": 106
     },
     {
      "type": "voiture",
-     "S": -100,
-     "x": 1.75,
-     "kmh": 118,
-     "couleur": 3829232
+     "S": -186,
+     "x": -1.75,
+     "couleur": 3829232,
+     "kmh": 118
     }
-   ],
-   "etiquettes": [
-    [
-     1,
-     "Déjà sur la voie",
-     "tu lui cèdes le passage",
-     2
-    ]
    ],
    "script": [
     [
-     "p1",
+     "p1+0.2",
      "vitesse",
-     92,
-     2.5
+     98,
+     2.2
     ],
     [
      "p2",
@@ -309,13 +673,13 @@
      "g"
     ],
     [
-     "p3",
+     "p3+0.2",
      "voie",
      1.75,
      2600
     ],
     [
-     "p4+1",
+     "p4+0.8",
      "clignotant",
      null
     ]
@@ -324,26 +688,193 @@
    "ch": 1,
    "aides": [
     {
+     "type": "repere",
+     "hauteur": 2.0,
+     "texte": [
+      "Voie d’insertion",
+      "ou d’accélération"
+     ],
+     "ego": true,
+     "p": 0,
+     "fin": 1
+    },
+    {
+     "type": "repere",
+     "hauteur": 2.0,
+     "texte": [
+      "Accélère",
+      "jusqu’à leur vitesse"
+     ],
+     "ego": true,
+     "p": 1,
+     "fin": 2
+    },
+    {
+     "type": "zone",
+     "long": 5.2,
+     "large": 2.4,
+     "couleur": "rouge",
+     "ego": true,
+     "dx": -3.4,
+     "dz": -2.6,
+     "p": 2,
+     "fin": 3,
+     "texte": [
+      "Rétros, clignotant",
+      "puis tourne la tête"
+     ],
+     "etiquette": 0
+    },
+    {
      "type": "fleche",
+     "ego": true,
      "points": [
       [
-       100,
-       5.0
+       -1,
+       0
       ],
       [
-       150,
-       5.0
+       8,
+       -0.2
       ],
       [
-       200,
-       1.75
+       20,
+       -3.0
       ],
       [
-       225,
-       1.75
+       28,
+       -3.25
       ]
      ],
-     "couleur": "vert"
+     "couleur": "vert",
+     "p": 3,
+     "fin": 4
+    },
+    {
+     "type": "cible",
+     "rayon": 1.8,
+     "acteur": 1,
+     "p": 4,
+     "texte": [
+      "Ils arrivent vite",
+      "ne force jamais"
+     ]
+    }
+   ],
+   "cadre": {
+    "oeil": [
+     -17,
+     8.6,
+     11
+    ],
+    "vise": [
+     17,
+     2.2,
+     0
+    ],
+    "fov": 46,
+    "suit": true,
+    "large": 50
+   },
+   "insertion": 420,
+   "plans": [
+    {
+     "p": 5,
+     "decor": {
+      "env": "autoroute",
+      "camera": "fixe",
+      "kmh": 88,
+      "cadre": {
+       "oeil": [
+        -17,
+        8.6,
+        11
+       ],
+       "vise": [
+        17,
+        2.2,
+        0
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 50
+      },
+      "voie": 5.0,
+      "insertion": 230,
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 6,
+        "x": 1.75,
+        "couleur": 15223370,
+        "kmh": 92
+       },
+       {
+        "type": "voiture",
+        "S": -7,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 92
+       },
+       {
+        "type": "voiture",
+        "S": -20,
+        "x": 1.75,
+        "couleur": 3829232,
+        "kmh": 92
+       },
+       {
+        "type": "camion",
+        "S": 26,
+        "x": 1.75,
+        "kmh": 92
+       }
+      ],
+      "script": [
+       [
+        "p6+0.4",
+        "vitesse",
+        66,
+        3.4
+       ],
+       [
+        "p6+3",
+        "clignotant",
+        "g"
+       ],
+       [
+        "p6+3.6",
+        "voie",
+        1.75,
+        2200
+       ]
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 0.6,
+        "texte": [
+         "Fin de la voie",
+         "insère-toi avant"
+        ],
+        "p": 5,
+        "S": 232,
+        "x": 5.0
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Ralentis un peu",
+         "et passe derrière"
+        ],
+        "ego": true,
+        "p": 6
+       }
+      ]
+     },
+     "titre": "Pas d’espace ?",
+     "eyebrow": "L’insertion"
     }
    ]
   },
@@ -352,16 +883,23 @@
    "eyebrow": "La sortie",
    "titre": "Sortir sans couper les voies",
    "env": "autoroute",
-   "kmh": 110,
-   "camera": "drone",
+   "kmh": 104,
+   "camera": "fixe",
    "voie": -1.75,
    "acteurs": [
     {
      "type": "voiture",
-     "S": 120,
+     "S": 150,
      "x": 1.75,
-     "kmh": 100,
-     "couleur": 10134447
+     "couleur": 10134447,
+     "kmh": 104
+    },
+    {
+     "type": "voiture",
+     "S": -70,
+     "x": 1.75,
+     "couleur": 3028032,
+     "kmh": 104
     }
    ],
    "script": [
@@ -371,33 +909,211 @@
      "d"
     ],
     [
-     "p1+2.5",
+     "p1+1.4",
      "voie",
      1.75,
      2600
-    ],
-    [
-     "p2+2",
-     "vitesse",
-     92,
-     1.5
-    ],
-    [
-     "p2+3",
-     "clignotant",
-     null
     ]
    ],
    "dire": "Tu veux prendre la prochaine sortie : repère ses panneaux assez tôt. Mets-toi sur la voie de droite : rétros, clignotant, angle mort. Puis prends la voie de sortie : c’est là que tu ralentis, pas avant, car derrière toi, on roule vite. Sortie ratée : continue jusqu’à la suivante, sans reculer ni couper les voies.",
-   "ch": 1
+   "ch": 1,
+   "cadre": {
+    "oeil": [
+     -15,
+     0.4,
+     10
+    ],
+    "vise": [
+     26,
+     3.4,
+     0
+    ],
+    "fov": 46,
+    "suit": true,
+    "large": 52
+   },
+   "aides": [
+    {
+     "type": "repere",
+     "hauteur": 2.0,
+     "texte": [
+      "Prochaine sortie",
+      "prépare-toi tôt"
+     ],
+     "ego": true,
+     "p": 0,
+     "fin": 1
+    },
+    {
+     "type": "repere",
+     "hauteur": 2.0,
+     "texte": [
+      "Voie de droite",
+      "rétros, clignotant, angle mort"
+     ],
+     "ego": true,
+     "p": 1
+    }
+   ],
+   "plans": [
+    {
+     "p": 2,
+     "decor": {
+      "env": "autoroute",
+      "camera": "fixe",
+      "kmh": 88,
+      "cadre": {
+       "oeil": [
+        -15,
+        0.4,
+        10
+       ],
+       "vise": [
+        26,
+        3.4,
+        0
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 52,
+       "suitX": 0.85
+      },
+      "sortie": 122,
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 84,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 104
+       },
+       {
+        "type": "voiture",
+        "S": -46,
+        "x": 1.75,
+        "couleur": 3028032,
+        "kmh": 104
+       }
+      ],
+      "script": [
+       [
+        0.1,
+        "clignotant",
+        "d"
+       ],
+       [
+        0.2,
+        "suivre",
+        [
+         [
+          106,
+          1.75
+         ],
+         [
+          114,
+          2.8
+         ],
+         [
+          122,
+          4.6
+         ],
+         [
+          136,
+          5.6
+         ],
+         [
+          158,
+          9.4
+         ],
+         [
+          188,
+          18.5
+         ],
+         [
+          214,
+          28
+         ]
+        ]
+       ],
+       [
+        "p2+3.4",
+        "vitesse",
+        36,
+        5
+       ]
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Tu ralentis ici",
+         "dans la voie de sortie"
+        ],
+        "ego": true,
+        "p": 2
+       }
+      ]
+     },
+     "titre": "Ralentis dans la sortie",
+     "eyebrow": "La sortie"
+    },
+    {
+     "p": 3,
+     "decor": {
+      "env": "autoroute",
+      "camera": "fixe",
+      "kmh": 104,
+      "cadre": {
+       "oeil": [
+        -15,
+        0.4,
+        10
+       ],
+       "vise": [
+        26,
+        3.4,
+        0
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 52
+      },
+      "sortie": 54,
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 70,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 104
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Sortie ratée ?",
+         "continue tout droit"
+        ],
+        "ego": true,
+        "p": 3
+       }
+      ]
+     },
+     "titre": "Trop tard ? Continue",
+     "eyebrow": "La sortie"
+    }
+   ]
   },
   {
    "type": "situation",
    "eyebrow": "Fin de voie",
    "titre": "Quand ta voie se termine",
    "env": "ville",
-   "kmh": 25,
-   "camera": "poursuite",
+   "kmh": 20,
+   "camera": "fixe",
    "voie": -1.75,
    "signaux": [
     [
@@ -406,22 +1122,34 @@
     ],
     [
      "A3b",
-     20
+     34,
+     6.2,
+     1.8
     ]
    ],
    "marquages": [
     [
-     36,
+     62,
      -1.75,
      "rabat-droite"
     ],
     [
-     56,
+     80,
      -1.75,
      "rabat-droite"
     ],
     [
-     76,
+     98,
+     -1.75,
+     "rabat-droite"
+    ],
+    [
+     116,
+     -1.75,
+     "rabat-droite"
+    ],
+    [
+     134,
      -1.75,
      "rabat-droite"
     ]
@@ -429,10 +1157,17 @@
    "acteurs": [
     {
      "type": "voiture",
-     "S": 18,
+     "S": 4,
      "x": 1.75,
-     "kmh": 25,
-     "couleur": 15905331
+     "couleur": 15905331,
+     "kmh": 20
+    },
+    {
+     "type": "voiture",
+     "S": -13,
+     "x": 1.75,
+     "couleur": 10134447,
+     "kmh": 20
     }
    ],
    "script": [
@@ -442,19 +1177,107 @@
      "d"
     ],
     [
-     "p4+3",
+     "p5",
+     "vitesse",
+     14,
+     2
+    ],
+    [
+     "p5+3.4",
      "voie",
      1.75,
      2600
     ],
     [
-     "p5+1",
+     "p6+1",
      "clignotant",
      null
     ]
    ],
    "dire": "Tu es sur la voie de gauche : ce triangle annonce que la chaussée se rétrécit par la gauche. La voie de gauche va donc s’arrêter. Les flèches de rabattement au sol te disent de te rabattre. Elles veulent dire : ta voie va finir, ou une ligne continue arrive. Rétros, clignotant, angle mort : puis rabats-toi quand il y a la place. C’est toi qui changes de voie : tu cèdes le passage à ceux qui roulent déjà sur l’autre voie. Chacun son tour, la fermeture éclair, c’est de la politesse, pas une priorité.",
-   "ch": 2
+   "ch": 2,
+   "cadre": {
+    "oeil": [
+     -11,
+     0,
+     9.6
+    ],
+    "vise": [
+     24,
+     0.2,
+     0
+    ],
+    "fov": 46,
+    "suit": true,
+    "large": 48
+   },
+   "sansGarees": true,
+   "ligne": "discontinue",
+   "loupes": [
+    {
+     "p": 0,
+     "signe": "A3b",
+     "texte": "Rétrécie à gauche",
+     "fin": 2
+    }
+   ],
+   "aides": [
+    {
+     "type": "repere",
+     "hauteur": 2.0,
+     "texte": [
+      "Ta voie",
+      "va s’arrêter"
+     ],
+     "ego": true,
+     "p": 1,
+     "fin": 2
+    },
+    {
+     "type": "repere",
+     "ego": true,
+     "dz": 12,
+     "hauteur": 0.5,
+     "p": 2,
+     "fin": 4,
+     "texte": [
+      "Rabats-toi",
+      "dit la flèche"
+     ]
+    },
+    {
+     "type": "repere",
+     "hauteur": 2.0,
+     "texte": [
+      "Rétros, clignotant",
+      "angle mort"
+     ],
+     "ego": true,
+     "p": 4,
+     "fin": 5
+    },
+    {
+     "type": "cible",
+     "rayon": 1.8,
+     "acteur": 1,
+     "p": 5,
+     "fin": 6,
+     "texte": [
+      "Il est déjà là",
+      "tu lui cèdes le passage"
+     ]
+    },
+    {
+     "type": "repere",
+     "hauteur": 2.0,
+     "texte": [
+      "Fermeture éclair",
+      "politesse, pas priorité"
+     ],
+     "ego": true,
+     "p": 6
+    }
+   ]
   },
   {
    "type": "fin",
@@ -496,7 +1319,7 @@
   }
  ],
  "piege": [
-  "Ta voie se termine : croire que « chacun son tour » est un droit.",
+  "Ma voie se termine : chacun son tour, c’est la règle.",
   "C’est toi qui changes de voie : tu cèdes le passage."
  ]
 }

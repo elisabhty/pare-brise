@@ -12,7 +12,7 @@ export const Voice = {
   native() { const C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.TextToSpeech ? C.Plugins.TextToSpeech : null; },
   unlock() { try { if (this.native() || !window.speechSynthesis) return; const u = new SpeechSynthesisUtterance(' '); u.volume = 0; window.speechSynthesis.speak(u); } catch (e) {} },
   stop() { try { const n = this.native(); if (n) n.stop(); } catch (e) {} try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} },
-  setOn(v) { this.on = v; store.set('voice', v); if (!v) this.stop(); else this.unlock(); },
+  setOn(v) { this.on = v; store.set('voice', v); if (!v) this.stop(); else this.unlock(); try { document.dispatchEvent(new CustomEvent('pb:voix')); } catch (e) {} },
   say(text) {
     return new Promise(res => {
       if (!this.on) return res('off');
@@ -26,6 +26,20 @@ export const Voice = {
 Voice.init();
 export const words = t => t.trim().split(/\s+/).length;
 export const estimate = t => (words(t) * 0.36 + 0.4) / Voice.rate * 1000;
+/* Lire une question à voix haute : le jour J, au casque, la question et les réponses sont lues avant les 20 secondes. Rend la main quand
+   c'est dit ; voix coupée, après le temps qu'il faut pour lire. « demande » : l'élève a touché « Écouter », même voix coupée. */
+let lecture = 0;
+export const taire = () => { lecture++; Voice.stop(); };
+export async function lire(texte, demande = false) {
+  const tok = ++lecture; Voice.stop(); if (!texte) return true;
+  const est = estimate(texte), t0 = performance.now(), dit = Voice.on || demande, avant = Voice.on;
+  if (dit) { Voice.on = true; const p = Voice.say(texte); Voice.on = avant; await Promise.race([p, wait(est * 2 + 1500)]); }
+  const reste = est * (dit ? 0.45 : 0.6) - (performance.now() - t0);
+  if (tok === lecture && reste > 0) await wait(reste);
+  return tok === lecture;
+}
+/* une question et ses réponses, telles qu'on les lit : « A : … B : … » (les panneaux ne se lisent pas) */
+export const questionLue = (q, choix, contexte = '') => [contexte, q].concat((choix || []).map((c, i) => `${'ABCD'[i]} : ${c}`)).filter(Boolean).map(t => /[.!?:;,…]$/.test(t.trim()) ? t.trim() : t.trim() + '.').join(' ');
 export const splitSentences = t => (t.match(/[^.!?…]+[.!?…]+|[^.!?…]+$/g) || [t]).map(s => s.trim()).filter(Boolean);
 /* Lit une phrase ; si la voix ne joue pas, attend la durée estimée (les sous-titres font le travail). */
 export async function sayTimed(text, isLive = () => true) {

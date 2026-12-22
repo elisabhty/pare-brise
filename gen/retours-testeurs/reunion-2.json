@@ -1,0 +1,994 @@
+{
+ "attention": "Profils simulés. Quatre tables de cinq.",
+ "tables": [
+  {
+   "table": 1,
+   "personnes": {
+    "Nolan": {
+     "votes": {
+      "C1": {
+       "v": "pour",
+       "pourquoi": "J'ai cherché un duel avec un pote dans mes deux essais et il n'y en avait toujours pas : 10 questions, un lien, pas de compte, c'est ce que je demandais."
+      },
+      "C2": {
+       "v": "c",
+       "pourquoi": "Les questions avec les 3 gros panneaux à toucher, je les comprends en 3 secondes sans rien lire : je veux un dessin là aussi, pas juste Plot."
+      },
+      "C3": {
+       "v": "b",
+       "pourquoi": "Quand j'ai bon je veux passer à la suite : le test pour sauter le cours 1 affiche déjà 9 min alors que le cours en fait 6."
+      },
+      "C4": {
+       "v": "a",
+       "pourquoi": "Au test du cours 1 j'ai eu 11 sur 13 et c'était marqué « À refaire » : si le cours ne compte pas pour 2 erreurs, ça me dégoûte."
+      },
+      "C5": {
+       "v": "b",
+       "pourquoi": "À la fin de mon test j'avais mes 2 erreurs expliquées et un bouton pour les refaire, c'était bien comme ça."
+      },
+      "C6": {
+       "v": "pour",
+       "pourquoi": "Les « 5 questions aujourd'hui » sont courtes et font partie de ce qui me fait revenir, alors 3 questions en une minute ça passe."
+      },
+      "C7": {
+       "v": "a",
+       "pourquoi": "La correction en une ou deux phrases avec le vert et le rouge, je l'ai aimée dès le premier essai, et je n'irais pas ouvrir « En savoir plus »."
+      }
+     },
+     "objections_A": [
+      {
+       "point": "A5",
+       "pourquoi": "« Faire le point » garde ma place, mais « Me tester d'abord » ? J'ai quitté à la question 7 et je suis reparti à la première : la liste n'en parle pas."
+      }
+     ],
+     "garder": "La place gardée quand je quitte une pratique : « question 2 sur 14 », et je retombe dessus.",
+     "changer": "Le chapitre 2 du cours 1 : il va toujours d'environ 0:40 à 3:40 sans rien à toucher. Mettre une question après chaque famille de panneaux.",
+     "enlever": "Le paragraphe de 4 lignes et la bulle de Plot avant « Me tester d'abord » : je ne les lis pas."
+    },
+    "Mehdi": {
+     "votes": {
+      "C1": {
+       "v": "sans avis",
+       "pourquoi": "J'ouvre l'appli entre deux courses pour avancer et revoir mes fautes, je n'ai pas cherché de défi."
+      },
+      "C2": {
+       "v": "b",
+       "pourquoi": "Sur mon écran de 360 de large la place est comptée, l'accueil coupe encore un bouton par moments : je préfère des réponses plus grosses, lisibles au soleil, à un grand Plot."
+      },
+      "C3": {
+       "v": "a",
+       "pourquoi": "Au premier essai j'ai eu bon sans réfléchir, « L'ignorer » ou « Accélérer pour passer » : une bonne réponse ne prouve pas que je connais la règle, et voir la voiture s'écarter du vélo m'a parlé."
+      },
+      "C4": {
+       "v": "a",
+       "pourquoi": "J'ai été coupé en pleine pratique du cours 12, à la question 6 sur 10 : le cours était vu, la pratique non, je veux lire les deux séparément."
+      },
+      "C5": {
+       "v": "b",
+       "pourquoi": "Mes erreurs prêtes à revoir, pour 5 minutes, c'est ce que j'ai préféré dès le premier essai."
+      },
+      "C6": {
+       "v": "adapter",
+       "pourquoi": "D'accord pour une minute, mais dans la carte des 5 questions du jour, pas en plus : j'ai déjà la reprise de pratique et mes 3 questions à revoir, et sur mon écran le bouton du cours est encore coupé quand la bulle de reprise s'affiche."
+      },
+      "C7": {
+       "v": "a",
+       "pourquoi": "Deux lignes sous la réponse, c'est ce que je lis à chaque fois ; un bouton de plus, entre deux courses, je ne le toucherai pas."
+      }
+     },
+     "objections_A": [
+      {
+       "point": "A1",
+       "pourquoi": "La règle dessinée à la correction, très bien, mais dans la question 4 du cours 12 le vélo était devant moi, bien visible, alors qu'on parle d'angle mort : il faut le mettre à l'arrière droit dès la question."
+      },
+      {
+       "point": "A2",
+       "pourquoi": "Le fil ne suffit pas si le moment est faux : « le vélo est caché » restait sur la zone rouge vide alors que le vélo était déjà reparti devant."
+      }
+     ],
+     "garder": "Reprendre depuis l'accueil, à la bonne question, avec mes fautes gardées.",
+     "changer": "La question de l'angle mort du cours 12 : le cycliste est devant la voiture, avant et après la réponse.",
+     "enlever": "Le sous-titre « Interdit aux voitures » au-dessus du double sens cyclable : on y roule en voiture, le cours le dit juste après."
+    },
+    "Fatou": {
+     "votes": {
+      "C1": {
+       "v": "adapter",
+       "pourquoi": "À l'arrivée on m'a dit que tout reste sur mon téléphone et ça m'a rassurée : avant d'envoyer, il faut une phrase simple qui dit ce que le lien montre (mon score, mon pseudo) et que ce soit moi qui décide."
+      },
+      "C2": {
+       "v": "c",
+       "pourquoi": "Quand la question parlait des hachures et que je ne voyais que Plot sur son socle, j'étais perdue : je comprends en regardant."
+      },
+      "C3": {
+       "v": "a",
+       "pourquoi": "Je pars de zéro : c'est en voyant la ligne mixte avec l'étiquette sur mon côté que j'ai enfin compris le cours 7, même une bonne réponse a besoin de ça."
+      },
+      "C4": {
+       "v": "b",
+       "pourquoi": "J'ai peur de me croire prête alors que non : si le cours est compté alors que j'ai raté ses questions, je me rassure pour rien avant de payer mes 30 €."
+      },
+      "C5": {
+       "v": "b",
+       "pourquoi": "Je me suis trompée deux fois sur la ligne d'annonce, c'est ça qu'il faut me refaire voir avant un nouveau cours, à condition que l'image la montre bien."
+      },
+      "C6": {
+       "v": "pour",
+       "pourquoi": "Trois questions, c'est court, et ça me ferait revenir après le travail tant que ce n'est pas obligatoire."
+      },
+      "C7": {
+       "v": "a",
+       "pourquoi": "Quand je me trompe j'ai besoin de l'explication tout de suite ; le mot NEPH, je l'avais trouvé caché dans le Lexique, je ne veux plus chercher."
+      }
+     },
+     "objections_A": [
+      {
+       "point": "A1",
+       "pourquoi": "Je veux être sûre que les questions 2 à 6 du cours 7 sont dans les 216 : zébras, ligne jaune et ligne mixte n'avaient que Plot, et la ligne d'annonce montrait des petits traits bien espacés."
+      },
+      {
+       "point": "A3",
+       "pourquoi": "Plus grand c'est bien, mais « Pourquoi 37 », la phrase qui me rassure, est aussi la plus pâle du panneau : il faut la foncer, pas seulement la grossir."
+      }
+     ],
+     "garder": "La page « Le jour de l'examen » en 4 étapes, que je peux lire sans avoir réservé : elle me calme beaucoup.",
+     "changer": "Après deux essais je ne sais toujours pas si l'appli est gratuite : l'écrire sur le premier écran, ou dire ce qui est payant et combien.",
+     "enlever": "La question 5 de la pratique du cours 7, dépasser une voiture sur une ligne continue : c'est presque la question 1, et elle revient encore dans la série."
+    },
+    "Gérard": {
+     "votes": {
+      "C1": {
+       "v": "pour",
+       "pourquoi": "Je viens sur l'appli avec ma petite-fille, on aurait les mêmes questions tous les deux ; mais il faut un bouton avec des mots simples, pas un petit dessin."
+      },
+      "C2": {
+       "v": "a",
+       "pourquoi": "Le plot me plaît, il ne me gronde pas, et un dessin dès la question risque de me souffler la réponse, comme « Le ballon va abîmer ma voiture » qui est déjà trop gros."
+      },
+      "C3": {
+       "v": "a",
+       "pourquoi": "Au premier essai, voir le piéton traverser après ma réponse, avec le pourquoi en mots simples, c'est ce qui m'a plu."
+      },
+      "C4": {
+       "v": "a",
+       "pourquoi": "J'ai quitté la pratique du cours 11 à la question 3 : ça ne doit pas m'enlever le cours, j'ai toujours eu peur de tout effacer."
+      },
+      "C5": {
+       "v": "sans avis",
+       "pourquoi": "Je suis sorti de la pratique avant la fin, je n'ai pas vu cet écran."
+      },
+      "C6": {
+       "v": "pour",
+       "pourquoi": "Cinq minutes et demie de panneaux d'un coup, c'était beaucoup pour ma tête ; trois questions en une minute, ça me va."
+      },
+      "C7": {
+       "v": "a",
+       "pourquoi": "Je n'irais pas toucher « En savoir plus », comme je n'irais pas toujours toucher « Revoir » : ce qui est utile doit être écrit devant moi."
+      }
+     },
+     "objections_A": [],
+     "garder": "La croix toujours au même endroit en haut des fenêtres : je n'ai plus à toucher au hasard.",
+     "changer": "Dans mon profil, j'ai touché « Je prépare le code » puis la croix, et rien n'a changé : il fallait descendre jusqu'à « Enregistrer ». Le choix doit être pris dès que je le touche.",
+     "enlever": "La réponse « Le ballon va abîmer ma voiture » au cours 11 : personne n'hésite."
+    },
+    "Suzanne": {
+     "votes": {
+      "C1": {
+       "v": "sans avis",
+       "pourquoi": "Ce n'est pas pour moi : je me suis sentie moins bête que je ne le craignais, et je n'ai pas envie de montrer mon score."
+      },
+      "C2": {
+       "v": "b",
+       "pourquoi": "Dans « Faire le point », Plot prenait un grand tiers de l'écran et « Oui » et « Non » étaient écrits plus petit que la question."
+      },
+      "C3": {
+       "v": "a",
+       "pourquoi": "J'ai dû répondre faux exprès pour voir le dessin du chien attaché derrière : on devrait le voir aussi quand on a bon."
+      },
+      "C4": {
+       "v": "a",
+       "pourquoi": "Je suis sortie de la pratique du cours 22 après 2 réponses, avec mes doigts qui glissent : le cours, lui, je l'avais bien suivi."
+      },
+      "C5": {
+       "v": "c",
+       "pourquoi": "Je ne suis pas allée jusqu'au bilan, mais je lis lentement : comme pour la fiche de fin de cours, j'aimerais le lire tranquillement avant qu'on me propose autre chose."
+      },
+      "C6": {
+       "v": "adapter",
+       "pourquoi": "Oui, mais sans chronomètre et sans compter les jours manqués : écrire « quand tu veux », pour que je ne me sente pas punie si je saute."
+      },
+      "C7": {
+       "v": "b",
+       "pourquoi": "Après mon erreur au cours 22, l'explication était cachée sous le dessin et le bouton « Suivant » : une seule phrase, je la verrais."
+      }
+     },
+     "objections_A": [
+      {
+       "point": "A3",
+       "pourquoi": "Grandir ne suffit pas pour ce qui est pâle : au cours 19, « ne conduis pas » sous le triangle rouge se devinait à peine. Il faut aussi des couleurs pleines."
+      }
+     ],
+     "garder": "La voiture coupée en deux du cours 22, avec la ceinture, le bébé, les valises et le chien : c'est ce qui m'a le plus aidée.",
+     "changer": "Les triangles des médicaments au cours 19 : l'orange et le rouge sont à moitié effacés pendant qu'on parle du jaune. Laisser les trois en couleur pleine et entourer celui dont on parle.",
+     "enlever": "Le message « Fais sa pratique en 3D tout de suite » après le cours 22, puisque ce sont 7 questions écrites."
+    }
+   },
+   "discussion": [
+    {
+     "point": "C1",
+     "echange": "Fatou veut savoir ce que le lien envoie, parce qu'on lui a promis que tout reste sur son téléphone. Nolan répond que sans le score il n'y a plus de duel, mais accepte une phrase avant l'envoi si elle tient sur une ligne. Gérard se range à cette phrase, à condition qu'elle soit en mots simples. Suzanne ne s'en servira pas et ne s'y oppose pas.",
+     "change": ""
+    },
+    {
+     "point": "C2",
+     "echange": "Gérard défend Plot tel quel. Suzanne lui répond que Plot prenait un grand tiers de l'écran pendant que « Oui » et « Non » restaient petits ; Gérard se rappelle que, avec ses lettres agrandies, des phrases passaient derrière le bouton bleu et qu'il avait lui-même demandé une image plus petite. Nolan et Fatou restent sur un dessin dès la question ; Gérard leur oppose qu'il soufflerait souvent la réponse.",
+     "change": "Gérard : a → b"
+    },
+    {
+     "point": "C3",
+     "echange": "Nolan ne veut pas être ralenti quand la réponse est bonne. Suzanne raconte avoir répondu faux exprès pour voir le dessin, et Mehdi rappelle qu'on peut avoir bon par élimination. Nolan trouve bête de devoir se tromper pour voir l'image, et accepte si « Suivant » se touche tout de suite, sans attendre la fin du dessin.",
+     "change": "Nolan : b → a"
+    },
+    {
+     "point": "C4",
+     "echange": "Fatou craint de voir « fait » sur un cours dont les questions sont ratées. Mehdi répond que la mention « à refaire » dit déjà la vérité à côté, et Nolan que perdre le cours pour 2 erreurs sur 13 décourage. Fatou garde son vote : une mention à côté ne la protège que si elle se voit autant que la coche, et « Pourquoi 37 » lui a montré que l'important peut être écrit en pâle.",
+     "change": ""
+    },
+    {
+     "point": "C5",
+     "echange": "Mehdi dit à Suzanne que « Refaire mes erreurs » est l'activité idéale pour une courte pause. Suzanne répond qu'un bouton mis en avant la presse, et qu'elle veut d'abord lire son bilan. Fatou trouve que l'un n'empêche pas l'autre si le bilan reste affiché et que le bouton est dessous, mais Suzanne préfère rester sur le bilan seul.",
+     "change": ""
+    },
+    {
+     "point": "C6",
+     "echange": "Mehdi veut une seule carte sur l'accueil, avec les 3 questions fondues dans les 5 du jour, parce que son bouton est encore coupé quand la bulle de reprise s'affiche. Fatou répond que, mélangées, elle ne saura plus qu'elles viennent de son cours : il faut l'écrire dessus. Mehdi est d'accord pour l'écrire, tant que cela ne fait pas une carte de plus.",
+     "change": ""
+    },
+    {
+     "point": "C7",
+     "echange": "Suzanne veut une seule phrase parce que l'explication était cachée plus bas. Gérard répond que le reste, derrière « En savoir plus », personne n'ira le chercher, et Fatou qu'une explication cachée est justement ce qui la perd. Suzanne reconnaît que ce n'est pas la longueur qui la gênait mais la place : deux phrases lui vont si l'explication passe avant le dessin.",
+     "change": "Suzanne : b → a"
+    }
+   ],
+   "demandes": [
+    "Montrer dès la question, bien visible, ce dont elle parle : le vélo à l'arrière droit pour l'angle mort (cours 12, question 4), les zébras, la ligne jaune, la ligne mixte et la ligne d'annonce (cours 7, questions 2 à 6), et dans le cours 19 les trois triangles des médicaments en couleur pleine.",
+    "Tout lire sans faire glisser, même sur petit écran et en lecture facile : Plot plus petit, réponses aussi grosses que la question, et l'explication placée avant le dessin à la correction."
+   ]
+  },
+  {
+   "table": 2,
+   "personnes": {
+    "Lina": {
+     "votes": {
+      "C1": {
+       "v": "adapter",
+       "pourquoi": "D'accord, mais qu'à la fin chacun voie ses erreurs expliquées comme dans « Mes erreurs » (ma réponse barrée, la bonne, le pourquoi) : un score tout seul ne va pas dans mes fiches."
+      },
+      "C2": {
+       "v": "c",
+       "pourquoi": "Au premier essai la question parlait de choses que je ne voyais pas et je révisais à l'aveugle : je préfère un dessin tout de suite."
+      },
+      "C3": {
+       "v": "a",
+       "pourquoi": "Au cours 3, je comprends qui passe rien qu'en regardant : même quand j'ai juste, revoir la règle dessinée m'aide à la garder."
+      },
+      "C4": {
+       "v": "a",
+       "pourquoi": "J'avais 11 sur 14, « À refaire », et pourtant une coche verte : ce que j'ai demandé, c'est une mention à part pour la pratique, et là je l'ai."
+      },
+      "C5": {
+       "v": "b",
+       "pourquoi": "« Refaire mes 3 erreurs » était juste là après mon 11 sur 14, et il me manquait 2 bonnes réponses : c'est le bon moment."
+      },
+      "C6": {
+       "v": "pour",
+       "pourquoi": "Il me restait 32 cours avant Pâques, donc les premiers vont s'oublier : 3 questions en une minute, je peux le caser."
+      },
+      "C7": {
+       "v": "a",
+       "pourquoi": "L'explication est courte et claire, je la recopie telle quelle dans mes fiches."
+      }
+     },
+     "objections_A": [],
+     "garder": "Mes erreurs expliquées à la fin de la pratique : la question, ma réponse barrée, la bonne et le pourquoi.",
+     "changer": "Les deux pourcentages : le planning me disait 8 % et « Mon examen » 4 %, je ne sais toujours pas lequel suivre.",
+     "enlever": "Les activités déjà faites sous « Ensuite » : la première chose affichée était une pratique barrée et cochée."
+    },
+    "Chloé": {
+     "votes": {
+      "C1": {
+       "v": "contre",
+       "pourquoi": "C'est un score de plus à côté de mon plan de reprise : après mes 7 fautes, il me faut mes points faibles, pas 10 questions au hasard."
+      },
+      "C2": {
+       "v": "b",
+       "pourquoi": "Quand Plot occupe la moitié de l'écran sur une question de cours, il ne m'apprend rien ; je préfère la place pour les réponses."
+      },
+      "C3": {
+       "v": "b",
+       "pourquoi": "Je lis d'abord le pourquoi, et la scène m'a servi surtout quand je m'étais trompée ; quand j'ai juste, je veux avancer."
+      },
+      "C4": {
+       "v": "a",
+       "pourquoi": "J'avais 26 cours faits et un niveau de 29 % sans comprendre : cours, questions et examens comptés à part, comme dans « Comment c'est compté », c'est ce qui m'a éclairée."
+      },
+      "C5": {
+       "v": "b",
+       "pourquoi": "Avec 9 sur 11 et « Il manque 1 bonne réponse », refaire mes 2 erreurs était exactement ce qu'il me fallait."
+      },
+      "C6": {
+       "v": "adapter",
+       "pourquoi": "Oui si les 3 questions prennent d'abord celles que j'ai ratées dans ce cours, sinon c'est encore un compteur à côté des questions à revoir."
+      },
+      "C7": {
+       "v": "b",
+       "pourquoi": "Une phrase pour la règle, puis « En savoir plus » avec le barème complet (90 €, 135 €, 375 €) et l'article du Code, que je cherche à chaque fois."
+      }
+     },
+     "objections_A": [],
+     "garder": "« J'ai déjà raté le code » à l'arrivée, le mot sur l'accueil et le plan pour le repasser.",
+     "changer": "Les sources de « Ce qui a changé » : un délit appuyé sur un simple décret, et des cartes qui disent seulement « Service Public », sans numéro ni lien.",
+     "enlever": "Le filtre « J'ai eu mon permis : Avant 2000 », coché d'office alors que je prépare l'examen."
+    },
+    "Oksana": {
+     "votes": {
+      "C1": {
+       "v": "adapter",
+       "pourquoi": "D'accord si, dans le défi aussi, la question est lue à voix haute et si je peux toucher les mots en pointillés : sans eux, je perds à cause du français, pas du code."
+      },
+      "C2": {
+       "v": "c",
+       "pourquoi": "Je comprends mieux une image qu'une phrase : au cours 23, les dessins du pneu, de la pression et des niveaux m'ont aidée avant les mots."
+      },
+      "C3": {
+       "v": "a",
+       "pourquoi": "Les mètres dessinés sur la route, je les comprends même sans tous les mots : je veux les voir aussi quand j'ai juste."
+      },
+      "C4": {
+       "v": "a",
+       "pourquoi": "J'ai regardé le cours 4 et je me suis arrêtée à la question 6 de la pratique : le cours est vu, la pratique est à finir, ce sont deux choses."
+      },
+      "C5": {
+       "v": "sans avis",
+       "pourquoi": "Je me suis arrêtée à la question 6 sur 11, je n'ai pas de fin de pratique à raconter."
+      },
+      "C6": {
+       "v": "pour",
+       "pourquoi": "Beaucoup de mots nouveaux d'un coup, c'est fatigant pour moi : trois questions, une minute, et seulement si je veux, c'est bien."
+      },
+      "C7": {
+       "v": "b",
+       "pourquoi": "Une phrase courte, je la comprends du premier coup ; le reste, je le lis après, à ma vitesse."
+      }
+     },
+     "objections_A": [],
+     "garder": "Les mots en pointillés que je touche, avec l'explication courte et « Compris », sans quitter la page.",
+     "changer": "Dans « Mon examen », le gros bouton bleu me demande le numéro NEPH avant de me dire si je peux échanger mon permis : « Échange, ou examen ? » doit être l'étape 1.",
+     "enlever": "La phrase « Je suis une voiture » : j'ai compris le verbe être. Écrire « Il y a une voiture devant moi »."
+    },
+    "Laurent": {
+     "votes": {
+      "C1": {
+       "v": "pour",
+       "pourquoi": "Les mauvaises réponses ressemblent enfin à celles de mes élèves, donc un score sur 10 veut dire quelque chose ; sans compte ni classement, je n'ai rien à redire."
+      },
+      "C2": {
+       "v": "b",
+       "pourquoi": "J'ai assez signalé les réponses qu'on trouve sans avoir appris : un dessin dès la question risque de souffler la réponse."
+      },
+      "C3": {
+       "v": "b",
+       "pourquoi": "C'est après une erreur que l'élève ne savait pas quoi chercher dans la scène ; après une bonne réponse, un bouton pour la revoir suffit."
+      },
+      "C4": {
+       "v": "b",
+       "pourquoi": "À l'examen on est reçu ou à refaire : un cours regardé sans pratique réussie, pour moi, ce n'est pas fait."
+      },
+      "C5": {
+       "v": "b",
+       "pourquoi": "Avec « Ta réponse » et « Oubliée », on voit enfin ce qu'on a raté : autant le refaire tout de suite, avant le cours suivant."
+      },
+      "C6": {
+       "v": "contre",
+       "pourquoi": "J'avais déjà 30 questions à revoir à mon premier essai : une carte de plus sur l'accueil fait doublon."
+      },
+      "C7": {
+       "v": "a",
+       "pourquoi": "L'explication est courte et juste, et je la vois sans rien toucher : c'est ce que j'ai apprécié dès le premier essai."
+      }
+     },
+     "objections_A": [
+      {
+       "point": "A1",
+       "pourquoi": "La correction dessinée est bonne, mais sur l'image de travail, pendant la question « Je tourne à gauche », je distingue encore mal la rue où je veux aller : je l'ai signalé deux fois, et il faut la voir avant de répondre."
+      }
+     ],
+     "garder": "« Ta réponse » et « Oubliée » sur chaque ligne des questions à plusieurs réponses.",
+     "changer": "Les scènes des cours, que A1 ne touche pas : au corridor de sécurité (cours 10), le véhicule arrêté est minuscule et je ne vois personne à pied ; au cours 31, la voiture longe la bretelle au lieu de la prendre.",
+     "enlever": "Les « et » enchaînés dans « Réponse : A et C et D » : une virgule suffit."
+    },
+    "Jean-Pierre": {
+     "votes": {
+      "C1": {
+       "v": "sans avis",
+       "pourquoi": "Rien, dans mes deux essais, ne m'en a donné le besoin ; je laisse les plus jeunes en juger."
+      },
+      "C2": {
+       "v": "b",
+       "pourquoi": "Le cône occupait la moitié de mon écran en question de cours, alors que beaucoup de textes sont en petites lettres : qu'on donne la place aux réponses."
+      },
+      "C3": {
+       "v": "a",
+       "pourquoi": "Au premier essai, n'ayant donné que de bonnes réponses en 3D, je n'ai jamais vu la scène reprise : celui qui répond juste a droit à la leçon, lui aussi."
+      },
+      "C4": {
+       "v": "b",
+       "pourquoi": "La leçon amène bien aux questions : l'une sans l'autre n'est sue qu'à moitié."
+      },
+      "C5": {
+       "v": "c",
+       "pourquoi": "Je veux d'abord lire mon bilan à mon rythme, avec mes lunettes, sans qu'un bouton me pousse ailleurs."
+      },
+      "C6": {
+       "v": "pour",
+       "pourquoi": "On m'avait servi dans « À revoir » une question du cours 24 que je n'avais pas suivi ; ici les questions viennent d'un cours vu, c'est la bonne méthode."
+      },
+      "C7": {
+       "v": "a",
+       "pourquoi": "Au passage à niveau, la correction dit que le train met très longtemps à s'arrêter : c'est le pourquoi qui m'a plu, qu'on ne le cache pas derrière un bouton."
+      }
+     },
+     "objections_A": [
+      {
+       "point": "A8",
+       "pourquoi": "La fiche du cours 17 avait déjà la règle du camion ; c'est le tableau final « Ce qu'il faut retenir » qui l'oubliait. Qu'on vérifie que ce tableau a été corrigé, et pas seulement la fiche."
+      }
+     ],
+     "garder": "Les pièges : la phrase fausse est rayée et la vraie écrite dessous, comme au tableau.",
+     "changer": "Les phrases mal construites, à commencer par la correction du cours 28 : « des pneus bien gonflés sont plus sûrs, et sous-gonflés, ils te font consommer plus ».",
+     "enlever": "Le « dont » de « 10 questions, dont 10 en 3D »."
+    }
+   },
+   "discussion": [
+    {
+     "point": "C1",
+     "echange": "Chloé dit qu'un défi ajoute un score sans l'aider sur ses points faibles. Lina lui répond que si chacun repart avec ses erreurs expliquées, comme en fin de pratique, les 10 questions servent à réviser. Chloé l'accepte à cette condition, parce que ce sont justement ces explications qui l'ont aidée au cours 27 ; Oksana maintient qu'il faut aussi la voix et les mots à toucher.",
+     "change": "Chloé : contre → adapter"
+    },
+    {
+     "point": "C2",
+     "echange": "Laurent montre l'image de travail : sur la ceinture, le dessin où tout le monde est attaché donne la réponse. Lina reconnaît qu'elle trouverait sans connaître la règle, et préfère le dessin après. Oksana garde son avis : un dessin de l'objet, comme le pneu, aide à comprendre le mot sans dire la réponse. Jean-Pierre ajoute que la légende sous le dessin de la ceinture paraît coupée en bas.",
+     "change": "Lina : c → b"
+    },
+    {
+     "point": "C3",
+     "echange": "Jean-Pierre répond à Laurent qu'avec des bonnes réponses partout, il n'a jamais vu la règle dessinée. Laurent admet qu'un élève peut tomber juste sans savoir pourquoi, et que le dessin le lui montre. Chloé reste sur son avis : quand elle a juste, elle veut passer à la suite, un bouton lui suffit.",
+     "change": "Laurent : b → a"
+    },
+    {
+     "point": "C4",
+     "echange": "Laurent et Jean-Pierre veulent que la pratique soit réussie pour compter le cours. Oksana répond qu'elle a bien suivi le cours 4 même si elle s'est arrêtée à la question 6, et Lina qu'une mention « à refaire » suffit à ne pas se mentir. Jean-Pierre se range à cet avis, car il a lui aussi quitté une pratique à la question 4 après avoir suivi toute la leçon. Laurent ne bouge pas : reçu ou à refaire.",
+     "change": "Jean-Pierre : b → a"
+    },
+    {
+     "point": "C5",
+     "echange": "Lina dit à Jean-Pierre que « Refaire mes 3 erreurs » ne l'a pas empêchée de lire son bilan, le bouton était simplement là. Jean-Pierre répond qu'il préfère lire ses corrections sans rien d'autre à l'écran. Chloé et Laurent restent sur les erreurs d'abord.",
+     "change": ""
+    },
+    {
+     "point": "C6",
+     "echange": "Laurent trouve que cela fait doublon avec les questions à revoir. Lina lui répond que son compteur est passé de 2 à 5 parce que ses 3 fautes s'y sont ajoutées : ce qu'elle a réussi une fois et peut oublier n'y est pas. Laurent l'admet, à condition de ranger ces 3 questions dans « Questions à revoir » au lieu d'ajouter une carte sur l'accueil.",
+     "change": "Laurent : contre → adapter"
+    },
+    {
+     "point": "C7",
+     "echange": "Jean-Pierre dit à Oksana que la deuxième phrase donne souvent la cause, et qu'un bouton la ferait disparaître. Oksana se souvient qu'elle a trouvé le Lexique et « Lecture facile » seulement en descendant tout en bas : ce qui est caché, elle ne le voit pas, donc elle préfère deux phrases courtes. Chloé garde « En savoir plus », pour le barème complet et l'article du Code.",
+     "change": "Oksana : b → a"
+    }
+   ],
+   "demandes": [
+    "Que l'image montre ce dont on parle dès la question, et dans les cours aussi, pas seulement à la correction. À vérifier un par un : la rue où l'on tourne à gauche (cours 30 et 32), le cycliste du stop (cours 3, question 8), le feu rouge (cours 27, question 1), les 20 m et 44 m (cours 4, question 3), le corridor de sécurité (cours 10) et la sortie d'autoroute (cours 31).",
+    "Relire toutes les phrases à voix haute et corriger celles qui trompent : « Je suis une voiture », « Les creux dépassent : il est bon », les pneus « sous-gonflés, ils te font consommer plus », « Ralentis, il arrive bientôt », « 10 questions, dont 10 en 3D », « A et C et D »."
+   ]
+  },
+  {
+   "table": 3,
+   "personnes": {
+    "Théo": {
+     "votes": {
+      "C1": {
+       "v": "adapter",
+       "pourquoi": "D'accord si les 10 questions sont lues à voix haute, chez moi et chez mon ami, et si aucun chrono ne part avant la fin de la lecture. À l'examen rapide c'est ça qui m'a sauvé : le chrono attendait encore à 20 pendant que la voix lisait."
+      },
+      "C2": {
+       "v": "c",
+       "pourquoi": "Moi je comprends avec l'image avant de comprendre avec le texte. Plot est sympa, mais il ne m'aide pas à savoir de quoi parle la question."
+      },
+      "C3": {
+       "v": "a",
+       "pourquoi": "Au premier essai, sous la pluie, j'ai vu le compteur descendre à 110 à la correction et je l'ai retenu sans lire. Je veux ça aussi quand j'ai bon."
+      },
+      "C4": {
+       "v": "a",
+       "pourquoi": "« À refaire » ou « réussie », ce sont deux mots que je comprends tout de suite, je l'avais déjà dit pour les étoiles. Le cours que j'ai écouté, je l'ai fait."
+      },
+      "C5": {
+       "v": "b",
+       "pourquoi": "C'est avec mes erreurs que j'apprends les pièges, et là je les ai encore en tête."
+      },
+      "C6": {
+       "v": "pour",
+       "pourquoi": "J'avais dit oui à 5 questions si on me les lit, 3 c'est encore mieux. La pratique est lue maintenant, il faut que celles-là le soient aussi."
+      },
+      "C7": {
+       "v": "b",
+       "pourquoi": "La page des pièges, six paragraphes gris à la suite, j'ai abandonné au troisième. Une phrase visible et le reste en touchant, c'est ce que j'avais demandé."
+      }
+     },
+     "objections_A": [
+      {
+       "point": "A1",
+       "pourquoi": "Vous parlez de la correction, moi c'est pendant la question que je ne voyais rien : à l'examen rapide, la voiture qui m'éblouit était deux petits points et le triangle un point rouge très loin. Il faut les voir en gros avant de répondre."
+      }
+     ],
+     "garder": "La voix : elle lit dès la première page, elle lit les questions et les réponses, et le rond bleu en bas à gauche me les relit.",
+     "changer": "Les définitions ne sont pas lues : j'ai touché « agglomération » et « zone 30 », la fiche s'ouvre sans voix ni haut-parleur, alors que c'est justement un mot que je ne comprends pas.",
+     "enlever": "Les deux bandeaux en même temps sur S'entraîner, « Premier jour fait » en haut et « Ta place est gardée » en bas : ils cachaient les cartes et un titre."
+    },
+    "Julien": {
+     "votes": {
+      "C1": {
+       "v": "sans avis",
+       "pourquoi": "Rien dans mes deux essais ne m'a fait dire que ça manquait, et rien ne me gêne dedans."
+      },
+      "C2": {
+       "v": "a",
+       "pourquoi": "Mon problème, c'est quand on me fait chercher dans l'image quelque chose qui n'y est pas. Avec Plot, je sais qu'il n'y a rien à chercher, et le dessin arrive au moment où il sert."
+      },
+      "C3": {
+       "v": "a",
+       "pourquoi": "Au premier essai, à la question 1 du cours 6, on trouvait la réponse sans rien savoir. Avoir bon ne prouve pas que j'ai la règle, le dessin la confirme."
+      },
+      "C4": {
+       "v": "a",
+       "pourquoi": "Sur la route des cours, la coche avec le mot « Terminé » me suffit sans la couleur. Une mention écrite pour la pratique, c'est la même logique."
+      },
+      "C5": {
+       "v": "b",
+       "pourquoi": "Dans la série à plusieurs réponses, j'avais oublié B et C et ce n'était pas dit clairement. Refaire tout de suite me montrerait ce que j'ai manqué."
+      },
+      "C6": {
+       "v": "adapter",
+       "pourquoi": "Oui, mais en dehors du planning : le mien a déjà rangé 12 activités et environ 90 minutes dans la séance du jour, je ne veux pas qu'on lui en ajoute."
+      },
+      "C7": {
+       "v": "a",
+       "pourquoi": "Dès le premier essai j'ai aimé l'explication courte et claire après la réponse. Je n'ai pas envie d'un bouton de plus pour la lire."
+      }
+     },
+     "objections_A": [
+      {
+       "point": "A1",
+       "pourquoi": "Sur l'image de travail, le mauvais trajet est une flèche rouge et le bon une flèche verte, et je n'y vois pas d'autre différence. Je suis deutéranope : il faut une croix ou des pointillés sur le mauvais trajet."
+      },
+      {
+       "point": "A1",
+       "pourquoi": "Rien ne dit que le feu orange clignotant du cours 6, question 7, se voit pendant la question. À mes deux essais il était minuscule et noir, même après « Revoir la scène »."
+      }
+     ],
+     "garder": "La coche, la croix et « Ta réponse » sur les cases, et les traits ratés coupés en morceaux : je sais enfin ce que j'ai raté sans la couleur.",
+     "changer": "Le bandeau « Ta place est gardée » qu'on ne voit plus mais qui bloque : « Valider » était bleu et deux appuis au centre n'ont rien fait, puis pareil sur « Créer mon planning ».",
+     "enlever": "Les anciennes activités que le planning met dans la séance d'aujourd'hui : il m'a affiché « Séance terminée » à peine créé, et plus rien avant jeudi."
+    },
+    "Sarah": {
+     "votes": {
+      "C1": {
+       "v": "adapter",
+       "pourquoi": "Oui sans délai pour répondre, sans rappel et sans pastille : une pastille rouge « 2 à faire » m'a déjà donné l'impression d'être en retard."
+      },
+      "C2": {
+       "v": "a",
+       "pourquoi": "Les dessins du cours 22, je les comprends d'un coup d'oeil parce qu'ils montrent la règle. Avant la réponse, ils me la donneraient, et la question sur le chien m'a piégée : c'est bien comme ça."
+      },
+      "C3": {
+       "v": "a",
+       "pourquoi": "Un dessin, je le comprends sans le son et sans relire. Même quand j'ai bon, ça ne me coûte rien le soir."
+      },
+      "C4": {
+       "v": "a",
+       "pourquoi": "On me coupe souvent en pleine pratique. Si le cours ne comptait qu'après elle, ma soirée resterait marquée comme pas faite, et c'est ce sentiment de retard que vous venez d'enlever."
+      },
+      "C5": {
+       "v": "c",
+       "pourquoi": "Mon erreur est déjà passée dans les questions à revoir, je l'ai vérifié. À la fin, je veux pouvoir poser le téléphone sans qu'on me pousse."
+      },
+      "C6": {
+       "v": "adapter",
+       "pourquoi": "Trois jours après, ça peut tomber un de mes soirs de repos. À proposer à ma prochaine séance choisie, sans pastille rouge."
+      },
+      "C7": {
+       "v": "a",
+       "pourquoi": "L'explication courte et sans reproche, c'est ce que j'ai aimé dès le premier essai. Avec une seule main libre, je ne veux pas un bouton de plus."
+      }
+     },
+     "objections_A": [
+      {
+       "point": "A5",
+       "pourquoi": "On parle de la place gardée, mais pas du bandeau qui l'annonce : une fois invisible, il bloquait le milieu de « Créer mon planning » et d'« Appliquer ». Je ne le vois corrigé nulle part dans la liste."
+      }
+     ],
+     "garder": "La reprise partout : le cours coupé en haut de l'accueil, et « Reprendre à la question 2 » même après avoir fermé l'appli.",
+     "changer": "Le bouton « Créer mon planning » qui ne répondait pas quand j'appuyais au milieu, même après 15 secondes : j'aurais cru l'appli cassée.",
+     "enlever": ""
+    },
+    "Rachid": {
+     "votes": {
+      "C1": {
+       "v": "contre",
+       "pourquoi": "Moi je me suis servi de « Me tester d'abord », de « Ce qui a changé » et de mes démarches. L'accueil commence tout juste à me parler de mon cas, je ne veux pas qu'on y remette autre chose."
+      },
+      "C2": {
+       "v": "b",
+       "pourquoi": "Sur mes questions du cours 20, le plot occupait la moitié de l'écran, et sur votre image c'est encore pareil. Une image qui sert, ou pas d'image."
+      },
+      "C3": {
+       "v": "b",
+       "pourquoi": "Si j'ai bon, je passe à la suite. J'avais déjà dit que je n'ai pas le temps de revoir une scène d'office."
+      },
+      "C4": {
+       "v": "b",
+       "pourquoi": "J'ai validé le cours 9 avec 7 sur 8 sans le regarder : ce sont les questions qui prouvent que je sais, pas la vidéo."
+      },
+      "C5": {
+       "v": "a",
+       "pourquoi": "Au cours 9, on m'a expliqué mon erreur et je suis passé au suivant. C'était le bon rythme."
+      },
+      "C6": {
+       "v": "adapter",
+       "pourquoi": "Trois questions, d'accord, mais prises dans mes erreurs et mes thèmes faibles. Sur un cours que j'ai validé au test, me redemander ce que je sais ne sert à rien."
+      },
+      "C7": {
+       "v": "a",
+       "pourquoi": "La réponse et l'explication en quatre lignes sans morale, c'est ce que j'ai apprécié. Ne touchez pas à la longueur."
+      }
+     },
+     "objections_A": [
+      {
+       "point": "A4",
+       "pourquoi": "L'accueil et le NEPH, très bien. Mais rien sur la voix du cours 20, qui me disait encore « Ton nouveau permis est en poche » alors que le mien est annulé."
+      }
+     ],
+     "garder": "« Me tester d'abord » et « Ce qui a changé » : 26 règles datées, avec la référence et le cours qui va avec.",
+     "changer": "Le cours 20 qui me prend pour un gars à son premier permis, avec la voix de débutant et la voiture « AUTO-ÉCOLE ».",
+     "enlever": "Le bandeau « Premier cours terminé ! Bravo. Fais sa pratique en 3D » quand je viens de valider le cours par ses questions."
+    },
+    "Martine": {
+     "votes": {
+      "C1": {
+       "v": "sans avis",
+       "pourquoi": "Je n'ai rien vécu là-dessus dans mes deux essais, je révise avec mon carnet."
+      },
+      "C2": {
+       "v": "b",
+       "pourquoi": "Avec mon texte à 130 %, la place manque : au premier essai, l'explication de la dernière question était cachée et j'avais déjà demandé une mascotte plus petite."
+      },
+      "C3": {
+       "v": "a",
+       "pourquoi": "« Écarte-toi, la portière peut s'ouvrir », avec la voiture et le trajet en vert : j'ai compris d'un coup d'oeil. Ça vaut aussi quand j'ai bon, si la carte laisse voir le dessin."
+      },
+      "C4": {
+       "v": "a",
+       "pourquoi": "J'ai fait 2 erreurs sur 8 au cours 9. Avec l'autre choix, je ne saurais pas si mon cours compte ; là, c'est écrit."
+      },
+      "C5": {
+       "v": "b",
+       "pourquoi": "« Mes 2 erreurs, expliquées », c'est ce qui m'a le plus aidée. Les refaire juste après, avant de les noter, c'est logique."
+      },
+      "C6": {
+       "v": "adapter",
+       "pourquoi": "Facultatif, et compris dans les minutes de mon planning : j'ai choisi 10 minutes, pas 10 et une de plus."
+      },
+      "C7": {
+       "v": "b",
+       "pourquoi": "Avec mes grosses lettres, la carte de réponse prenait presque tout l'écran et cachait la règle dessinée. Une phrase laisserait la scène visible."
+      }
+     },
+     "objections_A": [
+      {
+       "point": "A1",
+       "pourquoi": "Les images montrées sont en texte normal. Avec mes lettres agrandies, à la question 3 du cours 9, la carte cachait le dessin et le ZOOM : il faut vérifier à 130 %."
+      },
+      {
+       "point": "A8",
+       "pourquoi": "La fiche du cours 9 est corrigée pour les règles et les mots, mais personne ne dit qu'elle tient dans la largeur. Chez moi elle était coupée à droite, piège de l'examen compris."
+      }
+     ],
+     "garder": "« Mes 2 erreurs, expliquées » : la question, ma réponse barrée, la bonne en toutes lettres et le pourquoi.",
+     "changer": "La fiche à retenir coupée sur le côté avec mon gros texte : je ne peux pas la recopier dans mon carnet.",
+     "enlever": "Le glissement de côté sur cette fiche : quand je pousse à gauche pour lire la fin, c'est le début qui disparaît."
+    }
+   },
+   "discussion": [
+    {
+     "point": "C1",
+     "echange": "Théo répond à Rachid que le défi peut rester dans S'entraîner, sans passer par l'accueil. Rachid dit que là ça ne le dérangerait pas, mais qu'il ne s'en servira pas et qu'il préfère qu'on finisse d'abord le cours 20. Sarah ajoute que, pour elle, la condition est qu'aucun rappel n'arrive derrière le lien.",
+     "change": ""
+    },
+    {
+     "point": "C2",
+     "echange": "Théo défend le dessin dès la question, parce que l'image lui dit de quoi on parle. Sarah lui répond qu'un dessin de ceinture donnerait la réponse, et Julien qu'une image à moitié utile l'envoie chercher pour rien. Martine explique qu'avec un gros texte, chaque morceau pris par Plot est un morceau de réponse en moins. Sarah la suit : elle répond souvent d'une seule main, et de plus grandes réponses se touchent mieux.",
+     "change": "Sarah : a → b, parce que des réponses plus grandes se touchent mieux d'une main"
+    },
+    {
+     "point": "C3",
+     "echange": "Julien dit à Rachid qu'on peut avoir bon par élimination, comme à sa première question du cours 6. Rachid répond que ces réponses trop faciles ont été corrigées dans le cours 20 : s'il a bon maintenant, c'est qu'il sait. Il accepte le dessin s'il est fixe et si « Suivant » marche tout de suite, mais il garde son vote.",
+     "change": ""
+    },
+    {
+     "point": "C4",
+     "echange": "Rachid soutient que seules les questions prouvent quelque chose. Sarah lui répond qu'elle est coupée en pleine pratique et que sa soirée compterait alors pour rien. Martine remarque que la mention « réussie » reste affichée à part, donc que sa preuve à lui se voit quand même. Rachid se rallie, à condition qu'un cours validé par « Me tester d'abord » compte aussi, même sans l'avoir regardé.",
+     "change": "Rachid : b → a, parce que la mention « réussie » garde la preuve visible, à condition qu'un cours validé au test compte aussi"
+    },
+    {
+     "point": "C5",
+     "echange": "Martine dit à Sarah que « Refaire mes erreurs » n'apparaît que s'il y en a. Sarah répond que son erreur est déjà rangée dans les questions à revoir et qu'un gros bouton de plus la pousse à continuer alors qu'elle est fatiguée. Rachid veut avancer, l'explication lui a suffi. Personne ne change, mais tous acceptent « Refaire mes erreurs » en premier si « Cours suivant » et la sortie restent visibles à côté.",
+     "change": ""
+    },
+    {
+     "point": "C6",
+     "echange": "Julien veut le rappel hors du planning, Martine le veut dans ses minutes. Sarah propose de l'attacher à la prochaine séance choisie, jamais un soir de repos, sans pastille. Julien l'accepte : si les 3 questions sont dans les minutes prévues, elles n'allongent pas une séance que le planning compte déjà mal. Rachid tient à ce qu'elles viennent d'abord de ses erreurs.",
+     "change": "Julien : adapter (hors planning) → adapter (dans la prochaine séance), parce que la séance ne s'allonge pas"
+    },
+    {
+     "point": "C7",
+     "echange": "Rachid et Julien disent que deux phrases, c'est déjà court. Théo répond que pour lui deux phrases se déchiffrent, sauf si elles sont lues, et Martine que chez elle la carte a caché le dessin. Sarah propose de garder les deux phrases pour tout le monde, et une phrase avec « En savoir plus » quand « Lecture facile » ou le gros texte est activé. Théo et Martine gardent leur vote mais cette solution leur va.",
+     "change": ""
+    }
+   ],
+   "demandes": [
+    "Retirer complètement le bandeau « Ta place est gardée » dès qu'il disparaît ou qu'on change d'écran : invisible, il a bloqué « Valider », « Créer mon planning » et « Appliquer » chez Julien et Sarah, et visible, il cachait la page chez Théo, Julien et Sarah. Il n'est pas dans la liste des corrections.",
+    "Avec le texte agrandi (130 %), faire tenir la fiche à retenir dans la largeur, sans glissement de côté, et laisser la règle dessinée visible au-dessus de la carte de réponse : chez Martine, la fiche était coupée et la carte cachait la scène."
+   ]
+  },
+  {
+   "table": 4,
+   "personnes": {
+    "Aminata": {
+     "votes": {
+      "C1": {
+       "v": "adapter",
+       "pourquoi": "D'accord si ma place est gardée : j'ai quitté « Me tester d'abord » à la question 3 et rien ne m'a proposé de reprendre, alors que dans le bus je suis souvent coupée par mon arrêt."
+      },
+      "C2": {
+       "v": "a",
+       "pourquoi": "Avant, j'avais une route vide sans rapport avec la question. Maintenant c'est Plot, et je préfère ça à une image à côté du sujet."
+      },
+      "C3": {
+       "v": "a",
+       "pourquoi": "Je révise sans le son, donc c'est l'image qui me fait retenir, même quand j'ai bon. Il faut juste pouvoir passer à la suite sans attendre."
+      },
+      "C4": {
+       "v": "a",
+       "pourquoi": "Dans la liste, « Cours vu, pratique à faire » m'a tout de suite dit où j'en étais. C'est le bouton de la page qui ne suivait pas."
+      },
+      "C5": {
+       "v": "b",
+       "pourquoi": "Ma pile à revoir est passée de 12 à 8 puis à 5, et ça m'a donné envie de la vider."
+      },
+      "C6": {
+       "v": "pour",
+       "pourquoi": "Les 5 questions du jour tiennent en une minute dans le bus : 3 de plus sur un cours, même format, ça me va, à condition que ça marche sans le son."
+      },
+      "C7": {
+       "v": "a",
+       "pourquoi": "Dès mon premier essai, j'ai aimé l'explication courte juste sous la réponse. Un bouton de plus à toucher debout, d'une main, non."
+      }
+     },
+     "objections_A": [
+      {
+       "point": "A1",
+       "pourquoi": "Dessiner la règle à la correction, c'est bien, mais la question aussi doit montrer la chose : on me parlait d'un camion garé et je voyais une rue sans camion."
+      },
+      {
+       "point": "A5",
+       "pourquoi": "« Faire le point » garde la place, mais « Me tester d'abord » ne le faisait pas : on m'a écrit « Test arrêté » et je n'ai pas relancé."
+      }
+     ],
+     "garder": "Le bouton de l'accueil qui coupe d'un seul geste la voix et les sons partout.",
+     "changer": "La page d'un cours déjà vu : le gros bouton dit « Revoir le cours » alors qu'il me reste la pratique, et j'ai dû descendre pour trouver « Lancer ».",
+     "enlever": "La bulle noire « Test arrêté » qui me suit sur l'accueil et cache mon prénom et une partie du bouton son."
+    },
+    "Enzo": {
+     "votes": {
+      "C1": {
+       "v": "pour",
+       "pourquoi": "Depuis que le frein répond, j'ai envie de refaire Feu orange : un score à battre contre un pote me ferait rouvrir l'app. Mettez-y des situations en 3D, pas que du QCM."
+      },
+      "C2": {
+       "v": "sans avis",
+       "pourquoi": "J'ai surtout fait les défis et le cours 8, sur la route. Plot ne m'a jamais gêné."
+      },
+      "C3": {
+       "v": "b",
+       "pourquoi": "C'est quand je me suis trompé que j'ai eu besoin de voir, comme les deux voitures figées dans « Qui passe ? ». Quand j'ai bon, je veux enchaîner."
+      },
+      "C4": {
+       "v": "b",
+       "pourquoi": "Sur le cours 8, « Me tester d'abord » annonce 10 bonnes sur 11 et le cours est validé, et cette règle me va. Donc c'est bien la pratique qui prouve, pas d'avoir regardé."
+      },
+      "C5": {
+       "v": "b",
+       "pourquoi": "À la fin de « Qui passe ? », j'ai eu « Refaire mes 7 erreurs », et c'est pour ça que je reviens."
+      },
+      "C6": {
+       "v": "adapter",
+       "pourquoi": "Oui si une des 3 questions est une situation en 3D : c'est ce qui me fait revenir, pas trois lignes de QCM."
+      },
+      "C7": {
+       "v": "a",
+       "pourquoi": "Les corrections courtes et claires, c'est ce que j'ai aimé dès le premier jour. N'y touchez pas."
+      }
+     },
+     "objections_A": [],
+     "garder": "L'image figée au point de choc dans « Qui passe ? » : on comprend son erreur sans lire.",
+     "changer": "Le 360° lancé depuis la vue Conducteur : ma voiture était coupée, le tracteur perdu, et « Recentrer » n'a rien fait.",
+     "enlever": "La barre noire « Ta place est gardée » qui reste posée sur la page et me suit d'un écran à l'autre."
+    },
+    "David": {
+     "votes": {
+      "C1": {
+       "v": "adapter",
+       "pourquoi": "Oui, mais sans chrono et sans son à deviner. Au premier essai, une question disait que j'entendais une sirène et rien ne la montrait : contre un ami qui entend, les mêmes questions ne donnent pas les mêmes chances."
+      },
+      "C2": {
+       "v": "c",
+       "pourquoi": "Moi, je n'ai que l'image. Les dessins du cours 25 m'ont fait comprendre les gestes de secours, Plot ne m'apprend rien sur la question."
+      },
+      "C3": {
+       "v": "a",
+       "pourquoi": "Je comprends par l'image : voir la règle m'explique mieux qu'un paragraphe, même quand ma réponse est juste."
+      },
+      "C4": {
+       "v": "a",
+       "pourquoi": "L'accueil m'a dit « question 3 sur 9, réponses gardées » : une mention à part pour la pratique, c'est clair et vite lu."
+      },
+      "C5": {
+       "v": "sans avis",
+       "pourquoi": "Je n'ai rien noté sur la fin de la pratique, ce sont les images pendant les questions qui m'ont occupé."
+      },
+      "C6": {
+       "v": "pour",
+       "pourquoi": "Trois questions avec du texte et des images, cela m'évite de relire tout un cours dans ma deuxième langue."
+      },
+      "C7": {
+       "v": "b",
+       "pourquoi": "Une phrase simple avec le dessin me suffit, et j'ouvre la suite si j'en ai besoin. Le français écrit est ma deuxième langue."
+      }
+     },
+     "objections_A": [
+      {
+       "point": "A7",
+       "pourquoi": "Le dessin du son est bien, mais il ne remplace pas ce qui manquait dans la scène : au feu rouge, il n'y avait pas de camion de pompiers, et le convoi « lumières orange allumées » n'avait aucune lumière orange. Et le défibrillateur « te parle » : là aussi il y a un son, et rien pour moi."
+      }
+     ],
+     "garder": "L'écran « Si tu n'entends pas : le 114 », avec l'exemple de message et la réponse des secours.",
+     "changer": "Les questions où la phrase nomme une chose que l'image ne montre pas : les pompiers derrière moi au feu rouge, les lumières orange du convoi.",
+     "enlever": "Les cercles jaunes autour d'un véhicule qui n'a pas de sirène : je crois qu'il y a un son."
+    },
+    "Nathalie": {
+     "votes": {
+      "C1": {
+       "v": "contre",
+       "pourquoi": "J'avais déjà la séance du planning, les questions à revoir, la série et le piège du jour : je ne veux pas d'un bloc de plus sur l'accueil."
+      },
+      "C2": {
+       "v": "b",
+       "pourquoi": "Plot en géant sur une question de cours prenait toute la place. Plus petit, avec des réponses plus grandes, l'écran retrouve sa hiérarchie."
+      },
+      "C3": {
+       "v": "a",
+       "pourquoi": "Mon reproche était « regarde la scène » sans rien de dessiné dessus. Si la règle y est, je la veux de la même façon que la réponse soit juste ou fausse."
+      },
+      "C4": {
+       "v": "a",
+       "pourquoi": "Ma pratique des poids lourds, à 2 sur 8, était cochée comme faite. Deux mentions séparées, avec un signe propre à « à refaire », règlent la confusion."
+      },
+      "C5": {
+       "v": "b",
+       "pourquoi": "Avec 2 sur 8, me proposer le cours suivant n'aurait pas eu de sens. Un seul gros bouton, celui des erreurs."
+      },
+      "C6": {
+       "v": "adapter",
+       "pourquoi": "Dans la séance du jour du planning, pas en carte supplémentaire : l'accueil est déjà bien rempli."
+      },
+      "C7": {
+       "v": "a",
+       "pourquoi": "L'explication courte et utile juste sous la réponse était l'une des choses que j'avais aimées. « En savoir plus » ajouterait un bouton à un écran qui en a déjà trois."
+      }
+     },
+     "objections_A": [
+      {
+       "point": "A6",
+       "pourquoi": "C'est la moitié du problème. « Pratique : Reconnaître les panneaux » était aussi barrée comme faite aujourd'hui alors que je ne l'avais pas ouverte ce jour-là : une ancienne pratique ne doit pas remplir la séance du jour."
+      }
+     ],
+     "garder": "Les cartes de titre des cours, avec une idée à la fois et leurs petits points de progression : la scène respire.",
+     "changer": "Le lexique qui se trompe de mot : dans « Pour qu'il te voie », le verbe est souligné et ouvre la définition d'une voie de circulation.",
+     "enlever": "Les deux mini-panneaux en bas de la carte du sas vélo, qui n'ont rien à voir avec le sas."
+    },
+    "Monique": {
+     "votes": {
+      "C1": {
+       "v": "sans avis",
+       "pourquoi": "Je me remets à jour seule, à mon rythme. Que d'autres jouent ne me gêne pas, tant qu'aucune fenêtre ne vient me le proposer."
+      },
+      "C2": {
+       "v": "c",
+       "pourquoi": "Je l'avais écrit au premier essai : à la place du cône, un schéma utile à la question. Même avec Plot discret, il occupait encore la moitié haute de l'écran."
+      },
+      "C3": {
+       "v": "b",
+       "pourquoi": "Je lis d'abord l'explication, et je touche « Revoir » quand je suis prête. Quand j'ai juste, elle me suffit."
+      },
+      "C4": {
+       "v": "a",
+       "pourquoi": "L'accueil comptait mon cours comme terminé alors que ma pratique attendait à la question 3 sur 12. Il faut écrire « vu », et donner à la pratique sa propre mention."
+      },
+      "C5": {
+       "v": "b",
+       "pourquoi": "Je conduis depuis 45 ans : ce qui m'intéresse, c'est ce que j'ai oublié, donc mes erreurs d'abord."
+      },
+      "C6": {
+       "v": "adapter",
+       "pourquoi": "Je ne ferai pas les 35 cours, je suis venue pour « Faire le point » et « Ce qui a changé ». Le rappel doit aussi partir de là, et rester facultatif, sans série à défendre."
+      },
+      "C7": {
+       "v": "a",
+       "pourquoi": "J'ai apprécié une explication simple qui dit pourquoi. En une seule phrase, c'est le pourquoi qui risque de disparaître."
+      }
+     },
+     "objections_A": [],
+     "garder": "« Ce qui a changé » : les règles datées, avec la référence du texte et le cours à revoir.",
+     "changer": "Plot discret : les phrases sont devenues sobres, mais le grand cône à baskets est resté à la place de l'image dans « Faire le point ».",
+     "enlever": "Le mot « terminé » sur l'accueil pour un cours dont la pratique n'est pas finie."
+    }
+   },
+   "discussion": [
+    {
+     "point": "C1",
+     "echange": "Nathalie refuse un bloc de plus sur l'accueil. Enzo lui répond que le défi peut se lancer depuis S'entraîner ou depuis le score, là où il a déjà envie de rejouer. Nathalie l'accepte à cette place. Aminata ajoute qu'il faut pouvoir reprendre après une coupure, David qu'il ne faut pas de chrono.",
+     "change": "Nathalie : contre → adapter, parce que le défi ne serait plus sur l'accueil"
+    },
+    {
+     "point": "C2",
+     "echange": "Aminata prévient David et Monique : une image à côté du sujet est pire que pas d'image, elle l'a vécu avec ses routes vides. Nathalie remarque que le dessin de la ceinture, sur l'image de travail, donnerait la réponse, puisque les deux passagers sont attachés. Monique répond qu'il en faut alors un autre, mais que le cône, même petit, ne lui apprend rien. Aminata rejoint Nathalie : aucun risque de fausse image, et des réponses plus grandes à toucher d'une main.",
+     "change": "Aminata : a → b, parce que les réponses grandissent sans ajouter d'image trompeuse"
+    },
+    {
+     "point": "C3",
+     "echange": "David dit à Enzo qu'une bonne réponse peut être un coup de chance, et Aminata confirme : elle a déjà répondu juste sans lire la scène. Enzo reconnaît avoir répondu au pif dans « Qui passe ? » et accepte un dessin fixe, avec « Suivant » disponible tout de suite et le mouvement seulement si on touche « Voir le geste ». Monique reste sur b : quand elle a juste, elle préfère demander l'image elle-même.",
+     "change": "Enzo : b → a, parce qu'on peut avoir juste par hasard, et si le dessin ne le fait pas attendre"
+    },
+    {
+     "point": "C4",
+     "echange": "Enzo soutient que seule la pratique prouve qu'on sait, puisque le test suffit à valider un cours. Monique lui répond que son problème était le mot « terminé », et que « vu » dit la vérité sans rien retirer. Aminata ajoute que « Cours vu, pratique à faire » est clair, à condition que le gros bouton lance alors la pratique. Enzo garde son vote.",
+     "change": ""
+    },
+    {
+     "point": "C6",
+     "echange": "Nathalie ne veut pas d'une carte de plus et propose de ranger ces 3 questions dans la séance du jour. Aminata répond qu'à part ou dedans, cela lui va, tant que cela tient en une minute et sans le son. Monique rappelle à tous que ceux qui ont déjà le permis ne suivent pas les cours : sans rappel tiré de « Faire le point », ils n'auraient jamais rien.",
+     "change": ""
+    },
+    {
+     "point": "C7",
+     "echange": "Monique dit à David que la deuxième phrase porte souvent la raison ou la comparaison, comme 1 m en ville et 1,50 m ailleurs sur l'image de travail. David répond que le dessin peut porter cette raison, et qu'une phrase simple se lit mieux dans une deuxième langue. Nathalie objecte qu'il y a déjà trois boutons en bas. David garde son vote, mais accepte deux phrases si elles restent courtes et simples.",
+     "change": ""
+    }
+   ],
+   "demandes": [
+    "Montrer dès la question tout ce que la phrase nomme : le camion garé, les pompiers derrière la voiture au feu rouge, les lumières orange du convoi. Le dessin de la correction ou le pictogramme du son ne suffit pas.",
+    "Sur les questions sans route, réduire Plot, et le réduire vraiment quand « Plot discret » est choisi, y compris dans « Faire le point ». Mettre un dessin utile à sa place chaque fois qu'il ne donne pas la réponse."
+   ]
+  }
+ ]
+}

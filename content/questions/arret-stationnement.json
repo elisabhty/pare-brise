@@ -40,21 +40,22 @@
   "q": "Stationner sur un passage piéton est considéré comme :",
   "choix": [
    "gênant",
-   "très gênant"
+   "très gênant",
+   "abusif"
   ],
   "bonnes": [
    1
   ],
-  "explication": "Très gênant. Sur un passage piéton : 135 € d’amende, et ta voiture peut partir à la fourrière. Gênant, c’est par exemple la double file : 35 €."
+  "explication": "Très gênant. Sur un passage piéton : 135 € d’amende, et ta voiture peut partir à la fourrière. Gênant, c’est par exemple la double file : 35 €. Abusif : plus de 7 jours au même endroit."
  },
  {
   "id": "as09-4",
   "cours": "arret-stationnement",
   "type": "qcm",
-  "q": "Avant d’ouvrir ta portière côté rue, tu dois :",
+  "q": "Avant d’ouvrir ma portière côté rue, je dois :",
   "choix": [
    "regarder le rétroviseur et l’angle mort",
-   "ouvrir doucement, en regardant seulement devant",
+   "ouvrir doucement, en regardant devant",
    "mettre les feux de détresse, puis ouvrir"
   ],
   "bonnes": [
@@ -66,11 +67,11 @@
   "id": "as09-5",
   "cours": "arret-stationnement",
   "type": "qcm",
-  "q": "Avec ta voiture, tu dois décharger un colis volumineux. Peux-tu t’arrêter sur une place « Livraison » ?",
+  "q": "Avec ma voiture, je dois décharger un gros colis. Je peux m’arrêter sur une place « Livraison » :",
   "choix": [
-   "Oui, le temps de vraiment décharger",
-   "Oui, et j’en profite pour faire mes courses",
-   "Non, jamais avec une voiture personnelle"
+   "oui, le temps de décharger",
+   "oui, et j’en profite pour faire mes courses",
+   "non, elle est réservée aux professionnels"
   ],
   "bonnes": [
    0

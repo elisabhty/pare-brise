@@ -18,47 +18,47 @@
  ],
  "memo": [
   {
-   "texte": "Amende de 4e classe",
-   "tag": "135 €"
+   "texte": "Amende de 135 €",
+   "tag": "90 € si tu paies vite, 375 € si tu paies trop tard"
   },
   {
-   "texte": "Feu rouge, stop grillé",
+   "texte": "Stop, feu rouge",
    "tag": "4 points"
   },
   {
-   "texte": "Refus de priorité à un piéton",
+   "texte": "Piéton que tu ne laisses pas passer",
    "tag": "6 points"
   },
   {
-   "texte": "Alcool 0,8 g/L ou plus",
-   "tag": "Délit"
-  },
-  {
-   "texte": "Alcool de 0,5 à moins de 0,8 g/L",
-   "tag": "135 € et 6 points · dès 0,2 g/L en permis probatoire"
-  },
-  {
-   "texte": "50 km/h de trop ou plus",
+   "texte": "50 km/h de trop, ou plus",
    "tag": "Délit, 6 points"
   },
   {
-   "texte": "Plusieurs infractions en même temps",
-   "tag": "8 points au maximum"
+   "texte": "Alcool, dès 0,5 g/L",
+   "tag": "135 € et 6 points · dès 0,2 en permis probatoire"
+  },
+  {
+   "texte": "Alcool, dès 0,8 g/L",
+   "tag": "Délit : tribunal, 6 points"
+  },
+  {
+   "texte": "Plusieurs infractions à la fois",
+   "tag": "8 points au maximum, 9 pour alcool et drogue ensemble"
   },
   {
    "texte": "Suspension",
-   "tag": "Ton permis t’est retiré pour un temps, puis rendu"
+   "tag": "On te rend ton permis après un temps"
   },
   {
    "texte": "Annulation",
-   "tag": "À repasser : le nouveau est un permis probatoire, 6 points"
+   "tag": "Tu dois le repasser"
   }
  ],
  "scenes": [
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 27 · Notions",
+   "eyebrow": "Cours 27 · Les notions diverses",
    "titre": "Infractions et sanctions",
    "sous": "ce que coûte chaque écart",
    "dire": "Regarde, au bord de la route : un radar. Cours numéro 27 : les sanctions. Pas pour faire peur : pour comprendre ce qui est grave.",
@@ -115,7 +115,7 @@
      "4e classe"
     ]
    ],
-   "dire": "Tu reçois une amende forfaitaire, c’est-à-dire à prix fixe. Les amendes sont rangées en classes : plus la classe est haute, plus c’est cher. Les plus courantes : 35 euros en deuxième classe, 68 en troisième, 135 en quatrième. Tu paies vite, elle baisse ; tu tardes, elle monte. Exemple, une amende de 135 euros. Payée dans les 15 jours, elle baisse à 90. Payée après 45 jours, elle monte à 375.",
+   "dire": "Tu reçois une amende forfaitaire, c’est-à-dire à prix fixe. Les amendes sont rangées en classes : plus la classe est haute, plus c’est cher. Les plus courantes : 35 euros en deuxième classe, 68 en troisième, 135 en quatrième. Tu paies vite, elle baisse ; tu tardes, elle monte. Exemple, une amende de 135 euros. Payée dans les 15 jours, ou dans les 30 jours en ligne, elle baisse à 90. Payée après 45 jours, ou 60 en ligne, elle monte à 375.",
    "vitesse": 50,
    "decor": {
     "env": "ville",
@@ -155,7 +155,20 @@
     2.22,
     2.57,
     2.77
-   ]
+   ],
+   "illu": {
+    "type": "planche",
+    "vues": [
+     "avis",
+     "classes",
+     "delais"
+    ],
+    "etapes": [
+     0,
+     1,
+     3
+    ]
+   }
   },
   {
    "type": "liste",
@@ -180,43 +193,64 @@
      "6 points"
     ]
    ],
-   "dire": "Feu rouge devant toi : tu t’arrêtes. Voici les retraits de points les plus fréquents. 3 points : rouler sans ceinture, ou le téléphone tenu en main. 4 points : un feu rouge ou un stop grillé, c’est-à-dire passé sans t’arrêter. 6 points : refuser la priorité à un piéton, ou 50 kilomètres heure de trop, ou plus. Plusieurs infractions en même temps ? Tu perds 8 points au maximum.",
+   "dire": "Feu rouge devant toi : tu t’arrêtes. Voici les retraits de points les plus fréquents. 3 points : rouler sans ceinture, ou le téléphone tenu en main. 4 points : un feu rouge ou un stop grillé, c’est-à-dire passé sans t’arrêter. 6 points : refuser la priorité à un piéton, ou 50 kilomètres heure de trop, ou plus. Plusieurs infractions en même temps ? Tu perds 8 points au maximum, ou 9 pour l’alcool et la drogue ensemble.",
    "decor": {
     "env": "ville",
-    "kmh": 30,
-    "camera": "proche",
+    "camera": "fixe",
+    "kmh": 26,
+    "cadre": {
+     "oeil": [
+      25,
+      4.2,
+      9.5
+     ],
+     "vise": [
+      46.5,
+      1.4,
+      0.6
+     ],
+     "fov": 42,
+     "large": 48
+    },
+    "depart": 16,
     "carrefour": {
-     "S": 46,
-     "ligne": "feu"
+     "S": 46
     },
     "acteurs": [
      {
       "type": "feu",
-      "S": 41.5,
-      "x": 5.2,
+      "S": 41.4,
+      "x": 5.3,
       "etat": "rouge"
      },
      {
       "type": "voiture",
       "S": 47.75,
       "x": 40,
-      "vx": -7.5,
-      "couleur": 15223370
+      "couleur": 15223370,
+      "vx": -7.5
      },
      {
       "type": "voiture",
       "S": 44.25,
       "x": -60,
-      "vx": 8,
-      "couleur": 3829232
+      "couleur": 3829232,
+      "vx": 8
      }
     ],
     "script": [
      [
       0.2,
       "arret",
-      40.5
+      38.6
      ]
+    ],
+    "loupes": [
+     {
+      "p": 0,
+      "feu": "rouge",
+      "fin": 1
+     }
     ]
    },
    "sync": [
@@ -225,37 +259,48 @@
     4.23,
     4.53
    ],
-   "illu": {
-    "type": "bareme",
-    "suit": true,
-    "items": [
-     {
-      "i": "📱",
-      "t": "Ceinture, téléphone en main",
-      "b": "−3"
-     },
-     {
-      "i": "🚦",
-      "t": "Feu rouge, stop",
-      "b": "−4"
-     },
-     {
-      "i": "🚶",
-      "t": "Refus de priorité à un piéton",
-      "b": "−6"
-     },
-     {
-      "i": "💨",
-      "t": "Excès de vitesse de 50 km/h",
-      "b": "−6"
-     }
-    ]
-   }
+   "illu": [
+    {
+     "type": "bareme",
+     "suit": true,
+     "p": 1,
+     "fin": 5,
+     "items": [
+      {
+       "i": "📱",
+       "t": "Sans ceinture, ou téléphone en main",
+       "b": "−3"
+      },
+      {
+       "i": "🚦",
+       "t": "Feu rouge ou stop grillé",
+       "b": "−4"
+      },
+      {
+       "i": "🚶",
+       "t": "Refus de priorité à un piéton",
+       "b": "−6"
+      },
+      {
+       "i": "💨",
+       "t": "50 km/h de trop, ou plus",
+       "b": "−6"
+      }
+     ]
+    },
+    {
+     "type": "planche",
+     "vues": [
+      "huit"
+     ],
+     "p": 5
+    }
+   ]
   },
   {
    "type": "chiffres",
    "ch": 1,
-   "eyebrow": "Vitesse, alcool et délits",
+   "eyebrow": "La vitesse",
    "titre": "Selon l’écart",
    "items": [
     [
@@ -279,90 +324,265 @@
      "de 40 à 49"
     ]
    ],
-   "dire": "Tu passes devant le radar, un peu trop vite. Pour la vitesse : moins de 5 kilomètres heure de trop, une amende, mais aucun point. 1 point de 5 à 19, 2 points de 20 à 29. 3 points de 30 à 39, 4 points de 40 à 49. À partir de 40 de trop, les policiers peuvent garder ton permis sur-le-champ, jusqu’à 72 heures. Puis le préfet, qui représente l’État, peut le suspendre : jusqu’à 6 mois sans conduire. À 50 de trop ou plus : 6 points, et c’est maintenant un délit. C’est plus grave qu’une amende : tribunal, et prison possible. Et l’alcool ? De 0,5 à moins de 0,8 gramme par litre de sang : 135 euros et 6 points. Avec un permis probatoire, celui des premières années, c’est la même sanction dès 0,2 gramme. À 0,8 gramme ou plus, c’est un délit. Autres délits à connaître : les stupéfiants, c’est-à-dire les drogues, et rouler sans assurance.",
+   "dire": "Tu passes devant le radar, un peu trop vite. On retient toujours un peu moins que ta vitesse mesurée : c’est l’excès retenu. Moins de 5 kilomètres heure de trop : une amende, mais aucun point. 1 point de 5 à 19, 2 points de 20 à 29. 3 points de 30 à 39, 4 points de 40 à 49. À partir de 40 de trop, les policiers peuvent garder ton permis sur-le-champ, jusqu’à 72 heures. Puis le préfet, qui représente l’État, peut le suspendre : jusqu’à 6 mois sans conduire. À 50 de trop ou plus : 6 points, et c’est maintenant un délit. C’est plus grave qu’une amende : tribunal, et prison possible.",
    "vitesse": 50,
    "decor": {
     "env": "route",
-    "kmh": 80,
-    "camera": "plan",
+    "camera": "fixe",
+    "kmh": 91,
+    "cadre": {
+     "oeil": [
+      24,
+      -2.6,
+      5.0
+     ],
+     "vise": [
+      52,
+      2.8,
+      1.4
+     ],
+     "fov": 42,
+     "large": 48
+    },
+    "depart": -34,
+    "script": [
+     [
+      "p1+0.4",
+      "vitesse",
+      0,
+      6
+     ]
+    ],
     "ligne": "discontinue",
     "signaux": [
      [
       "B14:80",
-      30
-     ],
-     [
-      "B14:80",
-      330
+      34,
+      4.4,
+      1.7
      ]
     ],
     "acteurs": [
      {
       "type": "voiture",
-      "S": 240,
+      "S": 150,
       "x": -1.75,
-      "kmh": -80,
-      "couleur": 10134447
+      "couleur": 10134447,
+      "kmh": -80
+     }
+    ],
+    "loupes": [
+     {
+      "p": 1,
+      "texte": "91 mesurés, 86 retenus",
+      "signe": "B14:80",
+      "fin": 2
      }
     ],
     "aides": [
      {
       "type": "radarfixe",
-      "S": 60,
+      "S": 54,
       "x": 4.9,
-      "anim": 0
+      "anim": 1
+     },
+     {
+      "type": "repere",
+      "S": 54,
+      "x": 4.9,
+      "hauteur": 3.8,
+      "p": 1,
+      "texte": [
+       "Excès retenu",
+       "6 km/h : 1 point"
+      ]
      }
     ]
    },
    "sync": [
-    2.0,
-    2.46,
     3.0,
-    3.48
+    3.46,
+    4.0,
+    4.48
+   ],
+   "illu": [
+    {
+     "type": "compteur",
+     "p": 2,
+     "fin": 5,
+     "segments": [
+      [
+       "< 5",
+       "0",
+       "#C9D0DA"
+      ],
+      [
+       "5–19",
+       "−1",
+       "#FFD60A"
+      ],
+      [
+       "20–29",
+       "−2",
+       "#FFB020"
+      ],
+      [
+       "30–39",
+       "−3",
+       "#FF8A00"
+      ],
+      [
+       "40–49",
+       "−4",
+       "#FF5A1F"
+      ],
+      [
+       "≥ 50",
+       "−6",
+       "#E5141F"
+      ]
+     ],
+     "etapes": [
+      2.0,
+      3.0,
+      3.5,
+      4.0,
+      4.5
+     ]
+    },
+    {
+     "type": "planche",
+     "vues": [
+      "suspension",
+      "tribunal"
+     ],
+     "etapes": [
+      6,
+      7
+     ],
+     "p": 6
+    }
+   ],
+   "plans": [
+    {
+     "p": 5,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        22,
+        -3.2,
+        5.2
+       ],
+       "vise": [
+        38,
+        3.2,
+        1.0
+       ],
+       "fov": 42,
+       "large": 48
+      },
+      "voie": 3.4,
+      "loupes": [
+       {
+        "p": 5,
+        "dessin": "permis",
+        "texte": "Jusqu’à 72 heures",
+        "gauche": true,
+        "fin": 6
+       }
+      ],
+      "depart": 30,
+      "libre": [
+       34,
+       44,
+       52
+      ],
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 30.6,
+        "x": 1.5,
+        "gilet": true,
+        "cap": -90
+       },
+       {
+        "type": "police",
+        "S": 43,
+        "x": 4.6
+       },
+       {
+        "type": "pieton",
+        "S": 39.5,
+        "x": 5.2,
+        "gilet": true,
+        "cap": 180
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "ch": 1,
+   "type": "chiffres",
+   "eyebrow": "L’alcool et les délits",
+   "titre": "À partir de combien ?",
+   "dire": "Et l’alcool ? De 0,5 à moins de 0,8 gramme par litre de sang : 135 euros et 6 points. Avec un permis probatoire, celui des premières années, c’est la même sanction dès 0,2 gramme. À 0,8 gramme ou plus, c’est un délit, pour tout le monde. Autres délits à connaître : les stupéfiants, c’est-à-dire les drogues, et rouler sans assurance.",
+   "items": [
+    [
+     "0,5",
+     "g/L",
+     "135 € et 6 points"
+    ],
+    [
+     "0,2",
+     "g/L",
+     "pareil, en probatoire"
+    ],
+    [
+     "0,8",
+     "g/L",
+     "un délit"
+    ]
+   ],
+   "sync": [
+    1.0,
+    2.0,
+    3.0
    ],
    "illu": {
-    "type": "compteur",
-    "segments": [
-     [
-      "< 5",
-      "0",
-      "#C9D0DA"
-     ],
-     [
-      "5–19",
-      "−1",
-      "#FFD60A"
-     ],
-     [
-      "20–29",
-      "−2",
-      "#FFB020"
-     ],
-     [
-      "30–39",
-      "−3",
-      "#FF8A00"
-     ],
-     [
-      "40–49",
-      "−4",
-      "#FF5A1F"
-     ],
-     [
-      "≥ 50",
-      "−6",
-      "#E5141F"
-     ]
+    "type": "planche",
+    "vues": [
+     "alcool",
+     "delits"
     ],
     "etapes": [
-     1.0,
-     2.0,
-     2.5,
-     3.0,
-     3.5,
-     6.0
+     0,
+     4
     ]
-   }
+   },
+   "decor": {
+    "env": "route",
+    "camera": "plan",
+    "kmh": 50,
+    "meteo": "nuit",
+    "feux": {
+     "croisement": true
+    },
+    "acteurs": [
+     {
+      "type": "voiture",
+      "S": 120,
+      "x": -1.75,
+      "couleur": 10134447,
+      "kmh": -50
+     }
+    ]
+   },
+   "ajout": true
   },
   {
    "type": "fin",
@@ -405,11 +625,24 @@
       "couleur": 3829232
      }
     ]
+   },
+   "illu": {
+    "type": "planche",
+    "vues": [
+     "suspension",
+     "annulation"
+    ],
+    "etapes": [
+     2,
+     3
+    ],
+    "p": 2,
+    "fin": 4
    }
   }
  ],
  "piege": [
-  "Confondre suspension et annulation du permis.",
+  "Mon permis est suspendu : je dois le repasser.",
   "Suspension : on te le rend. Annulation : tu dois le repasser."
  ]
 }

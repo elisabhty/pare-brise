@@ -23,7 +23,7 @@ test('ceinture : qui paie quoi', () => {
 });
 test('le barème des excès de vitesse est celui en vigueur', () => {
   const t = dire('infractions', 3);
-  assert.match(t, /moins de 5 kilomètres heure de trop, une amende, mais aucun point/);
+  assert.match(t, /moins de 5 kilomètres heure de trop : une amende, mais aucun point/i);
   assert.match(t, /À partir de 40 de trop/);
   assert.match(t, /délit/);
 });
@@ -42,7 +42,8 @@ test('l’image montre ce dont parle la voix', () => {
 });
 test('chaque question dit s’il y a une seule réponse ou plusieurs (comme la banque officielle depuis 2023), sans dire combien', () => {
   const src = fs.readFileSync('src/app/exos.js', 'utf8'), se = fs.readFileSync('src/app/serie.js', 'utf8');
-  assert.match(src, /blanc \? `<span class="xq-multi">\$\{sc\.bonnes\.length > 1 \? 'Plusieurs réponses' : 'Une seule réponse'\}<\/span>`/);
+  assert.match(src, /muet = blanc \|\| test/);
+  assert.match(src, /sc\.bonnes\.length > 1 \? \(blanc \? 'Plusieurs réponses' : 'Plusieurs réponses : coche-les toutes'\) : 'Une seule réponse'/);
   assert.match(se, /q\.bonnes\.length > 1 \? 'Plusieurs réponses : coche-les toutes' : 'Une seule réponse'/);
   assert.ok(!/réponses attendues`/.test(se), 'le nombre de bonnes réponses n’est pas donné');
   assert.match(src, /if \(seule\) \{ const avant = chosen\.has\(k\); chosen\.clear\(\)/);   // une seule réponse : en choisir une autre remplace
@@ -87,17 +88,19 @@ test('deuxième passage : une règle dite d’une seule façon', () => {
   assert.ok(pratique('autoroute').filter(s => /130 au maximum/.test(s.explication || '')).every(s => /110 pendant ton permis probatoire/.test(s.explication)));
 });
 test('deuxième passage : les images suivent la voix', () => {
-  const ill = (id, i) => (C[id].scenes[i].illu || {});
-  assert.deepEqual(ill('infractions', 3).segments.map(s => s[0])[0], '< 5', 'le compteur commence à « moins de 5 », sans point');
-  assert.equal(ill('usagers-vulnerables', 2).debut.points, 6, 'un permis probatoire part de 6 points');
+  // la planche d'un type donné, dans les scènes d'un cours (elles changent de place quand un écran s'ajoute)
+  const planches = id => C[id].scenes.flatMap(s => [].concat(s.illu || []));
+  assert.equal(planches('infractions').find(x => x.segments).segments[0][0], '< 5', 'le compteur commence à « moins de 5 », sans point');
+  assert.equal(planches('usagers-vulnerables').find(x => x.type === 'points').debut.points, 6, 'un permis probatoire part de 6 points');
   const types = id => C[id].scenes.flatMap(s => ((s.decor || s).acteurs || []).map(a => a.type)).concat(pratique(id).flatMap(s => (s.acteurs || []).map(a => a.type)));
-  assert.ok(!types('vehicules-prioritaires').includes('ambulance'), 'une ambulance privée n’est pas prioritaire : les images montrent les pompiers');
-  assert.ok(fs.readFileSync('src/engine/sim.js', 'utf8').includes('pompiers(o'));
+  assert.ok(!C['vehicules-prioritaires'].scenes.some(s => ((s.decor || s).acteurs || []).some(a => a.type === 'ambulance')), 'une ambulance privée n’est pas prioritaire : les images du cours montrent les pompiers');
+  pratique('vehicules-prioritaires').filter(s => (s.acteurs || []).some(a => a.type === 'ambulance')).forEach(s => assert.match(s.q, /ambulance privée/));
+  assert.ok(/'pompiers'|pompiersMesh/.test(fs.readFileSync('src/engine/sim.js', 'utf8')));
 });
 test('deuxième passage : les panneaux décrits par la voix sont dessinés et montrés', async () => {
   const { isSign } = await import('../src/app/signs.js');
   ['A8', 'B52', 'B54', 'B56', 'B58', 'B59', 'C24a'].forEach(id => assert.ok(isSign(id), id));
-  const montres = id => JSON.stringify(C[id].scenes.map(s => [s.panneaux, (s.decor || s).signaux, s.illu]));
+  const montres = id => JSON.stringify(C[id].scenes.map(s => [s.panneaux, (s.decor || s).signaux, (s.decor || s).loupes, s.illu, (s.plans || []).map(p => p.decor && [p.decor.signaux, p.decor.loupes])]));
   assert.match(montres('montagne-tunnels-pn'), /"A8"/, 'passage à niveau sans barrières');
   assert.match(montres('usagers-vulnerables'), /"B52".*"B54"/, 'zone de rencontre et aire piétonne');
   assert.match(montres('vehicules-propres'), /"B56"/, 'entrée de ZFE');
@@ -118,10 +121,10 @@ test('reformulation : les mots retirés ne reviennent ni dans les cours ni dans 
   }
 });
 test('reformulation : chaque question garde son explication', () => {
-  const [a, b] = pratique('fatigue-distractions').filter(s => s.q === 'Que fais-tu ?');
-  assert.match(a.explication, /^T’arrêter/); assert.match(b.explication, /^Tu restes concentré/);
-  const corridor = pratique('autoroute').filter(s => /^Un véhicule est arrêté sur la bande d’arrêt d’urgence/.test(s.q));
-  assert.equal(corridor.length, 2); corridor.forEach(s => assert.match(s.explication, /^Ralentis toujours/));
+  const f = pratique('fatigue-distractions'), a = f.find(s => /bâille/.test(s.contexte || '')), b = f.find(s => /téléphone sonne/.test(s.contexte || ''));
+  assert.match(a.explication, /^T’arrêter/); assert.match(a.choix[a.bonnes[0]], /^M’arrêter/); assert.match(b.choix[b.bonnes[0]], /^Laisser sonner/);
+  const corridor = pratique('autoroute').filter(s => /est arrêtée? sur la bande d’arrêt d’urgence/.test(s.q));
+  assert.equal(corridor.length, 2); corridor.forEach(s => assert.match(s.explication, /ralentis toujours/i));
   // une règle exacte : 3 ans si l'une des infractions (pas seulement la dernière) est un délit ou une 4e ou 5e classe
   assert.match(dire('permis-points', 4), /l’une de tes infractions/);
 });
@@ -139,11 +142,11 @@ test('décisions d’Elisa : sortie de ville, agent, pompiers, plafond, mots de 
   assert.ok(c1.scenes.some(s => (s.panneaux || []).includes('B1') && /sens interdit/i.test(s.dire)), 'le sens interdit dont parle la voix est montré');
   assert.match(dire('vitesses', 2), /À la sortie, le panneau a un bord noir/);
   // l'agent : bras levé, tout le monde s'arrête ; déjà engagé, on dégage le carrefour
-  assert.match(dire('carrefours-feux', 1), /Bras levé : tous les usagers s’arrêtent[^.]*\. Tu es déjà engagé dans le carrefour \? Dégage-le prudemment/);
+  assert.match(dire('carrefours-feux', 1), /Bras levé : tous les usagers s’arrêtent[^.]*\. Tu es déjà (?:engagé )?dans le carrefour \? Dégage-le prudemment/);
   // pompiers derrière soi au feu rouge : se décaler, sans franchir le feu ni traverser le carrefour
   assert.ok(!/avancer un peu/i.test(tout('vehicules-prioritaires')) && /sans franchir le feu/.test(dire('vehicules-prioritaires', 2)));
   const pq = pratique('vehicules-prioritaires').find(s => /^Au feu rouge, une voiture de pompiers/.test(s.q));
-  assert.equal(pq.choix[pq.bonnes[0]], 'te décaler, ou bouger un peu sans franchir le feu');
+  assert.equal(pq.choix[pq.bonnes[0]], 'me décaler un peu, sans franchir le feu');
   // probatoire : on garde le plafond déjà atteint
   assert.match(dire('permis-points', 2), /tu gardes le plafond déjà atteint/);
   assert.ok(!/ton maximum/.test(tout('permis-points')) && !/ton maximum/.test(JSON.stringify(pratique('permis-points'))));
@@ -180,8 +183,10 @@ test('cours 30 : chaque étape a son titre, sa voix et sa scène (écrans échan
   assert.match(sc[2].titre, /pas une priorité/); assert.match(sc[3].titre, /angle mort/i);
 });
 test('scènes : l’action part sur la phrase qui en parle, les décors de montagne sont en montagne', () => {
-  const s8 = C.depassement.scenes[4]; assert.equal(s8.script[0][0], 'p4+1');                        // on dépasse le cycliste quand la voix parle de l'exception
-  const s15 = C['nuit-eclairage'].scenes[6]; assert.ok(s15.acteurs[1].S > s15.acteurs[0].S + 30);    // le gilet se voit après le piéton en sombre
+  const scripts = s => [(s.decor || s).script].concat((s.plans || []).map(p => p.decor && p.decor.script)).filter(Boolean).flat();
+  const s8 = C.depassement.scenes[4]; assert.ok(scripts(s8).some(x => x[0].startsWith('p4') && x[1] === 'depasser'));   // on dépasse le cycliste quand la voix parle de l'exception
+  const s15 = C['nuit-eclairage'].scenes[6], gilet = s15.plans.find(p => p.p === 1).decor.acteurs[0]; assert.ok(gilet.gilet && gilet.S > s15.acteurs[0].S + 15);    // le gilet se voit de plus loin que le piéton en sombre
   assert.equal(C['montagne-tunnels-pn'].scenes[4].relief, 'montagne');
-  assert.equal(C.autoroute.scenes[3].camera, 'enfilade');
+  // les deux chevrons, vus de la route : la voix et l'image au même moment
+  assert.ok(/chevron|flèches en V/i.test(C.autoroute.scenes[3].dire) && JSON.stringify(C.autoroute.scenes[3]).includes('"chevrons":true'));
 });

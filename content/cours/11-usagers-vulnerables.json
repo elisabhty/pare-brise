@@ -21,26 +21,27 @@
  ],
  "memo": [
   {
-   "texte": "Piéton qui traverse ou veut traverser",
-   "tag": "Tu lui cèdes le passage, sur le passage piéton ou en dehors"
+   "texte": "Il traverse, ou il veut traverser",
+   "tag": "Tu t’arrêtes, même hors du passage piéton"
   },
   {
-   "texte": "Refus de priorité à un piéton",
-   "tag": "135 € et 6 points retirés"
+   "texte": "Tu ne le laisses pas passer",
+   "tag": "135 € et 6 points : fin du permis au début du probatoire"
   },
   {
-   "texte": "Zone de rencontre",
-   "tag": "20 km/h, piétons prioritaires, même au milieu de la rue",
-   "panneau": "B52"
+   "texte": "Ballon, école, bus arrêté",
+   "tag": "Ralentis, le pied près du frein",
+   "panneau": "A13a"
   },
   {
    "texte": "Zone 30",
-   "tag": "30 km/h maximum",
+   "tag": "30 km/h au maximum",
    "panneau": "B30"
   },
   {
-   "texte": "Permis probatoire",
-   "tag": "6 points au début : un seul refus, et tu perds ton permis"
+   "texte": "Zone de rencontre",
+   "tag": "20 km/h, piétons prioritaires partout",
+   "panneau": "B52"
   },
   {
    "texte": "Aire piétonne",
@@ -52,7 +53,7 @@
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 11 · Usagers",
+   "eyebrow": "Cours 11 · Les autres usagers",
    "titre": "Piétons et enfants",
    "sous": "les plus fragiles d’abord",
    "dire": "Tu roules dans une rue commerçante pleine de piétons. Cours numéro 11 : les piétons et les enfants. Regarde-les : face à une voiture, ils sont sans protection. Leur protection, c’est ton attention.",
@@ -114,35 +115,162 @@
    "titre": "Le piéton passe",
    "dire": "Ce piéton est au bord, il regarde vers toi, ou il te fait un signe : il veut traverser. Cède-lui le passage, c’est-à-dire laisse-le traverser. Pareil pour le piéton qui a déjà commencé à traverser. Sur le passage piéton, et aussi en dehors.",
    "env": "ville",
-   "kmh": 20,
-   "camera": "poursuite",
-   "passage": 22,
+   "kmh": 22,
+   "camera": "fixe",
+   "passage": 32,
    "acteurs": [
     {
      "type": "pieton",
-     "S": 22,
-     "x": 4.8,
-     "vx": -1.2
+     "S": 32,
+     "x": 5.6,
+     "cap": 90,
+     "haut": 16743050
+    },
+    {
+     "type": "pieton",
+     "S": 32.6,
+     "x": -6.4,
+     "cap": -90,
+     "haut": 3829232
     }
-   ],
-   "etiquettes": [
-    [
-     0,
-     "Priorité",
-     "il veut traverser"
-    ]
    ],
    "script": [
     [
-     0.2,
+     0.6,
      "arret",
-     19
+     28.6
     ],
     [
-     7.5,
-     "vitesse",
-     20
+     "p0+3.6",
+     "geste",
+     0,
+     "signe"
+    ],
+    [
+     "p1",
+     "geste",
+     0,
+     "bas"
+    ],
+    [
+     "p1",
+     "acteur",
+     0,
+     0,
+     -1.5
+    ],
+    [
+     "p1+1.4",
+     "acteur",
+     1,
+     0,
+     1.25
     ]
+   ],
+   "cadre": {
+    "oeil": [
+     18.5,
+     -0.6,
+     4.1
+    ],
+    "vise": [
+     31.6,
+     2.5,
+     0.5
+    ],
+    "fov": 40,
+    "large": 42
+   },
+   "depart": -6,
+   "libre": [
+    12,
+    20,
+    28,
+    36
+   ],
+   "aides": [
+    {
+     "type": "cible",
+     "rayon": 0.95,
+     "acteur": 0,
+     "p": 0,
+     "fin": 1,
+     "texte": [
+      "Il veut traverser",
+      "il te regarde"
+     ]
+    },
+    {
+     "type": "cible",
+     "rayon": 0.95,
+     "acteur": 1,
+     "p": 2,
+     "texte": [
+      "Déjà engagé",
+      "il finit de traverser"
+     ]
+    }
+   ],
+   "plans": [
+    {
+     "p": 3,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 20,
+      "cadre": {
+       "oeil": [
+        18.5,
+        -0.6,
+        4.1
+       ],
+       "vise": [
+        31.6,
+        2.5,
+        0.5
+       ],
+       "fov": 40,
+       "large": 42
+      },
+      "depart": 8,
+      "libre": [
+       12,
+       20,
+       28,
+       36
+      ],
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 33,
+        "x": 5.2,
+        "vx": -1.15,
+        "haut": 3122042
+       }
+      ],
+      "script": [
+       [
+        0.2,
+        "arret",
+        29
+       ]
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 0.95,
+        "acteur": 0,
+        "p": 3,
+        "texte": [
+         "Pas de passage ici",
+         "il passe quand même"
+        ]
+       }
+      ]
+     },
+     "titre": "Hors du passage aussi",
+     "eyebrow": "La règle"
+    }
    ]
   },
   {
@@ -166,30 +294,52 @@
    "vitesse": 20,
    "decor": {
     "env": "ville",
-    "kmh": 20,
-    "camera": "proche",
-    "passage": 40,
+    "camera": "fixe",
+    "kmh": 30,
+    "cadre": {
+     "oeil": [
+      18.5,
+      -0.6,
+      4.1
+     ],
+     "vise": [
+      31.6,
+      2.5,
+      0.5
+     ],
+     "fov": 40,
+     "large": 42
+    },
+    "depart": 2,
+    "passage": 32,
+    "libre": [
+     12,
+     20,
+     28,
+     36
+    ],
     "acteurs": [
      {
       "type": "pieton",
-      "S": 40,
-      "x": 5.4,
-      "vx": -1.15,
-      "haut": 16734815
-     },
-     {
-      "type": "pieton",
-      "S": 41.5,
-      "x": -6.2,
-      "vx": 1.0
+      "S": 32,
+      "x": 4.7,
+      "cap": 90,
+      "haut": 16743050,
+      "geste": "signe"
      }
     ],
-    "script": [
-     [
-      0.2,
-      "arret",
-      35
-     ]
+    "aides": [
+     {
+      "type": "cible",
+      "rayon": 0.95,
+      "acteur": 0,
+      "p": 0,
+      "couleur": "rouge",
+      "texte": [
+       "Tu passes devant lui",
+       "refus de priorité"
+      ]
+     }
     ]
    },
    "sync": [
@@ -211,7 +361,8 @@
       "amende": "135 €"
      }
     ],
-    "suit": true
+    "suit": true,
+    "p": 1
    }
   },
   {
@@ -237,6 +388,232 @@
    "sync": [
     1.34,
     2.27
+   ],
+   "suite": [
+    [
+     3,
+     0
+    ]
+   ],
+   "decor": {
+    "env": "ville",
+    "camera": "plan",
+    "kmh": 24,
+    "signaux": [
+     [
+      "A13a",
+      42,
+      6.2,
+      1.8
+     ]
+    ],
+    "libre": [
+     20,
+     28,
+     36,
+     44
+    ],
+    "acteurs": [
+     {
+      "type": "enfant",
+      "S": 34,
+      "x": 7.0,
+      "kmh": 3
+     },
+     {
+      "type": "enfant",
+      "S": 40,
+      "x": 7.4,
+      "kmh": -2.4
+     },
+     {
+      "type": "enfant",
+      "S": 26,
+      "x": 6.8,
+      "kmh": 2.6
+     }
+    ]
+   },
+   "plans": [
+    {
+     "p": 2,
+     "decor": {
+      "env": "ville",
+      "camera": "plan",
+      "kmh": 22,
+      "signaux": [
+       [
+        "A13b",
+        28,
+        6.2,
+        1.8
+       ]
+      ],
+      "passage": 62,
+      "libre": [
+       20,
+       28,
+       56,
+       64
+      ],
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 62,
+        "x": 5.6,
+        "vx": -1.0,
+        "haut": 16743050
+       }
+      ],
+      "script": [
+       [
+        "p2+1",
+        "arret",
+        54
+       ]
+      ]
+     }
+    },
+    {
+     "p": 3,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 20,
+      "cadre": {
+       "oeil": [
+        19.5,
+        -1.2,
+        3.9
+       ],
+       "vise": [
+        31.4,
+        3.5,
+        0.4
+       ],
+       "fov": 40,
+       "large": 42
+      },
+      "depart": -4,
+      "libre": [
+       24,
+       31,
+       38
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 25.2,
+        "x": 4.6,
+        "couleur": 3829232
+       },
+       {
+        "type": "voiture",
+        "S": 36.4,
+        "x": 4.6,
+        "couleur": 10134447
+       },
+       {
+        "type": "enfant",
+        "S": 31,
+        "x": 6.4,
+        "cap": 90
+       }
+      ],
+      "script": [
+       [
+        "p4+2.8",
+        "vers",
+        2,
+        0,
+        -2.6,
+        6
+       ],
+       [
+        "p4+2.9",
+        "arret",
+        27.6
+       ],
+       [
+        "p4+5.6",
+        "vers",
+        2,
+        0,
+        0,
+        6
+       ]
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 0.8,
+        "acteur": 2,
+        "p": 4,
+        "texte": [
+         "Entre deux voitures",
+         "il surgit"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "p": 5,
+     "decor": {
+      "env": "ville",
+      "camera": "plan",
+      "kmh": 30,
+      "signaux": [
+       [
+        "A13a",
+        40,
+        6.2,
+        1.8
+       ]
+      ],
+      "libre": [
+       20,
+       28,
+       36,
+       44,
+       52
+      ],
+      "acteurs": [
+       {
+        "type": "enfant",
+        "S": 44,
+        "x": 6.9,
+        "kmh": 2.4
+       },
+       {
+        "type": "enfant",
+        "S": 50,
+        "x": 7.3,
+        "kmh": -2
+       }
+      ],
+      "script": [
+       [
+        "p5+0.4",
+        "vitesse",
+        16,
+        2
+       ]
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Ralentis",
+         "pied au-dessus du frein"
+        ],
+        "ego": true,
+        "p": 5
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -244,35 +621,217 @@
    "ch": 1,
    "eyebrow": "Anticiper",
    "titre": "Un ballon, un enfant",
-   "dire": "Regarde : un ballon roule sur la route. Un enfant risque de courir derrière. Lui, il regarde seulement le ballon. Freine tout de suite. Plus loin, un bus est arrêté. Des piétons peuvent surgir devant lui. Passe à côté doucement, prêt à freiner.",
+   "dire": "Regarde : un ballon roule sur la route. Un enfant risque de courir derrière. Lui, il regarde seulement le ballon. Freine tout de suite. Plus loin, un bus est arrêté. Des piétons peuvent surgir devant lui. Passe à côté doucement, le pied près du frein.",
    "env": "ville",
-   "kmh": 20,
-   "camera": "cockpit",
+   "kmh": 22,
+   "camera": "fixe",
    "acteurs": [
     {
      "type": "ballon",
-     "S": 18,
-     "x": 3.2,
-     "vx": -2.5
+     "S": 31,
+     "x": 4.4,
+     "vx": -1.1,
+     "taille": 1.7
     },
     {
      "type": "enfant",
-     "S": 19,
-     "x": 5.2
-    },
-    {
-     "type": "bus",
-     "S": 78,
-     "x": 4.6,
-     "kmh": 0
+     "S": 31.8,
+     "x": 7.4
     }
    ],
    "script": [
     [
-     0.4,
+     "p1",
+     "vers",
+     1,
+     0,
+     -1.6,
+     4
+    ],
+    [
+     "p1+2",
+     "vers",
+     0,
+     0,
+     0,
+     0.8
+    ],
+    [
+     "p2+1",
+     "vers",
+     1,
+     0,
+     -1.0,
+     4
+    ],
+    [
+     "p2+2.4",
      "arret",
-     14
+     27.6
+    ],
+    [
+     "p3+0.8",
+     "vers",
+     1,
+     0,
+     0,
+     4
     ]
+   ],
+   "cadre": {
+    "oeil": [
+     19.5,
+     -1.2,
+     3.9
+    ],
+    "vise": [
+     31.4,
+     3.5,
+     0.4
+    ],
+    "fov": 40,
+    "large": 42
+   },
+   "depart": -33,
+   "libre": [
+    20,
+    28,
+    36
+   ],
+   "aides": [
+    {
+     "type": "cible",
+     "rayon": 0.7,
+     "acteur": 0,
+     "p": 0,
+     "fin": 1,
+     "texte": [
+      "Un ballon",
+      "il roule sur la route"
+     ]
+    },
+    {
+     "type": "cible",
+     "rayon": 0.85,
+     "acteur": 1,
+     "p": 1,
+     "fin": 3,
+     "texte": [
+      "Un enfant",
+      "il ne voit que le ballon"
+     ]
+    },
+    {
+     "type": "repere",
+     "hauteur": 2.0,
+     "texte": [
+      "Freine",
+      "tout de suite"
+     ],
+     "ego": true,
+     "p": 3
+    }
+   ],
+   "plans": [
+    {
+     "p": 4,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 18,
+      "cadre": {
+       "oeil": [
+        16,
+        -3.0,
+        5.2
+       ],
+       "vise": [
+        36,
+        3.0,
+        0.6
+       ],
+       "fov": 42,
+       "large": 46
+      },
+      "depart": 4,
+      "sansGarees": true,
+      "acteurs": [
+       {
+        "type": "bus",
+        "S": 32,
+        "x": 4.5
+       },
+       {
+        "type": "pieton",
+        "S": 39.4,
+        "x": 5.4,
+        "cache": true,
+        "haut": 16743050
+       }
+      ],
+      "script": [
+       [
+        "p4+1",
+        "vitesse",
+        12,
+        2
+       ],
+       [
+        "p5",
+        "montrer",
+        1
+       ],
+       [
+        "p5+0.4",
+        "acteur",
+        1,
+        0,
+        -0.9
+       ],
+       [
+        "p5+1",
+        "voie",
+        0.7,
+        1800
+       ],
+       [
+        "p5+0.8",
+        "arret",
+        33.5
+       ],
+       [
+        "p6+1.6",
+        "vitesse",
+        10
+       ]
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 2.4,
+        "acteur": 0,
+        "p": 4,
+        "fin": 5,
+        "texte": [
+         "Bus arrêté",
+         "qui est derrière ?"
+        ]
+       },
+       {
+        "type": "cible",
+        "rayon": 0.9,
+        "acteur": 1,
+        "p": 5,
+        "texte": [
+         "Un piéton",
+         "il surgit devant le bus"
+        ]
+       }
+      ]
+     },
+     "titre": "Un bus arrêté",
+     "eyebrow": "Anticiper"
+    }
    ]
   },
   {
@@ -297,98 +856,40 @@
    "dire": "En ville, trois zones lentes à connaître. La zone 30 : 30 kilomètres heure au maximum. La zone de rencontre : 20 maximum, les piétons sont prioritaires et peuvent marcher au milieu de la rue. L’aire piétonne : tu y entres seulement si le panneau t’autorise, par exemple « sauf livraisons », parfois à certaines heures. Tu roules au pas, à la vitesse d’une personne qui marche. Les piétons y sont toujours prioritaires. 30, 20, puis au pas : plus la rue est aux piétons, plus tu ralentis. Regarde : à l’entrée de chaque zone, un panneau te dit où tu entres.",
    "decor": {
     "env": "ville",
-    "kmh": 25,
     "camera": "plan",
+    "kmh": 28,
     "signaux": [
      [
       "B30",
-      30
-     ],
-     [
-      "B52",
-      75
-     ],
-     [
-      "B54",
-      130
+      52,
+      6.2,
+      1.8
      ]
     ],
     "acteurs": [
      {
       "type": "pieton",
-      "S": 60,
-      "x": 6.6,
-      "kmh": 3.4
-     },
-     {
-      "type": "pieton",
-      "S": 95,
-      "x": 0.4,
-      "kmh": 3.4,
-      "haut": 16742938
-     },
-     {
-      "type": "pieton",
-      "S": 99,
-      "x": -0.6,
-      "kmh": 3.2
+      "S": 40,
+      "x": 7.1,
+      "kmh": 3
      }
     ],
-    "script": [
-     [
-      "p1",
-      "vitesse",
-      30,
-      2
-     ],
-     [
-      "p2",
-      "vitesse",
-      20,
-      2
-     ],
-     [
-      "p3",
-      "vitesse",
-      7,
-      2
-     ]
+    "loupes": [
+     {
+      "p": 1,
+      "signe": "B30"
+     }
     ],
     "aides": [
      {
       "type": "repere",
-      "ego": true,
-      "dz": 14,
-      "hauteur": 1.2,
-      "p": 1,
-      "fin": 2,
+      "hauteur": 2.0,
       "texte": [
-       "Zone 30",
-       "30 km/h"
-      ]
-     },
-     {
-      "type": "repere",
+       "30 km/h",
+       "au maximum"
+      ],
       "ego": true,
-      "dz": 14,
-      "hauteur": 1.2,
-      "p": 2,
-      "fin": 3,
-      "texte": [
-       "Zone de rencontre",
-       "20 km/h, piétons prioritaires"
-      ]
-     },
-     {
-      "type": "repere",
-      "ego": true,
-      "dz": 14,
-      "hauteur": 1.2,
-      "p": 3,
-      "texte": [
-       "Aire piétonne",
-       "au pas"
-      ]
+      "p": 1
      }
     ]
    },
@@ -397,27 +898,284 @@
     2.08,
     3.0
    ],
-   "illu": {
-    "type": "panneaux",
-    "suit": true,
-    "items": [
-     {
-      "p": "B30",
-      "t": "Zone 30",
-      "s": "30 km/h"
-     },
-     {
-      "p": "B52",
-      "t": "Zone de rencontre",
-      "s": "20 km/h"
-     },
-     {
-      "p": "B54",
-      "t": "Aire piétonne",
-      "s": "au pas"
+   "plans": [
+    {
+     "p": 2,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 14,
+      "cadre": {
+       "oeil": [
+        -9,
+        -1.2,
+        6.5
+       ],
+       "vise": [
+        13,
+        0.4,
+        0.5
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 46
+      },
+      "signaux": [
+       [
+        "B52",
+        16,
+        6.2,
+        1.6
+       ]
+      ],
+      "sansGarees": true,
+      "ligne": [],
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 30,
+        "x": 0.6,
+        "kmh": 3.0,
+        "haut": 16743050
+       },
+       {
+        "type": "pieton",
+        "S": 31.2,
+        "x": 1.4,
+        "kmh": 3.0
+       },
+       {
+        "type": "pieton",
+        "S": 40,
+        "x": -1.2,
+        "kmh": -2.6,
+        "haut": 3829232
+       },
+       {
+        "type": "pieton",
+        "S": 26,
+        "x": -3.2,
+        "kmh": 2.8
+       },
+       {
+        "type": "pieton",
+        "S": 46,
+        "x": 2.2,
+        "kmh": -2.4,
+        "haut": 15905331
+       },
+       {
+        "type": "enfant",
+        "S": 41,
+        "x": -0.4,
+        "kmh": -2.6
+       }
+      ],
+      "script": [
+       [
+        "p2+2.6",
+        "vitesse",
+        6,
+        1.4
+       ]
+      ],
+      "loupes": [
+       {
+        "p": 2,
+        "signe": "B52"
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "20 km/h",
+         "les piétons passent"
+        ],
+        "ego": true,
+        "p": 2
+       }
+      ]
      }
-    ]
-   }
+    },
+    {
+     "p": 3,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 6,
+      "cadre": {
+       "oeil": [
+        -9,
+        -1.2,
+        6.5
+       ],
+       "vise": [
+        13,
+        0.4,
+        0.5
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 46
+      },
+      "signaux": [
+       [
+        "B54",
+        14,
+        6.2,
+        1.6
+       ]
+      ],
+      "sansGarees": true,
+      "ligne": [],
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 24,
+        "x": 0.6,
+        "kmh": 3.0,
+        "haut": 16743050
+       },
+       {
+        "type": "pieton",
+        "S": 25.2,
+        "x": 1.4,
+        "kmh": 3.0
+       },
+       {
+        "type": "pieton",
+        "S": 34,
+        "x": -1.2,
+        "kmh": -2.6,
+        "haut": 3829232
+       },
+       {
+        "type": "pieton",
+        "S": 20,
+        "x": -3.2,
+        "kmh": 2.8
+       },
+       {
+        "type": "pieton",
+        "S": 40,
+        "x": 2.2,
+        "kmh": -2.4,
+        "haut": 15905331
+       },
+       {
+        "type": "enfant",
+        "S": 35,
+        "x": -0.4,
+        "kmh": -2.6
+       },
+       {
+        "type": "pieton",
+        "S": 14,
+        "x": -3.6,
+        "kmh": 2.5,
+        "haut": 3122042
+       },
+       {
+        "type": "pieton",
+        "S": 18,
+        "x": 4.6,
+        "kmh": 2.4
+       },
+       {
+        "type": "pieton",
+        "S": 34,
+        "x": 3.6,
+        "kmh": -2.2,
+        "haut": 16743050
+       }
+      ],
+      "loupes": [
+       {
+        "p": 3,
+        "signe": "B54",
+        "fin": 6
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Au pas",
+         "seulement si le panneau l’autorise"
+        ],
+        "ego": true,
+        "p": 3
+       }
+      ]
+     }
+    },
+    {
+     "p": 6,
+     "decor": {
+      "env": "ville",
+      "camera": "plan",
+      "kmh": 24,
+      "signaux": [
+       [
+        "B30",
+        44,
+        6.2,
+        1.8
+       ],
+       [
+        "B52",
+        74,
+        6.2,
+        1.8
+       ],
+       [
+        "B54",
+        104,
+        6.2,
+        1.8
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 60,
+        "x": 6.9,
+        "kmh": 3
+       },
+       {
+        "type": "pieton",
+        "S": 88,
+        "x": 0.4,
+        "kmh": 3,
+        "haut": 16743050
+       },
+       {
+        "type": "pieton",
+        "S": 112,
+        "x": -1.0,
+        "kmh": -2
+       }
+      ],
+      "script": [
+       [
+        "p6+2",
+        "vitesse",
+        18,
+        1
+       ],
+       [
+        "p7+1",
+        "vitesse",
+        7,
+        1.4
+       ]
+      ]
+     }
+    }
+   ]
   },
   {
    "type": "fin",
@@ -441,42 +1199,70 @@
    "dire": "Cours terminé. Le piège de l’examen : le piéton attend au bord, prêt à traverser ? Tu t’arrêtes.",
    "decor": {
     "env": "ville",
-    "kmh": 20,
-    "camera": "plan",
+    "camera": "fixe",
+    "kmh": 22,
+    "cadre": {
+     "oeil": [
+      18.5,
+      -0.6,
+      4.1
+     ],
+     "vise": [
+      31.6,
+      2.5,
+      0.5
+     ],
+     "fov": 40,
+     "large": 42
+    },
+    "depart": 2,
+    "passage": 32,
+    "libre": [
+     12,
+     20,
+     28,
+     36
+    ],
     "acteurs": [
      {
-      "type": "voiture",
-      "S": 160,
-      "x": -1.75,
-      "kmh": -30,
-      "couleur": 15223370
-     },
-     {
       "type": "pieton",
-      "S": 38,
-      "x": 6.6,
-      "kmh": 3.5
-     },
+      "S": 32,
+      "x": 5.4,
+      "cap": 90,
+      "haut": 16743050
+     }
+    ],
+    "script": [
+     [
+      0.8,
+      "arret",
+      28.6
+     ],
+     [
+      5.6,
+      "acteur",
+      0,
+      0,
+      -1.4
+     ]
+    ],
+    "aides": [
      {
-      "type": "pieton",
-      "S": 62,
-      "x": -6.5,
-      "kmh": -3.2,
-      "haut": 16742938
-     },
-     {
-      "type": "pieton",
-      "S": 85,
-      "x": 6.4,
-      "kmh": -3,
-      "haut": 3122042
+      "type": "cible",
+      "rayon": 0.95,
+      "acteur": 0,
+      "p": 1,
+      "texte": [
+       "Au bord, prêt",
+       "tu t’arrêtes"
+      ]
      }
     ]
    }
   }
  ],
  "piege": [
-  "Le piéton attend au bord, sans être encore sur le passage.",
+  "Le piéton attend au bord : je peux passer.",
   "Il veut traverser : tu t’arrêtes."
  ]
 }

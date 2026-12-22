@@ -38,8 +38,9 @@ test('la série : une fête par jour, un calendrier, un prochain palier', () => 
   assert.ok(html.includes('id="serieOv"') && html.includes('data-serie'));
 });
 test('tout mouvement se calme si l’iPhone le demande', () => {
-  const calme = css.slice(css.lastIndexOf('@media (prefers-reduced-motion:reduce)'));
-  for (const k of ['.screen.entre', '.tabbar::before', '.coach.nu', '.sr-fl', '.xcombo', '.sr-sem .neuf']) assert.ok(calme.includes(k), k);
+  // tous les blocs « réduire les animations » de la feuille de style, réunis
+  const calme = css.split('@media (prefers-reduced-motion:reduce)').slice(1).map(b => { let n = 0; for (let k = 0; k < b.length; k++) { if (b[k] === '{') n++; else if (b[k] === '}' && --n === 0) return b.slice(0, k); } return b; }).join('\n');
+  for (const k of ['.screen.entre', '.tabbar::before', '.coach.nu', '.sr-fl', '.xcombo', '.sr-sem .neuf', '.bandeau']) assert.ok(calme.includes(k), k);
   assert.match(lis('src/app/util.js'), /prefers-reduced-motion/);
 });
 test('chaque écran nouveau a un nom pour VoiceOver', () => {

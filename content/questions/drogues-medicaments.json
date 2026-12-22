@@ -5,7 +5,7 @@
   "type": "qcm",
   "q": "Pour les stupéfiants, le taux toléré au volant est :",
   "choix": [
-   "0,2 g/L",
+   "0,2 g/L, comme en probatoire",
    "aucun"
   ],
   "bonnes": [
@@ -19,13 +19,14 @@
   "type": "qcm",
   "q": "Pictogramme orange sur un médicament :",
   "choix": [
-   "aucun risque",
-   "sois très prudent : conduis seulement après l’avis d’un médecin ou d’un pharmacien"
+   "je peux conduire, après avoir lu la notice",
+   "je demande un avis médical avant de conduire",
+   "il m’est toujours interdit de conduire"
   ],
   "bonnes": [
    1
   ],
-  "explication": "Niveau 2, orange : sois très prudent, et conduis seulement après l’avis d’un médecin ou d’un pharmacien. Sans cet avis, pas de volant."
+  "explication": "Orange, c’est le niveau 2 : conduis seulement après l’avis d’un médecin ou d’un pharmacien. Jaune : lis la notice. Rouge : ne conduis pas."
  },
  {
   "id": "dm19-3",
@@ -34,18 +35,19 @@
   "q": "Conduire après usage de stupéfiants retire :",
   "choix": [
    "3 points",
-   "6 points"
+   "6 points",
+   "4 points"
   ],
   "bonnes": [
    1
   ],
-  "explication": "6 points : c’est un délit, une infraction grave jugée au tribunal. En plus, jusqu’à 2 ans de prison et 4 500 € d’amende."
+  "explication": "6 points : c’est un délit, une infraction grave jugée au tribunal. En plus, jusqu’à 3 ans de prison et 9 000 € d’amende."
  },
  {
   "id": "dm19-4",
   "cours": "drogues-medicaments",
   "type": "qcm",
-  "q": "Le dépistage des stupéfiants se fait par :",
+  "q": "Au bord de la route, le dépistage des drogues se fait avec :",
   "choix": [
    "un test salivaire",
    "un éthylotest"

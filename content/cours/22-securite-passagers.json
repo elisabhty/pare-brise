@@ -22,55 +22,91 @@
    "tag": "Obligatoire à toutes les places"
   },
   {
+   "texte": "Ta ceinture",
+   "tag": "Oubliée : 135 € et 3 points"
+  },
+  {
+   "texte": "Passager de moins de 18 ans",
+   "tag": "Sans ceinture : c’est toi qui paies 135 €, sans perte de points"
+  },
+  {
    "texte": "Enfant de moins de 10 ans",
    "tag": "Siège auto ou rehausseur, à l’arrière sauf exceptions"
   },
   {
-   "texte": "Siège bébé à l’avant",
+   "texte": "Bébé à l’avant",
    "tag": "Dos à la route, airbag passager désactivé"
   },
   {
-   "texte": "Ceinture non bouclée",
-   "tag": "Toi : 135 € et 3 points · moins de 18 ans : 135 € pour toi, sans points"
-  },
-  {
-   "texte": "Bébé dos à la route",
-   "tag": "Obligatoire jusqu’à 15 mois en siège i-Size, conseillé ensuite"
+   "texte": "Coffre",
+   "tag": "Le lourd en bas, rien sur la plage arrière"
   }
  ],
  "scenes": [
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 22 · Sécurité",
-   "titre": "Ceinture, enfants, chargement",
+   "eyebrow": "Cours 22 · La sécurité du passager et du véhicule",
+   "titre": "Ceinture, enfants et chargement",
    "sous": "protéger chaque passager",
    "dire": "Regarde : un enfant et un adulte vont monter dans ta voiture. Cours numéro 22 : la sécurité de tes passagers. Leur sécurité dépend de toi.",
    "vitesse": 40,
    "decor": {
     "env": "ville",
+    "camera": "fixe",
     "kmh": 0,
-    "camera": "garee",
-    "voie": 4.6,
+    "cadre": {
+     "oeil": [
+      -6.6,
+      1.0,
+      3.8
+     ],
+     "vise": [
+      2.8,
+      5.3,
+      0.8
+     ],
+     "fov": 42,
+     "large": 42
+    },
+    "voie": 4.3,
+    "libre": [
+     -16,
+     -8,
+     0,
+     8,
+     16
+    ],
     "acteurs": [
      {
       "type": "enfant",
-      "S": 1.2,
-      "x": 5.9
+      "S": 5.6,
+      "x": 6.2,
+      "kmh": -2.0
      },
      {
       "type": "pieton",
-      "S": 2.6,
-      "x": 6.3,
-      "haut": 16742938
-     },
-     {
-      "type": "voiture",
-      "S": 150,
-      "x": -1.75,
-      "kmh": -25,
-      "couleur": 3829232
+      "S": 7.0,
+      "x": 6.5,
+      "kmh": -2.0,
+      "haut": 16743050
      }
+    ],
+    "script": [
+     [
+      2.0,
+      "acteur",
+      0,
+      0,
+      0
+     ],
+     [
+      2.2,
+      "acteur",
+      1,
+      0,
+      0
+     ]
     ]
    }
   },
@@ -83,15 +119,15 @@
     [
      "135",
      "€",
-     "d’amende"
+     "pour toi, si tu ne mets pas ta ceinture"
     ],
     [
      "3",
      "points",
-     "si toi, tu n’es pas attaché"
+     "retirés, pour toi seulement"
     ]
    ],
-   "dire": "Tes passagers s’installent : la ceinture est obligatoire à toutes les places. En cas de choc, elle retient chacun à sa place. Si toi, tu ne la boucles pas : 135 euros et 3 points. Un passager adulte non attaché paie lui-même son amende. Un passager de moins de 18 ans n’est pas attaché ? C’est toi qui paies les 135 euros, sans perte de points.",
+   "dire": "Tes passagers s’installent : la ceinture est obligatoire à toutes les places. En cas de choc, elle retient chacun à sa place. Si toi, tu ne la boucles pas : 135 euros et 3 points. Un passager adulte sans ceinture paie lui-même son amende. Un passager de moins de 18 ans est sans ceinture ? C’est toi qui paies les 135 euros, sans perte de points.",
    "vitesse": 40,
    "decor": {
     "env": "route",
@@ -120,22 +156,21 @@
     2.8
    ],
    "illu": {
-    "type": "points",
-    "debut": {
-     "points": 12
-    },
-    "pas": [
-     {
-      "amende": "135 €"
-     },
-     {
-      "points": 9,
-      "perdus": 3,
-      "texte": "−3 points",
-      "amende": "135 €"
-     }
+    "type": "planche",
+    "vues": [
+     "ceintures",
+     "choc",
+     "conducteur",
+     "adulte",
+     "mineur"
     ],
-    "suit": true
+    "etapes": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ]
    }
   },
   {
@@ -146,14 +181,18 @@
    "items": [
     [
      "Moins de 10 ans",
-     "Siège auto ou rehausseur, à l’arrière"
+     "Siège auto ou rehausseur"
     ],
     [
      "Bébé",
-     "Dos à la route : obligatoire jusqu’à 15 mois (i-Size)"
+     "Dos à la route, jusqu’à 15 mois au moins (i-Size)"
     ],
     [
-     "À l’avant, dos à la route",
+     "À l’arrière",
+     "Sauf s’il n’y a pas de place arrière libre"
+    ],
+    [
+     "Bébé à l’avant",
      "Seulement avec l’airbag passager désactivé"
     ]
    ],
@@ -168,12 +207,39 @@
    "sync": [
     1.11,
     3.0,
-    8.27
+    6.0,
+    8.0
    ],
-   "illu": {
-    "type": "sieges",
-    "suit": true
-   }
+   "illu": [
+    {
+     "type": "planche",
+     "vues": [
+      "enfant",
+      "cou"
+     ],
+     "etapes": [
+      0,
+      2
+     ],
+     "fin": 3
+    },
+    {
+     "type": "planche",
+     "vues": [
+      "bebe",
+      "arriere",
+      "exceptions",
+      "avant"
+     ],
+     "etapes": [
+      3,
+      6,
+      7,
+      8
+     ],
+     "p": 3
+    }
+   ]
   },
   {
    "type": "liste",
@@ -248,6 +314,69 @@
     1.25,
     2.11,
     3.08
+   ],
+   "illu": [
+    {
+     "type": "planche",
+     "vues": [
+      "coffre",
+      "plage"
+     ],
+     "etapes": [
+      0,
+      1
+     ],
+     "fin": 2
+    },
+    {
+     "type": "planche",
+     "vues": [
+      "animal",
+      "gene"
+     ],
+     "etapes": [
+      3,
+      5
+     ],
+     "p": 3,
+     "fin": 6
+    }
+   ],
+   "plans": [
+    {
+     "p": 6,
+     "decor": {
+      "env": "route",
+      "camera": "derriere",
+      "kmh": 60,
+      "ligne": "discontinue",
+      "ego": {
+       "coffre": true
+      },
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 200,
+        "x": -1.75,
+        "couleur": 10134447,
+        "kmh": -60
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 1.0,
+        "texte": [
+         "Vue, feux, plaque",
+         "bien dégagés"
+        ],
+        "ego": true,
+        "dz": -2.3,
+        "p": 6
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -262,10 +391,10 @@
     ],
     [
      "3",
-     "points si toi, tu n’es pas attaché"
+     "points si tu ne mets pas ta ceinture"
     ]
    ],
-   "dire": "Cours terminé. Moins de 10 ans : siège adapté. 3 points si toi, tu n’es pas attaché.",
+   "dire": "Cours terminé. Moins de 10 ans : siège adapté. 3 points en moins si toi, tu ne mets pas ta ceinture.",
    "decor": {
     "env": "route",
     "kmh": 50,
@@ -291,7 +420,7 @@
   }
  ],
  "piege": [
-  "Ton passager de 15 ans n’est pas attaché : croire qu’il paie lui-même.",
-  "C’est toi, le conducteur, qui paies les 135 €, sans perte de points."
+  "Mon passager de 15 ans n’a pas sa ceinture : c’est lui qui paie.",
+  "C’est toi, qui conduis : 135 €, sans perte de points."
  ]
 }

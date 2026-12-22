@@ -1,20 +1,26 @@
 /* Exercices immersifs en 3D : on conduit, on réagit, on décide.
    Chaque exercice est décrit en JSON (content/exercices.json) et joué par une « mécanique » :
    freinage · vitesse · distance · feu · priorite · depassement · danger · eclairage. */
-import { $, $$, esc, fr, wait, store, haptic, calme, ordreChoix } from './util.js';
+import { $, $$, esc, fr, wait, store, haptic, calme, ordreChoix, discret } from './util.js';
 import { has3D, Engine, SIM } from './world.js';
 import { sign } from './signs.js';
+import { PLANCHES } from './planches.js';
+import { DESSINS, vise } from './scenes.js';
 import { voyantSvg } from './illu.js';
 import { EXOS, COURSES, course, courseNumber } from './content.js';
 import { Sound } from './sound.js';
 import { Labels } from './labels.js';
-import { register, show, syncRegion, glideRegion, currentScreen } from './nav.js';
+import { register, show, syncRegion, glideRegion, currentScreen, toast } from './nav.js';
 import { markActive } from './streak.js';
-import { answer, courseState } from './progress.js';
+import { answer, courseState, saveCourse, NIVEAU } from './progress.js';
 import { plot } from './mascot.js';
 import { compte, etoiles } from './fete.js';
 import { diagHTML } from './diagnostic.js';
-import { bindPieges } from './piege.js';
+import { bindPieges, piegeHTML } from './piege.js';
+import { souligne } from './lexique.js';
+import { lire, taire, questionLue, Voice } from './voice.js';
+import { meta } from './signs.js';
+import { openSheet } from './planning.js';
 
 const LANE = 1.75, FRONT = 1.9;
 const ms = k => k / 3.6, kmh = v => Math.round(v * 3.6);
@@ -56,9 +62,21 @@ const saveBest = (id, score) => {
   if (id === 'x-exam-blanc') store.set('blancs', (store.get('blancs', []) || []).concat({ t: Date.now(), score }).slice(-20));
   markActive();
 };
+/* une pratique quittée en route se reprend à la même question, avec les réponses déjà données */
+const garder = (id, p) => { const a = store.get('pratiques', {}) || {}; if (p) a[id] = p; else delete a[id]; store.set('pratiques', a); };
+/* le test d'avant cours garde sa place à part (« p-vitesses~test ») */
+export const cleTest = id => id + '~test';
+export const reprise = id => { const p = (store.get('pratiques', {}) || {})[id], e = EXOS.find(x => x.id === id.split('~')[0]); return p && e && p.n === e.situations.length && p.rep && p.rep.length > 0 && p.rep.length <= p.n ? p : null; };
+export function pratiqueEnRoute(jours = 10) {
+  const a = store.get('pratiques', {}) || {}, t = Date.now() - jours * 86400000;
+  const l = Object.entries(a).filter(([id, p]) => p && p.t > t && !id.includes('~') && reprise(id)).sort((x, y) => y[1].t - x[1].t)[0];
+  return l ? { id: l[0], fait: l[1].rep.length, n: l[1].n } : null;
+}
 let retourX = 'exos';
-export const stars = sc => (sc >= 90 ? 3 : sc >= 70 ? 2 : sc >= 40 ? 1 : 0);
-export const starsHtml = sc => `<span class="stars" aria-label="${stars(sc)} étoiles sur 3">${[0, 1, 2].map(i => `<i class="${i < stars(sc) ? 'on' : ''}"></i>`).join('')}</span>`;
+/* 3 étoiles = le niveau de l'examen : 35 sur 40, soit 87,5 % */
+export { NIVEAU };
+export const stars = sc => (sc >= NIVEAU ? 3 : sc >= 70 ? 2 : sc >= 40 ? 1 : 0);
+export const starsHtml = sc => `<span class="stars" role="img" aria-label="${stars(sc)} étoile${stars(sc) > 1 ? 's' : ''} sur 3">${[0, 1, 2].map(i => `<i class="${i < stars(sc) ? 'on' : ''}"></i>`).join('')}</span>`;
 
 /* ======================= Contexte d'exécution ======================= */
 class Abort extends Error {}
@@ -103,14 +121,17 @@ function makeX(ex) {
     speedo(on, limit) { $('#xSpeed').hidden = !on; X.limit(limit); },
     limit(v) { const el = $('#xLimit'); if (!v) { el.innerHTML = ''; el.hidden = true; return; } el.hidden = false; el.innerHTML = sign('B14:' + v); el.dataset.v = v; },
     /* des bonnes réponses d'affilée : une pastille qui grandit, sans rien interrompre */
-    combo(n) { const e = $('#xCombo'); if (!e || n < 3) return; e.innerHTML = `<b class="num">${n}</b> d’affilée`; e.className = 'xcombo ' + (n >= 8 ? 'top' : n >= 5 ? 'fort' : ''); void e.offsetWidth; e.classList.add('on'); Sound.note(n - 1); clearTimeout(X._co); X._co = setTimeout(() => e.classList.remove('on'), 1700); },
+    combo(n) { const e = $('#xCombo'); if (!e || n < 3 || discret()) return; e.innerHTML = `<b class="num">${n}</b> de suite`; e.className = 'xcombo ' + (n >= 8 ? 'top' : n >= 5 ? 'fort' : ''); void e.offsetWidth; e.classList.add('on'); Sound.note(n - 1); clearTimeout(X._co); X._co = setTimeout(() => e.classList.remove('on'), 1700); },
     card(html, cls = '') { const c = $('#xCard'); c.className = 'xcard ' + cls; c.innerHTML = html; montreCarte(c); return c; },
     hideCard: cacheCarte,
     /* question à boutons, renvoie l'index choisi (d'origine : l'affichage est mélangé, data-i garde l'index du contenu) */
     ask(q, choices, sub = '') {
       return new Promise((res, rej) => {
-        const c = X.card(`<div class="xq"><b>${esc(q)}</b>${sub ? `<p>${esc(sub)}</p>` : ''}</div><div class="xchoices">${ordreChoix(choices.length).map(i => `<button class="xchoice" data-i="${i}">${esc(choices[i])}</button>`).join('')}</div>`, 'xask');
-        $$('.xchoice', c).forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tap'); X.hideCard(); res(+b.dataset.i); }, { once: true }));
+        // deux gestes opposés gardent la même place et le même poids d'une situation à l'autre : aucun n'a l'air conseillé
+        const c = X.card(`<div class="xq">${sub ? `<p class="xq-ctx">${fr(sub)}</p>` : ''}<b>${fr(q)}</b></div><div class="xchoices">${choices.map((t, i) => `<button class="xchoice" data-i="${i}">${esc(t)}</button>`).join('')}</div>`, 'xask');
+        auDessus(c, 700);
+        const t0 = performance.now(); let fait = false;
+        $$('.xchoice', c).forEach(b => b.addEventListener('click', () => { if (fait || performance.now() - t0 < 380) return; fait = true; haptic(); Sound.ui('tap'); taire(); X.hideCard(); res(+b.dataset.i); }));
         const off = W.onTick(() => { if (!alive) { off(); rej(new Abort()); } }); unsubs.push(off);
       });
     },
@@ -118,6 +139,7 @@ function makeX(ex) {
     verdict(ok, title, body, extra = '') {
       return new Promise((res, rej) => {
         const c = X.card(`<div class="xv ${ok === null ? 'neutre' : ok ? 'ok' : 'ko'}"><i>${ok === null ? '' : ok ? '✓' : '✕'}</i><div><b>${esc(title)}</b><p>${body}</p>${extra}</div></div><button class="btn" id="xNext">Continuer</button>`, 'xverdict');
+        auDessus(c, 600);
         $('#xNext', c).addEventListener('click', () => { haptic(); Sound.ui('tap'); X.hideCard(); res(); }, { once: true });
         const off = W.onTick(() => { if (!alive) { off(); rej(new Abort()); } }); unsubs.push(off);
       });
@@ -132,11 +154,17 @@ function makeX(ex) {
       bar.style.transition = 'none'; bar.style.transform = 'scaleX(0)'; void bar.offsetWidth;
       bar.style.transition = `transform ${T}s linear`; bar.style.transform = 'scaleX(1)'; el.classList.add('obs');
     },
+    /* le feu qu'on approche, en grand et en toutes lettres : au loin, sur un téléphone, il fait trois points de haut */
+    feu(etat) {
+      const el = $('#xZoom'); if (!el) return; if (!etat) { el.classList.remove('on'); return; }
+      el.className = 'xzoom feuz'; el.innerHTML = `<span class="feu3 ${etat}"><i></i><i></i><i></i></span><em>${{ vert: 'Vert', orange: 'Orange', rouge: 'Rouge', clignotant: 'Clignote' }[etat]}</em>`; el.hidden = false; requestAnimationFrame(() => el.classList.add('on'));
+    },
+    dessin(nom, legende) { const el = $('#xZoom'); if (!el || !DESSINS[nom]) return; el.className = 'xzoom'; el.innerHTML = `<span class="xz-d">${DESSINS[nom]}</span><em>${esc(legende || '')}</em>`; el.hidden = false; requestAnimationFrame(() => el.classList.add('on')); },
     /* loupe : le panneau de la scène, net et lisible, en haut à gauche (les vrais panneaux sont à droite : elle ne les cache pas) */
-    loupe(ids, petite = false) {
+    loupe(ids, petite = false, legende = 'Zoom') {
       const el = $('#xZoom'); if (!el) return;
       if (!ids || !ids.length) { el.classList.remove('on'); return; }
-      el.innerHTML = ids.slice(0, 3).map(id => `<span>${id[0] === '@' ? voyantSvg(id.slice(1)) : sign(id)}</span>`).join('') + '<em>Zoom</em>'; el.classList.toggle('petite', petite); el.classList.toggle('n3', ids.length > 2); el.classList.toggle('multi', ids.length > 1); el.style.setProperty('--n', Math.min(3, ids.length));
+      el.classList.remove('feuz'); el.innerHTML = ids.slice(0, 3).map(id => `<span>${id[0] === '@' ? voyantSvg(id.slice(1)) : sign(id)}</span>`).join('') + `<em>${legende}</em>`; el.classList.toggle('petite', petite); el.classList.toggle('n3', ids.length > 2); el.classList.toggle('multi', ids.length > 1); el.style.setProperty('--n', Math.min(3, ids.length));
       el.hidden = false;
       // cadrage serré sur le panneau (un panneau d'agglomération n'occupe que le milieu de son carré)
       $$('svg', el).forEach(sv => { try { const b = sv.getBBox(); if (b.width > 4 && b.height > 4) sv.setAttribute('viewBox', `${(b.x - 2).toFixed(1)} ${(b.y - 2).toFixed(1)} ${(b.width + 4).toFixed(1)} ${(b.height + 4).toFixed(1)}`); } catch (e) {} });
@@ -230,22 +258,24 @@ async function showBands(X, bands, dR, dB) {
 const MECA = {};
 
 /* ---------- Situations d'examen : une courte vidéo, un arrêt sur image, une question, des réponses A à D ---------- */
-const TYPES3D = ['moto', 'trottinette', 'tram', 'train', 'voiture', 'velo', 'pieton', 'enfant', 'bus', 'camion', 'tracteur', 'biche', 'ambulance', 'police', 'pompiers', 'triangle', 'portiere', 'feu', 'ballon'];
+const SECOURS = ['ambulance', 'police', 'pompiers', 'samu', 'vsav', 'gendarmerie'];
+const TYPES3D = ['moto', 'trottinette', 'tram', 'train', 'voiture', 'velo', 'pieton', 'enfant', 'bus', 'camion', 'tracteur', 'biche', 'ambulance', 'police', 'pompiers', 'samu', 'vsav', 'gendarmerie', 'fourgon', 'depanneuse', 'triangle', 'portiere', 'feu', 'ballon'];
 const OBS = 3.6;                                                   // durée de la « vidéo » avant l'arrêt sur image (s)
-const BIG = ['moto', 'tram', 'train', 'voiture', 'velo', 'ambulance', 'police', 'pompiers', 'bus', 'camion', 'tracteur'];
+const BIG = ['moto', 'tram', 'train', 'voiture', 'velo', 'ambulance', 'police', 'pompiers', 'samu', 'vsav', 'gendarmerie', 'fourgon', 'depanneuse', 'bus', 'camion', 'tracteur'];
 const rollOf = sc => { const v = (sc.kmh ?? 30) / 3.6; return { v, d: Math.min(8, v * 0.6) }; };
 /* T : durée de la vidéo. La voiture et les usagers mobiles partent en arrière d'autant,
    pour se trouver exactement à la place prévue au moment de l'arrêt sur image. */
 function stageScene(W, sc, T = 0) {
   const env = sc.env || 'ville', cars = sc.carrefour ? [sc.carrefour.S] : [], { v, d } = rollOf(sc), tR = v > 0 ? d / v : 0.6;
   const ligne = typeof sc.ligne === 'string' ? [{ de: -200, a: 900, type: sc.ligne }] : sc.ligne && sc.ligne.map(g => (g.de <= 0 ? { ...g, de: -200 } : g));
-  W.load({ env, meteo: sc.meteo || 'jour', kmh: sc.kmh ?? 30, longueur: 900, depart: v > 0 ? d - v * T : 0, graine: sc.graine || 9, camera: sc.camera || 'vue', voie: sc.voie, relief: sc.relief,
+  W.load({ env, meteo: sc.meteo || 'jour', kmh: sc.kmh ?? 30, longueur: 900, depart: !T && sc.depart !== undefined ? sc.depart : v > 0 ? d - v * T : 0, graine: sc.graine || 9, camera: sc.camera || 'vue', cadre: sc.cadre, voie: sc.voie, relief: sc.relief, virage: sc.virage, cote: sc.cote, chaussee: sc.chaussee, sansGarees: sc.sansGarees, insertion: sc.insertion, sortie: sc.sortie,
     ligne, carrefours: cars,
     zones: [].concat(sc.giratoire ? [{ de: sc.giratoire - 4, a: sc.giratoire + 34 }] : [], sc.tunnel ? [{ de: sc.tunnel - 10, a: 900 }] : [], sc.rails ? [{ de: sc.rails - 8, a: sc.rails + 8 }] : []),
     // pas de voiture garée entre nous et un piéton ou un usager au bord de la route : il doit rester bien visible
     reserve: [d].concat((sc.acteurs || []).flatMap(a => (a.x > 2.4 ? [a.S || 0, (a.S || 0) - 10, (a.S || 0) - 20] : [a.S || 0])), sc.passage ? [sc.passage, sc.passage - 10, sc.passage - 20] : [], sc.libre || []) });
   W.lights(Object.assign({ position: false, croisement: ['nuit', 'brouillard', 'pluie', 'neige'].includes(sc.meteo), route: false, brouillardAv: sc.meteo === 'brouillard', brouillardAr: false, detresse: false, clignotant: null }, sc.feux || {}));
   if (sc.carrefour) W.carrefour(sc.carrefour.S, { ligne: sc.carrefour.ligne, forme: sc.carrefour.forme });
+  if (sc.sas) W.sas(sc.sas);
   if (sc.giratoire) W.giratoire(sc.giratoire);
   if (sc.passage) W.passage(sc.passage);
   if (sc.chevrons) W.chevrons(-190, 800, 38);
@@ -267,8 +297,8 @@ function stageScene(W, sc, T = 0) {
     // un piéton qui traverse part du trottoir (pas de l'intérieur d'un immeuble) : il attend puis se met en marche
     let xs = x1 - vx * T, attente = 0;
     if (vx) { const lim = BIG.includes(t) ? 100 : env === 'ville' ? 8.4 : 11; if (Math.abs(xs) > lim && Math.abs(xs) > Math.abs(x1)) { const xc = Math.sign(xs) * lim; attente = T - Math.abs(xc - x1) / Math.abs(vx); xs = xc; } }
-    const a = t === 'feu' ? W.feu({ S: o.S, x: o.x ?? 5.4, etat: o.etat || 'vert' })
-      : W[t]({ S: (o.S ?? 20) + vS * (tR - T), x: xs, couleur: o.couleur, gilet: o.gilet, haut: o.haut, sens: (o.kmh || 0) < 0 ? -1 : 1 });
+    const a = t === 'feu' ? W.feu({ S: o.S, x: o.x ?? 5.4, etat: o.etat || 'vert', fleche: o.fleche, velo: o.velo })
+      : W[t]({ S: (o.S ?? 20) + vS * (tR - T), x: xs, couleur: o.couleur, gilet: o.gilet, haut: o.haut, gyro: o.gyro, enfant: o.enfant, convoi: o.convoi, charge: o.charge, sens: (o.kmh || 0) < 0 ? -1 : 1 });
     if (vS) a.vS = vS;
     if (vx) {
       if (o.cap === undefined) a.g.rotation.y = Math.atan2(-vx, vS);
@@ -277,11 +307,18 @@ function stageScene(W, sc, T = 0) {
     if (o.cap !== undefined) { a.g.rotation.y = o.cap * Math.PI / 180; a.fixedHeading = true; }
     if (o.freine) a.brake = true;
     if (o.clignotant) W.clignote(a, o.clignotant);
+    if (o.phares && W.phares) W.phares(a, o.phares);   // « route » : il nous éblouit
+    if (o.couche) { a.g.rotation.z = Math.PI / 2 * (o.type === 'moto' ? 0.92 : 1); a.y = o.type === 'moto' ? 0.42 : 0.24; a.fixedHeading = true; }
+    if (o.taille) a.g.scale.multiplyScalar(o.taille);
+    if (o.geste) a.geste = o.geste;
     if (o.cache) a.hidden = true;   // il n'arrive qu'après la réponse
     if (t === 'portiere' && o.ouverte) a.open(10);
     if (t === 'feu' && o.etat === 'clignotant') { let on = true; a.tick = (dt, tt) => { const k = Math.sin(tt * 6) > 0; if (k !== on) { on = k; a.set(k ? 'clignotant' : 'eteint'); } }; }
     return a;
   });
+  if (W.egoSet) W.egoSet(sc.ego || {});
+  // les accessoires du décor (balises d'un tunnel, passage à niveau, flaques, victime…) : là dès le début, sans texte
+  (sc.accessoires || []).forEach(sp => { const h = W.aide(sp, actors); if (!h) return; h.show(true); if (h.pose) h.pose(1); if (h.clignote && sp.clignote !== undefined) h.clignote(); });
   return { actors, signs };
 }
 /* La carte (consigne, question, résultat) se range avec un léger délai ; si une autre arrive entre-temps, on ne la cache pas. */
@@ -338,9 +375,13 @@ function cadre(X, sc, st, ms) {
 /* loupe et étiquettes, une fois la scène arrêtée */
 function reperes(X, sc) {
   if (sc.voyant) X.loupe(['@' + sc.voyant]);
+  else if (sc.bruit) X.dessin(sc.bruit, sc.bruit === 'sirene3' ? 'Trois tons' : 'Sirène');   // ce qu'on entend se voit aussi, pour qui n'entend pas
+  else if (sc.loupe) X.dessin(sc.loupe[0], sc.loupe[1]);
   else if (sc.signaux && sc.signaux.length) X.loupe(sc.signaux.map(g => g[0]), !dedans(X.W.camMode));   // vus d'en haut, les panneaux sont déjà agrandis dans la scène
+  else { const f = feuDe(sc); if (f) X.feu(f); }   // au loin, on ne voit pas quelle lampe est allumée
   if (sc.etiquettes) Labels.set(sc.etiquettes.map(([k]) => 'q' + k), sc.etiquettes.map(e => [e[1], e[2]]), 'exo');
 }
+const feuDe = sc => { const f = (sc.acteurs || []).find(a => a.type === 'feu' && ['vert', 'orange', 'rouge', 'clignotant'].includes(a.etat)); return f ? f.etat : null; };
 const poseReperes = (X, sc, st) => X.W.setAnchors(sc.etiquettes ? sc.etiquettes.map(([k]) => ({ id: 'q' + k, obj: st.actors[k], dy: 2.3 })) : []);
 /* Joue la situation comme une courte vidéo, puis fige l'image. */
 async function playScene(X, sc) {
@@ -353,7 +394,7 @@ async function playScene(X, sc) {
   });
   // la vidéo : quelques secondes à vitesse réelle, avec une barre de progression
   const { v, d } = rollOf(sc);
-  X.obs(true, OBS); sub(sc.contexte);
+  X.obs(true, OBS); sub(sc.contexte); lire(sc.contexte);
   if (v > 0) await X.tick(() => W.player.s >= d - v * 0.3); else await X.sleep((OBS - 0.3) * 1000);
   await W.slow(0, 600);
   X.obs(false); sub(null);
@@ -374,6 +415,17 @@ async function showStill(X, sc) {
   st.cadrer = ms => { cadre(X, Object.assign({}, sc, { puis: undefined, camera: sc.puis || sc.camera }), st, ms); reperes(X, sc); };
   return st;
 }
+/* La scène d'une question, en image fixe, hors de la pratique : séries, questions à revoir, examen rapide. Faux : rien à montrer. */
+let nImage = 0;
+export function imageDe(sc) {
+  if (!has3D || !SIM || !sc || modeOf(sc) === 'qcm') return false;
+  const cam = sc.puis || sc.camera || 'vue', s2 = Object.assign({}, sc, { camera: cam, puis: undefined }), n = ++nImage;
+  if (Engine.current !== 'sim') Engine.world('sim');
+  if (Engine.hiRes) Engine.hiRes(false);
+  const o = stageScene(SIM, s2, 0); SIM.slow(0, 0); SIM.setAnchors([]); Labels.clear();
+  const X1 = { W: SIM, demo: n, live: () => Engine.current === 'sim' && currentScreen() === 'serie' }; Object.defineProperty(X1, 'demo', { get: () => nImage });
+  cadre(X1, s2, o, 0); return true;
+}
 /* Question de cours : rien à montrer sur la route. Plot la pose, sur son plateau, et réagit à la réponse. */
 async function showSheet(X) {
   X.demo = (X.demo || 0) + 1;
@@ -382,9 +434,27 @@ async function showSheet(X) {
   X.loupe(null); sub(null); Labels.clear(); X.W.setAnchors([]); X.speedo(false, null); X.wet(false); dash(false, true);
   $('#s-exo').classList.add('qcm');
   if (Engine.hidden) Engine.hidden(true);
-  if (Engine.plateau) { const P = Engine.plateau; Engine.scenePlot(true); P.ton('calme'); P.cadre(1); P.plot.humeur('neutre'); P.plot.regarde(0, -0.7); P.plot.joue(deja ? 'pense' : 'coucou'); }
+  if (Engine.plateau) { const P = Engine.plateau; Engine.scenePlot(true); P.ton('calme'); P.cadre(discret() ? 0.62 : 1); P.plot.humeur('neutre'); P.plot.regarde(0, -0.7); P.plot.joue(deja ? 'pense' : 'coucou'); }
   if (deja) await X.sleep(120);
   return null;
+}
+/* Un usager est-il encore dans l'image, au-dessus de la carte ? */
+const enVue = o => { if (!Engine.screenOf || !o || !o.g) return false; const p = Engine.screenOf(o.g, 0.9), a = $('#app').getBoundingClientRect(), c = $('#xCard').getBoundingClientRect(); return p.vis && p.x > a.left + 6 && p.x < a.right - 6 && p.y > a.top + 90 && p.y < c.top - 4; };
+/* La démonstration est finie et ceux dont on parle sont sortis de l'image : on revient au moment de décider, où chacun est à sa place.
+   L'élève lit la correction devant la scène, pas devant une route vide. */
+function revient(X, sc, st) {
+  const W = X.W, fin = sc.fin || {}, cam = fin.camera || sc.puis || sc.camera || 'vue', s2 = Object.assign({}, sc, fin, { camera: cam, puis: undefined });
+  if (Engine.xfade) Engine.xfade(700);
+  const o = stageScene(W, s2, 0); W.slow(0, 0); st.actors = o.actors; st.signs = o.signs;
+  X.speedo(!!sc.compteur && !sc.fin, sc.limite || null); poseReperes(X, sc, o); cadre(X, s2, o, 0); reperes(X, s2); aides(X, fin.aides, o);
+}
+/* la règle dessinée dans la scène, avec son texte (les mêmes aides que dans les cours) */
+function aides(X, list, st) {
+  const W = X.W; if (!list || !W.aide) return;
+  const H = list.map(sp => { const h = W.aide(sp, st.actors); if (h) h.spec = sp; return h; }).filter(Boolean); H.forEach(h => { h.show(true); if (h.pose) h.pose(0.02); });
+  Engine.tween(650, e => H.forEach(h => h.pose && h.pose(e)));   // le temps du simulateur est arrêté : elles se dessinent quand même
+  const an = H.flatMap((h, j) => h.anchors.filter(a => a.texte && a.texte[0]).map((a, n) => ({ id: `r${j}_${n}`, obj: a.obj, dy: a.dy || 0, t: a.texte, precis: vise(h.spec) })));
+  W.setAnchors(an.map(({ id, obj, dy, precis }) => ({ id, obj, dy, precis }))); Labels.set(an.map(a => a.id), an.map(a => a.t), 'exo');
 }
 /* Après la réponse : la scène reprend et la voiture fait ce qu'il fallait faire, pendant que la correction s'affiche.
    apres : { action, … }, écrites dans gen/demonstrations.py :
@@ -393,7 +463,15 @@ async function showSheet(X) {
      inserer, garer, depasser (attente), feux, attendre, aucune
    et, pour toutes : feux, compteur + limite, camera, duree, ouvrir : [i, s], feu : [[i, état, s]],
      acteurs : [[i, km/h, vx, s, acc]] (il accélère, freine et tourne comme un vrai usager), anneau : [i, km/h] (il tourne dans le rond-point). */
-function demonstre(X, sc, st) {
+/* la règle, dessinée sur l'image arrêtée au moment de décider (Laurent : « figer l'image au moment clé et dessiner la règle ») */
+function regle(X, sc, st) { X.demo++; if (Engine.hiRes) Engine.hiRes(false); revient(X, sc, st); }
+/* « Voir le geste » : la scène reprend là où on a répondu, notre voiture fait ce qu'il fallait faire, puis la règle revient */
+function geste(X, sc, st, fini) {
+  X.demo++; if (Engine.hiRes) Engine.hiRes(false); if (Engine.xfade) Engine.xfade(520); Labels.clear(); X.W.setAnchors([]);
+  const o = stageScene(X.W, Object.assign({}, sc, { camera: sc.puis || sc.camera, puis: undefined }), 0); X.W.slow(0, 0); st.actors = o.actors; st.signs = o.signs; X.speedo(!!sc.compteur, sc.limite || null);
+  demonstre(X, sc, st, fini);
+}
+function demonstre(X, sc, st, fini) {
   const W = X.W, a = sc.apres, tok = X.demo, k = a.action;
   const live = () => X.live() && X.demo === tok && Engine.current === 'sim';   // quitter l'exercice arrête aussi la démonstration
   // les gestes sont minutés sur le temps du simulateur : un téléphone lent ne les décale pas par rapport aux usagers
@@ -403,6 +481,7 @@ function demonstre(X, sc, st) {
   if (Engine.hiRes) Engine.hiRes(false);   // la loupe reste : la correction parle du panneau, même une fois dépassé
   W.pose(cam, 1100);   // le poste de conduite reste rangé : la correction occupe le bas de l'écran
   if (k === 'aucune') { off(); return; }
+  const cites = st.actors.filter(o => !o.hidden && o.kind !== 'feu' && enVue(o));   // ceux qu'on voyait au moment de répondre
   W.slow(1, 600);
   // la limite à côté du compteur, sauf si la loupe montre déjà ce panneau
   if (a.compteur) X.speedo(true, a.limite && !(sc.signaux || []).some(g => g[0] === 'B14:' + a.limite || g[0] === 'B' + a.limite) ? a.limite : null);
@@ -413,7 +492,7 @@ function demonstre(X, sc, st) {
     const o = W.onTick(() => { if (!live()) { o(); return; } const v = W.player.v; if (v * v / (2 * acc) >= reste()) { o(); W.auto(0, Math.max(0.5, v * v / (2 * reste()))); } });
   };
   (a.acteurs || []).forEach(([i, kmh, vx, s, acc]) => at(s || 0, () => { const o = st.actors[i]; if (o) { o.hidden = false; o.fixedHeading = false; o.vers((kmh || 0) / 3.6, vx || 0, acc || (o.kind === 'pieton' ? 2.6 : o.kind === 'ballon' ? 9 : 3.2)); } }));
-  (a.feu || []).forEach(([i, etat, s]) => at(s || 0, () => { const o = st.actors[i]; if (o && o.set) o.set(etat); }));
+  (a.feu || []).forEach(([i, etat, s]) => at(s || 0, () => { const o = st.actors[i]; if (o && o.set) o.set(etat); if (o && o.kind === 'feu' && $('#xZoom.feuz.on')) X.feu(etat); }));
   if (a.ouvrir) at(a.ouvrir[1] || 0.8, () => { const o = st.actors[a.ouvrir[0]]; if (o && o.open) o.open(700); });
   if (a.anneau && sc.giratoire) {
     const o = st.actors[a.anneau[0]], R = 10.5, cS = sc.giratoire + 14, v = (a.anneau[1] || 20) / 3.6; let th = Math.atan2(o.S - cS, o.x), u = 0;
@@ -442,16 +521,30 @@ function demonstre(X, sc, st) {
   }
   // à l'arrêt, puis on repart quand la voie est libre
   if (a.repart) at(a.repart[0], () => { const o3 = W.onTick(() => { if (!live()) { o3(); return; } if (arrete()) { o3(); W.auto(a.repart[1], 1.8); } }); });
-  at(a.duree || 6, () => W.slow(0, 900));
+  const derriere = () => [sc.carrefour && sc.carrefour.S, sc.giratoire, sc.passage, sc.rails].some(S => S && W.player.s > S - 1);
+  at(a.duree || 6, () => { W.slow(0, 900); setTimeout(() => { if (!live()) return; if (sc.fin) { regle(X, sc, st); if (fini) fini(); return; } if ((derriere() || (cites.length && !cites.some(enVue)))) revient(X, sc, st); if (fini) fini(); }, sc.fin ? 900 : 1500); });
 }
+/* juste ou faux se lit à la forme (coche, croix) et en toutes lettres, jamais à la seule couleur */
+export const marque = (juste, choisie, plusieurs = false) => (juste || choisie ? `<em class="xan-e${juste && !choisie && plusieurs ? ' oubli' : ''}">${choisie ? '<small>Ta réponse</small>' : juste && plusieurs ? '<small>Oubliée</small>' : ''}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${juste ? 'Juste' : 'Faux'}"><path d="${juste ? 'm5 12.5 4.6 4.6L19 7.5' : 'M6.5 6.5l11 11M17.5 6.5l-11 11'}"/></svg></em>` : '');
+const BULLE = '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.2c0 4.2-3.8 7.4-8.5 7.4-1 0-2-.2-2.9-.4L4.6 20l1-3.7a6.9 6.9 0 0 1-2.1-5.1C3.5 7 7.3 3.8 12 3.8s8.5 3.2 8.5 7.4Z"/><path d="M10.4 8.7v5l4-2.5Z" fill="currentColor"/></svg>';
+const MUET = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h3.6L12.5 5v14l-4.9-4H4Z"/><path d="m16.5 9.5 5 5M21.5 9.5l-5 5"/></svg>';
+const HP = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h3.6L12.5 5v14l-4.9-4H4Z"/><path d="M16 9a4.4 4.4 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/></svg>';
+/* une réponse, telle qu'on la relit à la fin : la question, ce qu'on a répondu, ce qu'il fallait, et pourquoi */
+/* en lecture facile, la première phrase suffit ; le reste vient d'un toucher (réunion n° 2) */
+export function decoupe(t, court) { const m = /^(.{25,}?[.!?])\s+(\S.*)$/.exec(String(t)); return court && m && t.length > 90 ? [m[1], m[2]] : [t, '']; }
+const explique = t => { const [a, b] = decoupe(t, document.documentElement.classList.contains('lf')); return `<p>${fr(a)}</p>${b ? `<p hidden>${fr(b)}</p><button type="button" class="xe-plus">En savoir plus</button>` : ''}`; };
+const ligneDe = (sc, ok, choisis) => { const pc = sc.panneauxChoix, t = k => (pc ? { id: pc[k] } : { t: sc.choix[k] }); return { nom: sc.q, ctx: sc.contexte || '', ok, score: ok ? 100 : 0, cours: sc._cours || null, donne: choisis.map(t), attendu: sc.bonnes.map(t), exp: sc.explication }; };
 MECA.examen = async (ex, X) => {
-  let suite = 0, maxi = 0;
-  const W = X.W, res = [], L = 'ABCD', blanc = ex.mode === 'blanc', n = ex.situations.length, v3 = $('#v-exo');
+  const W = X.W, L = 'ABCD', blanc = ex.mode === 'blanc', test = ex.mode === 'test', muet = blanc || test, n = ex.situations.length, v3 = $('#v-exo');
+  // rep : ce que l'élève a répondu, [juste, [réponses cochées]] ; une pratique quittée en route repart de là
+  const garde = !blanc && !ex.extrait, cle = test ? cleTest(ex.id) : ex.id, deja = garde && X.reprise ? X.reprise : null, rep = deja ? deja.rep.slice() : [];
+  let suite = deja ? deja.suite : 0, maxi = deja ? deja.maxi : 0;
+  if (rep.length) { X.step(Math.min(rep.length + 1, n), n); rep.forEach((r, k) => X.mark(k, muet ? 'vu' : r[0] ? 'ok' : 'ko')); }
   // une étiquette ne passe jamais sur la carte de la question (elle grandit avec l'explication)
   const offL = W.onTick(() => { const c = document.querySelector('#s-exo .xcard.on:not([hidden]):not(.xqcm)'); Labels.frame(c || undefined); });
   try {
-    for (let i = 0; i < n; i++) {
-      const sc = ex.situations[i], mode = modeOf(sc), qcm = mode === 'qcm'; X.step(i + 1, n);
+    for (let i = rep.length; i < n; i++) {
+      const sc = ex.situations[i], mode = modeOf(sc), qcm = mode === 'qcm'; X.step(i + 1, n); X.faits = i;
       let st = qcm ? await showSheet(X) : mode === 'image' ? await showStill(X, sc) : await playScene(X, sc);
       // question façon examen : une ou plusieurs bonnes réponses ; « Lequel de ces panneaux » : les panneaux sont les réponses
       const chosen = new Set(), pc = sc.panneauxChoix;
@@ -461,10 +554,16 @@ MECA.examen = async (ex, X) => {
       const answers = pc
         ? `<div class="xans xsigns n${pc.length}">${ordre.map((k, pos) => `<button class="xan xsg" data-k="${k}" aria-pressed="false" aria-label="Panneau ${L[pos]}"><span class="xsg-s">${sign(pc[k])}</span><i>${L[pos]}</i></button>`).join('')}</div>`
         : `<div class="xans">${ordre.map((k, pos) => `<button class="xan" data-k="${k}" aria-pressed="false"><i>${L[pos]}</i><span>${fr(sc.choix[k])}</span></button>`).join('')}</div>`;
-      const c = X.card(`<div class="xq">${qcm ? `<span class="xq-k">${blanc ? `Question ${i + 1}` : 'Question de cours'}</span>` : ''}${sc.contexte ? `<p class="xq-ctx">${fr(sc.contexte)}</p>` : ''}<b>${fr(sc.q)}</b>${blanc ? `<span class="xq-multi">${sc.bonnes.length > 1 ? 'Plusieurs réponses' : 'Une seule réponse'}</span>` : sc.bonnes.length > 1 ? '<span class="xq-multi">Plusieurs réponses possibles</span>' : ''}</div>
+      const c = X.card(`<div class="xq">${qcm ? `<span class="xq-k">${muet ? `Question ${i + 1}` : 'Question de cours'}</span>` : ''}${sc.contexte ? `<p class="xq-ctx">${fr(sc.contexte)}</p>` : ''}<b>${fr(sc.q)}</b>${muet || sc.bonnes.length > 1 ? `<span class="xq-multi${sc.bonnes.length > 1 ? ' plus' : ''}">${sc.bonnes.length > 1 ? (blanc ? 'Plusieurs réponses' : 'Plusieurs réponses : coche-les toutes') : 'Une seule réponse'}</span>` : ''}</div>
         ${answers}
         ${blanc ? '<div class="xtimer"><i id="xQbar"></i></div>' : ''}
-        <div class="xbtns">${blanc || mode !== 'video' ? '' : '<button class="btn ghost" id="xReplay" aria-label="Revoir la scène"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg><span>Revoir</span></button>'}<button class="btn" id="xOk" disabled>Valider</button></div>`, 'xask' + (qcm ? ' xqcm' : ''));
+        <div class="xbtns">${blanc ? '' : `<button class="btn ghost ic" id="xLire" aria-label="Écouter la question">${BULLE}<small aria-hidden="true">Écouter</small></button>`}${blanc || mode !== 'video' ? '' : '<button class="btn ghost" id="xReplay" aria-label="Revoir la scène"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg><span>Revoir</span></button>'}<button class="btn" id="xOk" disabled>Valider</button></div>`, 'xask' + (qcm ? ' xqcm' : ''));
+      if (!muet) $$('.xq b, .xq-ctx', c).forEach(souligne);
+      // lue à voix haute, comme au casque le jour J ; à l'examen blanc, les 20 secondes ne partent qu'une fois la question lue
+      const aLire = questionLue(sc.q, pc ? [] : ordre.map(k => sc.choix[k]), mode === 'video' ? '' : sc.contexte); let lue = false;
+      const parole = lire(aLire).then(ok => { if (ok) lue = true; });
+      const ec = $('#xLire', c); if (ec) ec.addEventListener('click', () => { haptic(); lire(c.classList.contains('fini') ? sc.explication : questionLue(sc.q, pc ? [] : ordre.map(k => sc.choix[k]), sc.contexte), true); });
+      void parole;
       const tCarte = performance.now(), seule = sc.bonnes.length === 1;
       $$('.xan', c).forEach(b => b.addEventListener('click', () => {
         if (performance.now() - tCarte < 380) return;   // le doigt du « Valider » précédent ne coche rien ici
@@ -479,53 +578,67 @@ MECA.examen = async (ex, X) => {
       // « Revoir la scène » : la carte s'efface, la vidéo est rejouée, puis la carte revient telle quelle
       let busy = false;
       const replay = async () => {
-        if (busy) return; busy = true; haptic(); Sound.ui('tap');
+        if (busy) return; busy = true; haptic(); Sound.ui('tap'); taire();
         c.classList.remove('on'); X.loupe(null); Labels.clear();
         setTimeout(() => { if (busy) c.hidden = true; }, 260);
         try { st = await playScene(X, sc); } catch (e) { busy = false; return; }
         busy = false; c.hidden = false; requestAnimationFrame(() => { c.classList.add('on'); requestAnimationFrame(pose); });
       };
       const rb = $('#xReplay', c); if (rb) rb.addEventListener('click', () => { replay(); });
-      const tQ = performance.now(), limit = 20000;
+      let tQ = 0; const limit = 20000;
       await Promise.race([new Promise(r => $('#xOk', c).addEventListener('click', r, { once: true })),
-        X.tick(() => { if (!blanc) return false; const k = (performance.now() - tQ) / limit; const bar = $('#xQbar'); if (bar) bar.style.transform = `scaleX(${Math.max(0, 1 - k)})`; return k >= 1; })]);
+        X.tick(() => { if (!blanc || !lue) return false; tQ = tQ || performance.now(); const k = (performance.now() - tQ) / limit; const bar = $('#xQbar'); if (bar) bar.style.transform = `scaleX(${Math.max(0, 1 - k)})`; return k >= 1; })]);
       const good = new Set(sc.bonnes), ok = good.size === chosen.size && [...good].every(k => chosen.has(k));
-      if (sc.qid) answer(sc.qid, ok);
-      const attendu = [...good].map(k => ordre.indexOf(k)).sort().map(pos => L[pos]).join(' et ');   // les lettres vues à l'écran
-      if (blanc) {
-        res.push({ nom: sc.q, ok, score: ok ? 100 : 0, cours: sc._cours || null, txt: ok ? 'Bonne réponse' : `${chosen.size ? 'Faux' : 'Temps écoulé'} · attendu ${attendu} : ${sc.explication}` });
-        X.mark(i, 'vu');
+      taire(); rep.push([ok, [...chosen]]);
+      if (sc.id) answer(sc.id, ok);
+      const attendu = [...good].map(k => ordre.indexOf(k)).sort().map(pos => L[pos]).join(', ').replace(/, ([^,]*)$/, ' et $1');   // les lettres vues à l'écran
+      if (muet) {
+        X.mark(i, 'vu'); X.faits = i + 1; if (garde) garder(cle, { rep, suite: 0, maxi: 0, n, t: Date.now() });
         Sound.ui('tap'); X.hideCard(); X.loupe(null); Labels.clear();   // la fenêtre se rouvre avec la scène suivante, sous le fondu
         continue;
       }
-      $$('.xan', c).forEach(b => { const k = +b.dataset.k; b.classList.add(good.has(k) ? 'good' : chosen.has(k) ? 'bad' : 'dim'); b.disabled = true; });
+      $$('.xan', c).forEach(b => { const k = +b.dataset.k; b.classList.add(good.has(k) ? 'good' : chosen.has(k) ? 'bad' : 'dim'); b.disabled = true; b.insertAdjacentHTML('beforeend', marque(good.has(k), chosen.has(k), good.size > 1)); });
       $('#xOk', c).remove();
-      suite = ok ? suite + 1 : 0; maxi = Math.max(maxi, suite);
+      suite = ok ? suite + 1 : 0; maxi = Math.max(maxi, suite); X.faits = i + 1;
+      if (garde) garder(cle, { rep, suite, maxi, n, t: Date.now() });
+      if (Voice.on) lire(ok ? 'Bonne réponse.' : sc.explication);
       if (ok) { if (suite < 3) Sound.ui('ok'); haptic('ok'); X.combo(suite); } else { Sound.ui('ko'); haptic('ko'); }
       if (qcm && Engine.plateau) { const P = Engine.plateau; P.ton(ok ? 'juste' : 'faux'); P.plot.regarde(0, 0); P.plot.joue(ok ? (suite >= 3 ? 'joie' : 'pouce') : 'decu'); P.plot.humeur(ok ? 'content' : 'neutre'); }
       c.classList.add('fini');   // les réponses ni choisies ni justes s'effacent : la scène garde sa place
-      const montre = st && sc.apres && !['aucune', 'continuer', 'attendre'].includes(sc.apres.action);
-      $('.xbtns', c).insertAdjacentHTML('beforebegin', `<div class="xexp ${ok ? 'ok' : 'ko'}"><b>${ok ? fr(sc.bien || 'Bonne réponse') : `Réponse\u00a0: ${attendu}${montre ? ' · regarde la scène' : ''}`}</b><p>${fr(sc.explication)}</p></div>`);
-      if (st && sc.apres) demonstre(X, sc, st);
-      $('.xbtns', c).insertAdjacentHTML('beforeend', `<button class="btn" id="xNext">${i + 1 < n ? (modeOf(ex.situations[i + 1]) === 'qcm' ? 'Question suivante' : 'Situation suivante') : 'Voir le résultat'}</button>`);
+      const bouge = st && sc.apres && !['aucune', 'attendre'].includes(sc.apres.action), montre = st && (sc.fin || (bouge && sc.apres.action !== 'continuer'));
+      $('.xbtns', c).insertAdjacentHTML('beforebegin', `<div class="xexp ${ok ? 'ok' : 'ko'}"><b>${ok ? fr(sc.bien || 'Bonne réponse') : `Réponse\u00a0: ${attendu}${montre ? ' · regarde la scène' : ''}`}</b>${explique(sc.explication)}</div>`);
+      { const p = $('.xe-plus', c); if (p) p.addEventListener('click', () => { haptic(); p.previousElementSibling.hidden = false; p.remove(); requestAnimationFrame(() => frame()); }, { once: true }); }
+      // une question sans route : le dessin du cours vient juste après l'explication, lue en premier (Suzanne)
+      if (qcm && sc.planche && PLANCHES[sc.planche]) $('.xexp', c).insertAdjacentHTML('afterend', `<figure class="xpl"><svg viewBox="0 0 340 208" role="img" aria-label="Le dessin du cours">${PLANCHES[sc.planche]()}</svg></figure>`);
+      $$('.xexp p', c).forEach(souligne);
+      // la règle se dessine sur l'image arrêtée, qu'on ait juste ou faux ; le geste complet se joue si on le demande
+      const bRev = $('#xReplay', c), rejoue = st && sc.apres && sc.apres.action !== 'aucune';
+      if (st && sc.fin) regle(X, sc, st); else if (rejoue && !ok) demonstre(X, sc, st);
+      if (bRev && (ok || (sc.fin && bouge))) bRev.remove();
+      if (sc.fin ? bouge : ok && rejoue) { $('.xbtns', c).insertAdjacentHTML('beforeend', `<button class="btn ghost" id="xSuite">${sc.fin ? 'Voir le geste' : 'Revoir la scène'}</button>`);
+        $('#xSuite', c).addEventListener('click', e => { const b = e.currentTarget; if (b.disabled) return; haptic(); Sound.ui('tap'); b.disabled = true; const la = () => { b.disabled = false; }; if (sc.fin) geste(X, sc, st, la); else demonstre(X, sc, st, la); }); }
+      $('.xbtns', c).insertAdjacentHTML('beforeend', `<button class="btn" id="xNext">${i + 1 < n ? 'Suivant' : $('.xbtns .ghost:not(.ic)', c) ? 'Résultat' : 'Voir le résultat'}</button>`);
       requestAnimationFrame(() => frame());
-      res.push({ nom: sc.titre || sc.q, ok, score: ok ? 100 : 0, txt: ok ? 'Bonne réponse' : `Réponse attendue : ${[...good].map(k => ordre.indexOf(k)).sort().map(pos => L[pos]).join(', ')}` });
       X.mark(i, ok ? 'ok' : 'ko');
       await Promise.race([new Promise(r => $('#xNext', c).addEventListener('click', () => { if (busy) return; haptic(); Sound.ui('tap'); r(); })), X.tick(() => false)]);
-      X.hideCard(); X.loupe(null); Labels.clear(); W.setAnchors([]);
+      taire(); X.hideCard(); X.loupe(null); Labels.clear(); W.setAnchors([]);
     }
-  } finally { offL(); sub(null); v3.style.bottom = ''; v3.style.top = ''; if (X.live()) glideRegion(420); if (!X.live()) { if (Engine.scenePlot) Engine.scenePlot(false); if (Engine.hidden) Engine.hidden(false); $('#s-exo').classList.remove('qcm'); } }
+  } finally { offL(); sub(null); taire(); v3.style.bottom = ''; v3.style.top = ''; if (X.live()) glideRegion(420); if (!X.live()) { if (Engine.scenePlot) Engine.scenePlot(false); if (Engine.hidden) Engine.hidden(false); $('#s-exo').classList.remove('qcm'); } }
+  if (garde) garder(cle, null);
+  if (test) garder(ex.id, null);   // le test remplace une pratique laissée en route
+  const res = rep.map(([ok, c], k) => ligneDe(ex.situations[k], ok, c));
   const nOk = res.filter(r => r.ok).length, score = Math.round(nOk / res.length * 100);
   if (blanc) vusBlanc(ex.situations);
-  if (blanc) { const pass = nOk >= Math.ceil(res.length * 0.875); return { score, total: `${nOk} / ${res.length}`, lignes: res, conseil: pass ? `Reçu : ${nOk} bonnes réponses sur ${res.length}. Il en faut 35 sur 40 le jour J.` : `Pas encore : ${nOk} sur ${res.length}. Il faut 35 bonnes réponses sur 40. Relis les corrections ci-dessus.` }; }
-  return { score, lignes: res, suite: maxi, conseil: score >= 90 ? 'Niveau examen : 35 bonnes réponses sur 40 suffisent le jour J.' : 'Relis chaque explication, puis rejoue : à l’examen, il faut 35 bonnes réponses sur 40.' };
+  if (blanc) { const pass = nOk >= Math.ceil(res.length * 0.875); return { score, total: `${nOk} / ${res.length}`, lignes: res, reussi: pass }; }
+  return { score, lignes: res, suite: maxi };
 };
 
 /* ---------- 1. Freinage d'urgence ---------- */
 MECA.feu = async (ex, X) => {
   const W = X.W, meteo = ex.meteo || 'jour', v0 = ms(ex.kmh);
   const pas = 175, Ss = ex.distances.map((d, i) => 120 + i * pas);
-  W.load({ env: 'ville', meteo, kmh: ex.kmh, longueur: Ss[Ss.length - 1] + 220, carrefours: Ss, reserve: Ss, graine: 21 });
+  // pas de voiture garée devant le feu qu'on doit surveiller
+  W.load({ env: 'ville', meteo, kmh: ex.kmh, longueur: Ss[Ss.length - 1] + 220, carrefours: Ss, reserve: Ss.concat(Ss.flatMap(S => [S - 12, S - 22, S - 32, S - 42])), graine: 21 });
   dash(true, true);
   W.lights({ croisement: meteo !== 'jour', position: false, route: false, brouillardAv: false, brouillardAr: false });
   X.wet(meteo === 'pluie');
@@ -533,20 +646,23 @@ MECA.feu = async (ex, X) => {
   X.speedo(true, 50);
   let pressed = false, onPress = null, phase = 'drive';
   X.ctl(`<button class="pedal brake big" id="xBrake"><span>Freiner</span></button>`);
-  X.hold($('#xBrake'), () => { pressed = true; W.emergency(); Sound.ui('brake'); haptic('heavy'); onPress && onPress(); }, () => { pressed = false; if (phase === 'drive') W.auto(ex.kmh); });
+  let tenu = false, tAppui = 0, tLache = 0; const lache = () => { pressed = false; const b = $('#xBrake'); if (b) b.classList.remove('down'); if (phase === 'drive') W.auto(ex.kmh); };
+  X.hold($('#xBrake'), () => { clearTimeout(tLache); tenu = true; tAppui = performance.now(); pressed = true; W.emergency(); Sound.ui('brake'); haptic('heavy'); if (onPress) onPress(); else if (phase === 'drive') X.msg('<b>Le feu est vert : garde ta vitesse</b><span>Freine seulement quand il passe à l’orange.</span>', '', 2200); },
+    () => { tenu = false; if (performance.now() - tAppui > 350) return lache(); const b = $('#xBrake'); if (b) b.classList.add('down'); if (phase === 'drive') tLache = setTimeout(lache, 900); });
   X.msg('<b>Feu orange : je m’arrête… sauf si c’est dangereux</b><span>Freine seulement si tu peux t’arrêter avant la ligne.</span>', '', 3600);
   const res = [];
   for (let i = 0; i < Ss.length; i++) {
     X.step(i + 1, Ss.length);
     const line = Ss[i] - 4.1, D = ex.distances[i], f = feux[i], a = W.player.decel;
+    X.feu('vert');
     await X.tick(() => W.player.s + FRONT >= line - D);
-    f.set('orange'); Sound.ui('tick');
+    f.set('orange'); X.feu('orange'); Sound.ui('tick'); X.hideMsg();
     const t0 = performance.now(), v = W.player.v, need = stopD(v, a, 1);
     const should = D >= need;
     let tPress = pressed ? t0 : 0; onPress = () => { if (!tPress) tPress = performance.now(); };
     phase = 'light';
     let red = false, crossState = null;
-    const redT = setTimeout(() => { f.set('rouge'); red = true; }, 3000);
+    const redT = setTimeout(() => { f.set('rouge'); if (X.live() && phase === 'light') X.feu('rouge'); red = true; }, 3000);
     await X.tick(() => {
       const front = W.player.s + FRONT;
       if (crossState === null && front > line + 0.3) crossState = red ? 'rouge' : 'orange';
@@ -562,11 +678,11 @@ MECA.feu = async (ex, X) => {
     else if (should) { ok = false; title = 'Tu pouvais t’arrêter'; body = `Orange à ${m0(D)} : il te fallait environ ${m0(need)}. Le feu orange impose l’arrêt quand c’est possible sans danger.`; }
     else { ok = true; title = 'Bonne décision'; body = `Orange à ${m0(D)} : trop près pour t’arrêter sans danger (${m0(need)} nécessaires). Continuer était la bonne réponse.`; }
     if (ok) { Sound.ui('ok'); haptic('ok'); } else { Sound.ui('ko'); haptic('ko'); }
-    res.push({ nom: `Feu ${i + 1} · orange à ${m0(D)}`, ok, score: ok ? 100 : 0, txt: title });
+    res.push({ nom: `Feu ${i + 1} · orange à ${m0(D)}`, ok, score: ok ? 100 : 0, txt: title, exp: body });
     X.msg(`<b>${esc(title)}</b><span>${body}</span>`, ok ? 'ok' : 'ko', stopped ? 4200 : 3600);
-    if (stopped) { await X.tick(() => red); await X.sleep(2200); f.set('vert'); await X.sleep(400); }
-    clearTimeout(redT); setTimeout(() => f.set('vert'), 4000);
-    phase = 'drive'; if (!pressed) W.auto(ex.kmh);
+    if (stopped) { await X.tick(() => red); await X.sleep(2200); f.set('vert'); X.feu('vert'); await X.sleep(400); }
+    clearTimeout(redT); X.feu(null); setTimeout(() => f.set('vert'), 4000);
+    phase = 'drive'; if (!tenu) lache();
   }
   await X.sleep(600);
   const score = Math.round(res.filter(r => r.ok).length / res.length * 100);
@@ -616,11 +732,11 @@ function stagePriorite(sc, X) {
   (sc.acteurs || []).forEach(o => {
     const sp = ms(o.kmh || 30), cede = o.role === 'cede';
     let a;
-    if (o.depuis === 'droite') { a = (o.type === 'velo' ? W.velo : ['ambulance', 'police', 'pompiers'].includes(o.type) ? W[o.type] : W.voiture)({ S: Sc + 1.75, x: 41, couleur: o.couleur }); a.g.rotation.y = Math.PI / 2; mover(W, a, { axis: 'x', dir: -1, speed: sp, stopAt: 6.6, wait: cede }); a.place = eta => { a.x = 9.5 + sp * eta * 0.85; }; a.conflict = () => a.x < 7.5 && a.x > -3; a.dist = () => a.x - 3.5; }
-    else if (o.depuis === 'gauche') { a = (o.type === 'velo' ? W.velo : ['ambulance', 'police', 'pompiers'].includes(o.type) ? W[o.type] : W.voiture)({ S: Sc - 1.75, x: -41, couleur: o.couleur }); a.g.rotation.y = -Math.PI / 2; mover(W, a, { axis: 'x', dir: 1, speed: sp, stopAt: -6.6, wait: cede }); a.place = eta => { a.x = -(9.5 + sp * eta * 0.85); }; a.conflict = () => a.x > -7.5 && a.x < 3.5; a.dist = () => -3.5 - a.x; }
+    if (o.depuis === 'droite') { a = (o.type === 'velo' ? W.velo : SECOURS.includes(o.type) ? W[o.type] : W.voiture)({ S: Sc + 1.75, x: 41, couleur: o.couleur }); a.g.rotation.y = Math.PI / 2; mover(W, a, { axis: 'x', dir: -1, speed: sp, stopAt: 6.6, wait: cede }); a.place = eta => { a.x = 9.5 + sp * eta * 0.85; }; a.conflict = () => a.x < 7.5 && a.x > -3; a.dist = () => a.x - 3.5; }
+    else if (o.depuis === 'gauche') { a = (o.type === 'velo' ? W.velo : SECOURS.includes(o.type) ? W[o.type] : W.voiture)({ S: Sc - 1.75, x: -41, couleur: o.couleur }); a.g.rotation.y = -Math.PI / 2; mover(W, a, { axis: 'x', dir: 1, speed: sp, stopAt: -6.6, wait: cede }); a.place = eta => { a.x = -(9.5 + sp * eta * 0.85); }; a.conflict = () => a.x > -7.5 && a.x < 3.5; a.dist = () => -3.5 - a.x; }
     else if (o.depuis === 'face') { a = (o.type === 'bus' ? W.bus : W.voiture)({ S: Sc + 48, x: -LANE, couleur: o.couleur, sens: -1 }); a.g.rotation.y = Math.PI; mover(W, a, { axis: 'S', dir: -1, speed: sp, stopAt: Sc + w / 2 + 2.4, wait: cede }); a.place = eta => { a.S = Sc + 12 + sp * eta * 0.85; }; a.conflict = () => a.S < Sc + w / 2 + 2 && a.S > Sc - w / 2 - 2; a.dist = () => a.S - (Sc + w / 2); }
     else if (o.depuis === 'pieton') { a = W.pieton({ S: o.S ? Sc + o.S : Sc + w / 2 + 3, x: o.x ?? 6.4, haut: pick(SHIRTS) }); a.g.rotation.y = Math.PI / 2; mover(W, a, { axis: 'x', dir: -1, speed: 1.4, stopAt: -8, wait: false }); a.conflict = () => a.x < 3.8 && a.x > -0.2; a.dist = () => 0; a.ped = true; }
-    else if (o.depuis === 'derriere') { a = (['police', 'pompiers'].includes(o.type) ? W[o.type] : W.ambulance)({ S: depart - 60, x: LANE }); mover(W, a, { axis: 'S', dir: 1, speed: ms(55), wait: false }); a.urgence = true; a.conflict = () => false; a.dist = () => 99; }
+    else if (o.depuis === 'derriere') { a = (SECOURS.includes(o.type) ? W[o.type] : W.ambulance)({ S: depart - 60, x: LANE }); mover(W, a, { axis: 'S', dir: 1, speed: ms(55), wait: false }); a.urgence = true; a.conflict = () => false; a.dist = () => 99; }
     else if (o.depuis === 'anneau') {
       a = W.voiture({ S: Sc, x: -12, couleur: o.couleur }); a.fixedHeading = true; const R = ring.R, cS = Sc + 14; let th = 1.5 * Math.PI - 14 / R - sp * 4 / R;
       a.data = { go: false, cur: 0, speed: sp, panic: false };
@@ -629,7 +745,7 @@ function stagePriorite(sc, X) {
     }
     a.role = o.role; actors.push(a);
   });
-  return { Sc, gir, meZone, actors, Sdec: Sc - (gir ? 9 : w / 2 + 8.5), stopS: Sc - (gir ? 2.2 : w / 2 + 1.6), siren: (sc.acteurs || []).some(o => ['ambulance', 'police', 'pompiers'].includes(o.type)) };
+  return { Sc, gir, meZone, actors, Sdec: Sc - (gir ? 9 : w / 2 + 8.5), stopS: Sc - (gir ? 2.2 : w / 2 + 1.6), siren: (sc.acteurs || []).some(o => SECOURS.includes(o.type)) };
 }
 
 async function playPriorite(st, sc, choice, X) {
@@ -640,12 +756,13 @@ async function playPriorite(st, sc, choice, X) {
     await X.tick(() => {
       // la voie s'ouvre : il se déporte et passe à gauche, sans nous traverser
       if (!passer) amb.data.vx = amb.S > W.player.s - 30 && amb.x > -0.9 ? -2.2 : 0;
-      if (amb.S > W.player.s - 14 && passer) { amb.data.speed = W.player.v; Sound.ui('horn'); return true; } if (amb.S > W.player.s + 25) return true; return false; });
-    if (!passer) { amb.data.vx = 0; await X.sleep(1800); W.lane(LANE, 1000); W.auto(25); } else { await X.sleep(2000); }
+      if (amb.S > W.player.s - 11 && passer) { amb.data.speed = W.player.v; Sound.ui('horn'); return true; } if (amb.S > W.player.s + 12) return true; return false; });
+    if (!passer) amb.data.vx = 0; else await X.sleep(1200);
+    W.slow(0, 450);
     return;
   }
   st.actors.forEach(a => { if (a.data) a.data.go = true; });
-  let crossed = false, nearMiss = false;
+  let crossed = false, nearMiss = false, tMiss = 0, tLibre = 0;
   if (passer) W.auto(Math.max(20, sc.kmh || 30) * 0.8, 2.5);
   else W.auto(0, 2.6);
   const t0 = performance.now();
@@ -655,18 +772,21 @@ async function playPriorite(st, sc, choice, X) {
     if (st.gir && W.player.s + FRONT > st.Sc + 3) { W.auto(0, 6); W.player.v = Math.max(0, W.player.v - 0.5); }
     const meIn = p > st.meZone.in - 1 && W.player.s - 2 < st.meZone.out;
     st.actors.forEach(a => {
-      if (a.role === 'prioritaire' && passer && !a.data.panic && meIn && a.dist() < 9 && a.dist() > -2) { a.data.panic = true; nearMiss = true; }
+      // les deux pilent, nez à nez : l'image s'arrête là, on voit ce qui a failli arriver
+      if (a.role === 'prioritaire' && passer && !a.data.panic && meIn && a.dist() < 9 && a.dist() > -2) { a.data.panic = true; nearMiss = true; tMiss = performance.now(); W.auto(0, 9.5); Sound.ui('horn'); W.shake(0.9); haptic('ko'); const h = W.aide({ type: 'cible', S: (W.player.s + 1 + a.S) / 2, x: (W.player.x + a.x * 0.5) / 2, rayon: 1.7, couleur: 'rouge' }, []); if (h) h.show(true); }
       if (a.role === 'cede' && a.data && W.player.s - 2 > st.meZone.out) a.data.wait = false;
       if (a.role === 'cede' && !passer && performance.now() - t0 > 2600 && a.data) a.data.wait = false;
     });
     if (W.player.s - 2 > st.meZone.out) crossed = true;
     if (!passer) {
       const busy = st.actors.some(a => a.conflict() || (a.role === 'prioritaire' && a.dist() > -1 && a.dist() < 22) || (a.ped && a.x > -1));
-      if (!busy && performance.now() - t0 > 1800) { W.auto(22, 2.4); }
+      if (!busy && performance.now() - t0 > 1800) { W.auto(22, 2.4); tLibre = tLibre || performance.now(); }
     }
-    return performance.now() - t0 > 5200 || (crossed && performance.now() - t0 > 2600);
+    if (tMiss) return performance.now() - tMiss > 1300;
+    // la voie est libre et on repart, ou on a passé le carrefour : l'image s'arrête pendant qu'on voit encore tout le monde
+    return performance.now() - t0 > 6500 || (tLibre && performance.now() - tLibre > 1500) || (passer && W.player.s - 2 > st.meZone.out + 2.5);
   });
-  if (nearMiss) { Sound.ui('horn'); W.shake(0.9); haptic('ko'); }
+  W.slow(0, 450);
   return nearMiss;
 }
 
@@ -701,34 +821,44 @@ async function playDepassement(st, sc, choice, X) {
 MECA.priorite = async (ex, X) => decision(ex, X, stagePriorite, playPriorite, ['Je passe', 'Je cède le passage'], ['passer', 'ceder']);
 MECA.depassement = async (ex, X) => decision(ex, X, stageDepassement, playDepassement, ['Je double', 'Je reste derrière'], ['doubler', 'rester']);
 
+/* tout ce qui compte pour décider : notre voiture, l'autre côté du carrefour, et chaque usager (d'un bout à l'autre) */
+const aVoir = (W, st) => [[W.player.s - 3, W.player.x - 1.6], [W.player.s - 3, W.player.x + 1.6], [st.Sc + (st.gir ? 15 : 4), 0]].concat(st.actors.filter(a => !a.hidden && Math.abs(a.x) < 24 && a.S > W.player.s - 26 && a.S < st.Sc + 30).flatMap(a => (Math.abs(a.x) > 4 && !a.ped ? [[a.S, a.x - 2.4], [a.S, a.x + 2.4]] : [[a.S - 2, a.x], [a.S + 2, a.x]])));
 async function decision(ex, X, stage, play, labels, keys) {
-  const W = X.W, res = [];
+  const W = X.W, res = [], v3 = $('#v-exo'), passage = keys[0] === 'passer';
+  const plein = () => { v3.style.bottom = v3.style.top = ''; syncRegion(); };
   const list = ex.scenarios;
-  for (let i = 0; i < list.length; i++) {
+  try { for (let i = 0; i < list.length; i++) {
     const sc = list[i]; X.step(i + 1, list.length);
     if (i && Engine.xfade) Engine.xfade(620);
-    X.loupe(null);
+    X.loupe(null); plein(); W.slow(1, 0);
     const st = await stage(sc, X);
+    const recadre = ms => (passage ? W.ensemble(aVoir(W, st), ms) : W.pose('poursuite', ms));
     X.speedo(true, sc.limite || null); X.wet(sc.meteo === 'pluie');
-    X.msg(`<b>${esc(sc.titre || '')}</b>${sc.contexte ? `<span>${esc(sc.contexte)}</span>` : ''}`, '', 2600);
+    if (sc.contexte) X.msg(`<b>${esc(sc.contexte)}</b>`, '', 2600);
     if (keys[0] === 'passer') {
       W.auto(sc.kmh || 30);
       await X.tick(() => { const rem = st.Sdec - W.player.s; if (rem < 30) W.auto(Math.max(14, (sc.kmh || 30) * 0.55), 2.5); if (rem < 22 && !st.woke) { st.woke = true; const vt = ms(Math.max(14, (sc.kmh || 30) * 0.55)), eta = rem / Math.max(2, (W.player.v + vt) / 2); st.actors.forEach(a => { if (a.place) a.place(eta); if (a.data && !a.urgence) a.data.go = true; }); } if (st.actors.some(a => a.urgence)) st.actors.forEach(a => { if (a.urgence) a.data.go = true; }); return rem <= 0; });
       if (st.actors.some(a => a.urgence)) { Sound.ui('siren'); X.msg('<b>Sirène deux tons derrière toi</b>', 'ko', 2200); }
       if (st.siren) { Sound.ui('siren'); X.msg('<b>Sirène deux tons</b><span>Un véhicule d’urgence arrive par la droite.</span>', 'ko', 2400); }
     } else await X.sleep(sc.attente || 2600);
-    await W.slow(0.02, 500); X.speedo(false);
+    await W.slow(0.02, 500); X.speedo(false); X.hideMsg();
+    // l'ambulance qui arrive derrière est déjà dans l'image quand il faut décider
+    st.actors && st.actors.forEach(a => { if (a.urgence && a.S < W.player.s - 19) a.S = W.player.s - 19; });
     // les panneaux rencontrés sur ce trajet, en grand : celui de l'annonce est déjà derrière nous quand la question arrive
     X.loupe([...new Set(W.signs.filter(g => g.userData.signId).map(g => g.userData.signId))], true);
-    W.pose(keys[0] === 'passer' ? 'drone' : 'poursuite', 1300);
-    const c = await X.ask(sc.question || (keys[0] === 'passer' ? 'Tu passes ou tu cèdes ?' : 'Tu doubles maintenant ?'), labels, sc.indice || '');
+    // la carte d'abord (elle fixe la place qui reste), puis la caméra se pose là où l'on voit tout le monde
+    const q = sc.question || (passage ? 'Tu passes ou tu cèdes ?' : 'Tu doubles maintenant ?'), choisi = X.ask(q, labels, sc.contexte || '');
+    lire([sc.contexte, q].filter(Boolean).join(' ')); recadre(1300);
+    const c = await choisi;
     const choice = keys[c], ok = choice === sc.bonne;
     W.slow(1, 300); X.speedo(true, sc.limite || null);
     const incident = await play(st, sc, choice, X);
     if (ok) { Sound.ui('ok'); haptic('ok'); } else { Sound.ui('ko'); haptic('ko'); }
-    res.push({ nom: sc.titre, ok, score: ok ? 100 : 0, txt: ok ? 'Bonne décision' : 'À revoir' });
-    await X.verdict(ok, ok ? 'Bonne décision' : incident ? 'Accident évité de justesse' : 'Mauvaise décision', esc(sc.explication || ''));
-  }
+    res.push({ nom: sc.titre, ctx: sc.contexte || '', ok, score: ok ? 100 : 0, donne: [{ t: labels[c] }], attendu: [{ t: labels[keys.indexOf(sc.bonne)] }], exp: sc.explication });
+    const v = X.verdict(ok, ok ? 'Bonne décision' : incident ? 'Accident évité de justesse' : 'Mauvaise décision', fr(sc.explication || '')); lire(ok ? 'Bonne décision.' : sc.explication);
+    if (passage) recadre(700);
+    await v; taire();
+  } } finally { taire(); if (X.live()) { X.loupe(null); plein(); W.slow(1, 0); } }
   const score = Math.round(res.filter(r => r.ok).length / res.length * 100);
   return { score, lignes: res, conseil: keys[0] === 'passer' ? 'Regarde d’abord la signalisation, puis les autres usagers : agent > feu > panneau > priorité à droite.' : 'Pour doubler : visibilité, ligne discontinue, personne en face, pas d’intersection. Si un seul manque, on attend.' };
 }
@@ -800,7 +930,7 @@ MECA.danger = async (ex, X) => {
     Labels.set(dang.map(e => e.nom), dang.map(e => [marks.has(els.indexOf(e)) ? '✓ Trouvé' : '! Manqué', e.nom]), 'exo');
     const stopL = W.onTick(() => Labels.frame());
     const sc100 = Math.max(0, Math.round((found / n) * 100 - wrong * 15));
-    res.push({ nom: sc.titre || `Scène ${i + 1}`, ok: sc100 >= 70, score: sc100, txt: `${found}/${n} dangers · ${wrong} erreur${wrong > 1 ? 's' : ''}` });
+    res.push({ nom: sc.titre || `Scène ${i + 1}`, ok: sc100 >= 70, score: sc100, txt: `${found}/${n} dangers · ${wrong} erreur${wrong > 1 ? 's' : ''}`, exp: dang.map(e => `${e.nom} : ${e.exp.charAt(0).toLowerCase()}${e.exp.slice(1)}`).join(' ') });
     await X.verdict(sc100 >= 70, `${found} sur ${n} dangers repérés`, dang.map(e => `<span class="xli ${marks.has(els.indexOf(e)) ? 'ok' : 'ko'}"><b>${esc(e.nom)}</b> ${esc(e.exp)}</span>`).join(''));
     stopL(); Labels.clear(); W.setPick([]); W.setAnchors([]); X.ctl('');
     await W.slow(1, 1);
@@ -841,7 +971,7 @@ MECA.eclairage = async (ex, X) => {
     const ok = keys.every(k => want.includes(k) ? (!!cur[k] || (k === 'position' && (cur.croisement || cur.route))) : (!cur[k] || also.includes(k) || (k === 'position' && (cur.croisement || cur.route))));
     if (ok) { Sound.ui('ok'); haptic('ok'); } else { Sound.ui('ko'); haptic('ko'); }
     const good = want.length ? want.map(k => FEUX.find(f => f.k === k).n).join(' + ') : 'Aucun feu à allumer';
-    res.push({ nom: sc.titre, ok, score: ok ? 100 : 0, txt: ok ? 'Bons feux' : `Attendu : ${good}` });
+    res.push({ nom: sc.titre, ok, score: ok ? 100 : 0, donne: [{ t: keys.filter(k => cur[k]).map(k => FEUX.find(f => f.k === k).n).join(' + ') || 'Aucun feu' }], attendu: [{ t: good }], exp: sc.explication });
     X.ctl('');
     await X.verdict(ok, ok ? 'Bons feux' : `Il fallait : ${good}`, esc(sc.explication || ''));
   }
@@ -861,39 +991,44 @@ function examBlanc() {
   const mix = a => a.map(x => [x, (vus[cleSit(x)] || 0) + Math.random() * 0.9]).sort((p, q) => p[1] - q[1]).map(p => p[0]);
   const s3 = mix(all.filter(s => modeOf(s) !== 'qcm')), sq = mix(all.filter(s => modeOf(s) === 'qcm'));
   const nq = Math.min(sq.length, 8), pool = mix(s3.slice(0, Math.min(40 - nq, s3.length)).concat(sq.slice(0, nq)));
-  return { id: 'x-exam-blanc', meca: 'examen', mode: 'blanc', famille: 'Examen blanc', niveau: 3, duree: '15 min', titre: 'Examen blanc en situation', sous: `${pool.length} situations, correction à la fin`,
-    consigne: `${pool.length} situations comme le jour du code : temps limité, pas de retour en arrière, correction à la fin. Il faut 35 bonnes réponses sur 40 pour réussir.`,
+  return { id: 'x-exam-blanc', meca: 'examen', mode: 'blanc', famille: 'Examen blanc', niveau: 3, duree: '15 min', titre: 'Examen blanc', sous: `${pool.length} questions, correction à la fin`,
+    consigne: `${pool.length} questions, comme le jour de l’examen : 20 secondes chacune, sans retour en arrière, correction à la fin. Il en faut 35 bonnes.`,
     astuce: 'Chaque question dit s’il y a une seule réponse ou plusieurs : quand il y en a plusieurs, coche-les toutes.', env: pool[0].env || 'ville', situations: pool };
 }
-async function runExo(id, retour) {
-  const ex = id === 'x-exam-blanc' ? examBlanc() : EXOS.find(e => e.id === id); if (!ex) return;
+async function runExo(id, retour, { test = false, direct = false } = {}) {
+  const e0 = id === 'x-exam-blanc' ? examBlanc() : EXOS.find(e => e.id === id); if (!e0) return;
+  const ex = test ? Object.assign({}, e0, { mode: 'test', duree: `${Math.max(2, Math.round(e0.situations.length * 0.35))} min`, famille: 'Me tester d’abord', consigne: `${e0.situations.length} questions. ${Math.ceil(e0.situations.length * NIVEAU / 100)} bonnes réponses, et tu peux passer ce cours. Les explications viennent à la fin.`, astuce: '' }) : e0;
   retourX = retour && retour !== 'exo' ? retour : 'exos';
   if (ex.meca === 'decodeur') { show('decodeur'); return; }
   curEx = ex;
   await show('exo', { force: true });
-  intro(ex);
+  const rp = direct ? reprise(test ? cleTest(ex.id) : ex.id) : null;
+  if (rp) { stopRun(); titre(ex); start(ex, rp); } else intro(ex);
 }
+const titre = ex => { $('#xTitle').textContent = ex.titre; $('#xTitle').classList.toggle('long', ex.titre.length > 27); $('#xStep').textContent = ''; };
 function intro(ex) {
   stopRun();
   const W = SIM;
   if (W) { W.load({ env: ex.env || (ex.scenes ? ex.scenes[0].env : null) || (ex.situations && ex.situations[0].env) || 'route', meteo: ex.meteo || 'jour', kmh: 22, longueur: 1600, graine: 3 }); W.pose('poursuite', 0); W.lights({ croisement: ex.meteo === 'nuit', position: false, route: false, brouillardAv: false, brouillardAr: false }); }
-  $('#xTitle').textContent = ex.titre; $('#xTitle').classList.toggle('long', ex.titre.length > 27); $('#xStep').textContent = ''; X && X.ctl('');
+  titre(ex); X && X.ctl('');
   $('#xCtl').innerHTML = ''; $('#xSpeed').hidden = true; $('#xGap').hidden = true; mouille(ex.meteo === 'pluie'); $('#xMsg').classList.remove('on');
-  const b = best(ex.id);
+  const b = best(ex.id), cle = ex.mode === 'test' ? cleTest(ex.id) : ex.id, rp = ex.extrait ? null : reprise(cle), n = (ex.situations || []).length, fini = rp && rp.rep.length >= n;
   const c = $('#xCard'); c.className = 'xcard xintro';
   c.innerHTML = `<div class="xi-top"><span class="xi-ic">${icon(ex.meca)}</span><div><span class="xi-k">${esc(ex.famille || '')}</span><h2>${esc(ex.titre)}</h2></div></div>
     <p class="xi-p">${fr(ex.consigne || ex.sous || '')}</p>
     ${ex.astuce ? `<div class="xi-tip">${plot({ size: 54, pose: 'pensif' })}<p>${fr(ex.astuce)}</p></div>` : ''}
-    <div class="xi-meta"><span>${esc(ex.duree || '2 min')}</span><span>${'●'.repeat(ex.niveau || 1)}${'○'.repeat(3 - (ex.niveau || 1))} niveau</span>${b ? `<span>Record ${b.score}</span>` : ''}</div>
-    <button class="btn" id="xGo">Démarrer</button>`;
+    <div class="xi-meta"><span>${esc(ex.duree || '2 min')}</span>${ex.mode === 'blanc' || !b ? '' : `<span>Ton meilleur score : ${starsHtml(b.score)}</span>`}</div>
+    ${rp ? `<div class="xi-rep"><div class="bar"><i style="width:${Math.round(rp.rep.length / n * 100)}%"></i></div><p>${fini ? 'Tu as répondu à tout : il ne reste qu’à voir ton résultat.' : `Tu as déjà répondu à <b>${rp.rep.length} question${rp.rep.length > 1 ? 's' : ''} sur ${n}</b>. Tes réponses sont gardées.`}</p></div>` : ''}
+    <div class="xi-btns"><button class="btn" id="xGo">${rp ? (fini ? 'Voir mon résultat' : `Reprendre à la question ${rp.rep.length + 1}`) : 'Démarrer'}</button>${rp ? '<button class="btn ghost" id="xZero">Recommencer au début</button>' : ''}</div>`;
   montreCarte(c); requestAnimationFrame(() => { if ($('#xGo')) auDessus(c); });
-  $('#xGo').addEventListener('click', () => start(ex), { once: true });
+  let parti = false; const go = (r, el) => el && el.addEventListener('click', () => { if (parti) return; parti = true; if (!r && rp) garder(cle, null); start(ex, r); });
+  go(rp, $('#xGo')); go(null, $('#xZero'));
 }
-async function start(ex) {
-  haptic(); Sound.init(); Sound.ui('tap');
+async function start(ex, rep = null) {
+  haptic(); Sound.init(); Sound.ui('tap'); Voice.unlock();
   cacheCarte();
   stopRun();
-  X = makeX(ex);
+  X = makeX(ex); X.reprise = rep; X.faits = rep ? rep.rep.length : 0;
   // compte à rebours : seulement pour les défis où l'on agit au volant ; une pratique commence tout de suite
   const cd = $('#xCount'); cd.hidden = ex.meca === 'examen';
   if (ex.meca !== 'examen') for (const n of ['3', '2', '1']) { cd.textContent = n; cd.classList.remove('pop'); void cd.offsetWidth; cd.classList.add('pop'); Sound.ui('tick'); await wait(650); if (!X.live()) return; }
@@ -910,33 +1045,57 @@ async function start(ex) {
   finally { stopSnd(); stopKmh(); Sound.speed(0); }
   if (!out || !X.live()) return;
   X.stop();
-  saveBest(ex.id, out.score);
+  if (ex.extrait) markActive(); else saveBest(ex.id, out.score);
+  // « Me tester d'abord » réussi : le cours est validé, on peut passer au suivant
+  if (ex.mode === 'test' && ex.cours && out.score >= NIVEAU) { out.valide = true; saveCourse(ex.cours, { done: true, scene: 0 }); }
   results(ex, out);
 }
+/* « Refaire mes erreurs » : le même exercice, avec seulement les situations ratées ; il ne compte pas dans le record */
+const LISTES = ['situations', 'scenarios', 'scenes', 'distances'];
+function mesErreurs(ex, lignes) {
+  const k = LISTES.find(x => Array.isArray(ex[x]) && ex[x].length === lignes.length); if (!k) return null;
+  const l = ex[k].filter((_, i) => lignes[i].ok === false); return l.length && l.length < ex[k].length ? Object.assign({}, ex, { [k]: l, extrait: true, mode: undefined, titre: ex.extrait ? ex.titre : ex.titre }) : null;
+}
+/* une réponse relue à la fin : la question, ma réponse si elle était fausse, la bonne, et pourquoi */
+function relue(l, k) {
+  const v = r => r.map(x => (x.id ? `<span class="corr-sg">${sign(x.id)}<em>${esc(meta(x.id).n)}</em></span>` : fr(x.t))).join(' + ');
+  const rep = l.attendu ? (l.ok ? '' : `<div class="ans ko">${l.donne && l.donne.length ? v(l.donne) : 'Pas de réponse'}</div>`) + `<div class="ans ok">${v(l.attendu)}</div>` : l.txt ? `<div class="ans ${l.ok ? 'ok' : 'ko nb'}">${esc(l.txt)}</div>` : '';
+  return `<li class="glass sans ${l.ok ? 'ok' : 'ko'}"><div>${l.ctx ? `<span class="corr-c">${fr(l.ctx)}</span>` : ''}<b>${k + 1}. ${fr(l.nom)}</b>${rep}${l.exp ? `<p>${fr(l.exp)}</p>` : ''}</div></li>`;
+}
+function reponsesHTML(L) {
+  const ko = L.map((l, k) => [l, k]).filter(([l]) => !l.ok), ok = L.map((l, k) => [l, k]).filter(([l]) => l.ok), ul = a => `<ul class="corr">${a.map(([l, k]) => relue(l, k)).join('')}</ul>`;
+  const chev = '<svg class="lot-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  return (ko.length ? `<h3 class="xr-h">${ko.length > 1 ? `Mes ${ko.length} erreurs, expliquées` : 'Mon erreur, expliquée'}</h3>${ul(ko)}` : '')
+    + (ok.length ? `<details class="lot corr-ok"><summary><b>${ok.length > 1 ? `Mes ${ok.length} bonnes réponses` : 'Ma bonne réponse'}</b>${chev}</summary>${ul(ok)}</details>` : '');
+}
 function results(ex, out) {
-  $('#xCtl').innerHTML = ''; $('#xSpeed').hidden = true; $('#xGap').hidden = true; Labels.clear(); X0cache();
+  $('#xCtl').innerHTML = ''; $('#xSpeed').hidden = true; $('#xGap').hidden = true; Labels.clear(); X0cache(); { const z = $('#xZoom'); if (z) z.classList.remove('on'); $('#xMsg').classList.remove('on'); }
   SIM.auto(0, 2);
   const cr = ex.cours && course(ex.cours), bien = out.score >= 70, n = stars(out.score), se = $('#s-exo');
-  const nextL = ex.id.startsWith('p-') && cr && bien ? COURSES[COURSES.indexOf(cr) + 1] : null;
+  const juste = out.lignes.filter(l => l.ok).length, sur = out.lignes.length, vise = Math.ceil(sur * NIVEAU / 100), err = mesErreurs(ex, out.lignes), questions = ex.meca === 'examen', reussi = questions ? juste >= vise : bien, manque = vise - juste;
+  const nextL = ex.id.startsWith('p-') && cr && (bien || out.valide) ? COURSES[COURSES.indexOf(cr) + 1] : null;
   // Plot accueille le résultat sur son plateau : le score monte, les étoiles se posent une à une
   if (Engine.xfade) Engine.xfade(620);
   dash(false, true); se.classList.remove('qcm', 'conduite'); se.classList.add('fin');
-  if (Engine.plateau) { const P = Engine.plateau; Engine.hidden(true); Engine.scenePlot(true); P.ton(bien ? 'fete' : 'calme'); P.cadre(1); P.plot.regarde(0, 0); P.plot.humeur(bien ? 'content' : 'neutre'); setTimeout(() => { P.plot.joue(bien ? 'joie' : 'decu'); if (n >= 2 && !calme()) P.confettis(); }, 420); setTimeout(() => { if (se.classList.contains('fin')) P.plot.joue(bien ? 'pouce' : 'coucou'); }, 3200); }
+  const sobre = discret();
+  if (Engine.plateau) { const P = Engine.plateau; Engine.hidden(true); Engine.scenePlot(true); P.ton(reussi && !sobre ? 'fete' : 'calme'); P.cadre(1); P.plot.regarde(0, 0); P.plot.humeur(bien ? 'content' : 'neutre'); if (!sobre) { setTimeout(() => { P.plot.joue(bien ? 'joie' : 'decu'); if (reussi && !calme()) P.confettis(); }, 420); setTimeout(() => { if (se.classList.contains('fin')) P.plot.joue(bien ? 'pouce' : 'coucou'); }, 3200); } }
   const c = $('#xCard'); c.className = 'xcard xresult'; clearTimeout(tCarteX); c.hidden = false; c.scrollTop = 0;
-  const juste = out.lignes.filter(l => l.ok).length, sur = out.lignes.length;
-  c.innerHTML = `<div class="xr-tete"><span class="xi-k">${esc(ex.titre)}</span><div class="xr-score">${out.total ? `<b class="num" id="xrN">0</b><span>/ ${out.total.split(' / ')[1]}</span>` : `<b class="num" id="xrN">0</b><span>/ 100</span>`}</div><div class="xr-et" id="xrE">${starsHtml(out.score)}</div>
-      <p class="xr-mot">${n === 3 ? 'Sans faute, ou presque.' : bien ? 'Bien joué, c’est acquis.' : 'On la refait ensemble ?'}</p></div>
-    <div class="xr-3"><div><b class="num">${juste}/${sur}</b><span>bonnes réponses</span></div>${out.suite ? `<div><b class="num">${out.suite}</b><span>d’affilée</span></div>` : ''}<div><b class="num">${(best(ex.id) || {}).score || out.score}</b><span>record</span></div></div>
+  const mot = out.valide ? 'Cours validé : tu peux passer au suivant.' : juste === sur ? 'Sans faute.' : reussi ? (questions ? 'C’est le niveau de l’examen.' : 'Bien joué.') : manque > 0 && questions ? `Il manque ${manque} bonne${manque > 1 ? 's' : ''} réponse${manque > 1 ? 's' : ''} pour le niveau de l’examen.` : 'Relis les explications, puis recommence.';
+  c.innerHTML = `<div class="xr-tete"><span class="xi-k">${esc(ex.titre)}</span><span class="xr-v ${reussi ? 'ok' : 'ko'}">${reussi ? 'Réussi' : 'À refaire'}</span><div class="xr-score"><b class="num" id="xrN">0</b><span>sur ${sur}</span></div>${ex.mode === 'blanc' ? '' : `<div class="xr-et" id="xrE">${starsHtml(out.score)}</div>`}
+      <p class="xr-mot">${mot}</p>${ex.mode === 'blanc' ? '' : `<p class="xr-leg">3 étoiles à partir de ${vise} sur ${sur}${questions ? ' : le niveau de l’examen' : ''}.</p>`}</div>
     ${ex.mode === 'blanc' ? diagHTML(out.lignes) : ''}
-    <div class="xr-btns"><button class="btn ghost" id="xAgain">Rejouer</button><button class="btn" id="xDone">Continuer</button></div>
-    <details class="xr-det"${bien ? '' : ' open'}><summary>Mes réponses</summary><ul class="xr-list">${out.lignes.map(l => `<li class="${l.ok === null ? 'n' : l.ok ? 'ok' : 'ko'}"><i></i><div><b>${esc(l.nom)}</b><span>${esc(l.txt)}</span></div></li>`).join('')}</ul></details>
-    <p class="xr-tip">${esc(out.conseil || '')}</p>
-    ${cr ? `<button class="more" data-go="fiche" data-arg="${cr.id}">Revoir le cours « ${esc(cr.titre)} »</button>` : ''}${nextL ? `<button class="more" data-go="fiche" data-arg="${nextL.id}">Leçon suivante : « ${esc(nextL.titre)} »</button>` : ''}`;
-  requestAnimationFrame(() => { c.classList.add('on'); auDessus(c); compte($('#xrN'), out.total ? +out.total.split(' / ')[0] : out.score, 950); etoiles($('#xrE'), n); });
+    ${ex.mode === 'test' && cr ? piegeHTML(cr, { titre: 'Le piège de ce cours' }) : ''}
+    <div class="xr-btns">${err ? `<button class="btn${ex.mode === 'test' ? ' ghost' : ''}" id="xAgain">Refaire ${sur - juste > 1 ? `mes ${sur - juste} erreurs` : 'mon erreur'}</button>` : ex.mode === 'test' ? '' : '<button class="btn ghost" id="xAgain">Rejouer</button>'}${ex.mode === 'test' && !out.valide && cr ? `<button class="btn" data-go="fiche" data-arg="${cr.id}">Voir le cours</button>` : `<button class="btn${err && ex.mode !== 'test' ? ' ghost' : ''}" id="xDone">Continuer</button>`}</div>
+    ${reponsesHTML(out.lignes)}
+    ${err && ex.mode !== 'test' ? '<button class="more" id="xTout">Tout rejouer depuis le début</button>' : ''}
+    ${cr ? `<button class="more" data-go="fiche" data-arg="${cr.id}">Revoir le cours « ${esc(cr.titre)} »</button>` : ''}${nextL ? `<button class="more" data-go="fiche" data-arg="${nextL.id}">Cours suivant : « ${esc(nextL.titre)} »</button>` : ''}`;
+  requestAnimationFrame(() => { c.classList.add('on'); auDessus(c); compte($('#xrN'), juste, sobre ? 0 : 950); if ($('#xrE')) etoiles($('#xrE'), n); });
   bindPieges(c);
-  $('#xAgain').addEventListener('click', () => { haptic(); if (Engine.xfade) Engine.xfade(480); intro(ex); }, { once: true });
-  $('#xDone').addEventListener('click', () => { haptic(); show(retourX); }, { once: true });
-  Sound.ui(bien ? 'ok' : 'ko');
+  const entier = ex.extrait ? EXOS.find(e => e.id === ex.id) || ex : ex;
+  if ($('#xAgain')) $('#xAgain').addEventListener('click', () => { haptic(); if (Engine.xfade) Engine.xfade(480); if (err) { curEx = err; start(err); } else intro(entier); }, { once: true });
+  if ($('#xTout')) $('#xTout').addEventListener('click', () => { haptic(); if (Engine.xfade) Engine.xfade(480); intro(entier.mode === 'blanc' ? examBlanc() : entier); }, { once: true });
+  if ($('#xDone')) $('#xDone').addEventListener('click', () => { haptic(); show(retourX); }, { once: true });
+  Sound.ui(reussi ? 'ok' : bien ? 'tick' : 'ko');
 }
 const X0cache = () => { const pg = $('#xProg'); if (pg) pg.hidden = true; const e = $('#xCombo'); if (e) e.classList.remove('on'); };
 function stopRun() { sub(null); if (Engine && Engine.hidden) Engine.hidden(false); if (Engine && Engine.scenePlot) Engine.scenePlot(false); { const se = $('#s-exo'); if (se) se.classList.remove('qcm', 'fin', 'conduite'); } { const e = $('#xCombo'); if (e) e.classList.remove('on'); } { const pg = $('#xProg'); if (pg) { pg.hidden = true; pg.innerHTML = ''; } } if (Engine && Engine.hiRes) Engine.hiRes(false); dash(false, true); const v3 = $('#v-exo'); if (v3 && (v3.style.bottom || v3.style.top)) { v3.style.bottom = v3.style.top = ''; syncRegion(); } { const z = $('#xZoom'); if (z) z.classList.remove('on'); const t = $('#s-exo .xtitle'); if (t) t.classList.remove('obs'); } if (X) X.stop(); X = null; if (SIM) { SIM.slow(1, 0); SIM.guide(0); SIM.setPick([]); SIM.setAnchors([]); } Labels.clear(); }
@@ -945,11 +1104,12 @@ function stopRun() { sub(null); if (Engine && Engine.hidden) Engine.hidden(false
 let lotsOuverts = null;
 export function renderExos() {
   const P = EXOS.filter(e => e.meca === 'examen'), done = P.filter(e => best(e.id)).length;
-  $('#xHubStats').innerHTML = `<div><b class="num">${done}/${P.length}</b><span>pratiques faites</span></div><div><b class="num">${P.reduce((a, e) => a + e.situations.length, 0)}</b><span>situations</span></div><div><b class="num">${EXOS.reduce((a, e) => a + stars((best(e.id) || {}).score || 0), 0)}</b><span>étoiles</span></div>`;
+  const nEt = EXOS.reduce((a, e) => a + stars((best(e.id) || {}).score || 0), 0);
+  $('#xHubStats').innerHTML = `<div><b class="num">${done}/${P.length}</b><span>pratiques faites</span></div><div><b class="num">${P.reduce((a, e) => a + e.situations.length, 0)}</b><span>questions</span></div><div><b class="num">${nEt}</b><span>étoile${nEt > 1 ? 's' : ''} sur ${EXOS.length * 3}</span></div>`;
   // la pratique de la prochaine leçon à travailler : cours vu, pratique pas encore faite (sinon la première non faite)
   const nx = COURSES.find(c => courseState(c.id).done && !best('p-' + c.id)) || COURSES.find(c => !best('p-' + c.id)) || COURSES[0];
   const feat = practiceOf(nx.id) || P[0];
-  $('#xFeat').innerHTML = `<button class="feat" data-exo="${feat.id}"><span class="feat-k">${icon('examen')}Pratique · Cours ${courseNumber(nx)}</span><b>${esc(feat.titre)}</b><span>${esc(feat.sous || '')}</span><i>Jouer</i></button>`;
+  $('#xFeat').innerHTML = `<button class="feat" data-exo="${feat.id}"><span class="feat-k">${icon('examen')}Pratique · Cours ${courseNumber(nx)}</span><b>${esc(feat.titre)}</b><span>${esc(feat.sous || '')}</span><i>Commencer</i></button>`;
   // dans l'ordre des cours, par dizaines : seule celle de la prochaine pratique est ouverte, les autres se déplient au toucher
   const LOT = 10, chev = '<svg class="lot-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
   const avec = COURSES.filter(c => practiceOf(c.id)), lots = [];
@@ -959,7 +1119,7 @@ export function renderExos() {
     const faits = list.filter(c => best('p-' + c.id)).length;
     return `<details class="lot" data-lot="${k}"${lotsOuverts.has(k) ? ' open' : ''}><summary><b>Cours ${courseNumber(list[0])} à ${courseNumber(list[list.length - 1])}</b><span class="num">${faits}/${list.length}</span>${chev}</summary><ul class="cells">${list.map(c => {
       const e = practiceOf(c.id), b = best(e.id), d = defisOf(c.id);
-      return `<li><button class="cell" data-exo="${e.id}"><span class="cell-ic m-examen"><b class="num">${courseNumber(c)}</b></span><span class="cell-t"><b>${esc(c.titre)}</b><small>${esc(e.sous || `${e.situations.length} situations`)}${d.length ? ` · ${d.length} défi${d.length > 1 ? 's' : ''}` : ''}</small></span><span class="cell-r">${b ? starsHtml(b.score) : `<em>${esc(e.duree || '')}</em>`}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button></li>${d.map(x => { const bx = best(x.id); return `<li><button class="cell sub" data-exo="${x.id}"><span class="cell-ic m-${x.meca}">${icon(x.meca)}</span><span class="cell-t"><b>${esc(x.titre)}</b><small>Défi 3D · ${esc(x.sous || '')}</small></span><span class="cell-r">${bx ? starsHtml(bx.score) : `<em>${esc(x.duree || '')}</em>`}</span></button></li>`; }).join('')}`;
+      return `<li><button class="cell" data-exo="${e.id}"><span class="cell-ic m-examen"><b class="num">${courseNumber(c)}</b></span><span class="cell-t"><b>${esc(c.titre)}</b><small>${esc(e.sous || `${e.situations.length} questions`)}${d.length ? ` · ${d.length} défi${d.length > 1 ? 's' : ''}` : ''}</small></span><span class="cell-r">${b ? starsHtml(b.score) : `<em>${esc(e.duree || '')}</em>`}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button></li>${d.map(x => { const bx = best(x.id); return `<li><button class="cell sub" data-exo="${x.id}"><span class="cell-ic m-${x.meca}">${icon(x.meca)}</span><span class="cell-t"><b>${esc(x.titre)}</b><small>Défi 3D · ${esc(x.sous || '')}</small></span><span class="cell-r">${bx ? starsHtml(bx.score) : `<em>${esc(x.duree || '')}</em>`}</span></button></li>`; }).join('')}`;
     }).join('')}</ul></details>`;
   }).join('');
   $$('#xHubList .lot').forEach(d => d.addEventListener('toggle', () => { lotsOuverts[d.open ? 'add' : 'delete'](+d.dataset.lot); }));
@@ -970,12 +1130,25 @@ export function renderHomeExos() {
   const pickL = COURSES.slice(i0, i0 + 6).map(c => 'p-' + c.id);
   el.innerHTML = pickL.map(id => EXOS.find(e => e.id === id)).filter(Boolean).map(e => { const b = best(e.id); return `<button class="xcar m-${e.meca}" data-exo="${e.id}"><span class="cell-ic m-${e.meca}">${icon(e.meca)}</span><b>${esc(e.titre)}</b><small>${esc(e.sous || '')}</small><span class="xcar-f">${b ? starsHtml(b.score) : `<em>${esc(e.duree || '')}</em>`}</span></button>`; }).join('');
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-exo]'); if (!b) return; haptic(); Sound.ui('tap'); runExo(b.dataset.exo, currentScreen()); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-exo]'); if (!b) return; haptic(); Sound.ui('tap'); runExo(b.dataset.exo, currentScreen(), { test: b.dataset.test !== undefined }); });
 
 export function setupExos() {
   // la liste des exercices vit dans l'onglet « S'entraîner » (screens.js) ; « exos » y mène toujours, côté conduite
   register('exo', { world: 'sim', amb: null, noTab: true, tab: 'entrainer', region: () => $('#v-exo'), enter(prev, o) { if (o && o.arg) runExo(o.arg); }, leave() { stopRun(); Sound.ambience(null); } });
-  $('#xQuit').addEventListener('click', () => { haptic(); stopRun(); show(retourX); });
+  $('#xQuit').addEventListener('click', () => {
+    haptic(); const ex = curEx, faits = X && X.live() ? X.faits || 0 : 0, n = ex && (ex.situations || []).length, part = () => { stopRun(); show(retourX); };
+    // un examen blanc ne se met pas en pause, comme le jour J : on le dit avant de tout perdre
+    if (ex && ex.mode === 'blanc' && faits > 0) {
+      openSheet(`<div class="bs-head"><h2>Quitter l’examen blanc ?</h2><p>Comme au vrai examen, il ne se met pas en pause. ${faits > 1 ? `Tes ${faits} réponses ne seront pas comptées.` : 'Ta réponse ne sera pas comptée.'}</p></div><div class="bs-btns"><button class="btn" data-close>Continuer l’examen</button><button class="btn ghost" id="xPart" data-close>Quitter quand même</button></div>`, sh => { $('#xPart', sh).addEventListener('click', part); });
+      return;
+    }
+    if (ex && ex.meca === 'examen' && !ex.extrait && faits > 0 && faits < n) { const id = ex.id, r = retourX, test = ex.mode === 'test'; const fiche = r === 'fiche' && !test;   // la fiche du cours porte déjà « Reprendre la pratique »
+      toast(`Ta place est gardée : question ${faits + 1} sur ${n}`, fiche ? 2600 : 6500, Object.assign({ bas: true, suit: 1 }, fiche ? {} : { bouton: 'Continuer', fn: () => runExo(id, r, { direct: true, test }) })); }
+    part();
+  });
+  const pv = () => { const b = $('#xVoix'); b.innerHTML = Voice.on ? HP : MUET; b.setAttribute('aria-label', Voice.on ? 'Couper la voix' : 'Activer la voix'); };
+  pv(); document.addEventListener('pb:voix', pv);
+  $('#xVoix').addEventListener('click', () => { haptic(); Voice.setOn(!Voice.on); if (!Voice.on) taire(); toast(Voice.on ? 'La voix lit les questions' : 'Voix coupée'); });
 }
 export const Exos = { run: runExo, list: () => EXOS };
 

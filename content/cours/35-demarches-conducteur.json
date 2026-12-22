@@ -18,35 +18,39 @@
  ],
  "memo": [
   {
-   "texte": "Permis de catégorie B",
-   "tag": "pour conduire une voiture"
+   "texte": "Permis B",
+   "tag": "Pour conduire une voiture"
   },
   {
    "texte": "Carte grise",
-   "tag": "son nom officiel : certificat d’immatriculation"
+   "tag": "Son vrai nom : certificat d’immatriculation"
   },
   {
-   "texte": "Assurance responsabilité civile",
-   "tag": "le minimum obligatoire, dite au tiers"
-  },
-  {
-   "texte": "Vente : déclaration de cession",
-   "tag": "15 jours, en ligne"
+   "texte": "Assurance",
+   "tag": "Au moins la responsabilité civile, dite au tiers"
   },
   {
    "texte": "Contrôle technique",
-   "tag": "dans les 6 mois avant 4 ans, puis tous les 2 ans"
+   "tag": "Dans les 6 mois avant ses 4 ans, puis tous les 2 ans"
+  },
+  {
+   "texte": "Tu vends",
+   "tag": "15 jours pour déclarer la cession, en ligne"
+  },
+  {
+   "texte": "Tu achètes, tu déménages",
+   "tag": "Un mois pour mettre la carte grise à jour"
   }
  ],
  "scenes": [
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 35 · Notions",
+   "eyebrow": "Cours 35 · Les notions diverses",
    "titre": "Documents et démarches du conducteur",
    "sous": "les obligations à connaître au quotidien",
    "vitesse": 30,
-   "dire": "Tu viens de récupérer une voiture. Avant de prendre la route, regarde ces documents : certains concernent la voiture, d’autres toi, le conducteur. Chaque document a ses démarches : on fait le point, avec des exemples simples.",
+   "dire": "Tu viens de récupérer une voiture. Avant de prendre la route, regarde ces documents : certains concernent la voiture, d’autres te concernent, toi. Chaque document a ses démarches : on fait le point, avec des exemples simples.",
    "decor": {
     "env": "ville",
     "kmh": 0,
@@ -102,47 +106,99 @@
    "ch": 0,
    "decor": {
     "env": "ville",
-    "kmh": 30,
-    "camera": "proche",
-    "meteo": "jour",
+    "camera": "fixe",
+    "kmh": 24,
+    "cadre": {
+     "oeil": [
+      22,
+      -3.2,
+      5.2
+     ],
+     "vise": [
+      38,
+      3.2,
+      1.0
+     ],
+     "fov": 42,
+     "large": 48
+    },
+    "script": [
+     [
+      0.3,
+      "clignotant",
+      "d"
+     ],
+     [
+      0.5,
+      "voie",
+      3.4,
+      1800
+     ],
+     [
+      0.7,
+      "arret",
+      32
+     ]
+    ],
+    "depart": 16,
+    "libre": [
+     34,
+     44,
+     52
+    ],
     "acteurs": [
      {
       "type": "pieton",
       "S": 35,
-      "x": 4.3,
+      "x": 4.2,
       "gilet": true,
-      "cap": -90
+      "cap": 200,
+      "geste": "signe"
      },
      {
-      "type": "ambulance",
-      "S": 44,
-      "x": 4.7,
-      "couleur": 1981066
+      "type": "police",
+      "S": 43,
+      "x": 4.6
      },
      {
       "type": "pieton",
-      "S": 46,
-      "x": 5.6,
+      "S": 39.5,
+      "x": 5.2,
       "gilet": true,
-      "haut": 1981066
+      "cap": 180
      }
-    ],
-    "script": [
-     [
-      0.3,
-      "arret",
-      31
-     ]
     ]
    },
-   "illu": {
-    "type": "documents",
-    "liste": [
-     "permis",
-     "cg"
-    ],
-    "suit": true
-   },
+   "illu": [
+    {
+     "type": "planche",
+     "vues": [
+      "categories"
+     ],
+     "p": 1,
+     "fin": 3
+    },
+    {
+     "type": "documents",
+     "liste": [
+      "permis",
+      "cg"
+     ],
+     "etapes": [
+      4,
+      3
+     ],
+     "p": 3,
+     "fin": 5
+    },
+    {
+     "type": "documents",
+     "liste": [
+      "assurance"
+     ],
+     "p": 5
+    }
+   ],
    "sync": [
     1.62,
     3.64,
@@ -176,46 +232,151 @@
    ],
    "decor": {
     "env": "ville",
-    "kmh": 30,
-    "camera": "plan",
+    "camera": "fixe",
+    "kmh": 0,
+    "cadre": {
+     "oeil": [
+      14,
+      -2.6,
+      4.6
+     ],
+     "vise": [
+      27,
+      4.0,
+      0.6
+     ],
+     "fov": 42,
+     "large": 44
+    },
+    "depart": 32.8,
+    "voie": 3.6,
+    "libre": [
+     16,
+     24,
+     32,
+     40
+    ],
     "acteurs": [
      {
       "type": "voiture",
-      "S": 160,
-      "x": -1.75,
-      "kmh": -30,
+      "S": 26.2,
+      "x": 4.7,
       "couleur": 15223370
      },
      {
+      "type": "voiture",
+      "S": 39,
+      "x": 4.7,
+      "couleur": 10134447
+     },
+     {
       "type": "pieton",
-      "S": 38,
+      "S": 25,
       "x": 6.6,
-      "kmh": 3.5
-     },
+      "cap": 60,
+      "haut": 16743050
+     }
+    ],
+    "script": [
+     [
+      0.4,
+      "recule",
+      2.2,
+      1700
+     ]
+    ],
+    "aides": [
      {
-      "type": "pieton",
-      "S": 62,
-      "x": -6.5,
-      "kmh": -3.2,
-      "haut": 16742938
-     },
-     {
-      "type": "pieton",
-      "S": 85,
-      "x": 6.4,
-      "kmh": -3,
-      "haut": 3122042
+      "type": "cible",
+      "S": 28.6,
+      "x": 4.0,
+      "rayon": 0.9,
+      "couleur": "rouge",
+      "p": 0.55,
+      "texte": [
+       "Tu recules trop",
+       "tu l’abîmes"
+      ]
      }
     ]
    },
-   "illu": {
-    "type": "documents",
-    "liste": [
-     "assurance"
-    ],
-    "rc": true,
-    "suit": true
-   }
+   "illu": [
+    {
+     "type": "documents",
+     "liste": [
+      "assurance"
+     ],
+     "rc": true,
+     "p": 3,
+     "fin": 6
+    },
+    {
+     "type": "planche",
+     "vues": [
+      "tousrisques"
+     ],
+     "p": 6,
+     "fin": 7
+    }
+   ],
+   "plans": [
+    {
+     "p": 7,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        22,
+        -3.2,
+        5.2
+       ],
+       "vise": [
+        38,
+        3.2,
+        1.0
+       ],
+       "fov": 42,
+       "large": 48
+      },
+      "voie": 3.4,
+      "loupes": [
+       {
+        "p": 7,
+        "dessin": "permis",
+        "texte": "Un délit",
+        "gauche": true
+       }
+      ],
+      "depart": 30,
+      "libre": [
+       34,
+       44,
+       52
+      ],
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 30.6,
+        "x": 1.5,
+        "gilet": true,
+        "cap": -90
+       },
+       {
+        "type": "police",
+        "S": 43,
+        "x": 4.6
+       },
+       {
+        "type": "depanneuse",
+        "S": 23,
+        "x": 3.4
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "type": "liste",
@@ -249,62 +410,84 @@
    ],
    "decor": {
     "env": "ville",
+    "camera": "fixe",
     "kmh": 0,
-    "camera": "garee",
-    "voie": 4.6,
-    "acteurs": [
-     {
-      "type": "pieton",
-      "S": 9,
-      "x": 6.5,
-      "kmh": 3.2
-     },
-     {
-      "type": "pieton",
-      "S": 26,
-      "x": -6.4,
-      "kmh": -3,
-      "haut": 16742938
-     },
-     {
-      "type": "voiture",
-      "S": 150,
-      "x": -1.75,
-      "kmh": -25,
-      "couleur": 3829232
-     }
+    "cadre": {
+     "oeil": [
+      -7.6,
+      0.6,
+      2.8
+     ],
+     "vise": [
+      0.6,
+      4.3,
+      0.7
+     ],
+     "fov": 42,
+     "large": 44
+    },
+    "voie": 4.3,
+    "libre": [
+     -16,
+     -8,
+     0,
+     8,
+     16
     ]
    },
-   "illu": {
-    "type": "frise",
-    "suit": true,
-    "lignes": [
-     {
-      "noeuds": [
-       [
-        "0",
-        "1re mise en circ.",
-        0
-       ],
-       [
-        "4 ans",
-        "1er contrôle",
-        0
-       ],
-       [
-        "+2",
-        "",
-        1
-       ],
-       [
-        "+2",
-        "",
-        1
+   "illu": [
+    {
+     "type": "planche",
+     "vues": [
+      "centre"
+     ],
+     "p": 0,
+     "fin": 2
+    },
+    {
+     "type": "frise",
+     "suit": false,
+     "lignes": [
+      {
+       "noeuds": [
+        [
+         "Neuve",
+         "1re mise en circulation",
+         0
+        ],
+        [
+         "4 ans",
+         "1er contrôle",
+         0
+        ],
+        [
+         "6 ans",
+         "puis",
+         1
+        ],
+        [
+         "8 ans",
+         "tous les 2 ans",
+         1
+        ]
        ]
-      ]
-     }
-    ]
-   }
+      }
+     ],
+     "etapes": [
+      2.0,
+      4.0
+     ],
+     "p": 2,
+     "fin": 5
+    },
+    {
+     "type": "planche",
+     "vues": [
+      "verifie"
+     ],
+     "p": 5
+    }
+   ]
   },
   {
    "type": "liste",
@@ -333,23 +516,47 @@
    ],
    "decor": {
     "env": "ville",
+    "camera": "fixe",
     "kmh": 0,
-    "camera": "garee",
-    "voie": 4.6,
+    "cadre": {
+     "oeil": [
+      1.4,
+      0.8,
+      3.2
+     ],
+     "vise": [
+      9.4,
+      5.0,
+      0.8
+     ],
+     "fov": 42,
+     "large": 44
+    },
+    "depart": -30,
+    "libre": [
+     0,
+     8,
+     16
+    ],
     "acteurs": [
      {
       "type": "voiture",
       "S": 9,
       "x": 4.6,
-      "kmh": 0,
       "couleur": 15223370
      },
      {
       "type": "pieton",
-      "S": 26,
-      "x": -6.4,
-      "kmh": -3,
-      "haut": 16742938
+      "S": 7.4,
+      "x": 6.6,
+      "cap": 20
+     },
+     {
+      "type": "pieton",
+      "S": 10.4,
+      "x": 6.8,
+      "cap": 160,
+      "haut": 16743050
      }
     ],
     "aides": [
@@ -366,11 +573,11 @@
      "ct",
      "cg"
     ],
-    "e": [
-     1,
-     2
+    "etapes": [
+     3.0,
+     5.0
     ],
-    "suit": true
+    "p": 3
    }
   },
   {
@@ -400,30 +607,44 @@
    ],
    "decor": {
     "env": "ville",
+    "camera": "fixe",
     "kmh": 0,
-    "camera": "garee",
-    "voie": 4.6,
+    "cadre": {
+     "oeil": [
+      -7.6,
+      0.4,
+      3.2
+     ],
+     "vise": [
+      1.4,
+      5.2,
+      0.8
+     ],
+     "fov": 42,
+     "large": 44
+    },
     "acteurs": [
      {
       "type": "pieton",
-      "S": 9,
-      "x": 6.5,
-      "kmh": 3.2
+      "S": 2.4,
+      "x": 6.2,
+      "cap": -60
      },
      {
       "type": "pieton",
-      "S": 26,
-      "x": -6.4,
-      "kmh": -3,
-      "haut": 16742938
-     },
-     {
-      "type": "voiture",
-      "S": 150,
-      "x": -1.75,
-      "kmh": -25,
-      "couleur": 3829232
+      "S": 3.6,
+      "x": 6.4,
+      "cap": 140,
+      "haut": 16743050
      }
+    ],
+    "voie": 4.3,
+    "libre": [
+     -16,
+     -8,
+     0,
+     8,
+     16
     ]
    },
    "illu": {
@@ -435,7 +656,8 @@
     ],
     "barre": "cg",
     "barreA": 1,
-    "suit": true
+    "suit": true,
+    "p": 2
    }
   },
   {
@@ -503,23 +725,23 @@
     "items": [
      {
       "i": "🏠",
-      "t": "Déménagement",
+      "t": "Déménager",
       "s": "l’adresse"
      },
      {
       "i": "🚗",
-      "t": "Achat",
+      "t": "Acheter",
       "s": "à ton nom"
      },
      {
       "i": "🤝",
-      "t": "Vente, don",
+      "t": "Vendre",
       "s": "la cession"
      },
      {
-      "i": "🌐",
-      "t": "Sources",
-      "s": "officielles"
+      "i": "💻",
+      "t": "En ligne",
+      "s": "site de l’État"
      }
     ]
    },
@@ -583,7 +805,7 @@
   }
  ],
  "piege": [
-  "Vendre sa voiture sans déclarer la cession.",
+  "Je vends ma voiture sans déclarer la cession.",
   "Tu la déclares en ligne, dans les 15 jours."
  ]
 }

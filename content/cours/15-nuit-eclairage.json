@@ -18,31 +18,35 @@
  ],
  "memo": [
   {
+   "texte": "Feux de position",
+   "tag": "Pour être vu : voiture garée la nuit, route non éclairée"
+  },
+  {
    "texte": "Feux de croisement",
-   "tag": "Environ 30 m : la nuit, et quand la visibilité baisse"
+   "tag": "30 m : la nuit, sous la pluie, dans un tunnel"
   },
   {
    "texte": "Feux de route",
-   "tag": "Environ 100 m, route non éclairée, et tu n’éblouis personne"
+   "tag": "100 m : route non éclairée, sans éblouir personne"
+  },
+  {
+   "texte": "Feux de brouillard avant",
+   "tag": "Brouillard, chute de neige, forte pluie"
   },
   {
    "texte": "Feu de brouillard arrière",
    "tag": "Brouillard ou chute de neige, jamais sous la pluie"
   },
   {
-   "texte": "Si tu es ébloui",
+   "texte": "On t’éblouit",
    "tag": "Regarde le bord droit, ralentis"
-  },
-  {
-   "texte": "Feux de position",
-   "tag": "Pour être vu : garé la nuit sur une route non éclairée"
   }
  ],
  "scenes": [
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 15 · Route",
+   "eyebrow": "Cours 15 · La route",
    "titre": "La nuit et l’éclairage",
    "sous": "voir et être vu",
    "dire": "Le soleil se couche. Les ombres s’allongent : tu allumes tes phares. Cours numéro 15 : la nuit et l’éclairage. Regarde : la nuit, tu vois seulement ce que tes phares éclairent. Et les autres te voient grâce à eux : voir, et être vu.",
@@ -85,7 +89,7 @@
    "ch": 0,
    "eyebrow": "Position et croisement",
    "titre": "Environ 30 mètres",
-   "dire": "Tu roules de nuit en feux de croisement, tes feux de base : ils éclairent à environ 30 mètres. Tu les allumes aussi de jour, quand la visibilité baisse. Tu t’arrêtes : voici les feux de position, les plus faibles. Ils servent à ce qu’on te voie, pas à éclairer la route. La nuit, garé au bord d’une route non éclairée, tu les laisses allumés, pour rester visible.",
+   "dire": "Tu roules de nuit en feux de croisement, tes feux de base : ils éclairent à environ 30 mètres. Tu les allumes aussi de jour, quand la visibilité baisse. Tu t’arrêtes : voici les feux de position, les plus faibles. Ils servent à ce qu’on te voie, pas à éclairer la route. La nuit, voiture garée au bord d’une route non éclairée, tu les laisses allumés, pour rester visible.",
    "env": "route",
    "meteo": "nuit",
    "kmh": 50,
@@ -103,27 +107,142 @@
      ]
     }
    ],
-   "script": [
-    [
-     "p2",
-     "vitesse",
-     0,
-     2.5
-    ],
-    [
-     "p2+1",
-     "feux",
-     {
-      "croisement": false,
-      "position": true
-     }
-    ],
-    [
-     "p2+1",
-     "aide",
-     0,
-     "off"
-    ]
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 44,
+      "meteo": "pluie",
+      "feux": {
+       "croisement": true
+      },
+      "cadre": {
+       "oeil": [
+        12.5,
+        -2.0,
+        2.3
+       ],
+       "vise": [
+        -0.5,
+        2.3,
+        0.75
+       ],
+       "fov": 40,
+       "suit": true,
+       "large": 40
+      },
+      "ligne": "discontinue",
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": -26,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 44
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Même de jour",
+         "pluie, brouillard, ciel sombre"
+        ],
+        "ego": true,
+        "p": 1
+       }
+      ]
+     },
+     "titre": "Quand on voit mal",
+     "eyebrow": "Feux de croisement"
+    },
+    {
+     "p": 2,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 0,
+      "meteo": "nuit",
+      "feux": {
+       "croisement": false,
+       "position": true
+      },
+      "cadre": {
+       "oeil": [
+        10.5,
+        -1.6,
+        2.2
+       ],
+       "vise": [
+        0.5,
+        2.9,
+        0.7
+       ],
+       "fov": 40,
+       "large": 40
+      },
+      "voie": 3.4,
+      "ligne": "discontinue",
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": -60,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 0
+       }
+      ],
+      "script": [
+       [
+        "p4+0.6",
+        "vers",
+        0,
+        62,
+        -0.1,
+        9
+       ]
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Feux de position",
+         "les plus faibles"
+        ],
+        "ego": true,
+        "p": 2,
+        "fin": 3
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "On te voit",
+         "la route reste noire"
+        ],
+        "ego": true,
+        "p": 3,
+        "fin": 4
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Garé au bord",
+         "tu les laisses allumés"
+        ],
+        "ego": true,
+        "p": 4
+       }
+      ]
+     },
+     "titre": "Les feux de position",
+     "eyebrow": "À l’arrêt"
+    }
    ]
   },
   {
@@ -149,6 +268,101 @@
       "feux de route"
      ]
     }
+   ],
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 26,
+      "cadre": {
+       "oeil": [
+        -9,
+        -2.6,
+        5.2
+       ],
+       "vise": [
+        16,
+        1.2,
+        0.6
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 46
+      },
+      "libre": [],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 110,
+        "x": -1.75,
+        "couleur": 10134447,
+        "kmh": -30
+       },
+       {
+        "type": "pieton",
+        "S": 34,
+        "x": 7.0,
+        "kmh": 3,
+        "haut": 16743050
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Rue éclairée",
+         "feux de croisement"
+        ],
+        "ego": true,
+        "p": 1
+       }
+      ],
+      "meteo": "nuit",
+      "feux": {
+       "croisement": true
+      }
+     },
+     "titre": "Des lampadaires ?",
+     "eyebrow": "Feux de croisement"
+    },
+    {
+     "p": 1.5,
+     "decor": {
+      "env": "route",
+      "camera": "cockpit",
+      "kmh": 50,
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 150,
+        "x": -1.75,
+        "couleur": 10134447,
+        "kmh": -40,
+        "phares": "croisement"
+       }
+      ],
+      "script": [
+       [
+        "p1+3.2",
+        "feux",
+        {
+         "route": false,
+         "croisement": true
+        }
+       ]
+      ],
+      "meteo": "nuit",
+      "feux": {
+       "route": true,
+       "croisement": false
+      }
+     },
+     "titre": "Quelqu’un en face ?",
+     "eyebrow": "Feux de croisement"
+    }
    ]
   },
   {
@@ -156,7 +370,7 @@
    "ch": 0,
    "eyebrow": "Ne pas éblouir",
    "titre": "Une voiture en face",
-   "dire": "Quelqu’un arrive en face : repasse tout de suite en feux de croisement. Même chose quand tu suis un véhicule de près. Tes feux de route éblouiraient l’autre conducteur, en face ou dans ses rétroviseurs. Et si c’est toi qui es ébloui : regarde le bord droit, et ralentis.",
+   "dire": "Quelqu’un arrive en face : repasse tout de suite en feux de croisement. Même chose quand tu suis un véhicule de près. Tes feux de route éblouiraient l’autre conducteur, en face ou dans ses rétroviseurs. Et si c’est toi qu’on éblouit : regarde le bord droit, et ralentis.",
    "env": "route",
    "meteo": "nuit",
    "kmh": 50,
@@ -227,6 +441,154 @@
       "tu n’éblouis pas"
      ]
     }
+   ],
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 50,
+      "meteo": "nuit",
+      "feux": {
+       "croisement": true
+      },
+      "cadre": {
+       "oeil": [
+        -11.5,
+        -1.8,
+        5.6
+       ],
+       "vise": [
+        13,
+        1.5,
+        0.5
+       ],
+       "fov": 42,
+       "suit": true,
+       "large": 44
+      },
+      "ligne": "discontinue",
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 24,
+        "x": 1.75,
+        "couleur": 15223370,
+        "kmh": 50
+       }
+      ],
+      "script": [
+       [
+        "p2",
+        "feux",
+        {
+         "route": true,
+         "croisement": false
+        }
+       ],
+       [
+        "p2+4",
+        "feux",
+        {
+         "route": false,
+         "croisement": true
+        }
+       ]
+      ],
+      "aides": [
+       {
+        "type": "faisceau",
+        "portee": 20,
+        "p": 1,
+        "fin": 2,
+        "texte": [
+         "Croisement",
+         "tu n’éblouis pas"
+        ]
+       },
+       {
+        "type": "faisceau",
+        "portee": 60,
+        "opacite": 0.95,
+        "p": 2,
+        "texte": [
+         "",
+         ""
+        ]
+       },
+       {
+        "type": "cible",
+        "rayon": 1.7,
+        "acteur": 0,
+        "p": 2,
+        "texte": [
+         "Feux de route",
+         "ébloui dans ses rétros"
+        ]
+       }
+      ]
+     },
+     "titre": "Un véhicule devant",
+     "eyebrow": "Ne pas éblouir"
+    },
+    {
+     "p": 3,
+     "decor": {
+      "env": "route",
+      "camera": "cockpit",
+      "kmh": 50,
+      "meteo": "nuit",
+      "feux": {
+       "croisement": true
+      },
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 110,
+        "x": -1.75,
+        "couleur": 10134447,
+        "kmh": -34,
+        "phares": "route"
+       }
+      ],
+      "script": [
+       [
+        "p3+1.8",
+        "vitesse",
+        28,
+        2.4
+       ]
+      ],
+      "aides": [
+       {
+        "type": "zone",
+        "S": 60,
+        "x": 3.5,
+        "long": 130,
+        "large": 0.55,
+        "couleur": "jaune",
+        "opacite": 0.75,
+        "contour": false,
+        "p": 3
+       },
+       {
+        "type": "repere",
+        "ego": true,
+        "dz": 13,
+        "dx": 1.9,
+        "hauteur": 0.5,
+        "p": 3,
+        "texte": [
+         "Regarde ici",
+         "le bord droit"
+        ]
+       }
+      ]
+     },
+     "titre": "On t’éblouit",
+     "eyebrow": "Ne pas éblouir"
+    }
    ]
   },
   {
@@ -237,22 +599,26 @@
    "items": [
     [
      "Brouillard avant",
-     "Brouillard, chute de neige ou forte pluie"
+     "Brouillard, neige, forte pluie"
     ],
     [
      "Brouillard arrière",
-     "Brouillard ou chute de neige, seulement"
+     "Brouillard ou neige seulement"
     ],
     [
      "Sous la pluie",
-     "Brouillard arrière interdit : il éblouit"
+     "Feu arrière interdit : il éblouit"
+    ],
+    [
+     "Feux de route",
+     "Jamais dans le brouillard"
     ]
    ],
    "dire": "Brouillard, chute de neige, forte pluie : tes feux de brouillard avant remplacent ou complètent les feux de croisement. Le feu de brouillard arrière, lui, sert seulement par brouillard ou chute de neige. Sous la pluie, il est interdit : il éblouit celui qui te suit. Et dans le brouillard, jamais de feux de route : leur lumière se reflète, et c’est toi qu’elle éblouit.",
    "decor": {
     "env": "route",
-    "kmh": 40,
     "camera": "derriere",
+    "kmh": 40,
     "meteo": "brouillard",
     "feux": {
      "croisement": true,
@@ -263,8 +629,8 @@
       "type": "voiture",
       "S": 160,
       "x": -1.75,
-      "kmh": -40,
-      "couleur": 10134447
+      "couleur": 10134447,
+      "kmh": -40
      }
     ],
     "script": [
@@ -292,41 +658,109 @@
     "aides": [
      {
       "type": "repere",
-      "ego": true,
-      "dz": -2.2,
-      "dx": -0.5,
       "hauteur": 0.75,
-      "p": 1,
-      "fin": 2,
       "texte": [
        "Brouillard arrière",
        "allumé"
-      ]
-     },
-     {
-      "type": "repere",
+      ],
       "ego": true,
       "dz": -2.2,
       "dx": -0.5,
+      "p": 1,
+      "fin": 2
+     },
+     {
+      "type": "repere",
       "hauteur": 0.75,
-      "p": 2,
       "texte": [
        "Sous la pluie",
        "éteint"
-      ]
+      ],
+      "ego": true,
+      "dz": -2.2,
+      "dx": -0.5,
+      "p": 2
      },
      {
       "type": "faisceau",
       "portee": 18,
       "p": 0,
-      "opacite": 0.4
+      "fin": 1,
+      "opacite": 0.45,
+      "texte": [
+       "Brouillard avant",
+       "large, et bas"
+      ]
      }
     ]
    },
    "sync": [
     0.52,
     1.22,
-    2.1
+    2.1,
+    3.3
+   ],
+   "plans": [
+    {
+     "p": 3,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 34,
+      "cadre": {
+       "oeil": [
+        -8.5,
+        0.4,
+        3.0
+       ],
+       "vise": [
+        16,
+        1.6,
+        0.9
+       ],
+       "fov": 42,
+       "suit": true,
+       "large": 42
+      },
+      "meteo": "brouillard",
+      "feux": {
+       "route": true,
+       "croisement": false
+      },
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 60,
+        "x": 1.75,
+        "couleur": 15223370,
+        "kmh": 34
+       }
+      ],
+      "script": [
+       [
+        "p3+4.6",
+        "feux",
+        {
+         "route": false,
+         "croisement": true,
+         "brouillardAv": true
+        }
+       ]
+      ],
+      "aides": [
+       {
+        "type": "faisceau",
+        "portee": 20,
+        "opacite": 1.0,
+        "p": 3,
+        "texte": [
+         "Un mur blanc",
+         "ta lumière te revient"
+        ]
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -392,6 +826,52 @@
    "sync": [
     0.16,
     1.4
+   ],
+   "plans": [
+    {
+     "p": 3,
+     "decor": {
+      "env": "route",
+      "camera": "plan",
+      "kmh": 50,
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 220,
+        "x": -1.75,
+        "couleur": 10134447,
+        "kmh": -50
+       }
+      ],
+      "aides": [
+       {
+        "type": "faisceau",
+        "portee": 30,
+        "p": 3
+       },
+       {
+        "type": "bandes",
+        "reac": 15,
+        "frein": 14,
+        "p": 3,
+        "textes": [
+         [
+          "À 50 km/h",
+          "15 m de réaction"
+         ],
+         [
+          "14 m",
+          "arrêté dans la lumière"
+         ]
+        ]
+       }
+      ],
+      "meteo": "nuit",
+      "feux": {
+       "croisement": true
+      }
+     }
+    }
    ]
   },
   {
@@ -402,7 +882,7 @@
    "dire": "Au bord de la route, un piéton habillé en sombre : tu le vois seulement au dernier moment. Regarde : avec un gilet réfléchissant, tu le vois de bien plus loin. S’il n’a pas de gilet, ralentis et écarte-toi dès que tu le devines.",
    "env": "route",
    "meteo": "nuit",
-   "kmh": 30,
+   "kmh": 20,
    "camera": "cockpit",
    "feux": {
     "croisement": true
@@ -410,29 +890,138 @@
    "acteurs": [
     {
      "type": "pieton",
-     "S": 46,
-     "x": 4.2
-    },
-    {
-     "type": "pieton",
-     "S": 92,
-     "x": 4.6,
-     "gilet": true
+     "S": 34,
+     "x": 4.0,
+     "kmh": 3
     }
    ],
-   "etiquettes": [
-    [
-     0,
-     "Sans gilet",
-     "vu tard",
-     0
-    ],
-    [
-     1,
-     "Avec gilet",
-     "vu de loin",
-     1
-    ]
+   "aides": [
+    {
+     "type": "cible",
+     "rayon": 1.1,
+     "acteur": 0,
+     "p": 0.45,
+     "texte": [
+      "Un piéton",
+      "habillé en sombre"
+     ]
+    }
+   ],
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "route",
+      "camera": "cockpit",
+      "kmh": 20,
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 52,
+        "x": 4.0,
+        "kmh": 3,
+        "gilet": true
+       }
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.1,
+        "acteur": 0,
+        "p": 1,
+        "texte": [
+         "Gilet réfléchissant",
+         "tu le vois de loin"
+        ]
+       }
+      ],
+      "meteo": "nuit",
+      "feux": {
+       "croisement": true
+      }
+     }
+    },
+    {
+     "p": 2,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 34,
+      "cadre": {
+       "oeil": [
+        -9,
+        -1.4,
+        6.4
+       ],
+       "vise": [
+        15,
+        1.6,
+        0.4
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 46
+      },
+      "ligne": "discontinue",
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 37,
+        "x": 3.6,
+        "kmh": 3
+       }
+      ],
+      "script": [
+       [
+        "p2+0.8",
+        "vitesse",
+        16,
+        3
+       ],
+       [
+        "p2+1.2",
+        "voie",
+        0.5,
+        1700
+       ]
+      ],
+      "aides": [
+       {
+        "type": "faisceau",
+        "portee": 26,
+        "p": 2,
+        "texte": [
+         "",
+         ""
+        ]
+       },
+       {
+        "type": "cible",
+        "rayon": 1.1,
+        "acteur": 0,
+        "p": 2,
+        "texte": [
+         "Pas de gilet",
+         "laisse de la place"
+        ]
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Ralentis",
+         "et écarte-toi"
+        ],
+        "ego": true,
+        "p": 2
+       }
+      ],
+      "meteo": "nuit",
+      "feux": {
+       "croisement": true
+      }
+     }
+    }
    ]
   },
   {
@@ -479,11 +1068,48 @@
       "p": 0
      }
     ]
-   }
+   },
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "route",
+      "camera": "derriere",
+      "kmh": 50,
+      "meteo": "pluie",
+      "feux": {
+       "croisement": true
+      },
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 60,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 50
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 0.75,
+        "texte": [
+         "Forte pluie",
+         "feu arrière éteint"
+        ],
+        "ego": true,
+        "dz": -2.2,
+        "dx": -0.5,
+        "p": 1
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "piege": [
-  "Allumer le feu de brouillard arrière sous une forte pluie.",
-  "Interdit : il éblouit. Seulement par brouillard ou chute de neige."
+  "Sous une forte pluie, j’allume le feu de brouillard arrière.",
+  "Interdit, il éblouit : seulement par brouillard ou chute de neige."
  ]
 }

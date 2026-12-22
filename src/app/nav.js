@@ -1,5 +1,5 @@
 /* Navigation entre écrans : chaque écran déclare son monde 3D, son ambiance sonore et ses hooks. */
-import { $, $$, wait, haptic } from './util.js';
+import { $, $$, wait, haptic, esc } from './util.js';
 import { has3D, Engine } from './world.js';
 import { Sound } from './sound.js';
 
@@ -59,15 +59,16 @@ export async function show(name, opts = {}) {
   passage(prev, name, !opts.noCurtain && !rideau);
   $$('.screen').forEach(s => s.classList.toggle('active', s.id === 's-' + name));
   $('#tabbar').classList.toggle('hide', !!def.noTab);
-  const tab = def.tab || name;
+  const tab = (typeof def.tab === 'function' ? def.tab(prev) : def.tab) || name;
   $$('#tabbar button').forEach((b, i) => { if (b.dataset.go === tab) { b.setAttribute('aria-current', 'page'); $('#tabbar').style.setProperty('--i', i); } else b.removeAttribute('aria-current'); });
-  try { history.replaceState(null, '', '#' + name); } catch (e) {}
+  try { history.replaceState(history.state, '', '#' + name); } catch (e) {}
   if (!opts.keepScroll) $('#s-' + name).scrollTop = 0;
   if (has3D && def.world) Engine.world(def.world);
   if (has3D) Engine.pause(!!def.still);
   if (def.enter) def.enter(prev, opts);
   Sound.ambience(def.amb === undefined ? null : def.amb);
   requestAnimationFrame(() => { syncRegion(); requestAnimationFrame(syncRegion); });
+  if (tNav-- <= 0) rangeToast();
   try { document.dispatchEvent(new CustomEvent('pb:ecran', { detail: name })); } catch (e) {}
   // le rideau se lève dès que le nouveau monde a dessiné ses premières images (les shaders sont compilés)
   // (une navigation imbriquée, comme l'exercice qui se relance lui-même, ne doit pas laisser le rideau baissé : seule une
@@ -77,7 +78,7 @@ export async function show(name, opts = {}) {
 }
 
 /* l'écran quitté reste visible un instant dessous, le nouveau arrive en fondu ; il glisse un peu si l'on avance ou si l'on revient */
-const RANG = { salle: 0, planning: 1, parcours: 0, fiche: 1, entrainer: 0, pieges: 1, lexique: 1, decodeur: 1, jourj: 0, cours: 2, exo: 2, serie: 2, bienvenue: 0 };
+const RANG = { salle: 0, planning: 1, parcours: 0, fiche: 1, entrainer: 0, pieges: 1, lexique: 1, decodeur: 1, jourj: 0, nouveautes: 1, cours: 2, exo: 2, serie: 2, bienvenue: 0 };
 function passage(de, vers, anime) {
   $$('.screen.sort, .screen.entre').forEach(e => e.classList.remove('sort', 'entre', 'avance', 'recule'));
   if (!anime || !de || de === vers) return;
@@ -92,6 +93,32 @@ export async function curtain(text, fn, s) {
   cur.classList.remove('on'); setTimeout(() => { if (!cur.classList.contains('on')) { $('#curtainTxt').textContent = ''; } }, 500);
 }
 
+/* un mot bref en haut de l'écran, qui reste d'un écran à l'autre (« Ta place est gardée ») ; avec un bouton, s'il y a de quoi
+   revenir en arrière : gros, et affiché assez longtemps pour une main qui tremble ; il s'efface dès qu'on va ailleurs */
+let tToast = 0, tNav = 0;
+/* suit : le nombre de changements d'écran auxquels le message survit (1 : on quitte la pratique, il s'affiche sur l'écran d'arrivée) */
+export function toast(t, ms = 1900, { bouton = '', fn = null, bas = false, suit = 0 } = {}) {
+  const el = $('#gToast'); if (!el) return; tNav = suit;
+  el.innerHTML = `<span>${esc(t)}</span>${bouton ? `<button type="button">${esc(bouton)}</button>` : ''}`; el.classList.toggle('act', !!bouton); el.classList.toggle('bas', bas);
+  el.hidden = false; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  const b = $('button', el); if (b) b.addEventListener('click', () => { haptic(); Sound.ui('tap'); rangeToast(); if (fn) fn(); }, { once: true });
+  clearTimeout(tToast); tToast = setTimeout(rangeToast, ms);
+}
+/* effacé pour de bon : un message invisible ne prend jamais les touchers de l'écran qu'il recouvrait */
+export function rangeToast() { const el = $('#gToast'); if (!el) return; clearTimeout(tToast); el.classList.remove('on'); tToast = setTimeout(() => { if (!el.classList.contains('on')) { el.hidden = true; el.classList.remove('act'); } }, 320); }
+/* un bandeau de félicitations : il ne bloque rien, et reste jusqu'au prochain toucher (le temps de le lire) */
+let tBandeau = 0;
+export function bandeau({ titre, texte = '', image = '', action = null }) {
+  const el = $('#gBandeau'); if (!el) return;
+  el.innerHTML = `${image ? `<span class="bd-i">${image}</span>` : ''}<span class="bd-t"><b>${esc(titre)}</b>${texte ? `<span>${esc(texte)}</span>` : ''}</span>${action ? `<button type="button" class="bd-a">${esc(action.label)}</button>` : ''}`;
+  el.hidden = false; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); clearTimeout(tBandeau);
+  const range = () => { el.classList.remove('on'); document.removeEventListener('pointerdown', dehors, true); tBandeau = setTimeout(() => { if (!el.classList.contains('on')) el.hidden = true; }, 420); };
+  const dehors = e => { if (!el.contains(e.target)) range(); };
+  el.onclick = () => { range(); if (action && action.fn) action.fn(); };
+  setTimeout(() => { if (el.classList.contains('on')) document.addEventListener('pointerdown', dehors, true); }, 350);
+}
+export const messageEnCours = () => { const el = $('#gToast'); return !!el && el.classList.contains('on') && el.classList.contains('act'); };
+export const rangeBandeau = () => { const el = $('#gBandeau'); if (el) el.classList.remove('on'); };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-go]'); if (!b) return;
   haptic(); Sound.ui('tap');

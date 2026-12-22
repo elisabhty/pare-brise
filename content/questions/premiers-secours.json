@@ -6,7 +6,8 @@
   "q": "Dans quel ordre agir sur un accident ?",
   "choix": [
    "Alerter, protéger, secourir",
-   "Protéger, alerter, secourir"
+   "Protéger, alerter, secourir",
+   "Secourir, alerter, protéger"
   ],
   "bonnes": [
    1
@@ -32,11 +33,11 @@
   "id": "ps25-3",
   "cours": "premiers-secours",
   "type": "qcm",
-  "q": "Tu appelles les secours. Que donnes-tu en premier ?",
+  "q": "J’appelle les secours. Je donne en premier :",
   "choix": [
    "le lieu exact",
-   "ton nom et ton adresse",
-   "la marque des voitures"
+   "mon nom et mon adresse",
+   "le nombre de voitures"
   ],
   "bonnes": [
    0
@@ -47,10 +48,11 @@
   "id": "ps25-4",
   "cours": "premiers-secours",
   "type": "qcm",
-  "q": "Une victime saigne beaucoup. Tu :",
+  "q": "Une victime saigne beaucoup. Je :",
   "choix": [
-   "appuies fort sur la plaie",
-   "la fais marcher jusqu’à l’ombre"
+   "appuie fort sur la plaie",
+   "nettoie la plaie avec de l’eau",
+   "lui donne à boire"
   ],
   "bonnes": [
    0
@@ -63,8 +65,9 @@
   "type": "qcm",
   "q": "Une victime inconsciente qui respire est placée :",
   "choix": [
-   "sur le dos",
-   "en position latérale de sécurité"
+   "sur le dos, jambes levées",
+   "sur le côté, sur le sol",
+   "assise, contre la voiture"
   ],
   "bonnes": [
    1

@@ -1,13 +1,15 @@
 /* Progression : cours vus, scores des séries, et révision espacée (boîtes de Leitner) par question. */
 import { store } from './util.js';
-import { COURSES, QUESTIONS } from './content.js';
+import { COURSES, QUESTIONS, question } from './content.js';
 import { markActive } from './streak.js';
 
 const get = () => store.get('progress', { cours: {}, series: {}, q: {}, examens: [] });
 const put = p => store.set('progress', p);
 
+/* une pratique est réussie à 35 sur 40, comme l'examen */
+export const NIVEAU = 87.5;
 export const courseState = id => get().cours[id] || { done: false, scene: 0 };
-export function saveCourse(id, patch) { const p = get(); p.cours[id] = Object.assign(courseState(id), patch); put(p); if (patch.done) markActive(); }
+export function saveCourse(id, patch) { const p = get(); p.cours[id] = Object.assign(courseState(id), patch, { t: Date.now() }); put(p); if (patch.done) markActive(); }
 export const seriesBest = id => (get().series[id] || {}).best;
 export function saveSeries(id, score, total) { const p = get(); const s = p.series[id] || {}; if (s.best === undefined || score / total > s.best / s.total) { s.best = score; s.total = total; } s.last = Date.now(); p.series[id] = s; put(p); }
 export const seriesTotal = id => (get().series[id] || {}).total;
@@ -21,7 +23,7 @@ export function answer(qid, ok) {
 }
 export function toReview() {
   const p = get(), now = Date.now();
-  return Object.entries(p.q).filter(([id, q]) => QUESTIONS.has(id) && q.seen && (q.box === 0 || q.due <= now)).sort((a, b) => a[1].box - b[1].box).map(([id]) => id);
+  return Object.entries(p.q).filter(([id, q]) => question(id) && q.seen && (q.box === 0 || q.due <= now)).sort((a, b) => a[1].box - b[1].box).map(([id]) => id);
 }
 /* combien de fois chaque question a été vue (pour tirer d'abord les moins vues) */
 export const vues = () => { const q = get().q; return id => (q[id] || {}).seen || 0; };
@@ -35,16 +37,13 @@ export function saveExam(score, total) { const p = get(); p.examens.push({ t: Da
 export const exams = () => get().examens;
 
 export const nextCourse = () => COURSES.find(c => !courseState(c.id).done) || COURSES[0];
+/* le cours sur lequel on est vraiment : celui qu'on a commencé en dernier et pas fini, sinon le prochain */
+export const coursActuel = () => { const l = COURSES.filter(c => { const s = courseState(c.id); return s.scene > 0 && !s.done && s.t; }).sort((a, b) => courseState(b.id).t - courseState(a.id).t); return l[0] || nextCourse(); };
 export const doneCount = () => COURSES.filter(c => courseState(c.id).done).length;
+/* la part de la banque maîtrisée (les situations de pratique se revoient aussi, mais ne changent pas cette mesure) */
+const partBanque = p => (QUESTIONS.size ? Object.entries(p.q).reduce((a, [id, q]) => a + (QUESTIONS.has(id) ? Math.min(q.box, 3) / 3 : 0), 0) / QUESTIONS.size : 0);
 /* les cours vus et les questions maîtrisées, de 0 à 1 */
 export function parts() {
   const p = get();
-  return { cours: COURSES.length ? doneCount() / COURSES.length : 0, questions: QUESTIONS.size ? Object.values(p.q).reduce((a, q) => a + Math.min(q.box, 3) / 3, 0) / QUESTIONS.size : 0 };
-}
-export function readiness() {
-  const p = get();
-  const coursePart = COURSES.length ? doneCount() / COURSES.length : 0;
-  const qPart = QUESTIONS.size ? Object.values(p.q).reduce((a, q) => a + Math.min(q.box, 3) / 3, 0) / QUESTIONS.size : 0;
-  const last = p.examens.slice(-3); const examPart = last.length ? last.reduce((a, e) => a + e.score / e.total, 0) / last.length : 0;
-  return Math.round(Math.min(1, coursePart * 0.35 + qPart * 0.35 + examPart * 0.3) * 100);
+  return { cours: COURSES.length ? doneCount() / COURSES.length : 0, questions: partBanque(p) };
 }

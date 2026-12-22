@@ -6,12 +6,13 @@
   "q": "Un véhicule de pompiers en intervention a la priorité :",
   "choix": [
    "seulement aux intersections",
-   "sur tous les usagers"
+   "partout, même si mon feu est vert",
+   "seulement si mon feu est rouge"
   ],
   "bonnes": [
    1
   ],
-  "explication": "Sur tous les usagers, c’est-à-dire tout le monde : avec feux bleus et sirène à deux tons, les pompiers passent en premier, même si ton feu est vert."
+  "explication": "Partout : avec feux bleus et sirène à deux tons, les pompiers passent en premier, même si ton feu est vert."
  },
  {
   "id": "vp14-2",
@@ -20,7 +21,8 @@
   "q": "Un gyrophare orange signale :",
   "choix": [
    "un véhicule prioritaire",
-   "un véhicule lent ou un danger"
+   "un véhicule lent ou un danger",
+   "un véhicule en panne, toujours"
   ],
   "bonnes": [
    1
@@ -31,10 +33,11 @@
   "id": "vp14-3",
   "cours": "vehicules-prioritaires",
   "type": "qcm",
-  "q": "Pour laisser passer un véhicule prioritaire, tu :",
+  "q": "Pour laisser passer un véhicule prioritaire, je :",
   "choix": [
-   "te serres à droite",
-   "t’arrêtes au milieu de la voie"
+   "me serre à droite",
+   "m’arrête là où je suis",
+   "me serre à gauche"
   ],
   "bonnes": [
    0
@@ -45,14 +48,45 @@
   "id": "vp14-4",
   "cours": "vehicules-prioritaires",
   "type": "qcm",
-  "q": "Au feu rouge, une voiture de pompiers arrive derrière toi. Tu peux :",
+  "q": "Au feu rouge, une voiture de pompiers arrive derrière moi. Je peux :",
   "choix": [
-   "te décaler, ou bouger un peu sans franchir le feu",
-   "traverser le carrefour au rouge pour lui ouvrir la route"
+   "me décaler un peu, sans franchir le feu",
+   "passer au rouge, pour lui ouvrir la route",
+   "rester immobile : mon feu est rouge"
   ],
   "bonnes": [
    0
   ],
   "explication": "Te décaler, ou bouger un peu sans franchir le feu, si c’est sans danger. Tu ne traverses pas le carrefour au rouge pour lui ouvrir la route."
+ },
+ {
+  "id": "vp14-5",
+  "cours": "vehicules-prioritaires",
+  "type": "qcm",
+  "q": "Un convoi exceptionnel arrive, lumières orange allumées. Je :",
+  "choix": [
+   "ralentis, et je serre à droite",
+   "m’arrête : il est prioritaire",
+   "garde ma vitesse : il va s’écarter"
+  ],
+  "bonnes": [
+   0
+  ],
+  "explication": "Tu ralentis et tu serres à droite : l’orange signale un véhicule lent ou encombrant, pas un véhicule prioritaire. Il a besoin de place."
+ },
+ {
+  "id": "vp14-6",
+  "cours": "vehicules-prioritaires",
+  "type": "qcm",
+  "q": "Une ambulance privée arrive, feux bleus et sirène. Elle :",
+  "choix": [
+   "n’est pas prioritaire, mais je l’aide à passer",
+   "est prioritaire, comme le SAMU",
+   "n’a aucun droit : je continue"
+  ],
+  "bonnes": [
+   0
+  ],
+  "explication": "Elle n’est pas prioritaire comme le SAMU, mais tu l’aides à passer : elle a droit à des facilités de passage. Sa sirène a trois tons, pas deux."
  }
 ]

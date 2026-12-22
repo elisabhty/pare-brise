@@ -20,32 +20,40 @@
  ],
  "memo": [
   {
-   "texte": "Passage à niveau, feu rouge clignotant",
-   "tag": "Arrêt, même sans sonnerie, même barrières levées"
+   "texte": "Feu rouge qui clignote",
+   "tag": "Tu t’arrêtes, même si les barrières sont levées"
+  },
+  {
+   "texte": "Bouchon après les rails",
+   "tag": "Tu attends avant les rails"
+  },
+  {
+   "texte": "Pas de barrières",
+   "tag": "Regarde des deux côtés : le train passe en premier",
+   "panneau": "A8"
   },
   {
    "texte": "Tunnel",
-   "tag": "Feux de croisement, deux balises bleues, demi-tour et marche arrière interdits"
+   "tag": "Feux de croisement, deux balises bleues d’écart, demi-tour interdit"
   },
   {
-   "texte": "Route étroite en montagne",
-   "tag": "Même type : celui qui descend recule · voiture contre camion : la voiture"
+   "texte": "Deux voitures face à face",
+   "tag": "Celle qui descend recule"
   },
   {
-   "texte": "Descente",
-   "tag": "Avant : une vitesse plus basse, le frein moteur"
+   "texte": "Voiture face à un camion",
+   "tag": "La voiture recule"
   },
   {
-   "texte": "Passage à niveau sans barrières",
-   "tag": "Le train passe en premier : ralentis, regarde des deux côtés",
-   "panneau": "A8"
+   "texte": "Avant une descente",
+   "tag": "Prends un rapport plus bas : c’est le frein moteur"
   }
  ],
  "scenes": [
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 17 · Route",
+   "eyebrow": "Cours 17 · La route",
    "titre": "Tunnels, passages à niveau, montagne",
    "sous": "les lieux à part",
    "dire": "Devant toi, un passage à niveau : l’endroit où la route croise les rails du train. Plus loin, un tunnel, puis une route de montagne. Cours numéro 17 : trois endroits où les règles changent un peu.",
@@ -101,7 +109,7 @@
     "A7",
     "A8"
    ],
-   "dire": "Le feu rouge du passage à niveau se met à clignoter : tu t’arrêtes. Même sans sonnerie, même si les barrières sont encore levées. Un train lancé met très longtemps à s’arrêter. Engage-toi seulement si tu es sûr de dégager les rails de l’autre côté : jamais d’arrêt sur les rails. Sans barrières, c’est ce panneau avec une locomotive qui te prévient. Le train passe toujours en premier : ralentis, regarde des deux côtés, puis seulement tu t’engages.",
+   "dire": "Le feu rouge du passage à niveau se met à clignoter : tu t’arrêtes. Même sans sonnerie, même si les barrières sont encore levées. Un train lancé met très longtemps à s’arrêter. Engage-toi seulement si tu peux dégager les rails de l’autre côté : jamais d’arrêt sur les rails. Sans barrières, c’est ce panneau avec une locomotive qui te prévient. Le train passe toujours en premier : ralentis, regarde des deux côtés, puis seulement tu t’engages.",
    "etiquettes": [
     [
      "A7",
@@ -116,6 +124,272 @@
    "sync": [
     0.21,
     4.3
+   ],
+   "decor": {
+    "env": "route",
+    "camera": "fixe",
+    "kmh": 34,
+    "cadre": {
+     "oeil": [
+      27,
+      -3.4,
+      6.6
+     ],
+     "vise": [
+      47,
+      1.2,
+      1.0
+     ],
+     "fov": 42,
+     "large": 48
+    },
+    "depart": 8,
+    "rails": 50,
+    "loupes": [
+     {
+      "p": 0,
+      "dessin": "pn",
+      "texte": "Il clignote : stop",
+      "fin": 2
+     }
+    ],
+    "acteurs": [
+     {
+      "type": "train",
+      "S": 50,
+      "x": 118
+     }
+    ],
+    "script": [
+     [
+      0.2,
+      "arret",
+      43.5
+     ],
+     [
+      "p1+0.6",
+      "acteur",
+      0,
+      0,
+      -21
+     ]
+    ],
+    "aides": [
+     {
+      "type": "pn",
+      "S": 50,
+      "ecart": 3.4,
+      "clignote": 0,
+      "anim": 1.6
+     },
+     {
+      "type": "repere",
+      "hauteur": 2.0,
+      "texte": [
+       "Feu rouge",
+       "tu t’arrêtes"
+      ],
+      "ego": true,
+      "p": 0,
+      "fin": 1
+     },
+     {
+      "type": "repere",
+      "hauteur": 2.0,
+      "texte": [
+       "Même barrières levées",
+       "le train arrive"
+      ],
+      "ego": true,
+      "p": 1,
+      "fin": 2
+     }
+    ]
+   },
+   "plans": [
+    {
+     "p": 3,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 24,
+      "cadre": {
+       "oeil": [
+        27,
+        -4.4,
+        8.6
+       ],
+       "vise": [
+        51,
+        1.6,
+        0.6
+       ],
+       "fov": 44,
+       "large": 50
+      },
+      "depart": 14,
+      "rails": 50,
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 57.6,
+        "x": 1.75,
+        "couleur": 15223370,
+        "freine": true
+       },
+       {
+        "type": "voiture",
+        "S": 64,
+        "x": 1.75,
+        "couleur": 10134447,
+        "freine": true
+       },
+       {
+        "type": "voiture",
+        "S": 70.4,
+        "x": 1.75,
+        "couleur": 3028032,
+        "freine": true
+       }
+      ],
+      "script": [
+       [
+        0.4,
+        "arret",
+        43.5
+       ]
+      ],
+      "aides": [
+       {
+        "type": "pn",
+        "S": 50,
+        "ecart": 3.4
+       },
+       {
+        "type": "zone",
+        "S": 50,
+        "x": 1.75,
+        "long": 5.4,
+        "large": 3.2,
+        "couleur": "rouge",
+        "opacite": 0.5,
+        "p": 3,
+        "texte": [
+         "Jamais arrêté ici",
+         "sur les rails"
+        ],
+        "etiquette": 0
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Attends",
+         "que la place se libère"
+        ],
+        "ego": true,
+        "p": 3
+       }
+      ]
+     }
+    },
+    {
+     "p": 4,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 34,
+      "cadre": {
+       "oeil": [
+        12,
+        -3.0,
+        5.4
+       ],
+       "vise": [
+        36,
+        2.0,
+        1.0
+       ],
+       "fov": 42,
+       "large": 46
+      },
+      "depart": -12,
+      "rails": 52,
+      "signaux": [
+       [
+        "A8",
+        34,
+        4.4,
+        1.9
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "train",
+        "S": 52,
+        "x": 150
+       }
+      ],
+      "script": [
+       [
+        "p5",
+        "vitesse",
+        18,
+        2
+       ],
+       [
+        "p5+0.8",
+        "arret",
+        45.5
+       ],
+       [
+        "p5+0.2",
+        "acteur",
+        0,
+        0,
+        -26
+       ],
+       [
+        "p5+0.1",
+        "cadre",
+        {
+         "oeil": [
+          27,
+          -3.4,
+          6.6
+         ],
+         "vise": [
+          47,
+          1.2,
+          1.0
+         ],
+         "fov": 42,
+         "large": 48
+        },
+        1500
+       ]
+      ],
+      "aides": [
+       {
+        "type": "pn",
+        "S": 52,
+        "ecart": 3.4,
+        "nues": true,
+        "sansFeux": true
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Ralentis",
+         "regarde des deux côtés"
+        ],
+        "ego": true,
+        "p": 5
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -140,26 +414,42 @@
    "dire": "Ta voiture reste bloquée sur les rails : fais sortir tout le monde, tout de suite. Éloignez-vous tous des rails, le plus loin possible : le train peut arriver à tout moment. Puis préviens : le téléphone d’urgence du passage à niveau s’il y en a un, sinon le 112.",
    "decor": {
     "env": "route",
+    "camera": "fixe",
     "kmh": 0,
-    "camera": "garee",
+    "cadre": {
+     "oeil": [
+      -14,
+      -1.6,
+      7.2
+     ],
+     "vise": [
+      -2.4,
+      3.6,
+      0.5
+     ],
+     "fov": 46,
+     "large": 54
+    },
     "rails": 0,
+    "feux": {
+     "detresse": true
+    },
     "acteurs": [
      {
       "type": "pieton",
       "S": 0.5,
-      "x": 3.1
+      "x": 3.0
      },
      {
       "type": "pieton",
-      "S": -1.2,
-      "x": 3.3,
-      "haut": 16734815
+      "S": -1.0,
+      "x": 3.2,
+      "haut": 16743050
      },
      {
       "type": "train",
       "S": 0,
-      "x": 160,
-      "couleur": 9345711
+      "x": 260
      }
     ],
     "script": [
@@ -167,73 +457,97 @@
       "p0+1.4",
       "acteur",
       0,
-      0,
-      1.6
+      -1.6,
+      0.42
      ],
      [
-      "p0+1.6",
+      "p0+1.8",
       "acteur",
       1,
-      0,
-      1.5
+      -1.8,
+      0.4
      ],
      [
-      "p0+5",
+      "p1",
       "acteur",
       0,
-      -1.2,
-      0.6
+      -3.4,
+      0.3
      ],
      [
-      "p0+5.2",
+      "p1",
       "acteur",
       1,
-      -1.2,
-      0.5
+      -3.2,
+      0.3
      ],
      [
-      "p0+8",
+      "p1+4",
       "acteur",
       0,
       0,
       0
      ],
      [
-      "p0+8.2",
+      "p1+4",
       "acteur",
       1,
       0,
       0
      ],
      [
-      "p0+1",
+      "p2+0.4",
+      "acteur",
+      0,
+      0,
+      0
+     ],
+     [
+      "p2+0.6",
+      "geste",
+      0,
+      "telephone"
+     ],
+     [
+      "p2",
       "acteur",
       2,
       0,
-      -5
+      -24
      ]
     ],
     "aides": [
      {
       "type": "pn",
       "S": 0,
-      "ecart": 3.7,
+      "ecart": 3.4,
       "baissees": true
+     },
+     {
+      "type": "cible",
+      "rayon": 0.9,
+      "acteur": 0,
+      "p": 0,
+      "fin": 1,
+      "texte": [
+       "Tout le monde sort",
+       "tout de suite"
+      ]
      },
      {
       "type": "fleche",
       "points": [
        [
-        0,
-        3.6
+        -0.6,
+        4.4
        ],
        [
         -3,
-        6.2
+        5.4
        ],
        [
-        -8,
-        8.4
+        -8.4,
+        6.0
        ]
       ],
       "couleur": "vert",
@@ -242,15 +556,20 @@
      },
      {
       "type": "sos",
-      "S": -7,
-      "x": -5.2
+      "S": -8.2,
+      "x": 7.4
      },
      {
       "type": "cible",
-      "S": -7,
-      "x": -5.2,
       "rayon": 0.9,
-      "item": 2
+      "S": -8.2,
+      "x": 7.4,
+      "hauteur": 1.8,
+      "item": 2,
+      "texte": [
+       "Téléphone d’urgence",
+       "ou le 112"
+      ]
      }
     ]
    },
@@ -287,61 +606,461 @@
      "À pied, vers l’issue de secours la plus proche"
     ]
    ],
-   "dire": "Tu entres dans un tunnel : allume tes feux de croisement, même de jour. Des balises bleues sur la paroi, le mur du tunnel ? Garde au moins deux balises entre toi et le véhicule devant. Demi-tour et marche arrière sont toujours interdits. Dépasser est interdit quand un panneau ou une ligne continue le dit. Sinon, tu peux dépasser, avec prudence. Incendie devant toi : range-toi à droite, coupe le moteur, et rejoins à pied l’issue de secours la plus proche.",
+   "dire": "Tu entres dans un tunnel : allume tes feux de croisement, même de jour. Regarde les balises bleues, sur le mur du tunnel. Garde au moins deux balises entre toi et le véhicule devant. Demi-tour et marche arrière sont toujours interdits. Dépasser est interdit quand un panneau ou une ligne continue le dit. Sinon, tu peux dépasser, avec prudence. Incendie devant toi : range-toi à droite, coupe le moteur, et rejoins à pied l’issue de secours la plus proche.",
    "decor": {
     "env": "route",
-    "kmh": 50,
-    "camera": "plan",
-    "tunnel": 30,
-    "feux": {
-     "croisement": true
+    "camera": "fixe",
+    "kmh": 46,
+    "cadre": {
+     "oeil": [
+      -9,
+      -1.5,
+      3.7
+     ],
+     "vise": [
+      20,
+      1.4,
+      1.1
+     ],
+     "fov": 44,
+     "suit": true,
+     "large": 44
     },
-    "acteurs": [
-     {
-      "type": "voiture",
-      "S": 52,
-      "x": 1.75,
-      "kmh": 50,
-      "couleur": 15223370
-     }
+    "tunnel": 46,
+    "feux": {
+     "croisement": false
+    },
+    "script": [
+     [
+      1.4,
+      "feux",
+      {
+       "croisement": true
+      }
+     ]
     ],
     "aides": [
      {
       "type": "balises",
-      "S": 60,
+      "S": 6,
       "x": 4.6,
-      "n": 12,
-      "pas": 50
-     },
-     {
-      "type": "issue",
-      "S": 160,
-      "x": 4.6
-     },
-     {
-      "type": "issue",
-      "S": 260,
-      "x": 4.6
-     },
-     {
-      "type": "issue",
-      "S": 360,
-      "x": 4.6
+      "n": 20,
+      "pas": 22
      },
      {
       "type": "faisceau",
-      "portee": 30,
+      "portee": 26,
       "item": 0,
-      "opacite": 0.35
+      "opacite": 0.5,
+      "texte": [
+       "Feux de croisement",
+       "même de jour"
+      ]
      }
     ]
    },
    "sync": [
     0.51,
-    2.3,
-    3.78,
-    4.0,
+    1.1,
+    3.15,
+    4.05,
     6.0
+   ],
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 50,
+      "cadre": {
+       "oeil": [
+        -9,
+        -1.5,
+        3.7
+       ],
+       "vise": [
+        20,
+        1.4,
+        1.1
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 44
+      },
+      "tunnel": -60,
+      "feux": {
+       "croisement": true
+      },
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 62,
+        "x": 1.75,
+        "couleur": 15223370,
+        "kmh": 50
+       }
+      ],
+      "aides": [
+       {
+        "type": "balises",
+        "S": 6,
+        "x": 4.6,
+        "n": 20,
+        "pas": 22
+       },
+       {
+        "type": "repere",
+        "hauteur": 1.6,
+        "texte": [
+         "Balises bleues",
+         "tous les quelques mètres"
+        ],
+        "ego": true,
+        "dx": 2.6,
+        "dz": 9,
+        "p": 1,
+        "fin": 2
+       },
+       {
+        "type": "zone",
+        "ego": true,
+        "dz": 26,
+        "long": 44,
+        "large": 2.4,
+        "couleur": "vert",
+        "opacite": 0.24,
+        "p": 2,
+        "texte": [
+         "2 balises",
+         "au moins"
+        ],
+        "etiquette": 0
+       }
+      ]
+     }
+    },
+    {
+     "p": 3,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 40,
+      "cadre": {
+       "oeil": [
+        -9,
+        -1.5,
+        3.7
+       ],
+       "vise": [
+        20,
+        1.4,
+        1.1
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 44
+      },
+      "tunnel": -60,
+      "feux": {
+       "croisement": true
+      },
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 48,
+        "x": 1.75,
+        "couleur": 15223370,
+        "kmh": -8,
+        "cap": 0
+       }
+      ],
+      "script": [
+       [
+        "p3+0.4",
+        "vitesse",
+        14,
+        4
+       ]
+      ],
+      "aides": [
+       {
+        "type": "balises",
+        "S": 6,
+        "x": 4.6,
+        "n": 20,
+        "pas": 22
+       },
+       {
+        "type": "cible",
+        "rayon": 1.9,
+        "acteur": 0,
+        "p": 3,
+        "couleur": "rouge",
+        "texte": [
+         "Marche arrière",
+         "interdite, comme le demi-tour"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "p": 4,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 46,
+      "cadre": {
+       "oeil": [
+        -9,
+        -1.5,
+        3.7
+       ],
+       "vise": [
+        20,
+        1.4,
+        1.1
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 44
+      },
+      "tunnel": -60,
+      "feux": {
+       "croisement": true
+      },
+      "ligne": "continue",
+      "signaux": [
+       [
+        "B3",
+        40,
+        4.2,
+        1.5
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "camion",
+        "S": 32,
+        "x": 1.75,
+        "kmh": 46
+       }
+      ],
+      "loupes": [
+       {
+        "p": 4,
+        "signe": "B3",
+        "fin": 5
+       }
+      ],
+      "aides": [
+       {
+        "type": "balises",
+        "S": 6,
+        "x": 4.6,
+        "n": 20,
+        "pas": 22
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Reste derrière",
+         "panneau ou ligne continue"
+        ],
+        "ego": true,
+        "p": 4
+       }
+      ]
+     }
+    },
+    {
+     "p": 5,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 46,
+      "cadre": {
+       "oeil": [
+        -9,
+        -1.5,
+        3.7
+       ],
+       "vise": [
+        20,
+        1.4,
+        1.1
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 44
+      },
+      "tunnel": -60,
+      "feux": {
+       "croisement": true
+      },
+      "ligne": "discontinue",
+      "acteurs": [
+       {
+        "type": "camion",
+        "S": 24,
+        "x": 1.75,
+        "kmh": 30
+       }
+      ],
+      "script": [
+       [
+        0.1,
+        "depasser",
+        0,
+        {
+         "kmh": 62,
+         "marge": 8
+        }
+       ]
+      ],
+      "aides": [
+       {
+        "type": "balises",
+        "S": 6,
+        "x": 4.6,
+        "n": 20,
+        "pas": 22
+       }
+      ]
+     }
+    },
+    {
+     "p": 6,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 36,
+      "cadre": {
+       "oeil": [
+        1,
+        -2.4,
+        4.4
+       ],
+       "vise": [
+        24,
+        1.9,
+        1.0
+       ],
+       "fov": 44,
+       "large": 46
+      },
+      "tunnel": -60,
+      "feux": {
+       "croisement": true
+      },
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 38,
+        "x": 1.0,
+        "couleur": 10134447
+       },
+       {
+        "type": "pieton",
+        "S": 19,
+        "x": 4.0,
+        "cache": true,
+        "haut": 16743050
+       },
+       {
+        "type": "pieton",
+        "S": 17.4,
+        "x": 4.1,
+        "cache": true
+       }
+      ],
+      "script": [
+       [
+        "p6+0.3",
+        "clignotant",
+        "d"
+       ],
+       [
+        "p6+0.4",
+        "voie",
+        2.5,
+        1500
+       ],
+       [
+        "p6+0.5",
+        "arret",
+        20
+       ],
+       [
+        "p6+2.8",
+        "feux",
+        {
+         "clignotant": null,
+         "detresse": true
+        }
+       ],
+       [
+        "p6+4",
+        "montrer",
+        1
+       ],
+       [
+        "p6+4.3",
+        "montrer",
+        2
+       ],
+       [
+        "p6+4.4",
+        "acteur",
+        1,
+        -4.4,
+        0
+       ],
+       [
+        "p6+4.6",
+        "acteur",
+        2,
+        -4.4,
+        0
+       ]
+      ],
+      "aides": [
+       {
+        "type": "balises",
+        "S": 6,
+        "x": 4.6,
+        "n": 20,
+        "pas": 22
+       },
+       {
+        "type": "incendie",
+        "acteur": 0,
+        "dz": 1.2,
+        "p": 6
+       },
+       {
+        "type": "issue",
+        "S": 13,
+        "x": 4.6
+       },
+       {
+        "type": "cible",
+        "rayon": 0.8,
+        "S": 13,
+        "x": 3.9,
+        "hauteur": 2.7,
+        "couleur": "vert",
+        "p": 6.45,
+        "texte": [
+         "Issue de secours",
+         "à pied"
+        ]
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -351,23 +1070,30 @@
    "titre": "Route étroite",
    "dire": "Route de montagne trop étroite : une voiture arrive en face. Qui recule ? Entre deux véhicules du même type, deux voitures par exemple, celui qui descend. Sauf si c’est bien plus facile pour celui qui monte. La raison : celui qui monte aurait du mal à redémarrer dans la pente. Mais entre une voiture et un camion, c’est la voiture qui recule, même si elle monte.",
    "env": "route",
-   "kmh": 20,
-   "camera": "drone",
+   "kmh": 15,
+   "camera": "fixe",
    "acteurs": [
     {
      "type": "voiture",
-     "S": 40,
-     "x": -1.75,
-     "kmh": -20
+     "S": 42,
+     "x": 0.1,
+     "couleur": 15223370,
+     "kmh": -16,
+     "cap": 180
     }
    ],
    "script": [
     [
-     0.8,
+     0.6,
+     "arret",
+     12
+    ],
+    [
+     1.4,
      "acteur",
      0,
-     -4,
-     0.6
+     -8,
+     0
     ],
     [
      2.4,
@@ -377,12 +1103,231 @@
      0
     ],
     [
-     2.6,
-     "vitesse",
-     12
+     "p2+1.6",
+     "acteur",
+     0,
+     7,
+     0
+    ],
+    [
+     "p3",
+     "acteur",
+     0,
+     0,
+     0
+    ],
+    [
+     "p3",
+     "cadre",
+     {
+      "oeil": [
+       -21,
+       -2.2,
+       8
+      ],
+      "vise": [
+       6,
+       1.0,
+       0.4
+      ],
+      "fov": 44,
+      "suit": true,
+      "large": 44
+     },
+     900
+    ],
+    [
+     "p4",
+     "cadre",
+     {
+      "oeil": [
+       -10,
+       -2.0,
+       5.8
+      ],
+      "vise": [
+       16,
+       0.5,
+       0.7
+      ],
+      "fov": 44,
+      "suit": true,
+      "large": 46
+     },
+     900
+    ],
+    [
+     "p4+0.4",
+     "acteur",
+     0,
+     5,
+     0.16
+    ],
+    [
+     "p4+3",
+     "acteur",
+     0,
+     0,
+     0
     ]
    ],
-   "relief": "montagne"
+   "relief": "montagne",
+   "cadre": {
+    "oeil": [
+     -10,
+     -2.0,
+     5.8
+    ],
+    "vise": [
+     16,
+     0.5,
+     0.7
+    ],
+    "fov": 44,
+    "suit": true,
+    "large": 46
+   },
+   "aides": [
+    {
+     "type": "cible",
+     "rayon": 1.9,
+     "acteur": 0,
+     "p": 1,
+     "fin": 2,
+     "texte": [
+      "Qui recule ?",
+      "une seule peut passer"
+     ]
+    },
+    {
+     "type": "cible",
+     "rayon": 1.9,
+     "acteur": 0,
+     "p": 2,
+     "fin": 3,
+     "texte": [
+      "Elle descend",
+      "c’est elle qui recule"
+     ]
+    },
+    {
+     "type": "zone",
+     "ego": true,
+     "dz": -8.5,
+     "dx": 1.7,
+     "long": 7,
+     "large": 2.6,
+     "couleur": "vert",
+     "opacite": 0.5,
+     "p": 3,
+     "fin": 4,
+     "texte": [
+      "Plus large juste ici ?",
+      "alors tu recules"
+     ],
+     "etiquette": 0
+    },
+    {
+     "type": "repere",
+     "hauteur": 2.0,
+     "texte": [
+      "Tu montes",
+      "redémarrer est difficile"
+     ],
+     "ego": true,
+     "p": 4
+    }
+   ],
+   "plans": [
+    {
+     "p": 5,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        -9,
+        -2.4,
+        6.4
+       ],
+       "vise": [
+        18,
+        0.6,
+        1.0
+       ],
+       "fov": 44,
+       "large": 48
+      },
+      "depart": 14,
+      "acteurs": [
+       {
+        "type": "camion",
+        "S": 40,
+        "x": 0.0,
+        "kmh": -9,
+        "cap": 180
+       }
+      ],
+      "script": [
+       [
+        "p5+0.4",
+        "acteur",
+        0,
+        0,
+        0
+       ],
+       [
+        "p5+1",
+        "recule",
+        10,
+        4200
+       ],
+       [
+        "p5+1.8",
+        "acteur",
+        0,
+        -7,
+        0
+       ]
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 2.6,
+        "acteur": 0,
+        "p": 5,
+        "hauteur": 3.6,
+        "texte": [
+         "Un camion",
+         "il garde le passage"
+        ]
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Tu recules",
+         "même si tu montes"
+        ],
+        "ego": true,
+        "p": 5
+       }
+      ],
+      "relief": "montagne",
+      "chaussee": 4.0,
+      "ligne": [],
+      "voie": 0.7,
+      "cote": 0.9
+     },
+     "titre": "Voiture ou camion ?",
+     "eyebrow": "Montagne"
+    }
+   ],
+   "chaussee": 4.0,
+   "ligne": [],
+   "voie": 0.7,
+   "cote": 0.9
   },
   {
    "type": "liste",
@@ -392,72 +1337,165 @@
    "items": [
     [
      "Frein moteur",
-     "Une vitesse plus basse avant la descente"
+     "Un rapport plus bas, avant la descente"
     ],
     [
      "Jamais au point mort",
-     "Sans vitesse, le moteur ne retient plus rien"
+     "Le moteur ne retiendrait plus rien"
     ],
     [
      "Freins qui chauffent",
-     "Ils freinent de moins en moins bien"
+     "Ils freinent de moins en moins"
     ]
    ],
-   "dire": "Le triangle au bord de la route annonce une descente dangereuse. Avant la descente, passe une vitesse plus basse : le moteur retient la voiture, c’est le frein moteur. Repère : prends la vitesse que tu prendrais pour monter cette pente. Ne roule jamais au point mort, sans vitesse : le moteur ne retiendrait plus rien. Et freiner sans arrêt fait chauffer les freins : ils freinent de moins en moins bien.",
+   "dire": "Le triangle au bord de la route annonce une descente dangereuse. Avant la descente, passe un rapport plus bas : le moteur retient la voiture, c’est le frein moteur. Repère : garde le rapport que tu utiliserais pour monter cette pente. Ne roule jamais au point mort, sans rapport engagé : le moteur ne retiendrait plus rien. Et freiner sans arrêt fait chauffer les freins : ils freinent de moins en moins bien.",
    "decor": {
     "env": "route",
-    "kmh": 35,
-    "camera": "plan",
+    "camera": "fixe",
+    "kmh": 40,
+    "cadre": {
+     "oeil": [
+      -8.5,
+      -2.4,
+      4.6
+     ],
+     "vise": [
+      18,
+      1.6,
+      0.6
+     ],
+     "fov": 44,
+     "suit": true,
+     "large": 46
+    },
+    "relief": "montagne",
     "ligne": "discontinue",
+    "cote": -0.8,
     "signaux": [
      [
       "A16",
-      30
+      46,
+      4.4,
+      1.8
      ]
     ],
     "acteurs": [
      {
-      "type": "camion",
-      "S": 26,
-      "kmh": 35
-     },
-     {
       "type": "voiture",
-      "S": 200,
+      "S": 170,
       "x": -1.75,
-      "kmh": -40,
-      "couleur": 10134447
+      "couleur": 10134447,
+      "kmh": -34
      }
     ],
-    "relief": "montagne"
+    "script": [
+     [
+      "p1+2",
+      "vitesse",
+      30,
+      1
+     ]
+    ],
+    "aides": [
+     {
+      "type": "repere",
+      "hauteur": 2.0,
+      "texte": [
+       "Rapport plus bas",
+       "le moteur te retient"
+      ],
+      "ego": true,
+      "p": 1,
+      "fin": 2
+     },
+     {
+      "type": "repere",
+      "hauteur": 2.0,
+      "texte": [
+       "Le rapport de la montée",
+       "ton repère"
+      ],
+      "ego": true,
+      "p": 2,
+      "fin": 3
+     },
+     {
+      "type": "repere",
+      "ego": true,
+      "hauteur": 2.0,
+      "p": 3,
+      "fin": 4,
+      "texte": [
+       "Jamais au point mort",
+       "rien ne te retient"
+      ]
+     }
+    ]
    },
    "sync": [
     1.49,
     3.2,
     4.29
    ],
-   "illu": {
-    "type": "icones",
-    "suit": true,
-    "cols": 3,
-    "items": [
-     {
-      "i": "⚙️",
-      "t": "Vitesse plus basse",
-      "s": "le frein moteur"
-     },
-     {
-      "i": "🚫",
-      "t": "Point mort",
-      "s": "jamais en descente"
-     },
-     {
-      "i": "🔥",
-      "t": "Freins chauds",
-      "s": "moins efficaces"
+   "plans": [
+    {
+     "p": 4,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 44,
+      "cadre": {
+       "oeil": [
+        -8.4,
+        5.2,
+        2.6
+       ],
+       "vise": [
+        0.6,
+        1.5,
+        0.5
+       ],
+       "fov": 42,
+       "suit": true,
+       "large": 42
+      },
+      "relief": "montagne",
+      "ligne": "discontinue",
+      "cote": -0.8,
+      "acteurs": [],
+      "aides": [
+       {
+        "type": "incendie",
+        "fumee": true,
+        "petit": true,
+        "ego": true,
+        "dx": 1.05,
+        "dz": -1.4,
+        "p": 4
+       },
+       {
+        "type": "incendie",
+        "fumee": true,
+        "petit": true,
+        "ego": true,
+        "dx": 1.05,
+        "dz": 1.4,
+        "p": 4
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Freins trop chauds",
+         "ils perdent leur force"
+        ],
+        "ego": true,
+        "p": 4
+       }
+      ]
      }
-    ]
-   }
+    }
+   ]
   },
   {
    "type": "fin",
@@ -474,8 +1512,8 @@
      "règles dans un tunnel"
     ],
     [
-     "1",
-     "règle en montagne : même type, celui qui descend recule"
+     "2",
+     "règles en montagne : même type, celui qui descend recule ; face à un camion, la voiture recule"
     ]
    ],
    "dire": "Cours terminé. Le piège de l’examen : voiture contre camion, c’est la voiture qui recule. Passe à la pratique.",
@@ -487,11 +1525,76 @@
     "feux": {
      "croisement": true
     }
-   }
+   },
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        -9,
+        -2.4,
+        6.4
+       ],
+       "vise": [
+        18,
+        0.6,
+        1.0
+       ],
+       "fov": 44,
+       "large": 48
+      },
+      "depart": 14,
+      "acteurs": [
+       {
+        "type": "camion",
+        "S": 34,
+        "x": 0.0,
+        "cap": 180
+       }
+      ],
+      "script": [
+       [
+        "p1+1",
+        "recule",
+        9,
+        4000
+       ],
+       [
+        "p1+1.8",
+        "acteur",
+        0,
+        -7,
+        0
+       ]
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "La voiture recule",
+         "face à un camion"
+        ],
+        "ego": true,
+        "p": 1
+       }
+      ],
+      "relief": "montagne",
+      "chaussee": 4.0,
+      "ligne": [],
+      "voie": 0.7,
+      "cote": 0.9
+     }
+    }
+   ]
   }
  ],
  "piege": [
-  "Croire que celui qui monte ne recule jamais.",
-  "Voiture contre camion : c’est la voiture qui recule, même si elle monte."
+  "Celui qui monte ne recule jamais.",
+  "Voiture contre camion : la voiture recule, même si elle monte."
  ]
 }

@@ -1,13 +1,13 @@
 /* Plot, le moniteur de l'app : un sprite animé (9 images) piloté en CSS.
    Au repos il cligne des yeux ; .cheer joue le clin d'œil + pouce levé ; .oops le fait vaciller. */
-import { esc } from './util.js';
+import { esc, discret } from './util.js';
 import { plotImg, imgSrc } from './images.js';
 
 const LINES = {
-  ok: ['Bien joué !', 'Exact !', 'Tu gères.', 'Parfait.', 'Pile ça.'],
-  ko: ['Pas grave, on la revoit.', 'Presque !', 'Piège classique.', 'On la retravaille.']
+  ok: ['Bien joué !', 'Exact !', 'Bravo !', 'C’est ça !'],
+  ko: ['Pas grave, on la revoit.', 'Piège classique.', 'On la retravaille.', 'Retiens ceci.']
 };
-export const line = ok => { const l = LINES[ok ? 'ok' : 'ko']; return l[Math.floor(Math.random() * l.length)]; };
+export const line = ok => { if (discret()) return ok ? 'Juste.' : 'Faux.'; const l = LINES[ok ? 'ok' : 'ko']; return l[Math.floor(Math.random() * l.length)]; };
 
 /* pose : une expression dessinée (coucou, joie, pouce, decu, pensif, inquiet, dort, trophee) ; tant que son image
    n'existe pas, c'est le sprite animé qui s'affiche */

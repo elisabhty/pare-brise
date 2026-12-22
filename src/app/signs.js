@@ -154,7 +154,9 @@ const DRAW = {
   AB7: () => losange() + bars(K.k, 37, 10.6),
   // la méthode « forme, couleur, symbole » : la forme seule, puis la couleur, puis le vrai panneau
   X_FORME: () => `<circle cx="50" cy="50" r="49.4" fill="#8A93A3"/><circle cx="50" cy="50" r="49" fill="#E3E8EF"/><circle cx="50" cy="50" r="46.6" fill="#C3CBD7"/>`,
-  X_COULEUR: () => ring()
+  X_COULEUR: () => ring(),
+  // décor : la sortie d'une autoroute, plaque bleue et flèche vers la droite
+  X_SORTIE: () => plaque('ville') + forme('ville', 2.2, K.b) + mot('SORTIE', 15, '#fff', 57.6, { max: 52, cx: 37, esp: 20 }) + `<path d="M73 62 L83 45" stroke="#fff" stroke-width="5.4" fill="none"/><polygon points="88,36.4 86.6,52.6 74.2,45.2" fill="#fff"/>`
 };
 
 const META = {
@@ -170,7 +172,7 @@ const META = {
   C12: ['Sens unique', 'indication'], C20a: ['Passage piétons', 'indication'], C1a: ['Parking', 'indication'], C24a: ['Double sens cyclable', 'indication'],
   EB10: ['Entrée d’agglomération', 'localisation'], EB20: ['Sortie d’agglomération', 'localisation'],
   AB3a: ['Cédez le passage', 'priorite'], AB4: ['Stop', 'priorite'], AB6: ['Route prioritaire', 'priorite'], AB7: ['Fin de route prioritaire', 'fin', null, null, 'priorite'],
-  X_FORME: ['Forme', 'fin', null, '01'], X_COULEUR: ['Couleur', 'interdiction', null, '02']
+  X_FORME: ['Forme', 'fin', null, '01'], X_COULEUR: ['Couleur', 'interdiction', null, '02'], X_SORTIE: ['Sortie d’autoroute', 'indication', null, '03']
 };
 
 export const FAM = {
@@ -195,7 +197,8 @@ export const sign = (id, attrs = '') => `<svg xmlns="http://www.w3.org/2000/svg"
 export const REFLEX_POOL = ['A14', 'A1a', 'A3', 'A2b', 'AK14', 'AK5', 'B0', 'B1', 'B14:50', 'B14:90', 'B2a', 'B6a1', 'B6d', 'B211', 'B21a1', 'B22a', 'C12', 'C20a', 'C1a', 'AB3a', 'AB4', 'AB6', 'B33', 'B31', 'B40', 'AB7'];
 
 /* Panneaux composés du décodeur : GEN:forme:couleur */
-export function genericInner(shape, style) {
+export function genericInner(shape, style, non) {
+  if (non) return `<g opacity=".28">${genericInner(shape, style)}</g><path d="M22 22 78 78M78 22 22 78" fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round"/><path d="M22 22 78 78M78 22 22 78" fill="none" stroke="#D7263D" stroke-width="10" stroke-linecap="round"/>`;
   const M = { tri: [38, 78], cercle: [40, 64], carre: [54, 69], octo: [44, 66], triBas: [30, 50], losange: [36, 63] }[shape];
   const mark = c => txt('?', M[0], c, M[1]), nom = c => mot('VILLE', 19, c, 59.5, { esp: 24 });
   const T = {
@@ -209,7 +212,7 @@ export function genericInner(shape, style) {
   return T[shape][style];
 }
 /* la découpe de la plaque d'un panneau (nom dans CONTOURS) : le moteur 3D taille la tôle dessus */
-const DECOUPE = { AB3a: 'triBas', AB4: 'octo', AB6: 'losange', AB7: 'losange', EB10: 'ville', EB20: 'ville', B30: 'zone', B51: 'zone', B56: 'zone', B58: 'zone', B59: 'zone', B52: 'carre', B54: 'carre', X_FORME: 'rond', X_COULEUR: 'rond' };
+const DECOUPE = { AB3a: 'triBas', AB4: 'octo', AB6: 'losange', AB7: 'losange', EB10: 'ville', EB20: 'ville', B30: 'zone', B51: 'zone', B56: 'zone', B58: 'zone', B59: 'zone', B52: 'carre', B54: 'carre', X_FORME: 'rond', X_COULEUR: 'rond', X_SORTIE: 'ville' };
 export function decoupe(id) {
   if (String(id).startsWith('GEN:')) { const [, f, c] = id.split(':'); return f === 'cercle' ? 'rond' : f === 'carre' && (c === 'rouge' || c === 'barre') ? 'ville' : f; }
   const b = parse(id)[0]; return DECOUPE[b] || (/^A/.test(b) ? 'tri' : /^C/.test(b) ? 'carre' : 'rond');
@@ -217,6 +220,6 @@ export function decoupe(id) {
 /* Fabrique utilisée par le moteur 3D pour créer les textures */
 export function factory(id, px = 512) {
   const taille = `width="${px}" height="${px}"`;
-  if (id.startsWith('GEN:')) { const [, sh, st] = id.split(':'); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" ${taille}>${genericInner(sh, st)}</svg>`; }
+  if (id.startsWith('GEN:')) { const [, sh, st, non] = id.split(':'); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" ${taille}>${genericInner(sh, st, non)}</svg>`; }
   return sign(id, taille);
 }

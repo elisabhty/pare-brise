@@ -55,7 +55,7 @@ test('rien d’autre qu’un code postal ne part dans le lien', () => {
 });
 test('le numéro NEPH n’est jamais demandé ni gardé', () => {
   const jj = fs.readFileSync('src/app/jourj.js', 'utf8');
-  assert.deepEqual(Object.keys(lire(null)).sort(), ['age', 'cp', 'dernierEchec', 'docs', 'echecs', 'fautes', 'neph', 'nephLe', 'resa', 'resultat', 'sac']);
+  assert.deepEqual(Object.keys(lire(null)).sort(), ['age', 'annule', 'avant', 'cp', 'dernierEchec', 'docs', 'echecs', 'etranger', 'examen', 'fautes', 'neph', 'nephLe', 'resa', 'resultat', 'sac']);
   assert.ok(['non', 'attente', 'oui'].includes(lire(null).neph));
   // aucun champ pour saisir le numéro : le seul champ de l'étape NEPH est la date d'envoi de la demande
   assert.ok(!/<input[^>]*(id|name|placeholder|aria-label)="[^"]*neph/i.test(jj), 'aucun champ pour saisir le NEPH');
@@ -97,7 +97,7 @@ test('l’attente du NEPH : une fourchette de 2 à 6 semaines, donnée comme un 
 test('la réservation dit ce qu’il faut avoir sous la main, et les règles publiées par La Poste', () => {
   const jj = fs.readFileSync('src/app/jourj.js', 'utf8');
   assert.deepEqual(REGLES, { moisAvance: 3, annulation: 'la veille, 23 h 59', remboursementH: 48, centresLaPoste: 1600, ageMin: 16, ageMinAac: 15 });
-  ['Ton NEPH', 'Ton nom, ton prénom, ta date de naissance', 'Une adresse e-mail', 'Une carte bancaire'].forEach(k => assert.ok(jj.includes(k), k));
+  ['Ton numéro de candidat</b> (NEPH)', 'Ton nom, ton prénom, ta date de naissance', 'Une adresse e-mail', 'Une carte bancaire'].forEach(k => assert.ok(jj.includes(k), k));
   assert.ok(jj.includes('ants.gouv.fr') && /gratuite sur le site officiel/.test(jj), 'mise en garde sur les sites payants');
   assert.ok(/imprimée ou sur ton téléphone/.test(jj) && /photocopie[^.]*refusée/.test(jj), 'convocation et pièce d’identité, comme La Poste les demande');
 });
@@ -157,4 +157,19 @@ test('chaque examen blanc garde sa note, pour dire « prêt » le moment venu', 
 test('les textes de l’app ne promettent rien pour plus tard dans l’onglet Réserver', () => {
   const jj = fs.readFileSync('src/app/jourj.js', 'utf8') + fs.readFileSync('src/app/jourj-core.js', 'utf8');
   assert.ok(!/bient[oô]t|prochainement/i.test(jj));
+});
+
+test('permis étranger : d’abord « échange, ou examen ? », puis le numéro quand on a choisi l’examen', () => {
+  const t = new Date(2026, 11, 22), e = lire({ etranger: true });
+  assert.equal(etape(e, t, false), 'echange');
+  assert.equal(etape(lire({ etranger: true, examen: true }), t, false), 'neph');
+  assert.equal(etape(lire({ etranger: true, neph: 'attente' }), t, false), 'neph');
+  assert.equal(etape(lire({ etranger: true, neph: 'oui' }), t, false), 'niveau');
+  const jj = fs.readFileSync('src/app/jourj.js', 'utf8');
+  ['depuis moins d’un an', 'depuis plus d’un an', 'n’est plus reconnu'].forEach(x => assert.ok(jj.includes(x), x));
+});
+test('le pourcentage affiché est celui qu’on explique : une moitié d’examens blancs, un quart de cours, un quart de questions', () => {
+  const jj = fs.readFileSync('src/app/jourj.js', 'utf8');
+  assert.match(jj, /cours \* 0\.25 \+ questions \* 0\.25 \+ partBlancs\(\) \* 0\.5/);
+  assert.ok(!/readiness/.test(jj + fs.readFileSync('src/app/progress.js', 'utf8')), 'un seul calcul');
 });

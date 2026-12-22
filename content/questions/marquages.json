@@ -3,24 +3,26 @@
   "id": "m07-1",
   "cours": "marquages",
   "type": "qcm",
-  "q": "Pour dépasser une voiture, peux-tu rouler sur la ligne continue, même avec une seule roue ?",
+  "q": "Je dépasse une voiture, et la ligne d’annonce commence. Je :",
   "choix": [
-   "Oui, un instant",
-   "Non"
+   "continue de dépasser, même sur la ligne continue qui suit",
+   "termine vite si j’ai la place, sinon je reviens derrière",
+   "freine fort et je reste à gauche"
   ],
   "bonnes": [
    1
   ],
-  "explication": "Pour dépasser une voiture, tu ne passes pas sur la ligne continue, même un peu. Une exception : dépasser un vélo, une trottinette ou un cyclomobile léger, si c’est sans danger."
+  "explication": "Termine vite si tu as la place, sinon reviens derrière : la ligne d’annonce dit qu’une ligne continue arrive, et tu ne la franchis pas."
  },
  {
   "id": "m07-2",
   "cours": "marquages",
   "type": "qcm",
-  "q": "Ces hachures blanches au sol, les zébras : je peux rouler dessus ?",
+  "q": "Je peux rouler sur ces hachures blanches, les zébras :",
   "choix": [
-   "Oui, si la voie est libre",
-   "Non"
+   "oui, si la voie est libre",
+   "non",
+   "oui, pour me placer plus tôt"
   ],
   "bonnes": [
    1
@@ -34,7 +36,8 @@
   "q": "Une ligne jaune continue le long du trottoir interdit :",
   "choix": [
    "le stationnement seulement",
-   "l’arrêt et le stationnement"
+   "l’arrêt et le stationnement",
+   "l’arrêt des bus seulement"
   ],
   "bonnes": [
    1
@@ -47,22 +50,24 @@
   "type": "qcm",
   "q": "Des flèches inclinées au milieu de la voie indiquent :",
   "choix": [
-   "de se rabattre",
-   "une sortie"
+   "que je dois me rabattre",
+   "une sortie à droite",
+   "un virage à droite"
   ],
   "bonnes": [
    0
   ],
-  "explication": "De se rabattre : ce sont des flèches de rabattement. Reviens à droite : une ligne continue arrive, ou ta voie va s’arrêter."
+  "explication": "Que tu dois te rabattre : ce sont des flèches de rabattement. Reviens à droite : une ligne continue arrive, ou ta voie va s’arrêter."
  },
  {
   "id": "m07-5",
   "cours": "marquages",
   "type": "qcm",
-  "q": "Sur une ligne mixte, quelle ligne compte pour toi ?",
+  "q": "Sur une ligne mixte, je respecte :",
   "choix": [
-   "Celle de ton côté",
-   "Celle de l’autre côté"
+   "la ligne de mon côté",
+   "la ligne de l’autre côté",
+   "les deux lignes à la fois"
   ],
   "bonnes": [
    0

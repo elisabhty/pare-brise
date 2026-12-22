@@ -36,12 +36,12 @@ test('retour après une absence, série en danger le soir, retard du planning', 
   assert.equal(conseil(S({ absence: 2, coursVus: 3 })).id !== 'retour', true);
   assert.equal(conseil(S({ absence: 5, actifAuj: true })).id !== 'retour', true);
   const soir = conseil(S({ serie: 4, heure: 19, coursVus: 3, absence: 1 }));
-  assert.equal(soir.id, 'serie'); assert.equal(soir.humeur, 'oops'); assert.match(soir.texte, /série de 4 jours s’arrête à minuit/);
+  assert.equal(soir.id, 'serie'); assert.equal(soir.humeur, 'oops'); assert.match(soir.texte, /série de 4 jours t’attend : une seule activité avant minuit/);
   assert.notEqual(conseil(S({ serie: 4, heure: 11, coursVus: 3, absence: 1 })).id, 'serie');   // le matin, pas d'alarme
   assert.notEqual(conseil(S({ serie: 1, heure: 21, coursVus: 3, absence: 1 })).id, 'serie');   // une série d'un jour, pas d'alarme
   const r = conseil(S({ plan: PLAN({ late: 3 }), coursVus: 4 }));
-  assert.equal(r.id, 'retard'); assert.match(r.texte, /^3 activités en attente/);
-  assert.match(conseil(S({ plan: PLAN({ late: 1 }) })).texte, /^1 activité en attente/);
+  assert.equal(r.id, 'retard'); assert.match(r.texte, /^3 activités à replacer/);
+  assert.match(conseil(S({ plan: PLAN({ late: 1 }) })).texte, /^1 activité à replacer.*je la range/);
   const ry = conseil(S({ plan: PLAN({ fin: '2026-12-21', examen: '2026-12-15' }) }));
   assert.equal(ry.id, 'rythme'); assert.match(ry.texte, /tu finis le 21 décembre, après ton examen du 15 décembre\./);
   assert.match(conseil(S({ plan: PLAN({ fin: '2027-03-01', examen: '2027-02-27' }) })).texte, /le 1er mars, après ton examen du 27 février\./); assert.equal(ry.action.adapter, true);
@@ -49,7 +49,7 @@ test('retour après une absence, série en danger le soir, retard du planning', 
 
 test('journée faite, erreurs à revoir, prêt à réserver, NEPH à demander', () => {
   const f = conseil(S({ actifAuj: true, serie: 3, coursVus: 2 }));
-  assert.equal(f.id, 'fait'); assert.equal(f.humeur, 'cheer'); assert.match(f.texte, /3 jours d’affilée/);
+  assert.equal(f.id, 'fait'); assert.equal(f.humeur, 'cheer'); assert.match(f.texte, /3 jours de suite/);
   assert.equal(conseil(S({ actifAuj: true, prochain: { enCours: true } })).id, 'cours');   // cours commencé, pas fini : pas de « reviens demain »
   assert.equal(conseil(S({ actifAuj: true, coursVus: 2, plan: PLAN() })).id === 'fait', false);   // séance du jour pas finie
   assert.equal(conseil(S({ actifAuj: true, coursVus: 2, plan: PLAN({ reste: 0, seanceFaite: true }) })).id, 'fait');

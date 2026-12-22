@@ -14,12 +14,14 @@ export function validate(root = '.') {
   const series = read(P('content/series.json'));
   const exercices = fs.existsSync(P('content/exercices.json')) ? read(P('content/exercices.json')) : [];
   const TYPES = [...fs.readFileSync(P('src/app/scenes.js'), 'utf8').matchAll(/^  (\w+): \{$/gm)].map(m => m[1]);
-  const ACTEURS = ['voiture', 'trottinette', 'velo', 'pieton', 'enfant', 'bus', 'camion', 'tracteur', 'tram', 'train', 'moto', 'biche', 'ambulance', 'police', 'pompiers', 'triangle', 'portiere', 'feu', 'ballon'];
-  const MARQUES = ['tout-droit', 'gauche', 'droite', 'tout-droit-gauche', 'tout-droit-droite', 'rabat-droite', 'rabat-gauche', 'bus', 'handicape', 'velo', 'zebras'];
-  const CAMS = ['vue', 'cockpit', 'poursuite', 'drone', 'haut', 'cote', 'bilan', 'arriere', 'plan', 'proche', 'garee', 'derriere', 'enfilade'];
+  const ACTEURS = ['voiture', 'trottinette', 'velo', 'pieton', 'enfant', 'bus', 'camion', 'tracteur', 'tram', 'train', 'moto', 'biche', 'ambulance', 'police', 'pompiers', 'samu', 'vsav', 'gendarmerie', 'fourgon', 'depanneuse', 'triangle', 'portiere', 'feu', 'ballon'];
+  const MARQUES = ['tout-droit', 'gauche', 'droite', 'tout-droit-gauche', 'tout-droit-droite', 'rabat-droite', 'rabat-gauche', 'bus', 'handicape', 'velo', 'zebras', 'livraison'];
+  const CAMS = ['vue', 'cockpit', 'poursuite', 'drone', 'haut', 'cote', 'bilan', 'arriere', 'plan', 'proche', 'garee', 'derriere', 'enfilade', 'fixe'];
   // aides visuelles du simulateur (engine/sim.js, AIDES) et illustrations d'écran (app/illu.js, ILLU)
-  const AIDES = ['zone', 'bandes', 'faisceau', 'radar', 'champ', 'fleche', 'cible', 'repere', 'mesure', 'radarfixe', 'borne', 'pn', 'plots', 'manche', 'eau', 'victime', 'table', 'sos', 'issue', 'balises', 'affichette'];
-  const ILLUS = ['critair', 'pictos', 'points', 'ethylotest', 'voyants', 'documents', 'telephone', 'siege', 'sieges', 'constat', 'frise', 'compteur', 'pneu', 'niveaux', 'icones', 'bareme', 'panneaux'];
+  const AIDES = ['zone', 'bandes', 'faisceau', 'radar', 'champ', 'fleche', 'cible', 'repere', 'mesure', 'radarfixe', 'borne', 'pn', 'plots', 'manche', 'eau', 'victime', 'table', 'sos', 'issue', 'balises', 'affichette', 'sirene', 'poteau', 'pont', 'incendie', 'parking'];
+  const ILLUS = ['critair', 'pictos', 'points', 'ethylotest', 'voyants', 'documents', 'telephone', 'siege', 'sieges', 'constat', 'frise', 'compteur', 'pneu', 'niveaux', 'icones', 'bareme', 'panneaux', 'planche'];
+  const DESSINS = [...fs.readFileSync(P('src/app/scenes.js'), 'utf8').matchAll(/^  (\w+): [`']<svg/gm)].map(m => m[1]);
+  const PLANCHES = [...fs.readFileSync(P('src/app/planches.js'), 'utf8').matchAll(/^  (\w+): \(\) =>/gm)].map(m => m[1]);
   const checkStage = (stg, sc, w) => {
     const n = (stg.acteurs || []).length, k = (sc.dire || '').match(/[^.!?…]+[.!?…]+|[^.!?…]+$/g)?.length || 1, items = (sc.items || []).length;
     (stg.aides || []).forEach((a, j) => {
@@ -33,7 +35,20 @@ export function validate(root = '.') {
       if (a.texte && a.type !== 'affichette' && !(Array.isArray(a.texte) && a.texte.length === 2)) warn(`${v} : texte = [titre, sous-titre]`);
     });
     (stg.script || []).forEach(st => { if (['montrer', 'cacher'].includes(st[1]) && !(st[2] >= 0 && st[2] < n)) warn(`${w} : « ${st[1]} » sur un acteur inexistant`); if (st[1] === 'aide' && !(st[2] >= 0 && st[2] < (stg.aides || []).length)) warn(`${w} : « aide » ${st[2]} inexistante`); });
-    if (stg.ego && Object.keys(stg.ego).some(x => !['disqueA', 'coffre', 'pneu'].includes(x))) warn(`${w} : ego accepte disqueA, coffre, pneu`);
+    if (stg.ego && Object.keys(stg.ego).some(x => !['disqueA', 'coffre', 'pneu', 'porte'].includes(x))) warn(`${w} : ego accepte disqueA, coffre, pneu, porte`);
+    if (stg.camera === 'fixe' && !(stg.cadre && [stg.cadre.oeil, stg.cadre.vise].every(q => Array.isArray(q) && q.length === 3))) warn(`${w} : une caméra « fixe » a besoin de son cadre (oeil et vise en [S, x, hauteur])`);
+    (stg.loupes || []).forEach((q, j) => { if (!((q.p ?? 0) >= 0 && (q.p ?? 0) < k)) warn(`${w} loupe ${j} : phrase ${q.p} hors du texte (0 à ${k - 1})`); if (!q.feu && !q.signe && !DESSINS.includes(q.dessin)) warn(`${w} loupe ${j} : un feu ou un panneau attendu`); checkSigns([].concat(q.signe || []), `${w} loupe ${j}`); });
+    (stg.acteurs || []).forEach((a, j) => { if (a.anneau && !stg.giratoire) warn(`${w} : l'usager ${j} tourne dans un giratoire qui n'existe pas`); });
+  };
+  /* un décor complet : celui de l'écran, ou celui d'un de ses plans */
+  const checkDecor = (stg, s, w) => {
+    if (stg.camera && !CAMS.includes(stg.camera)) warn(`${w} : caméra inconnue « ${stg.camera} » (${CAMS.join(', ')})`);
+    if (stg.meteo && !['jour', 'sec', 'nuit', 'pluie', 'brouillard', 'neige', 'couchant'].includes(stg.meteo)) warn(`${w} : météo inconnue « ${stg.meteo} »`);
+    checkMarks(stg, w); (stg.signaux || []).forEach(x => checkSigns([x[0]], w));
+    (stg.acteurs || []).forEach(a => { if (!ACTEURS.includes(a.type)) warn(`${w} : acteur inconnu « ${a.type} »`); });
+    (stg.etiquettes || []).forEach(e => { if (!(e[0] >= 0 && e[0] < (stg.acteurs || []).length)) warn(`${w} : étiquette sur un acteur inexistant`); });
+    (stg.script || []).forEach(st => { const t = st[0]; if (typeof t === 'string' && !/^p\d+(\+[\d.]+)?$/.test(t)) warn(`${w} : temps de scénario « ${t} » (secondes ou « p2 », « p2+1.5 »)`); });
+    checkStage(stg, s, w);
   };
   const APRES = ['aucune', 'attendre', 'ralentir', 'distance', 'arret', 'freinage', 'voie', 'inserer', 'garer', 'depasser', 'feux', 'continuer', 'placer'];
   const checkMarks = (s, w) => (s.marquages || []).forEach(m => { if (!MARQUES.includes(m[2])) warn(`${w} : marquage inconnu « ${m[2]} » (${MARQUES.join(', ')})`); });
@@ -65,15 +80,12 @@ export function validate(root = '.') {
       if (s.etiquettes && s.panneaux && s.etiquettes.length !== s.panneaux.length) warn(`${w} : autant d'étiquettes que de panneaux attendues`);
       if (s.type === 'liste' && !(Array.isArray(s.items) && s.items.length)) warn(`${w} : « items » attendus`);
       const stg = s.type === 'situation' ? s : s.decor;
-      if (s.decor && !['titre', 'liste', 'chiffres', 'fin'].includes(s.type)) warn(`${w} : « decor » réservé aux titres, listes, chiffres et fins`);
-      if (stg && stg.camera && !CAMS.includes(stg.camera)) warn(`${w} : caméra inconnue « ${stg.camera} » (${CAMS.join(', ')})`);
-      if (stg && stg.meteo && !['jour', 'sec', 'nuit', 'pluie', 'brouillard', 'neige', 'couchant'].includes(stg.meteo)) warn(`${w} : météo inconnue « ${stg.meteo} »`);
-      if (stg && stg !== s) { checkMarks(stg, w); (stg.signaux || []).forEach(x => checkSigns([x[0]], w)); (stg.acteurs || []).forEach(a => { if (!ACTEURS.includes(a.type)) warn(`${w} décor : acteur inconnu « ${a.type} »`); }); (stg.etiquettes || []).forEach(e => { if (!(e[0] >= 0 && e[0] < (stg.acteurs || []).length)) warn(`${w} décor : étiquette sur un acteur inexistant`); }); }
+      if (s.decor && !['titre', 'liste', 'chiffres', 'fin', 'panneaux', 'famille', 'defile'].includes(s.type)) warn(`${w} : « decor » réservé aux titres, listes, chiffres, panneaux et fins`);
+      if (stg) checkDecor(stg, s, w + (stg === s ? '' : ' décor'));
+      // plans : l'image change avec la voix, à la phrase p (2.5 : au milieu de la 3e)
+      if (s.plans) { const k = (s.dire || '').match(/[^.!?…]+[.!?…]+|[^.!?…]+$/g)?.length || 1; if (!stg) warn(`${w} : des plans, mais pas de premier décor`); let av = 0; s.plans.forEach((q, j) => { if (!(q.p > av || (j === 0 && q.p > 0)) || q.p >= k) warn(`${w} plan ${j} : phrase ${q.p} (les plans se suivent, entre 0 et ${k - 1})`); av = q.p; if (!q.decor) warn(`${w} plan ${j} : décor manquant`); else checkDecor(q.decor, s, `${w} plan ${j}`); }); }
       if (s.sync) { const n = (s.items || s.panneaux || []).length, k = (s.dire || '').match(/[^.!?…]+[.!?…]+|[^.!?…]+$/g)?.length || 1; if (s.sync.length !== n || s.sync.some(v => !(v >= 0 && v < k))) warn(`${w} : « sync » doit donner, pour chaque élément, une phrase entre 0 et ${k - 1}`); }
-      if (stg && stg.script) stg.script.forEach(st => { const t = st[0]; if (typeof t === 'string' && !/^p\d+(\+[\d.]+)?$/.test(t)) warn(`${w} : temps de scénario « ${t} » (secondes ou « p2 », « p2+1.5 »)`); });
-      if (stg) checkStage(stg, s, w);
-      if (s.illu) { if (!ILLUS.includes(s.illu.type)) warn(`${w} : illustration inconnue « ${s.illu.type} » (${ILLUS.join(', ')})`); if (s.illu.suit && !s.sync) warn(`${w} : illustration « suit » sans liste synchronisée`); if (s.illu.etapes && s.illu.etapes.some(v => !(v >= 0))) warn(`${w} : étapes d'illustration invalides`); }
-      if (s.type === 'situation') { checkMarks(s, w); (s.signaux || []).forEach(x => checkSigns([x[0]], w)); (s.acteurs || []).forEach(a => { if (!ACTEURS.includes(a.type)) warn(`${w} : acteur inconnu « ${a.type} »`); }); (s.etiquettes || []).forEach(e => { if (!(e[0] >= 0 && e[0] < (s.acteurs || []).length)) warn(`${w} : étiquette sur un acteur inexistant`); }); }
+      for (const q of [].concat(s.illu || [])) { const k = (s.dire || '').match(/[^.!?…]+[.!?…]+|[^.!?…]+$/g)?.length || 1; if (!ILLUS.includes(q.type)) warn(`${w} : illustration inconnue « ${q.type} » (${ILLUS.join(', ')})`); if (q.suit && !s.sync) warn(`${w} : illustration « suit » sans liste synchronisée`); if (q.etapes && q.etapes.some(v => !(v >= 0 && v < k))) warn(`${w} : étapes d'illustration invalides`); if (q.type === 'planche' && (!q.vues || q.vues.some(v => !PLANCHES.includes(v)) || (q.etapes || []).length > q.vues.length)) warn(`${w} : planche inconnue parmi « ${q.vues} »`); }
     });
   }
   for (const q of questions) {

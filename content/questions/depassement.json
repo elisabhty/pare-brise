@@ -23,13 +23,14 @@
   "type": "qcm",
   "q": "Ce panneau interdit de dépasser :",
   "choix": [
-   "tous les véhicules",
-   "les voitures, camions, bus et tracteurs, mais pas les vélos ni les motos"
+   "tous les véhicules, vélos compris",
+   "tous les véhicules, sauf les deux-roues",
+   "seulement les camions et les bus"
   ],
   "bonnes": [
    1
   ],
-  "explication": "Les voitures, les camions, les bus et les tracteurs. Tu peux quand même dépasser un vélo, une moto ou un scooter : ils ont seulement deux roues.",
+  "explication": "Tous, sauf les deux-roues : ni voiture, ni camion, ni bus, ni tracteur. Tu peux dépasser un vélo, une moto ou un scooter.",
   "panneaux": [
    "B3"
   ]
@@ -38,10 +39,10 @@
   "id": "d08-3",
   "cours": "depassement",
   "type": "qcm",
-  "q": "Pour dépasser un cycliste, tes roues peuvent-elles rouler sur une ligne continue ?",
+  "q": "Pour dépasser un cycliste, mes roues de gauche peuvent rouler sur la ligne continue :",
   "choix": [
-   "Oui, si c’est sans danger",
-   "Non, jamais"
+   "oui, si je vois loin et que personne n’arrive",
+   "non, une ligne continue l’interdit toujours"
   ],
   "bonnes": [
    0
@@ -52,10 +53,11 @@
   "id": "d08-4",
   "cours": "depassement",
   "type": "qcm",
-  "q": "On te dépasse. Que dois-tu faire ?",
+  "q": "On me dépasse. Je dois :",
   "choix": [
-   "Accélérer",
-   "Ne pas accélérer et serrer à droite"
+   "accélérer, pour libérer la voie",
+   "ne pas accélérer, et serrer à droite",
+   "freiner fort, pour l’aider"
   ],
   "bonnes": [
    1
@@ -66,10 +68,11 @@
   "id": "d08-5",
   "cours": "depassement",
   "type": "qcm",
-  "q": "À l’approche d’une intersection où tu n’as pas la priorité, dépasser est :",
+  "q": "Juste avant une intersection où je dois céder le passage, dépasser est :",
   "choix": [
-   "autorisé",
-   "interdit"
+   "autorisé, si je vois loin",
+   "interdit",
+   "autorisé, avec mon clignotant"
   ],
   "bonnes": [
    1
@@ -80,14 +83,45 @@
   "id": "d08-6",
   "cours": "depassement",
   "type": "qcm",
-  "q": "Un véhicule tourne à gauche devant toi, déporté. Tu le dépasses :",
+  "q": "Une voiture, clignotant à gauche, attend au milieu pour tourner. Je la dépasse :",
   "choix": [
    "par la droite",
-   "par la gauche"
+   "par la gauche",
+   "je n’ai pas le droit"
   ],
   "bonnes": [
    0
   ],
   "explication": "Par la droite, parce qu’il tourne à gauche et s’est déporté. C’est l’exception : d’habitude, on dépasse par la gauche."
+ },
+ {
+  "id": "d08-7",
+  "cours": "depassement",
+  "type": "qcm",
+  "q": "En agglomération, pour dépasser ce cycliste, je laisse au moins :",
+  "choix": [
+   "1 m",
+   "50 cm",
+   "1,50 m"
+  ],
+  "bonnes": [
+   0
+  ],
+  "explication": "1 m : en agglomération, c’est-à-dire la ville ou le village, laisse au moins 1 m. Hors agglomération, c’est 1,50 m."
+ },
+ {
+  "id": "d08-8",
+  "cours": "depassement",
+  "type": "qcm",
+  "q": "Je viens de doubler un tracteur. Je reviens à droite :",
+  "choix": [
+   "quand je le vois dans le rétroviseur du milieu",
+   "dès que je l’ai dépassé",
+   "quand il me fait un appel de phares"
+  ],
+  "bonnes": [
+   0
+  ],
+  "explication": "Quand tu le vois dans le rétroviseur du milieu : là, tu es assez loin devant lui pour revenir sans le gêner."
  }
 ]

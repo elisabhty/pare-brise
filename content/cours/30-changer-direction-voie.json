@@ -19,31 +19,43 @@
  ],
  "memo": [
   {
-   "texte": "Rétro du milieu, puis côté où tu vas",
-   "tag": "1 · les rétros"
+   "texte": "Les rétros",
+   "tag": "Celui du milieu, puis celui du côté où tu vas",
+   "n": 1
   },
   {
-   "texte": "Clignotant tôt, avant de ralentir",
-   "tag": "2 · le clignotant"
+   "texte": "Le clignotant",
+   "tag": "Tôt, avant de ralentir",
+   "n": 2
   },
   {
-   "texte": "Tourner la tête vers l’épaule",
-   "tag": "3 · l’angle mort"
+   "texte": "L’angle mort",
+   "tag": "Tourne la tête vers l’épaule",
+   "n": 3
   },
   {
-   "texte": "Seulement si c’est libre",
-   "tag": "4 · y aller"
+   "texte": "Tu y vas",
+   "tag": "Seulement si c’est libre",
+   "n": 4
   },
   {
-   "texte": "« Se déporter »",
-   "tag": "décaler ta voiture sur le côté"
+   "texte": "Tu tournes à droite",
+   "tag": "Le vélo et le piéton qui vont tout droit passent d’abord"
+  },
+  {
+   "texte": "Tu tournes à gauche",
+   "tag": "Ceux d’en face passent d’abord"
+  },
+  {
+   "texte": "Se déporter",
+   "tag": "Décaler ta voiture sur le côté"
   }
  ],
  "scenes": [
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 30 · Circulation",
+   "eyebrow": "Cours 30 · La circulation routière",
    "titre": "Changer de direction et de voie",
    "sous": "préparer chaque manœuvre sans surprise",
    "vitesse": 40,
@@ -123,33 +135,144 @@
    "eyebrow": "Étape 1 · les rétros",
    "titre": "Le contrôle commence dans les rétroviseurs",
    "env": "ville",
-   "kmh": 25,
-   "camera": "poursuite",
+   "kmh": 22,
+   "camera": "cockpit",
    "acteurs": [
     {
      "type": "velo",
-     "S": -42,
-     "x": 3.0,
-     "kmh": 33
+     "S": -14,
+     "x": 3.2,
+     "kmh": 22
     }
    ],
-   "etiquettes": [
-    [
-     0,
-     "Deux-roues",
-     "à ta droite",
-     4
-    ]
-   ],
-   "script": [
-    [
-     "p5",
-     "clignotant",
-     "d"
-    ]
-   ],
    "dire": "Étape 1, les rétros : regarde le rétroviseur du milieu, qu’on appelle le rétroviseur intérieur. Puis celui du côté où tu vas. Tu vas à droite ? Le rétro du milieu, puis le rétro droit. Regarde : un deux-roues arrive derrière toi, à ta droite, plus vite que toi. Les rétros te le montrent avant qu’il soit à ta hauteur.",
-   "ch": 0
+   "ch": 0,
+   "depart": 0,
+   "sansGarees": true,
+   "loupes": [
+    {
+     "p": 0,
+     "dessin": "retroint",
+     "texte": "Rétro intérieur",
+     "gauche": true,
+     "fin": 1
+    },
+    {
+     "p": 1,
+     "dessin": "retrovide",
+     "texte": "Puis celui du côté",
+     "fin": 2
+    }
+   ],
+   "plans": [
+    {
+     "p": 2,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 20,
+      "cadre": {
+       "oeil": [
+        -24,
+        -1.6,
+        10.5
+       ],
+       "vise": [
+        3,
+        1.9,
+        0.4
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 46
+      },
+      "sansGarees": true,
+      "acteurs": [
+       {
+        "type": "velo",
+        "S": -17,
+        "x": 3.5,
+        "kmh": 20
+       }
+      ],
+      "script": [
+       [
+        "p4",
+        "vers",
+        0,
+        25,
+        0,
+        3
+       ],
+       [
+        "p5+0.2",
+        "vers",
+        0,
+        20.6,
+        0,
+        3
+       ],
+       [
+        "p2+0.2",
+        "clignotant",
+        "d"
+       ]
+      ],
+      "loupes": [
+       {
+        "p": 3,
+        "dessin": "retroint",
+        "texte": "D’abord au milieu",
+        "fin": 4
+       },
+       {
+        "p": 4,
+        "dessin": "retrovelo",
+        "texte": "Rétro droit"
+       }
+      ],
+      "aides": [
+       {
+        "type": "fleche",
+        "ego": true,
+        "points": [
+         [
+          2.6,
+          0
+         ],
+         [
+          6.5,
+          0.4
+         ],
+         [
+          9.5,
+          3.0
+         ]
+        ],
+        "couleur": "vert",
+        "p": 2,
+        "fin": 4,
+        "texte": [
+         "Tu vas à droite",
+         ""
+        ]
+       },
+       {
+        "type": "cible",
+        "rayon": 1.1,
+        "acteur": 0,
+        "p": 4,
+        "texte": [
+         "Un deux-roues",
+         "plus vite que toi"
+        ]
+       }
+      ]
+     },
+     "titre": "À droite : rétro droit",
+     "eyebrow": "Étape 1 · les rétros"
+    }
+   ]
   },
   {
    "type": "situation",
@@ -157,28 +280,22 @@
    "titre": "Une information, pas une priorité",
    "env": "autoroute",
    "kmh": 90,
-   "camera": "drone",
+   "camera": "fixe",
    "acteurs": [
     {
      "type": "voiture",
-     "S": -14,
+     "S": -9,
      "x": -1.75,
-     "kmh": 100,
-     "couleur": 3028032
+     "couleur": 3028032,
+     "kmh": 91
     },
     {
      "type": "voiture",
-     "S": -260,
+     "S": -90,
      "x": -1.75,
-     "kmh": 110
+     "couleur": 10134447,
+     "kmh": 104
     }
-   ],
-   "etiquettes": [
-    [
-     0,
-     "Il garde sa voie",
-     "ton clignotant ne lui impose rien"
-    ]
    ],
    "script": [
     [
@@ -187,13 +304,11 @@
      "g"
     ],
     [
-     "p1",
-     "etiquettes"
-    ],
-    [
-     "p3+1",
-     "vitesse",
-     100,
+     "p2+2",
+     "vers",
+     0,
+     112,
+     0,
      2
     ],
     [
@@ -204,7 +319,56 @@
     ]
    ],
    "dire": "Étape 2, le clignotant : mets-le tôt, avant de ralentir et avant de te placer. Regarde : la voiture de gauche garde sa voie. Ton clignotant la prévient : c’est une information, pas une priorité. Attends un espace suffisant avant de te décaler.",
-   "ch": 0
+   "ch": 0,
+   "cadre": {
+    "oeil": [
+     -16,
+     -2.6,
+     8.6
+    ],
+    "vise": [
+     8,
+     0.2,
+     0.3
+    ],
+    "fov": 46,
+    "suit": true,
+    "large": 48
+   },
+   "aides": [
+    {
+     "type": "repere",
+     "hauteur": 2.0,
+     "texte": [
+      "Clignotant",
+      "tôt, avant de ralentir"
+     ],
+     "ego": true,
+     "p": 0,
+     "fin": 1
+    },
+    {
+     "type": "cible",
+     "rayon": 1.8,
+     "acteur": 0,
+     "p": 1,
+     "fin": 3,
+     "texte": [
+      "Elle garde sa voie",
+      "tu ne passes pas devant"
+     ]
+    },
+    {
+     "type": "repere",
+     "hauteur": 2.0,
+     "texte": [
+      "Assez de place ?",
+      "maintenant, tu y vas"
+     ],
+     "ego": true,
+     "p": 3
+    }
+   ]
   },
   {
    "type": "situation",
@@ -212,22 +376,15 @@
    "titre": "L’angle mort : la zone invisible",
    "env": "autoroute",
    "kmh": 90,
-   "camera": "drone",
+   "camera": "fixe",
    "acteurs": [
     {
      "type": "voiture",
-     "S": -3.5,
+     "S": -3.6,
      "x": -1.75,
-     "kmh": 90,
-     "couleur": 15223370
+     "couleur": 15223370,
+     "kmh": 90
     }
-   ],
-   "etiquettes": [
-    [
-     0,
-     "Angle mort",
-     "invisible dans le rétroviseur"
-    ]
    ],
    "script": [
     [
@@ -236,14 +393,12 @@
      "g"
     ],
     [
-     "p1",
-     "etiquettes"
-    ],
-    [
-     "p3",
-     "acteur",
+     "p3+0.8",
+     "vers",
      0,
-     112
+     116,
+     0,
+     3
     ]
    ],
    "dire": "Étape 3, l’angle mort : la zone en rouge, à côté de toi, que tes rétros ne montrent pas. Ton rétro semble libre, mais une voiture est là. Ton geste : tourne vite la tête vers ton épaule, du côté où tu vas. Un coup d’œil, puis regarde de nouveau devant toi.",
@@ -251,12 +406,51 @@
    "aides": [
     {
      "type": "zone",
+     "long": 5.2,
+     "large": 2.4,
+     "couleur": "rouge",
      "ego": true,
      "dx": -3.4,
      "dz": -2.6,
-     "long": 5.2,
-     "large": 2.4,
-     "couleur": "rouge"
+     "p": 0
+    },
+    {
+     "type": "cible",
+     "rayon": 1.8,
+     "acteur": 0,
+     "p": 1,
+     "texte": [
+      "Pourtant elle est là",
+      "cachée à côté de toi"
+     ]
+    }
+   ],
+   "cadre": {
+    "oeil": [
+     -16,
+     -2.6,
+     8.6
+    ],
+    "vise": [
+     8,
+     0.2,
+     0.3
+    ],
+    "fov": 46,
+    "suit": true,
+    "large": 48
+   },
+   "loupes": [
+    {
+     "p": 1,
+     "dessin": "retrovide",
+     "texte": "Rien dans ton rétro",
+     "fin": 2
+    },
+    {
+     "p": 2,
+     "dessin": "tete",
+     "texte": "Tourne la tête"
     }
    ]
   },
@@ -266,14 +460,21 @@
    "titre": "Changer de voie en douceur",
    "env": "autoroute",
    "kmh": 100,
-   "camera": "drone",
+   "camera": "fixe",
    "acteurs": [
     {
      "type": "voiture",
-     "S": 42,
+     "S": 40,
      "x": 1.75,
-     "kmh": 84,
-     "couleur": 10134447
+     "couleur": 10134447,
+     "kmh": 84
+    },
+    {
+     "type": "voiture",
+     "S": -70,
+     "x": -1.75,
+     "couleur": 3829232,
+     "kmh": 100
     }
    ],
    "script": [
@@ -283,62 +484,136 @@
      "g"
     ],
     [
-     3.6,
+     "p1+0.6",
      "voie",
      -1.75,
-     3000
+     3600
     ],
     [
-     "p3+1",
+     "p3+1.4",
      "clignotant",
      null
     ]
    ],
    "dire": "Étape 4 : seulement si c’est libre, tu y vas. « Se déporter », c’est décaler ta voiture sur le côté : fais-le doucement, pour que les autres te voient venir. Garde tes distances, devant et derrière. Une fois dans ta nouvelle voie, éteins le clignotant. Changer de file, c’est la même chose que changer de voie.",
-   "ch": 0
+   "ch": 0,
+   "cadre": {
+    "oeil": [
+     -16,
+     -2.6,
+     8.6
+    ],
+    "vise": [
+     8,
+     0.2,
+     0.3
+    ],
+    "fov": 46,
+    "suit": true,
+    "large": 48
+   },
+   "aides": [
+    {
+     "type": "repere",
+     "hauteur": 2.0,
+     "texte": [
+      "C’est libre",
+      "tu y vas"
+     ],
+     "ego": true,
+     "p": 0,
+     "fin": 1
+    },
+    {
+     "type": "repere",
+     "hauteur": 2.0,
+     "texte": [
+      "Tu te déportes",
+      "tout doucement"
+     ],
+     "ego": true,
+     "p": 1,
+     "fin": 2
+    },
+    {
+     "type": "zone",
+     "ego": true,
+     "dz": 20,
+     "long": 30,
+     "large": 2.4,
+     "couleur": "vert",
+     "opacite": 0.22,
+     "p": 2,
+     "fin": 3,
+     "texte": [
+      "Garde tes distances",
+      "devant et derrière"
+     ],
+     "etiquette": 0
+    },
+    {
+     "type": "repere",
+     "hauteur": 2.0,
+     "texte": [
+      "Clignotant éteint",
+      "une fois dans la voie"
+     ],
+     "ego": true,
+     "p": 3
+    }
+   ]
   },
   {
    "type": "situation",
    "eyebrow": "Tourner à droite",
    "titre": "Tourner à droite : attention aux vélos",
    "env": "ville",
-   "kmh": 22,
-   "camera": "drone",
+   "kmh": 16,
+   "camera": "fixe",
    "carrefour": {
-    "S": 34,
-    "forme": "T-droite"
+    "S": 46
    },
    "acteurs": [
     {
      "type": "velo",
-     "S": 6,
-     "x": 3.1,
-     "kmh": 21
+     "S": 1,
+     "x": 3.9,
+     "kmh": 12
     },
     {
      "type": "pieton",
-     "S": 27,
-     "x": 7.3,
-     "kmh": 4.5
+     "S": 34,
+     "x": 7.4,
+     "kmh": 2.6,
+     "haut": 16743050
     }
-   ],
-   "etiquettes": [
-    [
-     0,
-     "Il va tout droit",
-     "il passe avant toi"
-    ]
    ],
    "script": [
     [
-     0.6,
+     0.4,
      "clignotant",
      "d"
     ],
     [
-     1.2,
+     0.6,
      "arret",
-     30
+     40
+    ],
+    [
+     "p2+1.4",
+     "vers",
+     0,
+     20,
+     0,
+     3
+    ],
+    [
+     "p4",
+     "vers",
+     1,
+     5,
+     0,
+     3
     ]
    ],
    "dire": "Tu vas tourner à droite : fais tes 4 étapes, et regarde aussi le trottoir et la piste cyclable. Ce cycliste, à ta droite, va tout droit pendant que tu tournes. Toi, tu coupes sa route : il passe avant toi. Attends qu’il soit passé pour tourner. Pareil pour un piéton qui va tout droit.",
@@ -346,22 +621,65 @@
    "aides": [
     {
      "type": "zone",
+     "long": 5.2,
+     "large": 1.9,
+     "couleur": "rouge",
      "ego": true,
      "dx": 2.05,
      "dz": -2.6,
-     "long": 5.2,
-     "large": 2.0,
-     "couleur": "rouge"
+     "p": 0,
+     "fin": 1
+    },
+    {
+     "type": "cible",
+     "rayon": 1.1,
+     "acteur": 0,
+     "p": 1,
+     "texte": [
+      "Il va tout droit",
+      "il passe avant toi"
+     ]
+    },
+    {
+     "type": "cible",
+     "rayon": 0.95,
+     "acteur": 1,
+     "p": 4,
+     "texte": [
+      "Le piéton aussi",
+      "il traverse la rue où tu vas"
+     ]
     }
-   ]
+   ],
+   "cadre": {
+    "oeil": [
+     19,
+     -3.4,
+     7.5
+    ],
+    "vise": [
+     38,
+     3.4,
+     0.4
+    ],
+    "fov": 44,
+    "large": 48
+   },
+   "depart": 14,
+   "libre": [
+    20,
+    28,
+    36
+   ],
+   "sansGarees": false
   },
   {
    "type": "situation",
    "eyebrow": "Tourner à gauche",
    "titre": "Tourner à gauche : ceux d’en face d’abord",
    "env": "route",
-   "kmh": 40,
-   "camera": "drone",
+   "kmh": 34,
+   "camera": "fixe",
    "ligne": "discontinue",
    "carrefour": {
     "S": 46,
@@ -370,82 +688,120 @@
    "acteurs": [
     {
      "type": "voiture",
-     "S": 115,
+     "S": 122,
      "x": -1.75,
-     "kmh": -55,
-     "couleur": 15223370
+     "couleur": 15223370,
+     "kmh": -26
     },
     {
      "type": "voiture",
-     "S": 175,
+     "S": 146,
      "x": -1.75,
-     "kmh": -55
+     "couleur": 10134447,
+     "kmh": -26
     }
-   ],
-   "etiquettes": [
-    [
-     0,
-     "Il va tout droit",
-     "il passe d’abord"
-    ]
    ],
    "script": [
     [
-     0.6,
+     0.4,
      "clignotant",
      "g"
     ],
     [
      1.0,
+     "voie",
+     0.9,
+     2200
+    ],
+    [
+     1.2,
      "arret",
-     43
+     42.6
+    ],
+    [
+     "p2+2.2",
+     "tourne",
+     "g",
+     46
+    ],
+    [
+     "p2+2.2",
+     "vitesse",
+     16
     ]
    ],
    "dire": "Tu vas tourner à gauche : ralentis, et serre à gauche de ta voie, près du milieu de la route. Regarde en face : ces voitures vont tout droit, et toi, tu vas couper leur route. Elles passent avant toi : attends qu’elles soient passées, puis tourne.",
    "ch": 1,
    "aides": [
     {
-     "type": "fleche",
-     "points": [
-      [
-       40,
-       1.75
-      ],
-      [
-       44.5,
-       1.6
-      ],
-      [
-       46.5,
-       0
-      ],
-      [
-       47.75,
-       -4
-      ],
-      [
-       47.75,
-       -16
-      ]
+     "type": "repere",
+     "hauteur": 2.0,
+     "texte": [
+      "Serre à gauche",
+      "de ta voie"
      ],
-     "couleur": "orange"
+     "ego": true,
+     "p": 0,
+     "fin": 1
+    },
+    {
+     "type": "cible",
+     "rayon": 1.8,
+     "acteur": 0,
+     "p": 1,
+     "fin": 2,
+     "texte": [
+      "En face, tout droit",
+      "elles passent d’abord"
+     ]
     },
     {
      "type": "fleche",
      "points": [
       [
-       90,
-       -1.75
+       43.6,
+       0.9
       ],
       [
-       30,
-       -1.75
+       45.4,
+       0.2
+      ],
+      [
+       47.2,
+       -2.6
+      ],
+      [
+       47.75,
+       -8
+      ],
+      [
+       47.75,
+       -18
       ]
      ],
      "couleur": "vert",
-     "p": 1
+     "p": 2,
+     "texte": [
+      "Maintenant",
+      "tu tournes"
+     ]
     }
-   ]
+   ],
+   "cadre": {
+    "oeil": [
+     20,
+     5.0,
+     11
+    ],
+    "vise": [
+     46,
+     0.4,
+     0
+    ],
+    "fov": 44,
+    "large": 50
+   },
+   "depart": 0
   },
   {
    "type": "fin",

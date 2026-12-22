@@ -5,8 +5,9 @@
   "type": "qcm",
   "q": "L’assurance minimale obligatoire couvre :",
   "choix": [
-   "tes propres dommages",
-   "les dommages causés aux autres"
+   "mes propres dommages",
+   "les dommages causés aux autres",
+   "tous les dommages, des deux côtés"
   ],
   "bonnes": [
    1
@@ -19,9 +20,9 @@
   "type": "qcm",
   "q": "Le premier contrôle technique d’une voiture neuve a lieu :",
   "choix": [
-   "à 2 ans",
+   "le jour de ses 2 ans",
    "dans les 6 mois avant ses 4 ans",
-   "à 6 ans"
+   "dans les 6 mois après ses 4 ans"
   ],
   "bonnes": [
    1
@@ -32,10 +33,11 @@
   "id": "pa26-3",
   "cours": "papiers-assurance",
   "type": "qcm",
-  "q": "Tu achètes une voiture de 3 ans. Son premier contrôle technique a lieu :",
+  "q": "J’achète une voiture de 3 ans. Son premier contrôle technique a lieu :",
   "choix": [
-   "avant ses 4 ans, comptés depuis sa première mise en circulation",
-   "4 ans après ton achat"
+   "avant ses 4 ans",
+   "4 ans après mon achat",
+   "le jour de mon achat"
   ],
   "bonnes": [
    0
@@ -46,10 +48,10 @@
   "id": "pa26-4",
   "cours": "papiers-assurance",
   "type": "qcm",
-  "q": "Peut-on modifier un constat après l’avoir signé ?",
+  "q": "Je peux modifier le constat après l’avoir signé :",
   "choix": [
-   "Oui",
-   "Non"
+   "oui, avant de l’envoyer",
+   "non"
   ],
   "bonnes": [
    1

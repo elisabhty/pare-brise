@@ -4,7 +4,7 @@
  "theme": "circulation",
  "titre": "Les priorités aux intersections",
  "accroche": "qui passe en premier ?",
- "resume": "Priorité à droite, prioritaire une seule fois, route prioritaire, stop, cédez le passage et rond-point.",
+ "resume": "Priorité à droite, prioritaire une seule fois, route prioritaire, stop, cédez-le-passage et giratoire.",
  "affiche": [
   "AB1",
   "AB2",
@@ -23,51 +23,55 @@
  ],
  "memo": [
   {
-   "texte": "Priorité à droite",
-   "tag": "À la prochaine intersection, celui de droite passe",
-   "panneau": "AB1",
-   "famille": "danger"
+   "texte": "Ni panneau, ni feu",
+   "tag": "Priorité à droite : tu laisses passer celui de droite"
   },
   {
-   "texte": "Prioritaire une fois",
-   "tag": "À la prochaine intersection seulement",
-   "panneau": "AB2",
-   "famille": "priorite"
+   "texte": "Triangle avec une croix",
+   "tag": "Priorité à droite à la prochaine intersection",
+   "panneau": "AB1"
   },
   {
-   "texte": "Route prioritaire",
-   "tag": "Prioritaire jusqu’au panneau de fin",
-   "panneau": "AB6",
-   "famille": "priorite"
+   "texte": "Triangle au gros trait noir",
+   "tag": "Tu es prioritaire, une seule fois",
+   "panneau": "AB2"
   },
   {
-   "texte": "Cédez le passage",
-   "tag": "Laisser passer tout le monde, arrêt si besoin",
-   "panneau": "AB3a",
-   "famille": "priorite"
+   "texte": "Losange jaune",
+   "tag": "Tu es prioritaire, jusqu’au panneau de fin",
+   "panneau": "AB6"
+  },
+  {
+   "texte": "Losange barré",
+   "tag": "Fin de la priorité",
+   "panneau": "AB7"
+  },
+  {
+   "texte": "Cédez-le-passage",
+   "tag": "Tu laisses passer tout le monde, arrêt si besoin",
+   "panneau": "AB3a"
   },
   {
    "texte": "Stop",
-   "tag": "Arrêt à la ligne, puis laisser passer",
-   "panneau": "AB4",
-   "famille": "priorite"
+   "tag": "Arrêt à la ligne, puis tu laisses passer",
+   "panneau": "AB4"
   },
   {
-   "texte": "Rond-point",
-   "tag": "Je laisse passer ceux qui y sont déjà, à ma gauche",
+   "texte": "Giratoire, ou rond-point",
+   "tag": "Tu laisses passer ceux qui y tournent, à ta gauche",
    "panneau": "AB25"
   },
   {
-   "texte": "Je tourne à gauche",
-   "tag": "Je laisse passer ceux d’en face qui vont tout droit"
+   "texte": "Tu tournes à gauche",
+   "tag": "Ceux d’en face, tout droit, passent d’abord"
   }
  ],
  "scenes": [
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 3 · Circulation",
-   "titre": "Les priorités",
+   "eyebrow": "Cours 3 · La circulation routière",
+   "titre": "Les priorités aux intersections",
    "sous": "qui passe en premier ?",
    "vitesse": 50,
    "dire": "Tu approches d’une intersection. Des voitures et un vélo arrivent de plusieurs côtés. Cours numéro 3 : les priorités. À chaque intersection, une seule question : qui passe en premier ? Ce cours te donne la réponse, cas par cas.",
@@ -156,6 +160,244 @@
    "dire": "Tu arrives à une intersection sans panneau ni feu. Qui passe en premier ? Celui qui arrive de ta droite : tu lui cèdes le passage. C’est la règle de base, la priorité à droite. Ce triangle avec une croix te prévient : priorité à droite à la prochaine intersection. Ceux de ta gauche, eux, doivent te laisser passer. Et si tu tournes à gauche, laisse d’abord passer ceux d’en face qui vont tout droit.",
    "sync": [
     4.08
+   ],
+   "vue": "croisement",
+   "decor": {
+    "env": "ville",
+    "camera": "fixe",
+    "kmh": 25,
+    "cadre": {
+     "oeil": [
+      22,
+      4.5,
+      13
+     ],
+     "vise": [
+      46.5,
+      3.0,
+      0
+     ],
+     "fov": 42,
+     "large": 50
+    },
+    "depart": 8,
+    "carrefour": {
+     "S": 46
+    },
+    "libre": [
+     30,
+     38
+    ],
+    "acteurs": [
+     {
+      "type": "voiture",
+      "S": 47.75,
+      "x": 55,
+      "couleur": 15223370,
+      "vx": -5.2
+     }
+    ],
+    "script": [
+     [
+      0.2,
+      "arret",
+      40.5
+     ]
+    ],
+    "aides": [
+     {
+      "type": "cible",
+      "rayon": 1.6,
+      "acteur": 0,
+      "p": 2,
+      "texte": [
+       "À ta droite",
+       "il passe en premier"
+      ]
+     }
+    ]
+   },
+   "plans": [
+    {
+     "p": 4,
+     "decor": {
+      "env": "route",
+      "camera": "plan",
+      "kmh": 30,
+      "signaux": [
+       [
+        "AB1",
+        46,
+        4.4,
+        1.7
+       ]
+      ],
+      "carrefour": {
+       "S": 90
+      }
+     }
+    },
+    {
+     "p": 5,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 26,
+      "cadre": {
+       "oeil": [
+        22,
+        4.5,
+        13
+       ],
+       "vise": [
+        46.5,
+        3.0,
+        0
+       ],
+       "fov": 42,
+       "large": 50
+      },
+      "depart": 18,
+      "carrefour": {
+       "S": 46
+      },
+      "libre": [
+       30,
+       38
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 44.25,
+        "x": -24,
+        "couleur": 3829232,
+        "vx": 8.5
+       }
+      ],
+      "script": [
+       [
+        0.1,
+        "vers",
+        0,
+        0,
+        0,
+        2.7
+       ]
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.6,
+        "acteur": 0,
+        "p": 5,
+        "texte": [
+         "À ta gauche",
+         "il te laisse passer"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "p": 6,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 16,
+      "cadre": {
+       "oeil": [
+        24,
+        5.5,
+        13
+       ],
+       "vise": [
+        47.5,
+        0.6,
+        0
+       ],
+       "fov": 42,
+       "large": 50
+      },
+      "depart": 30,
+      "carrefour": {
+       "S": 46
+      },
+      "libre": [
+       30,
+       38,
+       58,
+       66,
+       74
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 82,
+        "x": -1.75,
+        "couleur": 10134447,
+        "kmh": -34
+       }
+      ],
+      "script": [
+       [
+        0,
+        "clignotant",
+        "g"
+       ],
+       [
+        0.1,
+        "arret",
+        43.2
+       ],
+       [
+        4.6,
+        "vitesse",
+        17
+       ],
+       [
+        4.6,
+        "tourne",
+        "g",
+        46
+       ]
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.6,
+        "acteur": 0,
+        "p": 6,
+        "texte": [
+         "En face, tout droit",
+         "il passe avant toi"
+        ]
+       },
+       {
+        "type": "fleche",
+        "points": [
+         [
+          44.5,
+          1.6
+         ],
+         [
+          47,
+          0.6
+         ],
+         [
+          47.8,
+          -2
+         ],
+         [
+          47.9,
+          -9
+         ]
+        ],
+        "couleur": "bleu",
+        "p": 6
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -167,7 +409,80 @@
     "AB2"
    ],
    "puce": "Uniquement la prochaine",
-   "dire": "Sur ta route, ce triangle avec un gros trait noir te donne la priorité. Mais seulement à la prochaine intersection : prioritaire une seule fois. Juste après, la priorité à droite reprend."
+   "dire": "Sur ta route, ce triangle avec un gros trait noir te donne la priorité. Mais seulement à la prochaine intersection : prioritaire une seule fois. Juste après, la priorité à droite reprend.",
+   "decor": {
+    "env": "route",
+    "camera": "proche",
+    "kmh": 42,
+    "signaux": [
+     [
+      "AB2",
+      32,
+      4.4,
+      1.6
+     ]
+    ],
+    "carrefour": [
+     {
+      "S": 72
+     },
+     {
+      "S": 132
+     }
+    ],
+    "acteurs": [
+     {
+      "type": "voiture",
+      "S": 73.75,
+      "x": 7.4,
+      "couleur": 15223370,
+      "cap": 90
+     },
+     {
+      "type": "voiture",
+      "S": 133.75,
+      "x": 30,
+      "couleur": 3829232
+     }
+    ],
+    "script": [
+     [
+      "p2",
+      "arret",
+      126.5
+     ],
+     [
+      "p2",
+      "acteur",
+      1,
+      0,
+      -9
+     ]
+    ],
+    "aides": [
+     {
+      "type": "cible",
+      "rayon": 1.6,
+      "acteur": 0,
+      "p": 0,
+      "fin": 2,
+      "texte": [
+       "Il attend",
+       "tu es prioritaire"
+      ]
+     },
+     {
+      "type": "cible",
+      "rayon": 1.6,
+      "acteur": 1,
+      "p": 2,
+      "texte": [
+       "La suivante",
+       "priorité à droite"
+      ]
+     }
+    ]
+   }
   },
   {
    "type": "famille",
@@ -184,6 +499,75 @@
    "sync": [
     0.01,
     1.75
+   ],
+   "decor": {
+    "env": "route",
+    "camera": "proche",
+    "kmh": 50,
+    "signaux": [
+     [
+      "AB6",
+      18,
+      4.4,
+      1.7
+     ]
+    ],
+    "carrefour": [
+     {
+      "S": 40
+     },
+     {
+      "S": 74
+     }
+    ],
+    "acteurs": [
+     {
+      "type": "voiture",
+      "S": 41.75,
+      "x": 7.4,
+      "couleur": 15223370,
+      "cap": 90
+     },
+     {
+      "type": "voiture",
+      "S": 38.25,
+      "x": -7.4,
+      "couleur": 10134447,
+      "cap": -90
+     },
+     {
+      "type": "voiture",
+      "S": 75.75,
+      "x": 7.4,
+      "couleur": 3122042,
+      "cap": 90
+     },
+     {
+      "type": "voiture",
+      "S": 72.25,
+      "x": -7.4,
+      "couleur": 3829232,
+      "cap": -90
+     }
+    ]
+   },
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "route",
+      "camera": "plan",
+      "kmh": 34,
+      "signaux": [
+       [
+        "AB7",
+        36,
+        4.4,
+        1.8
+       ]
+      ]
+     }
+    }
    ]
   },
   {
@@ -209,13 +593,179 @@
    "sync": [
     0.66,
     3.01
+   ],
+   "decor": {
+    "env": "route",
+    "camera": "fixe",
+    "kmh": 30,
+    "cadre": {
+     "oeil": [
+      24,
+      5,
+      12
+     ],
+     "vise": [
+      45.5,
+      2.6,
+      0
+     ],
+     "fov": 42,
+     "large": 48
+    },
+    "depart": 10,
+    "carrefour": {
+     "S": 46,
+     "ligne": "cedez"
+    },
+    "signaux": [
+     [
+      "AB3a",
+      40.6,
+      4.7,
+      1.5
+     ]
+    ],
+    "acteurs": [
+     {
+      "type": "voiture",
+      "S": 44.25,
+      "x": -46,
+      "couleur": 3829232,
+      "vx": 9
+     },
+     {
+      "type": "voiture",
+      "S": 47.75,
+      "x": 66,
+      "couleur": 15223370,
+      "vx": -9
+     }
+    ],
+    "script": [
+     [
+      0.2,
+      "arret",
+      41.4
+     ],
+     [
+      "p2+2.6",
+      "vitesse",
+      30
+     ]
+    ],
+    "aides": [
+     {
+      "type": "cible",
+      "rayon": 1.5,
+      "acteur": 0,
+      "p": 1,
+      "fin": 2
+     },
+     {
+      "type": "cible",
+      "rayon": 1.5,
+      "acteur": 1,
+      "p": 1,
+      "fin": 2
+     },
+     {
+      "type": "repere",
+      "hauteur": 0.6,
+      "texte": [
+       "Plus personne",
+       "tu passes, sans t’arrêter"
+      ],
+      "p": 2,
+      "S": 48,
+      "x": 1.75
+     }
+    ]
+   },
+   "plans": [
+    {
+     "p": 3,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 28,
+      "cadre": {
+       "oeil": [
+        26,
+        5,
+        9
+       ],
+       "vise": [
+        44.5,
+        2.2,
+        0.4
+       ],
+       "fov": 42,
+       "large": 46
+      },
+      "depart": 20,
+      "carrefour": {
+       "S": 46,
+       "ligne": "stop"
+      },
+      "signaux": [
+       [
+        "AB4",
+        40.8,
+        4.7,
+        1.6
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 44.25,
+        "x": -34,
+        "couleur": 10134447
+       }
+      ],
+      "script": [
+       [
+        0.1,
+        "arret",
+        41.4
+       ],
+       [
+        "p4",
+        "acteur",
+        0,
+        0,
+        11
+       ]
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 0.5,
+        "texte": [
+         "Roues immobiles",
+         "à la ligne blanche"
+        ],
+        "p": 3,
+        "fin": 4,
+        "S": 41.4,
+        "x": 1.75
+       },
+       {
+        "type": "cible",
+        "rayon": 1.5,
+        "acteur": 0,
+        "p": 4
+       }
+      ]
+     }
+    }
    ]
   },
   {
    "type": "panneaux",
    "ch": 2,
    "eyebrow": "Carrefour giratoire",
-   "titre": "Ceux du rond-point passent",
+   "titre": "Ceux qui tournent passent d’abord",
    "panneaux": [
     "AB25",
     "AB3a"
@@ -230,10 +780,122 @@
      "À l’entrée"
     ]
    ],
-   "dire": "Ce triangle avec trois flèches en cercle annonce un carrefour giratoire : un rond-point. À l’entrée, il y a presque toujours un cédez le passage. Sans lui, c’est la priorité à droite, mais c’est très rare. Avec lui, tu laisses passer ceux qui sont déjà dans le rond-point : ils arrivent de ta gauche. Ton réflexe à l’entrée ? Un regard à gauche.",
+   "dire": "Ce triangle avec trois flèches en cercle annonce un rond-point : au code, on dit un giratoire. À l’entrée, il y a presque toujours un cédez le passage. Sans lui, c’est la priorité à droite, mais c’est très rare. Avec lui, tu laisses passer ceux qui tournent déjà dans le giratoire : ils arrivent de ta gauche. Ton réflexe à l’entrée ? Un regard à gauche.",
    "sync": [
     0.56,
     1.67
+   ],
+   "decor": {
+    "env": "route",
+    "camera": "plan",
+    "kmh": 30,
+    "signaux": [
+     [
+      "AB25",
+      44,
+      4.4,
+      1.7
+     ]
+    ],
+    "giratoire": 92
+   },
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 24,
+      "cadre": {
+       "oeil": [
+        20,
+        5.5,
+        25
+       ],
+       "vise": [
+        56,
+        1.2,
+        0
+       ],
+       "fov": 44,
+       "large": 54
+      },
+      "depart": 22,
+      "giratoire": 46,
+      "signaux": [
+       [
+        "AB3a",
+        44,
+        4.9,
+        1.6
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 60,
+        "x": -10,
+        "couleur": 15223370,
+        "anneau": [
+         172,
+         17
+        ]
+       },
+       {
+        "type": "voiture",
+        "S": 60,
+        "x": 10,
+        "couleur": 10134447,
+        "anneau": [
+         20,
+         17
+        ]
+       }
+      ],
+      "script": [
+       [
+        0.2,
+        "arret",
+        44.4
+       ]
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.7,
+        "acteur": 0,
+        "p": 3,
+        "texte": [
+         "À ta gauche",
+         "il passe avant toi"
+        ]
+       },
+       {
+        "type": "fleche",
+        "points": [
+         [
+          62,
+          -10.5
+         ],
+         [
+          54,
+          -9
+         ],
+         [
+          50,
+          -4.5
+         ],
+         [
+          49.4,
+          0.5
+         ]
+        ],
+        "couleur": "rouge",
+        "p": 3
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -301,7 +963,7 @@
   }
  ],
  "piege": [
-  "Croire que le triangle au gros trait noir te rend prioritaire pour toute la route.",
-  "Seulement à la prochaine intersection : ensuite, priorité à droite."
+  "Triangle au gros trait noir : prioritaire sur toute la route.",
+  "Prioritaire à la prochaine intersection seulement."
  ]
 }

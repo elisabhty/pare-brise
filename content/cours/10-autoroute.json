@@ -20,33 +20,58 @@
  ],
  "memo": [
   {
-   "texte": "Entrer sur l’autoroute",
-   "tag": "Accélère, puis cède à ceux déjà sur l’autoroute",
+   "texte": "Pour entrer",
+   "tag": "Accélère, puis cède à ceux qui y roulent déjà",
    "panneau": "C107"
   },
   {
-   "texte": "Voie de droite",
-   "tag": "Ta voie normale · la gauche sert à doubler"
+   "texte": "Vitesse",
+   "tag": "130 · 110 sous la pluie ou en probatoire · 50 si tu vois à moins de 50 m",
+   "panneau": "B14:130"
   },
   {
-   "texte": "Distance",
-   "tag": "Deux chevrons, ou deux traits de la bande d’arrêt d’urgence"
+   "texte": "Ta voie normale",
+   "tag": "Celle de droite · la gauche sert à doubler"
   },
   {
-   "texte": "Panne",
-   "tag": "Bande d’arrêt d’urgence · feux et gilet · derrière la glissière · 112"
+   "texte": "Ta distance",
+   "tag": "Deux chevrons, ou deux traits de la bande d’urgence"
   },
   {
-   "texte": "Corridor de sécurité",
-   "tag": "Ralentis · change de voie, ou décale-toi dans ta voie"
+   "texte": "Sortie ratée",
+   "tag": "Continue jusqu’à la suivante · marche arrière et demi-tour interdits"
+  },
+  {
+   "texte": "Panne : la bande d’arrêt d’urgence",
+   "tag": "Feux de détresse allumés",
+   "n": 1
+  },
+  {
+   "texte": "Gilet jaune",
+   "tag": "Avant de sortir, côté droit",
+   "n": 2
+  },
+  {
+   "texte": "Derrière la glissière",
+   "tag": "Tout le monde, à l’abri",
+   "n": 3
+  },
+  {
+   "texte": "Alerter",
+   "tag": "Borne orange, ou 112",
+   "n": 4
+  },
+  {
+   "texte": "Véhicule arrêté au bord",
+   "tag": "Ralentis, puis change de voie ou décale-toi"
   }
  ],
  "scenes": [
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 10 · Circulation",
-   "titre": "Autoroute",
+   "eyebrow": "Cours 10 · La circulation routière",
+   "titre": "Autoroute et voies rapides",
    "sous": "vitesse et rigueur",
    "dire": "Tu arrives à l’entrée d’une autoroute. Autour de toi, camions et voitures accélèrent. Cours numéro 10 : l’autoroute et les voies rapides. On y roule vite : la moindre erreur devient très grave.",
    "vitesse": 110,
@@ -128,20 +153,28 @@
    "titre": "Accélère, puis cède",
    "dire": "Sur la voie d’insertion, la voie d’entrée, accélère jusqu’à la vitesse des autres. Puis rétros, clignotant à gauche, angle mort, la zone que tes rétroviseurs ne montrent pas. Et glisse-toi dans un espace libre. Ceux qui sont déjà sur l’autoroute sont prioritaires : c’est toi qui t’adaptes. Pas d’espace libre ? Accélère ou ralentis un peu pour en trouver un, avant la fin de la voie.",
    "env": "autoroute",
-   "kmh": 75,
-   "camera": "poursuite",
+   "kmh": 62,
+   "camera": "fixe",
    "acteurs": [
     {
-     "type": "camion",
-     "S": 34,
+     "type": "voiture",
+     "S": -52,
      "x": 1.75,
-     "kmh": 98
+     "couleur": 15223370,
+     "kmh": 112
+    },
+    {
+     "type": "camion",
+     "S": -84,
+     "x": 1.75,
+     "kmh": 90
     },
     {
      "type": "voiture",
-     "S": 6,
+     "S": -120,
      "x": -1.75,
-     "kmh": 115
+     "couleur": 10134447,
+     "kmh": 126
     }
    ],
    "voie": 5.0,
@@ -149,49 +182,215 @@
     [
      0.4,
      "vitesse",
-     104,
-     3
+     98,
+     2.4
     ],
     [
-     "p1+1.2",
+     "p1+1.4",
      "clignotant",
      "g"
     ],
     [
-     "p2",
+     "p2+0.3",
      "voie",
      1.75,
-     2400
+     2600
     ],
     [
-     "p3",
+     "p3+0.6",
      "clignotant",
      null
     ]
    ],
    "aides": [
     {
+     "type": "repere",
+     "hauteur": 2.0,
+     "texte": [
+      "Accélère",
+      "jusqu’à leur vitesse"
+     ],
+     "ego": true,
+     "p": 0,
+     "fin": 1
+    },
+    {
+     "type": "zone",
+     "long": 5.2,
+     "large": 2.4,
+     "couleur": "rouge",
+     "ego": true,
+     "dx": -3.4,
+     "dz": -2.6,
+     "p": 1,
+     "fin": 2,
+     "texte": [
+      "Angle mort",
+      "tourne la tête"
+     ],
+     "etiquette": 0
+    },
+    {
      "type": "fleche",
      "points": [
       [
-       60,
-       5.0
+       -1,
+       0
       ],
       [
-       95,
-       5.0
+       8,
+       -0.2
       ],
       [
-       150,
-       1.75
+       20,
+       -3.0
       ],
       [
-       175,
-       1.75
+       28,
+       -3.25
       ]
      ],
      "couleur": "vert",
-     "p": 0
+     "ego": true,
+     "p": 2,
+     "fin": 3
+    },
+    {
+     "type": "cible",
+     "rayon": 1.8,
+     "acteur": 0,
+     "p": 1.4,
+     "fin": 2,
+     "texte": [
+      "Elle passe",
+      "avant toi"
+     ]
+    },
+    {
+     "type": "cible",
+     "rayon": 1.8,
+     "acteur": 0,
+     "p": 3,
+     "texte": [
+      "Déjà sur l’autoroute",
+      "prioritaire"
+     ]
+    }
+   ],
+   "cadre": {
+    "oeil": [
+     -17,
+     8.6,
+     11
+    ],
+    "vise": [
+     17,
+     2.2,
+     0
+    ],
+    "fov": 46,
+    "suit": true,
+    "large": 50
+   },
+   "insertion": 420,
+   "plans": [
+    {
+     "p": 4,
+     "decor": {
+      "env": "autoroute",
+      "camera": "fixe",
+      "kmh": 88,
+      "cadre": {
+       "oeil": [
+        -17,
+        8.6,
+        11
+       ],
+       "vise": [
+        17,
+        2.2,
+        0
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 50
+      },
+      "voie": 5.0,
+      "insertion": 190,
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 6,
+        "x": 1.75,
+        "couleur": 15223370,
+        "kmh": 92
+       },
+       {
+        "type": "voiture",
+        "S": -7,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 92
+       },
+       {
+        "type": "voiture",
+        "S": -20,
+        "x": 1.75,
+        "couleur": 3829232,
+        "kmh": 92
+       },
+       {
+        "type": "camion",
+        "S": 26,
+        "x": 1.75,
+        "kmh": 92
+       }
+      ],
+      "script": [
+       [
+        "p5+0.2",
+        "vitesse",
+        66,
+        3.4
+       ],
+       [
+        "p5+2.6",
+        "clignotant",
+        "g"
+       ],
+       [
+        "p5+3.2",
+        "voie",
+        1.75,
+        2200
+       ]
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 0.6,
+        "texte": [
+         "Fin de la voie",
+         "insère-toi avant"
+        ],
+        "p": 4,
+        "S": 192,
+        "x": 5.0
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Ralentis un peu",
+         "et passe derrière"
+        ],
+        "ego": true,
+        "p": 5
+       }
+      ]
+     },
+     "titre": "Pas d’espace ?",
+     "eyebrow": "L’insertion"
     }
    ]
   },
@@ -212,6 +411,14 @@
     [
      "Interdits",
      "Marche arrière, demi-tour, s’arrêter hors urgence"
+    ],
+    [
+     "Le panneau bleu",
+     "L’autoroute commence : ni piétons, ni vélos, ni petits scooters"
+    ],
+    [
+     "Voie rapide",
+     "110 au maximum · 100 sous la pluie ou en probatoire"
     ]
    ],
    "dire": "Te voilà sur l’autoroute : ta voie normale, c’est celle de droite. Tu doubles par la gauche, puis tu reviens à droite. Marche arrière, demi-tour et arrêt hors urgence sont interdits : derrière toi, tout le monde arrive vite. Sortie ratée ? Continue jusqu’à la suivante. L’autoroute commence à ce panneau bleu, avec une route qui passe sous un pont. Piétons, vélos et petits scooters de 50 centimètres cubes y sont interdits. La voie rapide, c’est la route à chaussées séparées du cours 2 : les deux sens sont séparés au milieu. Là, c’est 110 au maximum. Sous la pluie ou en permis probatoire : 100.",
@@ -304,7 +511,276 @@
    "sync": [
     0.42,
     1.03,
-    2.47
+    2.47,
+    5.1,
+    7.05
+   ],
+   "plans": [
+    {
+     "p": 2,
+     "decor": {
+      "env": "autoroute",
+      "camera": "fixe",
+      "kmh": 104,
+      "cadre": {
+       "oeil": [
+        -15,
+        6.6,
+        9
+       ],
+       "vise": [
+        22,
+        2.8,
+        0
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 50
+      },
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 150,
+        "x": 5.0,
+        "couleur": 15223370,
+        "kmh": -9,
+        "cap": 0
+       },
+       {
+        "type": "voiture",
+        "S": 56,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 104
+       }
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 2.0,
+        "acteur": 0,
+        "p": 2,
+        "couleur": "rouge",
+        "texte": [
+         "Marche arrière",
+         "interdite, comme le demi-tour"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "p": 3,
+     "decor": {
+      "env": "autoroute",
+      "camera": "fixe",
+      "kmh": 88,
+      "cadre": {
+       "oeil": [
+        -15,
+        0.6,
+        10
+       ],
+       "vise": [
+        30,
+        4.6,
+        0.6
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 52
+      },
+      "sortie": 112,
+      "signaux": [
+       [
+        "X_SORTIE",
+        86,
+        8.4,
+        2.6
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 58,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 88
+       },
+       {
+        "type": "voiture",
+        "S": 84,
+        "x": 4.6,
+        "couleur": 3829232,
+        "kmh": 72
+       }
+      ],
+      "script": [
+       [
+        0.9,
+        "vers",
+        1,
+        72,
+        1.0,
+        2
+       ],
+       [
+        2.3,
+        "vers",
+        1,
+        70,
+        3.4,
+        2.4
+       ],
+       [
+        3.6,
+        "vers",
+        1,
+        66,
+        5.6,
+        2.4
+       ]
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.7,
+        "acteur": 1,
+        "p": 3,
+        "fin": 4,
+        "texte": [
+         "Elle sort",
+         "c’est la voie de droite"
+        ]
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Sortie ratée ?",
+         "continue, tout droit"
+        ],
+        "ego": true,
+        "p": 3
+       }
+      ]
+     }
+    },
+    {
+     "p": 5,
+     "decor": {
+      "env": "autoroute",
+      "camera": "plan",
+      "kmh": 74,
+      "signaux": [
+       [
+        "C107",
+        96,
+        7.4,
+        2.0
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 60,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 74
+       },
+       {
+        "type": "velo",
+        "S": 128,
+        "x": 8.4,
+        "cap": 90
+       }
+      ],
+      "loupes": [
+       {
+        "p": 5,
+        "signe": "C107"
+       }
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.4,
+        "acteur": 1,
+        "p": 6,
+        "couleur": "rouge",
+        "texte": [
+         "Interdit",
+         "vélos, piétons, petits scooters"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "p": 7,
+     "decor": {
+      "env": "autoroute",
+      "camera": "plan",
+      "kmh": 92,
+      "signaux": [
+       [
+        "B14:110",
+        268,
+        7.4,
+        1.9
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 60,
+        "x": 1.75,
+        "couleur": 3829232,
+        "kmh": 92
+       },
+       {
+        "type": "voiture",
+        "S": 230,
+        "x": -7.0,
+        "couleur": 10134447,
+        "kmh": -95
+       },
+       {
+        "type": "voiture",
+        "S": 420,
+        "x": -10.5,
+        "couleur": 15223370,
+        "kmh": -95
+       }
+      ],
+      "loupes": [
+       {
+        "p": 8,
+        "signe": "B14:110",
+        "fin": 9
+       },
+       {
+        "p": 9,
+        "signe": "B14:100"
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "ego": true,
+        "dx": -6.2,
+        "dz": 26,
+        "hauteur": 1.1,
+        "p": 7,
+        "fin": 8,
+        "texte": [
+         "Un muret",
+         "sépare les deux sens"
+        ]
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -314,15 +790,305 @@
    "titre": "Deux chevrons",
    "dire": "Tu roules vite, derrière une autre voiture. Sur certaines autoroutes, de grandes flèches en V sont peintes sur ta voie : ce sont les chevrons. Garde au moins deux chevrons entre toi et la voiture de devant. Un chevron, danger ; deux chevrons, sécurité. À cette vitesse, il te faut de la place pour freiner. Sans chevrons, garde deux traits de la bande d’arrêt d’urgence, comme au cours 4. Bouchon soudain devant toi ? Allume tes feux de détresse pour prévenir ceux qui te suivent.",
    "env": "autoroute",
-   "kmh": 120,
-   "camera": "enfilade",
+   "kmh": 78,
+   "camera": "fixe",
    "chevrons": true,
    "acteurs": [
     {
      "type": "voiture",
-     "S": 80,
+     "S": 82,
      "x": 1.75,
-     "kmh": 120
+     "couleur": 15223370,
+     "kmh": 78
+    }
+   ],
+   "cadre": {
+    "oeil": [
+     -13,
+     4.2,
+     14
+    ],
+    "vise": [
+     46,
+     1.0,
+     0
+    ],
+    "fov": 44,
+    "suit": true,
+    "large": 44
+   },
+   "aides": [
+    {
+     "type": "zone",
+     "long": 72,
+     "large": 2.4,
+     "couleur": "vert",
+     "ego": true,
+     "dz": 41,
+     "opacite": 0.2,
+     "p": 2,
+     "texte": [
+      "2 chevrons",
+      "au moins"
+     ],
+     "etiquette": 0
+    }
+   ],
+   "plans": [
+    {
+     "p": 3,
+     "decor": {
+      "env": "autoroute",
+      "camera": "fixe",
+      "kmh": 78,
+      "cadre": {
+       "oeil": [
+        -13,
+        4.2,
+        14
+       ],
+       "vise": [
+        46,
+        1.0,
+        0
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 44
+      },
+      "chevrons": true,
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 42,
+        "x": 1.75,
+        "couleur": 15223370,
+        "kmh": 78
+       }
+      ],
+      "script": [
+       [
+        "p3+1.4",
+        "vitesse",
+        62,
+        4
+       ],
+       [
+        "p4+1.4",
+        "vitesse",
+        78,
+        4
+       ]
+      ],
+      "aides": [
+       {
+        "type": "zone",
+        "long": 34,
+        "large": 2.4,
+        "couleur": "rouge",
+        "ego": true,
+        "dz": 21,
+        "opacite": 0.3,
+        "p": 3,
+        "fin": 4,
+        "texte": [
+         "1 chevron",
+         "danger"
+        ],
+        "etiquette": 0
+       },
+       {
+        "type": "zone",
+        "long": 60,
+        "large": 2.4,
+        "couleur": "vert",
+        "ego": true,
+        "dz": 35,
+        "opacite": 0.2,
+        "p": 4,
+        "texte": [
+         "Plus de place",
+         "pour freiner"
+        ],
+        "etiquette": 0
+       }
+      ]
+     }
+    },
+    {
+     "p": 5,
+     "decor": {
+      "env": "autoroute",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        -14,
+        9,
+        17
+       ],
+       "vise": [
+        46,
+        2.6,
+        0
+       ],
+       "fov": 42,
+       "large": 44
+      },
+      "depart": -1,
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 95,
+        "x": 1.75,
+        "couleur": 15223370
+       }
+      ],
+      "aides": [
+       {
+        "type": "zone",
+        "S": 19,
+        "x": 3.62,
+        "long": 38,
+        "large": 0.8,
+        "couleur": "jaune",
+        "opacite": 0.6,
+        "p": 5,
+        "texte": [
+         "1er trait",
+         ""
+        ],
+        "etiquette": 0
+       },
+       {
+        "type": "zone",
+        "S": 71,
+        "x": 3.62,
+        "long": 38,
+        "large": 0.8,
+        "couleur": "jaune",
+        "opacite": 0.6,
+        "p": 5,
+        "texte": [
+         "2e trait",
+         "autant de marge"
+        ],
+        "etiquette": 0
+       }
+      ]
+     },
+     "titre": "Deux traits",
+     "eyebrow": "Sans chevrons"
+    },
+    {
+     "p": 6,
+     "decor": {
+      "env": "autoroute",
+      "camera": "fixe",
+      "kmh": 88,
+      "cadre": {
+       "oeil": [
+        -15,
+        5.4,
+        8
+       ],
+       "vise": [
+        26,
+        1.0,
+        0
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 48
+      },
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 74,
+        "x": 1.75,
+        "couleur": 15223370,
+        "kmh": 60
+       },
+       {
+        "type": "voiture",
+        "S": 82,
+        "x": -1.75,
+        "couleur": 10134447,
+        "kmh": 60
+       },
+       {
+        "type": "voiture",
+        "S": 92,
+        "x": 1.75,
+        "couleur": 3829232,
+        "kmh": 50
+       },
+       {
+        "type": "voiture",
+        "S": -34,
+        "x": 1.75,
+        "couleur": 3028032,
+        "kmh": 84
+       }
+      ],
+      "script": [
+       [
+        0.1,
+        "freiner",
+        0,
+        10,
+        5
+       ],
+       [
+        0.1,
+        "freiner",
+        1,
+        10,
+        5
+       ],
+       [
+        0,
+        "freiner",
+        2,
+        10,
+        5
+       ],
+       [
+        0.4,
+        "vitesse",
+        14,
+        5.5
+       ],
+       [
+        "p7+0.2",
+        "feux",
+        {
+         "detresse": true
+        }
+       ],
+       [
+        "p7+0.6",
+        "freiner",
+        3,
+        12,
+        5
+       ]
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Feux de détresse",
+         "tu préviens derrière"
+        ],
+        "ego": true,
+        "p": 7
+       }
+      ]
+     },
+     "titre": "Un bouchon",
+     "eyebrow": "Devant toi"
     }
    ]
   },
@@ -352,39 +1118,153 @@
    "vitesse": 110,
    "decor": {
     "env": "autoroute",
-    "kmh": 130,
     "camera": "plan",
+    "kmh": 118,
     "signaux": [
      [
       "B14:130",
-      70
-     ],
-     [
-      "B14:130",
-      600
+      118,
+      7.4,
+      1.9
      ]
     ],
     "acteurs": [
      {
       "type": "voiture",
-      "S": 30,
-      "x": -1.75,
-      "kmh": 134,
-      "couleur": 15223370
+      "S": 60,
+      "x": 1.75,
+      "couleur": 10134447,
+      "kmh": 118
      },
      {
       "type": "voiture",
-      "S": 120,
-      "x": 1.75,
-      "kmh": 128,
-      "couleur": 10134447
+      "S": -20,
+      "x": -1.75,
+      "couleur": 15223370,
+      "kmh": 130
+     }
+    ],
+    "loupes": [
+     {
+      "p": 0,
+      "signe": "B14:130"
      }
     ]
    },
    "sync": [
     0.51,
-    2.44,
+    1.5,
     3.32
+   ],
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "autoroute",
+      "camera": "plan",
+      "kmh": 102,
+      "meteo": "pluie",
+      "feux": {
+       "croisement": true
+      },
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 66,
+        "x": 1.75,
+        "couleur": 3829232,
+        "kmh": 102
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Pluie",
+         "110 au maximum"
+        ],
+        "ego": true,
+        "p": 1
+       }
+      ]
+     }
+    },
+    {
+     "p": 2,
+     "decor": {
+      "env": "autoroute",
+      "camera": "derriere",
+      "kmh": 102,
+      "ego": {
+       "disqueA": true
+      },
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 66,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 102
+       },
+       {
+        "type": "voiture",
+        "S": -30,
+        "x": -1.75,
+        "couleur": 15223370,
+        "kmh": 126
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 1.25,
+        "texte": [
+         "Disque « A »",
+         "110, même par temps sec"
+        ],
+        "ego": true,
+        "dz": -2.3,
+        "dx": -0.5,
+        "p": 2
+       }
+      ]
+     }
+    },
+    {
+     "p": 3,
+     "decor": {
+      "env": "autoroute",
+      "camera": "plan",
+      "kmh": 48,
+      "meteo": "brouillard",
+      "feux": {
+       "croisement": true,
+       "brouillardAv": true,
+       "brouillardAr": true
+      },
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 42,
+        "x": 1.75,
+        "couleur": 15223370,
+        "kmh": 48
+       }
+      ],
+      "aides": [
+       {
+        "type": "mesure",
+        "long": 50,
+        "p": 3,
+        "texte": [
+         "Moins de 50 m",
+         "50 km/h"
+        ]
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -413,55 +1293,133 @@
    "dire": "Panne : va sur la bande d’arrêt d’urgence, la petite voie tout à droite, le plus à droite possible. Allume tes feux de détresse et enfile ton gilet jaune avant de sortir. Tout le monde sort côté droit, loin des voitures qui passent. Puis tous derrière la glissière, la barrière de métal au bord : elle vous protège. Enfin, alerte les secours avec une borne orange d’appel d’urgence, ou le 112. Le triangle ? Pose-le seulement si tu peux le faire sans danger.",
    "decor": {
     "env": "autoroute",
-    "kmh": 0,
-    "camera": "garee",
-    "voie": 5.0,
+    "camera": "fixe",
+    "kmh": 50,
+    "cadre": {
+     "oeil": [
+      -13.5,
+      1.6,
+      5.2
+     ],
+     "vise": [
+      3,
+      6.6,
+      0.6
+     ],
+     "fov": 44,
+     "large": 50
+    },
+    "depart": -62,
     "acteurs": [
      {
       "type": "pieton",
-      "S": 0.8,
-      "x": 5.95
+      "S": -0.6,
+      "x": 5.0,
+      "gilet": true,
+      "cache": true
      },
      {
-      "type": "voiture",
-      "S": -50,
-      "x": 1.75,
-      "kmh": 110,
-      "couleur": 10134447
+      "type": "pieton",
+      "S": 0.7,
+      "x": 6.0,
+      "haut": 16743050,
+      "cache": true
      },
      {
       "type": "camion",
       "S": -170,
       "x": 1.75,
-      "kmh": 88
+      "kmh": 80
      },
      {
       "type": "voiture",
-      "S": -110,
+      "S": -60,
       "x": -1.75,
-      "kmh": 125,
-      "couleur": 15223370
+      "couleur": 10134447,
+      "kmh": 120
+     },
+     {
+      "type": "voiture",
+      "S": -360,
+      "x": 1.75,
+      "couleur": 3829232,
+      "kmh": 100
      }
     ],
     "script": [
      [
+      0.1,
+      "clignotant",
+      "d"
+     ],
+     [
+      0.6,
+      "voie",
+      5.2,
+      2600
+     ],
+     [
+      0.8,
+      "arret",
+      2
+     ],
+     [
       "p1",
       "feux",
       {
+       "clignotant": null,
        "detresse": true
       }
      ],
      [
-      "p1+1.5",
-      "acteur",
-      0,
-      0,
-      1.3
+      "p2+0.6",
+      "montrer",
+      1
      ],
      [
-      "p1+3.3",
+      "p2+1",
+      "montrer",
+      0
+     ],
+     [
+      "p2+1.2",
       "acteur",
       0,
+      0,
+      1.0
+     ],
+     [
+      "p2+2.4",
+      "acteur",
+      0,
+      0,
+      0
+     ],
+     [
+      "p3",
+      "acteur",
+      0,
+      -1.4,
+      0.55
+     ],
+     [
+      "p3",
+      "acteur",
+      1,
+      -1.4,
+      0.5
+     ],
+     [
+      "p3+3.6",
+      "acteur",
+      0,
+      0,
+      0
+     ],
+     [
+      "p3+3.6",
+      "acteur",
+      1,
       0,
       0
      ]
@@ -469,26 +1427,37 @@
     "aides": [
      {
       "type": "zone",
-      "S": 0,
-      "x": 5.0,
       "long": 7,
       "large": 2.6,
       "couleur": "vert",
+      "S": 0,
+      "x": 5.0,
       "item": 0
+     },
+     {
+      "type": "repere",
+      "hauteur": 2.0,
+      "texte": [
+       "Feux de détresse",
+       "puis ton gilet"
+      ],
+      "ego": true,
+      "p": 1,
+      "fin": 2
      },
      {
       "type": "fleche",
       "points": [
        [
-        0.6,
+        0.4,
         6.0
        ],
        [
-        0.2,
-        7.4
+        -0.4,
+        7.2
        ],
        [
-        -2.5,
+        -3,
         8.2
        ]
       ],
@@ -498,15 +1467,20 @@
      },
      {
       "type": "sos",
-      "S": 22,
+      "S": -6.4,
       "x": 7.6
      },
      {
       "type": "cible",
-      "S": 22,
-      "x": 7.6,
       "rayon": 0.9,
-      "item": 3
+      "S": -6.4,
+      "x": 7.6,
+      "hauteur": 1.8,
+      "item": 3,
+      "texte": [
+       "Borne orange",
+       "ou le 112"
+      ]
      }
     ]
    },
@@ -515,6 +1489,68 @@
     1.13,
     2.28,
     4.06
+   ],
+   "plans": [
+    {
+     "p": 5,
+     "decor": {
+      "env": "autoroute",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        -46,
+        1.5,
+        6.5
+       ],
+       "vise": [
+        -24,
+        4.8,
+        0.2
+       ],
+       "fov": 44,
+       "large": 48
+      },
+      "depart": 0,
+      "voie": 5.2,
+      "feux": {
+       "detresse": true
+      },
+      "acteurs": [
+       {
+        "type": "triangle",
+        "S": -30,
+        "x": 5.2,
+        "taille": 1.8
+       },
+       {
+        "type": "camion",
+        "S": -120,
+        "x": 1.75,
+        "kmh": 80
+       },
+       {
+        "type": "voiture",
+        "S": -190,
+        "x": -1.75,
+        "couleur": 10134447,
+        "kmh": 118
+       }
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.2,
+        "acteur": 0,
+        "p": 5,
+        "texte": [
+         "Le triangle",
+         "seulement sans danger"
+        ]
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -524,54 +1560,324 @@
    "titre": "Ralentis et décale-toi",
    "dire": "Là-bas, sur la bande d’arrêt d’urgence : un véhicule arrêté. Lumière bleue ou orange qui tourne, ou feux de détresse. Premier geste : ralentis, puis change de voie si tu peux. Pas de place à côté ? Décale-toi le plus possible dans ta voie. Ce couloir protège les gens à pied : c’est le corridor de sécurité.",
    "env": "autoroute",
-   "kmh": 80,
-   "camera": "poursuite",
+   "kmh": 0,
+   "camera": "fixe",
    "acteurs": [
     {
-     "type": "ambulance",
-     "S": 300,
-     "x": 4.9
+     "type": "voiture",
+     "S": 112,
+     "x": 5.3,
+     "couleur": 15905331,
+     "gyro": "orange"
+    },
+    {
+     "type": "voiture",
+     "S": 119.5,
+     "x": 5.3,
+     "couleur": 10134447
+    },
+    {
+     "type": "pieton",
+     "S": 108.4,
+     "x": 5.5,
+     "gilet": true,
+     "cap": 30
+    },
+    {
+     "type": "voiture",
+     "S": 30,
+     "x": 1.75,
+     "couleur": 3028032,
+     "kmh": 60
     }
-   ],
-   "etiquettes": [
-    [
-     0,
-     "Corridor",
-     "ralentis et décale-toi",
-     2
-    ]
-   ],
-   "script": [
-    [
-     "p2",
-     "vitesse",
-     55,
-     2
-    ],
-    [
-     "p2+1.4",
-     "clignotant",
-     "g"
-    ],
-    [
-     "p2+2.2",
-     "voie",
-     -1.75,
-     1900
-    ],
-    [
-     "p3+1",
-     "clignotant",
-     null
-    ]
    ],
    "aides": [
     {
      "type": "cible",
-     "acteur": 0,
      "rayon": 2.2,
+     "acteur": 0,
      "p": 0,
-     "fin": 2
+     "fin": 1,
+     "texte": [
+      "Véhicule arrêté",
+      "sur la bande d’urgence"
+     ]
+    },
+    {
+     "type": "cible",
+     "rayon": 2.2,
+     "acteur": 0,
+     "p": 1,
+     "texte": [
+      "Lumière orange ou bleue",
+      "ou feux de détresse"
+     ]
+    }
+   ],
+   "cadre": {
+    "oeil": [
+     95,
+     0.2,
+     4.4
+    ],
+    "vise": [
+     113,
+     4.2,
+     0.9
+    ],
+    "fov": 42,
+    "large": 46
+   },
+   "depart": -60,
+   "plans": [
+    {
+     "p": 2,
+     "decor": {
+      "env": "autoroute",
+      "camera": "fixe",
+      "kmh": 84,
+      "cadre": {
+       "oeil": [
+        -15,
+        0.6,
+        9
+       ],
+       "vise": [
+        28,
+        3.2,
+        0.2
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 48
+      },
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 112,
+        "x": 5.3,
+        "couleur": 15905331,
+        "gyro": "orange"
+       },
+       {
+        "type": "voiture",
+        "S": 119.5,
+        "x": 5.3,
+        "couleur": 10134447
+       },
+       {
+        "type": "pieton",
+        "S": 108.4,
+        "x": 5.5,
+        "gilet": true,
+        "cap": 30
+       }
+      ],
+      "script": [
+       [
+        0.2,
+        "vitesse",
+        54,
+        3.4
+       ],
+       [
+        0.9,
+        "clignotant",
+        "g"
+       ],
+       [
+        1.5,
+        "voie",
+        -1.75,
+        1900
+       ]
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Ralentis",
+         "puis change de voie"
+        ],
+        "ego": true,
+        "p": 2
+       }
+      ]
+     }
+    },
+    {
+     "p": 3,
+     "decor": {
+      "env": "autoroute",
+      "camera": "fixe",
+      "kmh": 54,
+      "cadre": {
+       "oeil": [
+        -14,
+        0.6,
+        8.5
+       ],
+       "vise": [
+        24,
+        3.0,
+        0.2
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 48
+      },
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 112,
+        "x": 5.4,
+        "couleur": 15905331,
+        "gyro": "orange"
+       },
+       {
+        "type": "voiture",
+        "S": 119.5,
+        "x": 5.4,
+        "couleur": 10134447
+       },
+       {
+        "type": "pieton",
+        "S": 108,
+        "x": 5.6,
+        "gilet": true,
+        "cap": 30
+       },
+       {
+        "type": "voiture",
+        "S": 3,
+        "x": -1.75,
+        "couleur": 15223370,
+        "kmh": 56
+       },
+       {
+        "type": "voiture",
+        "S": -12,
+        "x": -1.75,
+        "couleur": 3829232,
+        "kmh": 56
+       },
+       {
+        "type": "voiture",
+        "S": 18,
+        "x": -1.75,
+        "couleur": 3028032,
+        "kmh": 56
+       }
+      ],
+      "script": [
+       [
+        "p4",
+        "voie",
+        0.75,
+        1400
+       ],
+       [
+        "p3+0.4",
+        "vitesse",
+        46,
+        2
+       ]
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.7,
+        "acteur": 3,
+        "p": 3,
+        "fin": 4,
+        "texte": [
+         "Pas de place",
+         "à gauche"
+        ]
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Décale-toi",
+         "dans ta voie"
+        ],
+        "ego": true,
+        "p": 4
+       }
+      ]
+     }
+    },
+    {
+     "p": 5,
+     "decor": {
+      "env": "autoroute",
+      "camera": "fixe",
+      "kmh": 34,
+      "cadre": {
+       "oeil": [
+        95,
+        -4.6,
+        7.2
+       ],
+       "vise": [
+        112,
+        2.7,
+        0.4
+       ],
+       "fov": 44,
+       "large": 46
+      },
+      "depart": 84,
+      "voie": 0.7,
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 113,
+        "x": 5.5,
+        "couleur": 15905331,
+        "gyro": "orange"
+       },
+       {
+        "type": "voiture",
+        "S": 120.5,
+        "x": 5.5,
+        "couleur": 10134447
+       },
+       {
+        "type": "pieton",
+        "S": 107.6,
+        "x": 5.2,
+        "gilet": true,
+        "cap": 30
+       },
+       {
+        "type": "pieton",
+        "S": 109.4,
+        "x": 6.3,
+        "gilet": true,
+        "cap": -60
+       }
+      ],
+      "aides": [
+       {
+        "type": "zone",
+        "long": 24,
+        "large": 1.9,
+        "couleur": "vert",
+        "S": 113,
+        "x": 3.35,
+        "p": 5,
+        "opacite": 0.45,
+        "texte": [
+         "Le corridor de sécurité",
+         "de la place pour eux"
+        ],
+        "etiquette": 0
+       }
+      ]
+     }
     }
    ]
   },
@@ -597,30 +1903,75 @@
    "dire": "Cours terminé. Le piège de l’examen : au corridor de sécurité, tu ralentis toujours.",
    "decor": {
     "env": "autoroute",
-    "kmh": 110,
-    "camera": "plan",
-    "chevrons": true,
+    "camera": "fixe",
+    "kmh": 70,
+    "cadre": {
+     "oeil": [
+      -15,
+      0.6,
+      9
+     ],
+     "vise": [
+      28,
+      3.2,
+      0.2
+     ],
+     "fov": 46,
+     "suit": true,
+     "large": 50
+    },
     "acteurs": [
      {
       "type": "voiture",
-      "S": 70,
-      "x": 1.75,
-      "kmh": 110,
-      "couleur": 10134447
+      "S": 112,
+      "x": 5.2,
+      "couleur": 15905331,
+      "gyro": "orange"
      },
      {
-      "type": "voiture",
-      "S": -30,
-      "x": -1.75,
-      "kmh": 125,
-      "couleur": 3829232
+      "type": "pieton",
+      "S": 108.4,
+      "x": 5.4,
+      "gilet": true,
+      "cap": 30
+     }
+    ],
+    "script": [
+     [
+      1.2,
+      "vitesse",
+      48,
+      2.6
+     ],
+     [
+      2.0,
+      "clignotant",
+      "g"
+     ],
+     [
+      2.6,
+      "voie",
+      -1.75,
+      2000
+     ]
+    ],
+    "aides": [
+     {
+      "type": "repere",
+      "hauteur": 2.0,
+      "texte": [
+       "Tu ralentis",
+       "toujours"
+      ],
+      "ego": true,
+      "p": 1
      }
     ]
    }
   }
  ],
  "piege": [
-  "Au corridor de sécurité, croire que changer de voie suffit.",
+  "Corridor de sécurité : changer de voie suffit.",
   "Tu ralentis toujours, puis tu changes de voie ou tu te décales."
  ]
 }

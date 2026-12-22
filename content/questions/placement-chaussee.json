@@ -1,9 +1,110 @@
 [
-  {"id": "pc31-1", "cours": "placement-chaussee", "type": "qcm", "q": "Ta voie se termine et l’autre voie est chargée. Tu :", "choix": ["passes : c’est chacun son tour", "cèdes le passage à ceux qui y roulent déjà"], "bonnes": [1], "explication": "Tu cèdes le passage : c’est toi qui changes de voie. Chacun son tour, c’est de la politesse, pas une priorité."},
-  {"id": "pc31-2", "cours": "placement-chaussee", "type": "qcm", "q": "Je vais tout droit au prochain carrefour. D’après les flèches, je me place :", "choix": ["dans la voie de gauche", "dans la voie de droite"], "bonnes": [1], "explication": "Dans la voie de droite : sa flèche montre tout droit ou à droite. La voie de gauche, c’est pour tourner à gauche."},
-  {"id": "pc31-3", "cours": "placement-chaussee", "type": "qcm", "q": "La voie de droite est réservée aux bus et elle est vide. Je peux l’emprunter :", "choix": ["oui, puisqu’elle est libre", "non, elle est réservée"], "bonnes": [1], "explication": "Non : une voie de bus est réservée aux bus, même vide. Les panneaux et les marquages au sol disent qui a le droit d’y rouler."},
-  {"id": "pc31-4", "cours": "placement-chaussee", "type": "qcm", "q": "Sur la voie d’insertion, je dois :", "choix": ["m’arrêter au bout de la voie", "adapter ma vitesse à celle des autres", "céder le passage à ceux déjà sur l’autoroute"], "bonnes": [1, 2], "explication": "Tu adaptes ta vitesse à celle des autres en accélérant, et tu cèdes le passage à ceux déjà sur l’autoroute. Tu t’arrêtes seulement si c’est vraiment nécessaire."},
-  {"id": "pc31-5", "cours": "placement-chaussee", "type": "qcm", "q": "J’ai manqué ma sortie sur une voie rapide. Je :", "choix": ["recule sur la bande d’arrêt d’urgence", "continue jusqu’à la sortie suivante", "coupe les voies pour la rattraper"], "bonnes": [1], "explication": "Tu continues jusqu’à la sortie suivante. Reculer ou couper les voies au dernier moment, c’est dangereux."},
-  {"id": "pc31-6", "cours": "placement-chaussee", "type": "qcm", "q": "Des flèches de rabattement apparaissent dans ma voie. Je :", "choix": ["accélère pour passer avant tout le monde", "me rabats quand il y a la place, après les vérifications", "attends la fin de ma voie pour me rabattre d’un coup"], "bonnes": [1], "explication": "Tu te rabats : ta voie va finir, ou une ligne continue arrive. Rétros, clignotant, angle mort, puis tu te rabats quand il y a la place."},
-  {"id": "pc31-7", "cours": "placement-chaussee", "type": "qcm", "q": "Ce panneau m’annonce :", "choix": ["une chaussée rétrécie par la gauche", "un virage à gauche", "une fin de route prioritaire"], "bonnes": [0], "explication": "Une chaussée rétrécie par la gauche : la voie de gauche va s’arrêter. Prépare-toi à te rabattre sur la droite.", "panneaux": ["A3b"]}
+  {
+    "id": "pc31-1",
+    "cours": "placement-chaussee",
+    "type": "qcm",
+    "q": "Ma voie se termine, et l’autre voie est chargée. Je :",
+    "choix": [
+      "passe : c’est chacun son tour",
+      "cède le passage à ceux qui y roulent",
+      "accélère, pour entrer devant eux"
+    ],
+    "bonnes": [
+      1
+    ],
+    "explication": "Tu cèdes le passage : c’est toi qui changes de voie. Chacun son tour, c’est de la politesse, pas une priorité."
+  },
+  {
+    "id": "pc31-2",
+    "cours": "placement-chaussee",
+    "type": "qcm",
+    "q": "Je vais tout droit au prochain carrefour. D’après les flèches, je me place :",
+    "choix": [
+      "dans la voie de gauche",
+      "dans la voie de droite"
+    ],
+    "bonnes": [
+      1
+    ],
+    "explication": "Dans la voie de droite : sa flèche montre tout droit ou à droite. La voie de gauche, c’est pour tourner à gauche."
+  },
+  {
+    "id": "pc31-3",
+    "cours": "placement-chaussee",
+    "type": "qcm",
+    "q": "La voie de droite est réservée aux bus et elle est vide. Je peux l’emprunter :",
+    "choix": [
+      "oui, tant qu’elle est vide",
+      "non, elle est réservée",
+      "oui, pour doubler une file"
+    ],
+    "bonnes": [
+      1
+    ],
+    "explication": "Non : une voie de bus est réservée aux bus, même vide. Les panneaux et les marquages au sol disent qui a le droit d’y rouler."
+  },
+  {
+    "id": "pc31-4",
+    "cours": "placement-chaussee",
+    "type": "qcm",
+    "q": "Sur la voie d’insertion, je dois :",
+    "choix": [
+      "m’arrêter au bout de la voie",
+      "adapter ma vitesse à celle des autres",
+      "céder le passage à ceux déjà sur l’autoroute"
+    ],
+    "bonnes": [
+      1,
+      2
+    ],
+    "explication": "Tu adaptes ta vitesse à celle des autres en accélérant, et tu cèdes le passage à ceux déjà sur l’autoroute. Tu t’arrêtes seulement si c’est vraiment nécessaire."
+  },
+  {
+    "id": "pc31-5",
+    "cours": "placement-chaussee",
+    "type": "qcm",
+    "q": "J’ai manqué ma sortie sur une voie rapide. Je :",
+    "choix": [
+      "recule sur la bande d’arrêt d’urgence",
+      "continue jusqu’à la sortie suivante",
+      "coupe les voies pour la rattraper"
+    ],
+    "bonnes": [
+      1
+    ],
+    "explication": "Tu continues jusqu’à la sortie suivante. Reculer ou couper les voies au dernier moment, c’est dangereux."
+  },
+  {
+    "id": "pc31-6",
+    "cours": "placement-chaussee",
+    "type": "qcm",
+    "q": "Des flèches de rabattement apparaissent dans ma voie. Je :",
+    "choix": [
+      "accélère pour passer avant tout le monde",
+      "me rabats quand il y a la place, après les vérifications",
+      "attends la fin de ma voie pour me rabattre d’un coup"
+    ],
+    "bonnes": [
+      1
+    ],
+    "explication": "Tu te rabats : ta voie va finir, ou une ligne continue arrive. Rétros, clignotant, angle mort, puis tu te rabats quand il y a la place."
+  },
+  {
+    "id": "pc31-7",
+    "cours": "placement-chaussee",
+    "type": "qcm",
+    "q": "Ce panneau m’annonce :",
+    "choix": [
+      "une chaussée rétrécie par la gauche",
+      "un virage à gauche",
+      "une fin de route prioritaire"
+    ],
+    "bonnes": [
+      0
+    ],
+    "explication": "Une chaussée rétrécie par la gauche : la voie de gauche va s’arrêter. Prépare-toi à te rabattre sur la droite.",
+    "panneaux": [
+      "A3b"
+    ]
+  }
 ]

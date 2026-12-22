@@ -45,9 +45,10 @@ export const Decoder = {
   paint(silent) {
     $$('#decShapes .chipb').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.shape === this.shape)));
     $$('#decStyles .chipb').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.style === this.style)));
-    STUDIO.setSign(`GEN:${this.shape}:${this.style}`);
-    if (!silent) Sound.ui('rise');
     const r = DEC[this.shape + '-' + this.style];
+    // un panneau qui n'existe pas n'est jamais montré comme un vrai : il est pâle, barré d'une croix
+    STUDIO.setSign(`GEN:${this.shape}:${this.style}${r ? '' : ':non'}`);
+    if (!silent) Sound.ui(r ? 'rise' : 'ko');
     if (r) {
       const F = FAM[r.f];
       $('#decRes').innerHTML = `<div class="eyebrow">Famille</div><div class="d dec-fam" style="color:${F.t}">${esc(r.n || F.n)}</div><p class="dec-txt">${esc(r.t)}</p><div class="dec-do">→ ${esc(r.d)}</div>`;

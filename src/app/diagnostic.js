@@ -18,6 +18,6 @@ export function diagHTML(lignes, { titre = 'À revoir en priorité', max = 3 } =
   return `<div class="diag">
     <span class="diag-k">${esc(titre)}</span>
     <ul class="diag-l">${d.map(({ c, n }) => `<li><button data-go="fiche" data-arg="${esc(c.id)}"><span class="diag-n num">${courseNumber(c)}</span><span class="diag-t"><b>${esc(c.titre)}</b><small>${n} erreur${n > 1 ? 's' : ''}</small></span><span class="diag-go">Revoir</span></button></li>`).join('')}</ul>
-    ${d[0].c.piege ? piegeHTML(d[0].c, { titre: 'Le piège qui t’a eu', lien: true }) : ''}
+    ${d[0].c.piege ? piegeHTML(d[0].c, { titre: 'Le piège de ce cours', lien: true }) : ''}
   </div>`;
 }

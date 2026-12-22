@@ -24,14 +24,30 @@ export const store = (() => {
   return { get: (k, def) => (k in d ? d[k] : def), set: (k, v) => { d[k] = v; save(); } };
 })();
 
+/* « Plot discret » (réglage du profil) : pas de félicitations animées, des phrases neutres, un Plot en retrait */
+export const discret = () => !!store.get('discret', false);
+/* pour quoi l'élève est là : 'code' (premier passage), 'rate', 'annule', 'niveau' (il a déjà le permis), 'etranger' */
+export const but = () => (store.get('profil', null) || {}).but || 'code';
+export const poseDiscret = () => document.documentElement.classList.toggle('discret', discret());
+
 /* l'élève a demandé moins d'animations (réglages de l'iPhone) */
 export const calme = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 
 /* Taille du texte choisie dans les réglages de l'iPhone (Dynamic Type) : 17 px par défaut. Toute l'app suit, jusqu'à 130 %,
-   là où les écrans restent entiers. Relue au retour dans l'app. */
+   là où les écrans restent entiers. Relue au retour dans l'app. Sur une tablette, la colonne s'élargit et le texte grandit avec elle. */
+/* « Lecture facile » grandit le texte d'un cran de plus (scripts/lecture-facile.mjs), par-dessus le réglage de l'iPhone : elle ne rapetisse jamais rien (Martine). */
+export function tailleTexte() {
+  try {
+    const s = document.createElement('span'); s.style.cssText = 'font:-apple-system-body;position:absolute;visibility:hidden'; document.body.appendChild(s);
+    const force = +window.__tailleTexte || 0, px = force || parseFloat(getComputedStyle(s).fontSize), ios = force || CSS.supports('font', '-apple-system-body'), lf = !!store.get('lf', false); s.remove();
+    let k = ios && px ? Math.min(1.3, Math.max(0.94, px / 17)) : 1; const grand = lf || k > 1.12; if (lf) k = Math.max(1, k);
+    const tab = matchMedia('(min-width:700px) and (min-height:800px) and (pointer:coarse)').matches ? 1.2 : 1, pc = Math.round(Math.min(1.45, k * tab) * 100) + '%';
+    document.documentElement.style.webkitTextSizeAdjust = pc; document.documentElement.style.textSizeAdjust = pc;
+    document.documentElement.classList.toggle('grand', grand);
+  } catch (e) {}
+}
 export function texteSysteme() {
-  const lire = () => { try { const s = document.createElement('span'); s.style.cssText = 'font:-apple-system-body;position:absolute;visibility:hidden'; document.body.appendChild(s); const px = parseFloat(getComputedStyle(s).fontSize), ios = CSS.supports('font', '-apple-system-body'); s.remove(); const k = ios && px ? Math.min(1.3, Math.max(0.94, px / 17)) : 1; document.documentElement.style.webkitTextSizeAdjust = Math.round(k * 100) + '%'; document.documentElement.classList.toggle('grand', k > 1.12); } catch (e) {} };
-  lire(); document.addEventListener('visibilitychange', () => { if (!document.hidden) lire(); });
+  tailleTexte(); document.addEventListener('visibilitychange', () => { if (!document.hidden) tailleTexte(); }); addEventListener('resize', tailleTexte);
 }
 
 export function haptic(kind) {

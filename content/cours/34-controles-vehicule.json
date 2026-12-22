@@ -18,68 +18,114 @@
  ],
  "memo": [
   {
-   "texte": "Pneus : coupures, usure, pression",
-   "tag": "avant de partir, pression « à froid »"
+   "texte": "Pneus",
+   "tag": "Coupures, usure, pression à froid"
   },
   {
-   "texte": "Pression « à froid »",
-   "tag": "pneus froids : avant de rouler, ou après des heures d’arrêt"
-  },
-  {
-   "texte": "Feux, clignotants, feux stop",
-   "tag": "voir et être vu"
-  },
-  {
-   "texte": "Voyant rouge, voyant orange",
-   "tag": "rouge, je m’arrête dès que possible ; orange, je fais vérifier"
+   "texte": "Feux",
+   "tag": "Avant, arrière, clignotants, feux stop"
   },
   {
    "texte": "Vitres et essuie-glaces",
-   "tag": "bien voir"
+   "tag": "Propres, balais changés s’ils laissent des traces"
   },
   {
    "texte": "Niveaux sous le capot",
-   "tag": "une fois par mois, et avant un long trajet"
+   "tag": "Entre mini et maxi, moteur froid"
+  },
+  {
+   "texte": "Voyant rouge",
+   "tag": "Arrête-toi dès que possible"
+  },
+  {
+   "texte": "Voyant orange",
+   "tag": "Fais vérifier rapidement"
+  },
+  {
+   "texte": "Révision",
+   "tag": "Aux dates du carnet, même si tout va bien"
   }
  ],
  "scenes": [
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 34 · Mécanique",
+   "eyebrow": "Cours 34 · La mécanique et les équipements",
    "titre": "Les contrôles du véhicule",
    "sous": "les vérifications qui évitent les mauvaises surprises",
    "vitesse": 30,
    "dire": "Ta voiture est garée, et tu t’apprêtes à partir. Avant de démarrer, quelques vérifications simples peuvent éviter une panne ou un danger. Fais le tour de la voiture, en commençant par ses pneus.",
    "decor": {
     "env": "ville",
+    "camera": "fixe",
     "kmh": 0,
-    "camera": "garee",
-    "voie": 4.6,
+    "cadre": {
+     "oeil": [
+      -8.6,
+      -1.4,
+      4.0
+     ],
+     "vise": [
+      0.4,
+      4.6,
+      0.6
+     ],
+     "fov": 44,
+     "large": 46
+    },
     "acteurs": [
      {
       "type": "pieton",
-      "S": -3.5,
-      "x": 3.4,
-      "kmh": 1.6
-     },
-     {
-      "type": "voiture",
-      "S": 150,
-      "x": -1.75,
-      "kmh": -25,
-      "couleur": 3829232
+      "S": -4.4,
+      "x": 2.6,
+      "kmh": 3.2
      }
+    ],
+    "script": [
+     [
+      2.8,
+      "acteur",
+      0,
+      0,
+      0
+     ],
+     [
+      "p2",
+      "cadre",
+      {
+       "oeil": [
+        4.6,
+        8.4,
+        1.5
+       ],
+       "vise": [
+        1.2,
+        5.0,
+        0.5
+       ],
+       "fov": 42,
+       "large": 42
+      },
+      1300
+     ]
     ],
     "aides": [
      {
       "type": "cible",
       "ego": true,
-      "dx": 0.85,
+      "dx": 0.95,
       "dz": 1.35,
-      "rayon": 0.7,
+      "rayon": 0.62,
       "p": 2
      }
+    ],
+    "voie": 4.3,
+    "libre": [
+     -16,
+     -8,
+     0,
+     8,
+     16
     ]
    }
   },
@@ -108,52 +154,57 @@
    "dire": "Tes pneus sont ton seul contact avec la route : regarde-les de près. Cherche les coupures et les bosses : un pneu abîmé se remplace, il peut éclater. Au fond des creux, il y a des petits blocs de gomme : les témoins d’usure. Usé jusqu’à eux ? Il reste seulement 1,6 millimètre : change-le. Un pneu qui paraît écrasé manque d’air : il est sous-gonflé. Vérifie la pression une fois par mois, « à froid » : pneus froids, avant de rouler ou après plusieurs heures d’arrêt. En roulant, les pneus chauffent : la pression mesurée serait faussée. La bonne pression est écrite sur une étiquette, souvent dans l’encadrement de la portière.",
    "ch": 0,
    "sync": [
-    1.12,
-    2.89,
-    5.85,
-    6.06
+    1.0,
+    2.0,
+    5.0,
+    6.0
    ],
    "decor": {
     "env": "ville",
+    "camera": "fixe",
     "kmh": 0,
-    "camera": "garee",
-    "voie": 4.6,
-    "acteurs": [
-     {
-      "type": "pieton",
-      "S": 9,
-      "x": 6.5,
-      "kmh": 3.2
-     },
-     {
-      "type": "pieton",
-      "S": 26,
-      "x": -6.4,
-      "kmh": -3,
-      "haut": 16742938
-     },
-     {
-      "type": "voiture",
-      "S": 150,
-      "x": -1.75,
-      "kmh": -25,
-      "couleur": 3829232
-     }
-    ],
-    "ego": {
-     "pneu": "degonfle"
-    }
+    "cadre": {
+     "oeil": [
+      4.4,
+      7.5,
+      1.0
+     ],
+     "vise": [
+      1.55,
+      5.25,
+      0.45
+     ],
+     "fov": 40,
+     "large": 40
+    },
+    "voie": 4.3,
+    "libre": [
+     -16,
+     -8,
+     0,
+     8,
+     16
+    ]
    },
    "illu": {
-    "type": "pneu",
+    "type": "planche",
     "vues": [
-     "coupure",
-     "usure",
-     "gonflage",
-     "pression"
+     "coupures",
+     "temoins",
+     "usee",
+     "sousgonfle",
+     "pression",
+     "etiquette"
     ],
-    "suit": true,
-    "pression": "Pression"
+    "etapes": [
+     1,
+     2,
+     3,
+     5,
+     6,
+     8
+    ],
+    "p": 1
    }
   },
   {
@@ -164,7 +215,7 @@
    "meteo": "nuit",
    "kmh": 0,
    "voie": 3.9,
-   "camera": "arriere",
+   "camera": "fixe",
    "feux": {
     "croisement": false
    },
@@ -177,44 +228,196 @@
      }
     ],
     [
-     3.0,
+     2.4,
      "feux",
      {
       "croisement": true
      }
     ],
     [
-     5.0,
+     "p1+1.6",
+     "cadre",
+     {
+      "oeil": [
+       -10.5,
+       6.4,
+       2.3
+      ],
+      "vise": [
+       0,
+       4.3,
+       0.8
+      ],
+      "fov": 40,
+      "large": 36
+     },
+     1100
+    ],
+    [
+     "p1+2.9",
      "feux",
      {
       "clignotant": "g"
      }
     ],
     [
-     6.8,
+     "p2",
      "feux",
      {
-      "clignotant": "d"
+      "clignotant": null
      }
     ],
     [
-     8.6,
+     "p2+1.6",
+     "montrer",
+     0
+    ],
+    [
+     "p2+2.4",
      "feux",
      {
-      "clignotant": null,
-      "detresse": true
+      "stop": true
      }
     ],
     [
-     11.0,
+     "p3",
      "feux",
      {
-      "detresse": false
+      "stop": false
      }
     ]
    ],
    "dire": "Il fait nuit : tu testes tes feux. Allume-les, puis fais le tour de la voiture : avant, arrière, clignotants. Pour les feux stop, demande à quelqu’un de regarder pendant que tu freines. Tes feux servent à voir et à être vu. Un feu en panne : tu vois moins bien, et les autres comprennent mal ce que tu fais.",
-   "ch": 0
+   "ch": 0,
+   "cadre": {
+    "oeil": [
+     9.6,
+     -0.6,
+     1.9
+    ],
+    "vise": [
+     0.6,
+     3.6,
+     0.7
+    ],
+    "fov": 40,
+    "large": 40
+   },
+   "acteurs": [
+    {
+     "type": "pieton",
+     "S": -3.4,
+     "x": 5.9,
+     "cap": -20,
+     "gilet": true,
+     "cache": true
+    }
+   ],
+   "aides": [
+    {
+     "type": "repere",
+     "hauteur": 2.0,
+     "texte": [
+      "Avant, arrière",
+      "et clignotants"
+     ],
+     "ego": true,
+     "p": 1,
+     "fin": 2
+    },
+    {
+     "type": "cible",
+     "rayon": 0.9,
+     "acteur": 0,
+     "p": 2.5,
+     "fin": 3,
+     "texte": [
+      "« Les feux stop marchent »",
+      ""
+     ]
+    }
+   ],
+   "plans": [
+    {
+     "p": 3,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 40,
+      "cadre": {
+       "oeil": [
+        -11,
+        -1.4,
+        5.8
+       ],
+       "vise": [
+        17,
+        0.8,
+        0.5
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 46
+      },
+      "meteo": "nuit",
+      "feux": {
+       "croisement": true
+      },
+      "ligne": "discontinue",
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 110,
+        "x": -1.75,
+        "couleur": 10134447,
+        "kmh": -40,
+        "phares": "croisement"
+       },
+       {
+        "type": "voiture",
+        "S": 40,
+        "x": 1.75,
+        "couleur": 15223370,
+        "kmh": 40
+       }
+      ],
+      "aides": [
+       {
+        "type": "faisceau",
+        "portee": 26,
+        "p": 3,
+        "texte": [
+         "",
+         ""
+        ]
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Voir et être vu",
+         "c’est à ça qu’ils servent"
+        ],
+        "ego": true,
+        "p": 3,
+        "fin": 4
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Un feu en panne ?",
+         "on te comprend mal"
+        ],
+        "ego": true,
+        "p": 4
+       }
+      ]
+     },
+     "titre": "À quoi ils servent",
+     "eyebrow": "Les feux"
+    }
+   ]
   },
   {
    "type": "situation",
@@ -234,7 +437,21 @@
     }
    ],
    "dire": "Il pleut, et une voiture arrive en face. Un pare-brise sale ou des essuie-glaces usés peuvent te cacher un danger. Les balais, c’est le caoutchouc des essuie-glaces : s’ils laissent des traces, change-les. En hiver, prends un lave-glace qui ne gèle pas.",
-   "ch": 0
+   "ch": 0,
+   "illu": {
+    "type": "planche",
+    "vues": [
+     "sale",
+     "balais",
+     "antigel"
+    ],
+    "etapes": [
+     1,
+     2,
+     3
+    ],
+    "p": 1
+   }
   },
   {
    "type": "liste",
@@ -268,58 +485,76 @@
    ],
    "decor": {
     "env": "ville",
+    "camera": "fixe",
     "kmh": 0,
-    "camera": "garee",
-    "voie": 4.6,
-    "acteurs": [
-     {
-      "type": "pieton",
-      "S": 9,
-      "x": 6.5,
-      "kmh": 3.2
-     },
-     {
-      "type": "pieton",
-      "S": 26,
-      "x": -6.4,
-      "kmh": -3,
-      "haut": 16742938
-     },
-     {
-      "type": "voiture",
-      "S": 150,
-      "x": -1.75,
-      "kmh": -25,
-      "couleur": 3829232
-     }
+    "cadre": {
+     "oeil": [
+      7.6,
+      0.8,
+      2.4
+     ],
+     "vise": [
+      0.6,
+      4.3,
+      0.7
+     ],
+     "fov": 42,
+     "large": 44
+    },
+    "voie": 4.3,
+    "libre": [
+     -16,
+     -8,
+     0,
+     8,
+     16
     ]
    },
-   "illu": {
-    "type": "niveaux",
-    "suit": true,
-    "items": [
-     [
-      "temperature",
-      "Refroidissement",
-      0
+   "illu": [
+    {
+     "type": "planche",
+     "vues": [
+      "minmaxi"
      ],
-     [
-      "laveglace",
-      "Lave-glace",
-      1
-     ],
-     [
-      "frein",
-      "Liquide de frein",
-      2
-     ],
-     [
-      "huile",
-      "Huile",
-      3
+     "p": 0,
+     "fin": 3
+    },
+    {
+     "type": "niveaux",
+     "suit": true,
+     "p": 3,
+     "fin": 6,
+     "items": [
+      [
+       "temperature",
+       "Refroidissement",
+       0
+      ],
+      [
+       "laveglace",
+       "Lave-glace",
+       1
+      ],
+      [
+       "frein",
+       "Liquide de frein",
+       2
+      ],
+      [
+       "huile",
+       "Huile",
+       3
+      ]
      ]
-    ]
-   }
+    },
+    {
+     "type": "planche",
+     "vues": [
+      "jauge"
+     ],
+     "p": 6
+    }
+   ]
   },
   {
    "type": "liste",
@@ -347,37 +582,35 @@
    "dire": "Un voyant s’allume sur ton tableau de bord : regarde d’abord sa couleur. Voyant rouge : c’est grave, par exemple l’huile, la température du moteur ou les freins. Arrête-toi dès que possible, dans un endroit sûr. Voyant orange : un défaut, fais vérifier rapidement. Vert ou bleu : c’est une simple information. Le manuel donne le sens exact de chaque voyant.",
    "ch": 2,
    "decor": {
-    "env": "ville",
-    "kmh": 0,
-    "camera": "garee",
-    "voie": 4.6,
+    "env": "route",
+    "camera": "cockpit",
+    "kmh": 50,
+    "ligne": "discontinue",
     "acteurs": [
      {
-      "type": "pieton",
-      "S": 9,
-      "x": 6.5,
-      "kmh": 3.2
-     },
-     {
-      "type": "pieton",
-      "S": 26,
-      "x": -6.4,
-      "kmh": -3,
-      "haut": 16742938
-     },
-     {
       "type": "voiture",
-      "S": 150,
-      "x": -1.75,
-      "kmh": -25,
-      "couleur": 3829232
+      "S": 70,
+      "x": 1.75,
+      "couleur": 10134447,
+      "kmh": 50
      }
     ]
    },
    "illu": {
-    "type": "voyants",
-    "manuel": true,
-    "suit": true
+    "type": "planche",
+    "vues": [
+     "rouges",
+     "orange",
+     "bleu",
+     "manuel"
+    ],
+    "etapes": [
+     1,
+     3,
+     4,
+     5
+    ],
+    "p": 1
    },
    "sync": [
     1.05,
@@ -434,27 +667,18 @@
     ]
    },
    "illu": {
-    "type": "icones",
-    "suit": true,
-    "cols": 3,
-    "items": [
-     {
-      "i": "📘",
-      "t": "Carnet",
-      "s": "la révision"
-     },
-     {
-      "i": "🔧",
-      "t": "Un bruit bizarre",
-      "s": "à faire vérifier"
-     },
-     {
-      "i": "♨️",
-      "t": "Moteur chaud",
-      "s": "ne pas ouvrir",
-      "barre": true
-     }
-    ]
+    "type": "planche",
+    "vues": [
+     "carnet",
+     "bruit",
+     "bouchon"
+    ],
+    "etapes": [
+     1,
+     2,
+     4
+    ],
+    "p": 1
    },
    "sync": [
     1.29,
@@ -509,7 +733,7 @@
   }
  ],
  "piege": [
-  "Ouvrir le bouchon du liquide de refroidissement, moteur chaud.",
+  "Moteur chaud, j’ouvre le bouchon du liquide de refroidissement.",
   "Jamais : il est sous pression, il peut jaillir et te brûler."
  ]
 }

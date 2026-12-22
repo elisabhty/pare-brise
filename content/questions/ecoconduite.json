@@ -6,7 +6,8 @@
   "q": "La climatisation :",
   "choix": [
    "ne change rien à la consommation",
-   "fait consommer plus : à garder pour les grosses chaleurs ou le désembuage"
+   "fait consommer plus",
+   "consomme seulement au démarrage"
   ],
   "bonnes": [
    1
@@ -17,9 +18,10 @@
   "id": "e28-2",
   "cours": "ecoconduite",
   "type": "qcm",
-  "q": "Pour une conduite économe, on passe les rapports :",
+  "q": "Pour consommer moins, je passe le rapport supérieur :",
   "choix": [
    "tôt",
+   "quand le moteur fait du bruit",
    "le plus tard possible"
   ],
   "bonnes": [
@@ -34,7 +36,8 @@
   "q": "Un coffre de toit vide laissé en place :",
   "choix": [
    "n’a aucun effet",
-   "augmente la consommation"
+   "augmente la consommation",
+   "aide la voiture à tenir la route"
   ],
   "bonnes": [
    1
@@ -45,14 +48,15 @@
   "id": "e28-4",
   "cours": "ecoconduite",
   "type": "qcm",
-  "q": "Tu es garé et tu attends quelqu’un. Ton moteur :",
+  "q": "Ma voiture est garée, et j’attends quelqu’un. Le moteur :",
   "choix": [
-   "peut tourner pour garder le chauffage",
-   "doit être coupé"
+   "peut tourner, pour garder le chauffage",
+   "doit être coupé",
+   "doit être coupé après 10 minutes"
   ],
   "bonnes": [
    1
   ],
-  "explication": "Il doit être coupé : garé, couper le moteur est obligatoire, sinon 135 € d’amende."
+  "explication": "Il doit être coupé dès que la voiture est garée : c’est obligatoire, sinon 135 € d’amende."
  }
 ]

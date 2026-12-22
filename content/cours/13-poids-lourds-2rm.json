@@ -19,26 +19,30 @@
  "memo": [
   {
    "texte": "Camion",
-   "tag": "Pour qu’il te voie : vois son visage dans son rétroviseur"
+   "tag": "Tu vois son visage dans son rétroviseur ? Alors il te voit"
   },
   {
-   "texte": "Bus qui quitte son arrêt (en agglomération)",
-   "tag": "Tu dois le laisser repartir"
+   "texte": "Camion qui tourne",
+   "tag": "Il prend de la place : ne te mets jamais à sa droite"
+  },
+  {
+   "texte": "Bus qui quitte son arrêt",
+   "tag": "En agglomération, tu le laisses repartir"
   },
   {
    "texte": "Moto",
-   "tag": "Difficile à voir · arrive plus vite que tu le penses"
+   "tag": "Difficile à voir, et plus rapide qu’on le pense"
   },
   {
-   "texte": "Inter-files",
-   "tag": "Motos et scooters de plus de 50 cm³ · 50 km/h maximum · 30 si une file est arrêtée"
+   "texte": "Entre les files",
+   "tag": "Motos et scooters de plus de 50 cm³, à 50 km/h au maximum"
   }
  ],
  "scenes": [
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 13 · Usagers",
+   "eyebrow": "Cours 13 · Les autres usagers",
    "titre": "Poids lourds, bus et motos",
    "sous": "les très grands et les très petits",
    "dire": "Regarde : un camion, un bus et une moto roulent autour de toi. Cours numéro 13 : les gros véhicules et les deux-roues motorisés, motos et scooters.",
@@ -97,55 +101,161 @@
    "dire": "Regarde ce camion : il a 4 grands angles morts, des zones cachées au chauffeur. Devant, à gauche, à droite et derrière. Le plus grand est à droite : évite d’y rester. La règle : pour que le chauffeur te voie, tu dois voir son visage dans son rétroviseur.",
    "env": "route",
    "kmh": 40,
-   "camera": "drone",
+   "camera": "fixe",
    "acteurs": [
     {
      "type": "camion",
-     "S": 18,
+     "S": 17,
+     "x": 1.75,
      "kmh": 40
     }
-   ],
-   "etiquettes": [
-    [
-     0,
-     "Angles morts",
-     "devant, côtés, arrière"
-    ]
    ],
    "aides": [
     {
      "type": "zone",
-     "acteur": 0,
-     "dz": 7,
-     "long": 3,
+     "long": 4,
      "large": 2.6,
-     "couleur": "rouge"
+     "couleur": "rouge",
+     "acteur": 0,
+     "dz": 9,
+     "p": 1,
+     "texte": [
+      "Devant",
+      ""
+     ],
+     "etiquette": 1
     },
     {
      "type": "zone",
-     "acteur": 0,
-     "dx": -2.45,
-     "dz": 1,
      "long": 6,
      "large": 2.3,
-     "couleur": "rouge"
+     "couleur": "rouge",
+     "acteur": 0,
+     "dx": -2.5,
+     "dz": 0.5,
+     "p": 1.25,
+     "texte": [
+      "À gauche",
+      ""
+     ],
+     "etiquette": 0
     },
     {
      "type": "zone",
-     "acteur": 0,
-     "dx": 2.6,
-     "dz": -1,
-     "long": 10,
+     "long": 10.5,
      "large": 2.6,
-     "couleur": "rouge"
+     "couleur": "rouge",
+     "acteur": 0,
+     "dx": 2.65,
+     "dz": -1,
+     "p": 1.5,
+     "fin": 2,
+     "texte": [
+      "À droite",
+      ""
+     ],
+     "etiquette": -0.3
     },
     {
      "type": "zone",
+     "long": 10.5,
+     "large": 2.6,
+     "couleur": "rouge",
      "acteur": 0,
-     "dz": -8,
+     "dx": 2.65,
+     "dz": -1,
+     "p": 2,
+     "opacite": 0.6,
+     "texte": [
+      "Le plus grand",
+      "n’y reste pas"
+     ],
+     "etiquette": -0.3
+    },
+    {
+     "type": "zone",
      "long": 5,
      "large": 2.6,
-     "couleur": "rouge"
+     "couleur": "rouge",
+     "acteur": 0,
+     "dz": -7.4,
+     "p": 1.75,
+     "texte": [
+      "Derrière",
+      ""
+     ],
+     "etiquette": 0
+    }
+   ],
+   "cadre": {
+    "oeil": [
+     1,
+     1.5,
+     42
+    ],
+    "vise": [
+     16.2,
+     1.7,
+     0
+    ],
+    "fov": 42,
+    "suit": true,
+    "large": 46
+   },
+   "ligne": "discontinue",
+   "plans": [
+    {
+     "p": 3,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 40,
+      "cadre": {
+       "oeil": [
+        -9.5,
+        -2.6,
+        4.6
+       ],
+       "vise": [
+        13,
+        1.0,
+        1.5
+       ],
+       "fov": 42,
+       "suit": true,
+       "large": 44
+      },
+      "ligne": "discontinue",
+      "voie": 1.2,
+      "acteurs": [
+       {
+        "type": "camion",
+        "S": 19,
+        "x": 1.75,
+        "kmh": 40
+       }
+      ],
+      "loupes": [
+       {
+        "p": 3,
+        "dessin": "chauffeur",
+        "texte": "Tu vois son visage",
+        "gauche": true
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Il te voit",
+         "aussi"
+        ],
+        "ego": true,
+        "p": 3
+       }
+      ]
+     }
     }
    ]
   },
@@ -157,7 +267,7 @@
    "items": [
     [
      "Virages",
-     "Plus de place : évite d’être à côté"
+     "Il prend de la place : reste en retrait"
     ],
     [
      "Freinage",
@@ -165,97 +275,342 @@
     ],
     [
      "Dépasser",
-     "Plus long : il faut beaucoup de place"
+     "Il est long : il faut beaucoup de place"
+    ],
+    [
+     "Au carrefour",
+     "Il s’écarte à gauche, puis tourne à droite"
     ]
    ],
    "dire": "Dans un virage, un camion a besoin de plus de place : il peut venir sur ta voie. Évite d’être à côté de lui. Il met aussi plus de temps à freiner et à s’arrêter. Et pour le dépasser, il faut beaucoup plus de place : il est long. Au carrefour, un camion qui tourne à droite s’écarte souvent d’abord à gauche. Ne te mets jamais à sa droite : c’est son plus grand angle mort.",
    "decor": {
     "env": "route",
-    "kmh": 45,
-    "camera": "plan",
-    "ligne": "discontinue",
+    "camera": "fixe",
+    "kmh": 20,
+    "cadre": {
+     "oeil": [
+      1,
+      2.6,
+      9
+     ],
+     "vise": [
+      42,
+      -0.2,
+      0.6
+     ],
+     "fov": 44,
+     "large": 46
+    },
+    "virage": 2.6,
+    "ligne": "continue",
     "acteurs": [
      {
       "type": "camion",
-      "S": 22,
-      "kmh": 45
-     },
-     {
-      "type": "voiture",
-      "S": 200,
-      "x": -1.75,
-      "kmh": -60,
-      "couleur": 3829232
+      "S": 96,
+      "x": -0.7,
+      "kmh": -25
      }
+    ],
+    "script": [
+     [
+      0.4,
+      "voie",
+      2.3,
+      2600
+     ],
+     [
+      0.6,
+      "arret",
+      19
+     ]
     ],
     "aides": [
      {
-      "type": "zone",
+      "type": "cible",
+      "rayon": 2.4,
       "acteur": 0,
-      "dx": -2.6,
-      "dz": 0,
-      "long": 11,
-      "large": 2.3,
-      "couleur": "rouge",
-      "item": 0,
+      "p": 0,
+      "fin": 1,
       "texte": [
-       "Pas à côté",
-       "il prend de la place"
-      ],
-      "etiquette": 0
+       "Il déborde",
+       "sur ta voie"
+      ]
      },
      {
-      "type": "zone",
-      "acteur": 0,
-      "dz": 15.5,
-      "long": 20,
-      "large": 2.4,
-      "couleur": "orange",
-      "item": 1,
+      "type": "repere",
+      "hauteur": 2.0,
       "texte": [
-       "Il freine",
-       "sur plus long"
+       "Reste en retrait",
+       "il passe d’abord"
       ],
-      "etiquette": 0
-     },
-     {
-      "type": "fleche",
-      "points": [
-       [
-        -13,
-        0
-       ],
-       [
-        -7,
-        -0.7
-       ],
-       [
-        -1,
-        -3.5
-       ],
-       [
-        16,
-        -3.5
-       ],
-       [
-        26,
-        -0.4
-       ],
-       [
-        31,
-        0
-       ]
-      ],
-      "acteur": 0,
-      "couleur": "vert",
-      "item": 2
+      "ego": true,
+      "p": 1
      }
     ]
    },
    "sync": [
     0.07,
     2.53,
-    3.14
+    3.14,
+    4.2
+   ],
+   "plans": [
+    {
+     "p": 2,
+     "decor": {
+      "env": "autoroute",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        -20,
+        7.5,
+        13
+       ],
+       "vise": [
+        15,
+        0.2,
+        0
+       ],
+       "fov": 46,
+       "large": 50
+      },
+      "depart": -90,
+      "acteurs": [
+       {
+        "type": "camion",
+        "S": -30,
+        "x": 1.75,
+        "kmh": 68
+       },
+       {
+        "type": "voiture",
+        "S": -27,
+        "x": -1.75,
+        "couleur": 15223370,
+        "kmh": 68
+       }
+      ],
+      "script": [
+       [
+        0.2,
+        "freiner",
+        0,
+        0,
+        4.4
+       ],
+       [
+        0.2,
+        "freiner",
+        1,
+        0,
+        8
+       ]
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.7,
+        "acteur": 1,
+        "p": 2.4,
+        "texte": [
+         "La voiture",
+         "s’arrête ici"
+        ]
+       },
+       {
+        "type": "cible",
+        "rayon": 2.6,
+        "acteur": 0,
+        "p": 2.7,
+        "texte": [
+         "Le camion",
+         "bien plus loin"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "p": 3,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 45,
+      "cadre": {
+       "oeil": [
+        -15,
+        3.4,
+        15
+       ],
+       "vise": [
+        20,
+        -0.6,
+        0
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 48
+      },
+      "ligne": "discontinue",
+      "acteurs": [
+       {
+        "type": "camion",
+        "S": 20,
+        "x": 1.75,
+        "kmh": 45
+       },
+       {
+        "type": "voiture",
+        "S": 260,
+        "x": -1.75,
+        "couleur": 3829232,
+        "kmh": -60
+       }
+      ],
+      "aides": [
+       {
+        "type": "fleche",
+        "points": [
+         [
+          -15,
+          0
+         ],
+         [
+          -10,
+          -0.7
+         ],
+         [
+          -5,
+          -3.5
+         ],
+         [
+          18,
+          -3.5
+         ],
+         [
+          28,
+          -0.4
+         ],
+         [
+          34,
+          0
+         ]
+        ],
+        "couleur": "vert",
+        "acteur": 0,
+        "p": 3
+       }
+      ]
+     }
+    },
+    {
+     "p": 4,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 14,
+      "cadre": {
+       "oeil": [
+        15,
+        -3.6,
+        14
+       ],
+       "vise": [
+        43,
+        2.2,
+        0
+       ],
+       "fov": 46,
+       "large": 54
+      },
+      "depart": 2,
+      "carrefour": {
+       "S": 54
+      },
+      "sansGarees": true,
+      "ligne": "discontinue",
+      "acteurs": [
+       {
+        "type": "camion",
+        "S": 24,
+        "x": 1.75,
+        "kmh": 15,
+        "clignotant": "d"
+       }
+      ],
+      "script": [
+       [
+        "p4+0.3",
+        "trajet",
+        0,
+        [
+         [
+          33,
+          0.6
+         ],
+         [
+          40,
+          -0.5
+         ],
+         [
+          46.5,
+          0.7
+         ],
+         [
+          50.4,
+          5.0
+         ],
+         [
+          52.0,
+          11
+         ],
+         [
+          52.25,
+          20
+         ],
+         [
+          52.25,
+          60
+         ]
+        ],
+        16
+       ],
+       [
+        "p5+0.2",
+        "arret",
+        25
+       ]
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 2.6,
+        "acteur": 0,
+        "p": 4,
+        "fin": 5,
+        "texte": [
+         "D’abord à gauche",
+         "puis il tourne à droite"
+        ]
+       },
+       {
+        "type": "zone",
+        "long": 13,
+        "large": 2.6,
+        "couleur": "rouge",
+        "S": 41,
+        "x": 4.0,
+        "p": 5,
+        "texte": [
+         "Jamais ici",
+         "à droite d’un camion"
+        ],
+        "etiquette": 0
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -265,73 +620,78 @@
    "titre": "Il quitte son arrêt",
    "dire": "Ce bus quitte son arrêt, clignotant allumé. En agglomération, c’est-à-dire la ville ou le village, tu dois le laisser repartir.",
    "env": "ville",
-   "kmh": 25,
-   "camera": "poursuite",
+   "kmh": 20,
+   "camera": "fixe",
    "acteurs": [
     {
      "type": "bus",
-     "S": 30,
-     "x": 4.4
+     "S": 32,
+     "x": 4.4,
+     "clignotant": "g"
     }
-   ],
-   "etiquettes": [
-    [
-     0,
-     "Clignotant",
-     "tu le laisses partir"
-    ]
    ],
    "script": [
     [
-     0.6,
+     0.8,
      "arret",
-     23
+     22
     ],
     [
-     2.0,
-     "acteur",
+     "p1+0.8",
+     "vers",
      0,
-     10,
-     -0.8
+     11,
+     -0.95,
+     1.6
     ],
     [
-     5.0,
-     "acteur",
+     "p1+3.4",
+     "vers",
      0,
-     25,
-     0
-    ],
-    [
-     6.0,
-     "vitesse",
-     20
+     22,
+     0,
+     2
     ]
    ],
    "aides": [
     {
-     "type": "fleche",
-     "points": [
-      [
-       0,
-       0
-      ],
-      [
-       6,
-       -1.0
-      ],
-      [
-       14,
-       -2.65
-      ],
-      [
-       24,
-       -2.65
-      ]
-     ],
+     "type": "cible",
+     "rayon": 2.4,
      "acteur": 0,
-     "couleur": "vert"
+     "p": 0,
+     "fin": 1,
+     "texte": [
+      "Clignotant à gauche",
+      "il veut repartir"
+     ]
+    },
+    {
+     "type": "repere",
+     "hauteur": 2.0,
+     "texte": [
+      "Tu le laisses partir",
+      "en agglomération"
+     ],
+     "ego": true,
+     "p": 1
     }
-   ]
+   ],
+   "cadre": {
+    "oeil": [
+     10,
+     -3.2,
+     6.0
+    ],
+    "vise": [
+     35,
+     2.4,
+     0.8
+    ],
+    "fov": 44,
+    "large": 48
+   },
+   "depart": -4,
+   "sansGarees": true
   },
   {
    "type": "liste",
@@ -349,73 +709,68 @@
     ],
     [
      "Inter-files",
-     "Dans les bouchons : reste bien dans ta voie"
+     "Entre les deux voies de gauche, dans les bouchons"
+    ],
+    [
+     "Leur vitesse",
+     "50 km/h au plus, 30 si une file est arrêtée"
+    ],
+    [
+     "Toi",
+     "Reste bien dans ta voie"
     ]
    ],
    "dire": "Regarde cette moto : petite, difficile à voir, elle disparaît vite dans un angle mort. Et tu estimes mal sa vitesse : elle arrive plus vite que tu le penses. Dans les bouchons, sur autoroute ou voie rapide, les motos peuvent rouler entre les deux voies de gauche. C’est l’inter-files. Seules les motos et les scooters de plus de 50 centimètres cubes y ont droit. Leur vitesse : 50 kilomètres heure au maximum, et 30 si une file est arrêtée. Une moto arrive derrière toi ? Reste bien dans ta voie, sans te décaler vers elle : tu lui laisses la place.",
    "decor": {
     "env": "autoroute",
-    "kmh": 45,
-    "camera": "plan",
+    "camera": "fixe",
+    "kmh": 60,
+    "cadre": {
+     "oeil": [
+      -14,
+      -4.4,
+      9
+     ],
+     "vise": [
+      6,
+      0.4,
+      0.4
+     ],
+     "fov": 44,
+     "suit": true,
+     "large": 46
+    },
     "acteurs": [
      {
-      "type": "voiture",
-      "S": 14,
-      "x": -1.75,
-      "kmh": 45,
-      "couleur": 15223370
-     },
-     {
-      "type": "voiture",
-      "S": 40,
-      "x": -1.75,
-      "kmh": 45,
-      "couleur": 10134447
-     },
-     {
-      "type": "voiture",
-      "S": 32,
-      "x": 1.75,
-      "kmh": 45,
-      "couleur": 3829232
-     },
-     {
       "type": "moto",
-      "S": -20,
-      "x": 0,
-      "kmh": 68
+      "S": -26,
+      "x": -1.4,
+      "kmh": 74
      }
+    ],
+    "script": [
+     [
+      "p0+3.6",
+      "vers",
+      0,
+      60,
+      0,
+      6
+     ]
     ],
     "aides": [
      {
       "type": "zone",
-      "ego": true,
-      "dx": -3.4,
-      "dz": -2.6,
       "long": 5.2,
       "large": 2.4,
       "couleur": "rouge",
-      "item": 0
-     },
-     {
-      "type": "cible",
-      "acteur": 3,
-      "rayon": 1.1,
-      "item": 1
-     },
-     {
-      "type": "zone",
       "ego": true,
-      "dx": -1.75,
-      "dz": 14,
-      "long": 40,
-      "large": 1.1,
-      "couleur": "vert",
-      "opacite": 0.2,
-      "item": 2,
+      "dx": -3.4,
+      "dz": -2.6,
+      "p": 0.45,
       "texte": [
-       "Inter-files",
-       "laisse la place"
+       "Angle mort",
+       "elle disparaît"
       ],
       "etiquette": 0
      }
@@ -424,7 +779,428 @@
    "sync": [
     0.31,
     1.06,
-    3.37
+    2.6,
+    5.05,
+    7.1
+   ],
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        22,
+        4.4,
+        5.4
+       ],
+       "vise": [
+        44,
+        -0.2,
+        0.8
+       ],
+       "fov": 42,
+       "large": 46
+      },
+      "depart": 33,
+      "ligne": "discontinue",
+      "carrefour": {
+       "S": 44
+      },
+      "feux": {
+       "clignotant": "g"
+      },
+      "acteurs": [
+       {
+        "type": "moto",
+        "S": 148,
+        "x": -1.75,
+        "kmh": -82
+       }
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.5,
+        "acteur": 0,
+        "p": 1,
+        "texte": [
+         "Elle semble loin",
+         "elle arrive vite"
+        ]
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Tu attends",
+         "pour tourner à gauche"
+        ],
+        "ego": true,
+        "p": 1
+       }
+      ]
+     }
+    },
+    {
+     "p": 2,
+     "decor": {
+      "env": "autoroute",
+      "camera": "fixe",
+      "kmh": 8,
+      "cadre": {
+       "oeil": [
+        -13,
+        5.2,
+        12
+       ],
+       "vise": [
+        10,
+        -0.4,
+        0.2
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 48
+      },
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 9,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 8
+       },
+       {
+        "type": "voiture",
+        "S": 17,
+        "x": 1.75,
+        "couleur": 3829232,
+        "kmh": 8
+       },
+       {
+        "type": "voiture",
+        "S": 25.5,
+        "x": 1.75,
+        "couleur": 3028032,
+        "kmh": 8
+       },
+       {
+        "type": "voiture",
+        "S": 1,
+        "x": -1.75,
+        "couleur": 15223370,
+        "kmh": 9
+       },
+       {
+        "type": "voiture",
+        "S": 10,
+        "x": -1.75,
+        "couleur": 16054010,
+        "kmh": 9
+       },
+       {
+        "type": "voiture",
+        "S": 19,
+        "x": -1.75,
+        "couleur": 3122042,
+        "kmh": 9
+       },
+       {
+        "type": "voiture",
+        "S": 28,
+        "x": -1.75,
+        "couleur": 10134447,
+        "kmh": 9
+       },
+       {
+        "type": "voiture",
+        "S": -9,
+        "x": 1.75,
+        "couleur": 15905331,
+        "kmh": 8
+       },
+       {
+        "type": "voiture",
+        "S": -8,
+        "x": -1.75,
+        "couleur": 3028032,
+        "kmh": 9
+       },
+       {
+        "type": "moto",
+        "S": -20,
+        "x": 0,
+        "kmh": 30
+       },
+       {
+        "type": "moto",
+        "S": -44,
+        "x": 0,
+        "kmh": 30,
+        "couleur": 15223370
+       }
+      ],
+      "aides": [
+       {
+        "type": "zone",
+        "long": 60,
+        "large": 1.1,
+        "couleur": "vert",
+        "ego": true,
+        "dx": -1.75,
+        "dz": 8,
+        "p": 2,
+        "fin": 5,
+        "opacite": 0.28,
+        "texte": [
+         "Inter-files",
+         "entre les deux files"
+        ],
+        "etiquette": 0
+       }
+      ]
+     }
+    },
+    {
+     "p": 4,
+     "decor": {
+      "env": "autoroute",
+      "camera": "fixe",
+      "kmh": 8,
+      "cadre": {
+       "oeil": [
+        -6,
+        3.4,
+        5.2
+       ],
+       "vise": [
+        11,
+        -0.2,
+        0.7
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 44
+      },
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 9,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 8
+       },
+       {
+        "type": "voiture",
+        "S": 17,
+        "x": 1.75,
+        "couleur": 3829232,
+        "kmh": 8
+       },
+       {
+        "type": "voiture",
+        "S": 25.5,
+        "x": 1.75,
+        "couleur": 3028032,
+        "kmh": 8
+       },
+       {
+        "type": "voiture",
+        "S": 1,
+        "x": -1.75,
+        "couleur": 15223370,
+        "kmh": 9
+       },
+       {
+        "type": "voiture",
+        "S": 10,
+        "x": -1.75,
+        "couleur": 16054010,
+        "kmh": 9
+       },
+       {
+        "type": "voiture",
+        "S": 19,
+        "x": -1.75,
+        "couleur": 3122042,
+        "kmh": 9
+       },
+       {
+        "type": "voiture",
+        "S": 28,
+        "x": -1.75,
+        "couleur": 10134447,
+        "kmh": 9
+       },
+       {
+        "type": "voiture",
+        "S": -9,
+        "x": 1.75,
+        "couleur": 15905331,
+        "kmh": 8
+       },
+       {
+        "type": "voiture",
+        "S": -8,
+        "x": -1.75,
+        "couleur": 3028032,
+        "kmh": 9
+       },
+       {
+        "type": "moto",
+        "S": -5,
+        "x": 0,
+        "kmh": 21
+       },
+       {
+        "type": "moto",
+        "S": -40,
+        "x": 0,
+        "kmh": 26,
+        "couleur": 15223370
+       }
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.1,
+        "acteur": 9,
+        "p": 4,
+        "fin": 5,
+        "texte": [
+         "Moto ou scooter",
+         "de plus de 50 cm³"
+        ]
+       },
+       {
+        "type": "cible",
+        "rayon": 1.1,
+        "acteur": 9,
+        "p": 5,
+        "texte": [
+         "50 km/h au plus",
+         "30 si une file est arrêtée"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "p": 6,
+     "decor": {
+      "env": "autoroute",
+      "camera": "fixe",
+      "kmh": 8,
+      "cadre": {
+       "oeil": [
+        -15,
+        -0.4,
+        6.6
+       ],
+       "vise": [
+        7,
+        0.3,
+        0.5
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 44
+      },
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 10,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 8
+       },
+       {
+        "type": "voiture",
+        "S": 18,
+        "x": 1.75,
+        "couleur": 3829232,
+        "kmh": 8
+       },
+       {
+        "type": "voiture",
+        "S": 26.5,
+        "x": 1.75,
+        "couleur": 3028032,
+        "kmh": 8
+       },
+       {
+        "type": "voiture",
+        "S": 2,
+        "x": -1.75,
+        "couleur": 15223370,
+        "kmh": 9
+       },
+       {
+        "type": "voiture",
+        "S": 11,
+        "x": -1.75,
+        "couleur": 16054010,
+        "kmh": 9
+       },
+       {
+        "type": "voiture",
+        "S": 20,
+        "x": -1.75,
+        "couleur": 3122042,
+        "kmh": 9
+       },
+       {
+        "type": "voiture",
+        "S": 29,
+        "x": -1.75,
+        "couleur": 10134447,
+        "kmh": 9
+       },
+       {
+        "type": "moto",
+        "S": -24,
+        "x": 0,
+        "kmh": 17
+       }
+      ],
+      "script": [
+       [
+        "p7+1.2",
+        "vers",
+        7,
+        30,
+        0,
+        2
+       ]
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.1,
+        "acteur": 7,
+        "p": 6,
+        "fin": 7,
+        "texte": [
+         "Elle arrive",
+         "derrière toi"
+        ]
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Reste dans ta voie",
+         "sans te décaler"
+        ],
+        "ego": true,
+        "p": 7
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -505,11 +1281,108 @@
       "p": 1
      }
     ]
-   }
+   },
+   "plans": [
+    {
+     "p": 2,
+     "decor": {
+      "env": "autoroute",
+      "camera": "fixe",
+      "kmh": 8,
+      "cadre": {
+       "oeil": [
+        -15,
+        -0.4,
+        6.6
+       ],
+       "vise": [
+        7,
+        0.3,
+        0.5
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 44
+      },
+      "feux": {
+       "clignotant": "g"
+      },
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 10,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 8
+       },
+       {
+        "type": "voiture",
+        "S": 18,
+        "x": 1.75,
+        "couleur": 3829232,
+        "kmh": 8
+       },
+       {
+        "type": "voiture",
+        "S": 26.5,
+        "x": 1.75,
+        "couleur": 3028032,
+        "kmh": 8
+       },
+       {
+        "type": "voiture",
+        "S": 2,
+        "x": -1.75,
+        "couleur": 15223370,
+        "kmh": 9
+       },
+       {
+        "type": "voiture",
+        "S": 11,
+        "x": -1.75,
+        "couleur": 16054010,
+        "kmh": 9
+       },
+       {
+        "type": "voiture",
+        "S": 20,
+        "x": -1.75,
+        "couleur": 3122042,
+        "kmh": 9
+       },
+       {
+        "type": "voiture",
+        "S": 29,
+        "x": -1.75,
+        "couleur": 10134447,
+        "kmh": 9
+       },
+       {
+        "type": "moto",
+        "S": -16,
+        "x": 0,
+        "kmh": 17
+       }
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.1,
+        "acteur": 7,
+        "p": 2,
+        "texte": [
+         "Une moto arrive",
+         "ne lui coupe pas la route"
+        ]
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "piege": [
-  "Dans un bouchon, te décaler vers la moto qui remonte.",
+  "Dans un bouchon, je me décale vers la moto qui remonte.",
   "Reste bien dans ta voie : tu lui laisses la place."
  ]
 }

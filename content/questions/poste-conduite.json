@@ -3,10 +3,11 @@
   "id": "pc21-1",
   "cours": "poste-conduite",
   "type": "qcm",
-  "q": "Rétroviseur extérieur bien réglé, tu y vois :",
+  "q": "Mon rétroviseur extérieur est bien réglé quand j’y vois :",
   "choix": [
-   "un petit bout de ta carrosserie",
-   "surtout ta carrosserie"
+   "un petit bout de ma carrosserie",
+   "la moitié de ma carrosserie",
+   "surtout le ciel"
   ],
   "bonnes": [
    0
@@ -17,11 +18,11 @@
   "id": "pc21-2",
   "cours": "poste-conduite",
   "type": "qcm",
-  "q": "Avant de quitter une place de stationnement, tu dois :",
+  "q": "Avant de quitter une place de stationnement, je dois :",
   "choix": [
-   "regarder rétroviseur et angle mort",
-   "mettre le clignotant, puis partir : il te donne la priorité",
-   "regarder seulement dans le rétroviseur intérieur"
+   "regarder le rétroviseur et l’angle mort",
+   "mettre le clignotant : il me donne la priorité",
+   "regarder seulement le rétroviseur du milieu"
   ],
   "bonnes": [
    0
@@ -32,24 +33,25 @@
   "id": "pc21-3",
   "cours": "poste-conduite",
   "type": "qcm",
-  "q": "Garé en pente, tu laisses :",
+  "q": "En pente, quand je me gare, je serre le frein à main et je laisse :",
   "choix": [
    "le point mort",
-   "une vitesse engagée"
+   "un rapport engagé"
   ],
   "bonnes": [
    1
   ],
-  "explication": "Une vitesse engagée : si le frein lâche, elle retient la voiture. La première en montée, la marche arrière en descente."
+  "explication": "Un rapport engagé : si le frein lâche, il retient la voiture. La première en montée, la marche arrière en descente."
  },
  {
   "id": "pc21-4",
   "cours": "poste-conduite",
   "type": "qcm",
-  "q": "Le siège est bien réglé quand, pédale de gauche enfoncée à fond, ta jambe est :",
+  "q": "Le siège est bien réglé quand, pédale de gauche enfoncée à fond, ma jambe est :",
   "choix": [
    "tendue",
-   "légèrement fléchie"
+   "légèrement fléchie",
+   "pliée à angle droit"
   ],
   "bonnes": [
    1

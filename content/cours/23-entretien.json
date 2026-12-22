@@ -18,59 +18,112 @@
  "memo": [
   {
    "texte": "Pneus",
-   "tag": "Sculptures : 1,6 mm de profondeur au minimum"
+   "tag": "1,6 mm de profondeur au minimum"
   },
   {
-   "texte": "Pression « à froid »",
-   "tag": "Une fois par mois : pneus froids, avant de rouler"
+   "texte": "Pression",
+   "tag": "Une fois par mois, pneus froids"
   },
   {
-   "texte": "Voyant rouge d’alerte",
-   "tag": "Huile, température, freins : arrêt dès que possible, en sécurité"
+   "texte": "Voyant rouge",
+   "tag": "Arrête-toi dès que possible, en sécurité"
   },
   {
    "texte": "Voyant orange",
-   "tag": "Faire vérifier rapidement, sauf simple témoin"
+   "tag": "Fais vérifier rapidement"
+  },
+  {
+   "texte": "ABS",
+   "tag": "Tu gardes la direction en freinant fort"
   }
  ],
  "scenes": [
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 23 · Mécanique",
+   "eyebrow": "Cours 23 · La mécanique et les équipements",
    "titre": "Entretien et voyants",
    "sous": "une voiture en bon état",
    "dire": "Avant de partir, tu fais le tour de ta voiture. Cours numéro 23 : l’entretien. Regarde ce pneu : tes pneus sont le seul contact entre ta voiture et la route.",
    "vitesse": 40,
    "decor": {
     "env": "ville",
+    "camera": "fixe",
     "kmh": 0,
-    "camera": "garee",
-    "voie": 4.6,
+    "cadre": {
+     "oeil": [
+      -8.6,
+      -1.4,
+      4.0
+     ],
+     "vise": [
+      0.4,
+      4.6,
+      0.6
+     ],
+     "fov": 44,
+     "large": 46
+    },
     "acteurs": [
      {
       "type": "pieton",
-      "S": -3.5,
-      "x": 3.4,
-      "kmh": 1.6
+      "S": -4.4,
+      "x": 2.6,
+      "kmh": 3.2
      },
      {
-      "type": "voiture",
-      "S": 150,
-      "x": -1.75,
-      "kmh": -25,
-      "couleur": 3829232
+      "type": "pieton",
+      "S": 26,
+      "x": -6.4,
+      "kmh": -3,
+      "haut": 16743050
      }
+    ],
+    "script": [
+     [
+      2.8,
+      "acteur",
+      0,
+      0,
+      0
+     ],
+     [
+      "p2",
+      "cadre",
+      {
+       "oeil": [
+        4.6,
+        8.4,
+        1.5
+       ],
+       "vise": [
+        1.2,
+        5.0,
+        0.5
+       ],
+       "fov": 42,
+       "large": 42
+      },
+      1300
+     ]
     ],
     "aides": [
      {
       "type": "cible",
       "ego": true,
-      "dx": 0.85,
+      "dx": 0.95,
       "dz": 1.35,
-      "rayon": 0.7,
+      "rayon": 0.62,
       "p": 2
      }
+    ],
+    "voie": 4.3,
+    "libre": [
+     -16,
+     -8,
+     0,
+     8,
+     16
     ]
    }
   },
@@ -95,48 +148,79 @@
    "vitesse": 40,
    "decor": {
     "env": "ville",
+    "camera": "fixe",
     "kmh": 0,
-    "camera": "garee",
-    "voie": 4.6,
-    "acteurs": [
-     {
-      "type": "pieton",
-      "S": 9,
-      "x": 6.5,
-      "kmh": 3.2
-     },
-     {
-      "type": "pieton",
-      "S": 26,
-      "x": -6.4,
-      "kmh": -3,
-      "haut": 16742938
-     },
-     {
-      "type": "voiture",
-      "S": 150,
-      "x": -1.75,
-      "kmh": -25,
-      "couleur": 3829232
-     }
-    ],
+    "cadre": {
+     "oeil": [
+      4.4,
+      7.5,
+      1.0
+     ],
+     "vise": [
+      1.55,
+      5.25,
+      0.45
+     ],
+     "fov": 40,
+     "large": 40
+    },
     "ego": {
      "pneu": "degonfle"
-    }
+    },
+    "aides": [
+     {
+      "type": "repere",
+      "ego": true,
+      "dx": 0.95,
+      "dz": 1.35,
+      "hauteur": 0.95,
+      "p": 0,
+      "texte": [
+       "Il est écrasé",
+       "il manque de l’air"
+      ]
+     }
+    ],
+    "voie": 4.3,
+    "libre": [
+     -16,
+     -8,
+     0,
+     8,
+     16
+    ]
    },
    "sync": [
     1.68,
     5.34
    ],
-   "illu": {
-    "type": "pneu",
-    "vues": [
-     "usure",
-     "pression"
-    ],
-    "suit": true,
-    "pression": "Pression"
-   }
+   "illu": [
+    {
+     "type": "planche",
+     "vues": [
+      "temoins",
+      "usee"
+     ],
+     "etapes": [
+      1,
+      3
+     ],
+     "p": 1,
+     "fin": 5
+    },
+    {
+     "type": "planche",
+     "vues": [
+      "pression",
+      "sousgonfle"
+     ],
+     "etapes": [
+      5,
+      6
+     ],
+     "p": 5
+    }
+   ]
   },
   {
    "type": "liste",
@@ -146,45 +230,41 @@
    "items": [
     [
      "Niveaux",
-     "Huile, liquide de refroidissement, liquide de frein, lave-glace"
+     "Huile, refroidissement, freins, lave-glace"
     ],
     [
      "Éclairage",
-     "Toutes les ampoules"
+     "Toutes les ampoules marchent"
     ],
     [
      "Essuie-glaces",
-     "Ils doivent laisser la vitre propre"
+     "La vitre reste propre"
+    ],
+    [
+     "Freins",
+     "Pédale molle ? Garagiste, vite"
     ]
    ],
    "dire": "Une fois par mois et avant un long trajet, les niveaux : huile, liquide de refroidissement, liquide de frein, lave-glace. Regarde ton éclairage s’allumer : toutes les ampoules doivent marcher, pour voir et être vu. Et les essuie-glaces : ils doivent laisser la vitre propre. Ta pédale de frein devient molle, ou ta voiture tire d’un côté en freinant ? Fais contrôler tes freins sans attendre.",
    "decor": {
     "env": "ville",
+    "camera": "fixe",
     "kmh": 0,
-    "camera": "garee",
-    "voie": 4.6,
-    "acteurs": [
-     {
-      "type": "pieton",
-      "S": 9,
-      "x": 6.5,
-      "kmh": 3.2
-     },
-     {
-      "type": "pieton",
-      "S": 26,
-      "x": -6.4,
-      "kmh": -3,
-      "haut": 16742938
-     },
-     {
-      "type": "voiture",
-      "S": 150,
-      "x": -1.75,
-      "kmh": -25,
-      "couleur": 3829232
-     }
-    ],
+    "cadre": {
+     "oeil": [
+      9.4,
+      1.2,
+      1.9
+     ],
+     "vise": [
+      1.0,
+      4.5,
+      0.75
+     ],
+     "fov": 40,
+     "large": 40
+    },
+    "meteo": "couchant",
     "script": [
      [
       "p1",
@@ -194,47 +274,67 @@
       }
      ],
      [
-      "p1+0.9",
+      "p1+1.2",
       "feux",
       {
        "croisement": true
       }
      ],
      [
-      "p1+1.8",
+      "p1+2.6",
+      "cadre",
+      {
+       "oeil": [
+        -7.6,
+        1.6,
+        1.8
+       ],
+       "vise": [
+        0,
+        4.4,
+        0.8
+       ],
+       "fov": 40,
+       "large": 40
+      },
+      1200
+     ],
+     [
+      "p1+3.4",
       "feux",
       {
        "detresse": true
       }
-     ],
-     [
-      "p2",
-      "feux",
-      {
-       "detresse": false,
-       "croisement": false,
-       "position": false
-      }
      ]
+    ],
+    "voie": 4.3,
+    "libre": [
+     -16,
+     -8,
+     0,
+     8,
+     16
     ]
    },
    "sync": [
     0.36,
     1.1,
-    2.09
+    2.05,
+    3.05
    ],
    "illu": {
     "type": "niveaux",
-    "suit": true,
+    "p": 0,
+    "fin": 1,
     "items": [
      [
-      "temperature",
-      "Refroidissement",
+      "huile",
+      "Huile",
       0
      ],
      [
-      "laveglace",
-      "Lave-glace",
+      "temperature",
+      "Refroidissement",
       0
      ],
      [
@@ -243,12 +343,123 @@
       0
      ],
      [
-      "huile",
-      "Huile",
+      "laveglace",
+      "Lave-glace",
       0
      ]
     ]
-   }
+   },
+   "plans": [
+    {
+     "p": 2,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 50,
+      "cadre": {
+       "oeil": [
+        9.4,
+        -1.0,
+        2.3
+       ],
+       "vise": [
+        -0.4,
+        1.9,
+        0.9
+       ],
+       "fov": 40,
+       "suit": true,
+       "large": 40
+      },
+      "meteo": "pluie",
+      "feux": {
+       "croisement": true
+      },
+      "loupes": [
+       {
+        "p": 2,
+        "dessin": "essuie",
+        "texte": "Vitre propre"
+       }
+      ]
+     }
+    },
+    {
+     "p": 3,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 46,
+      "cadre": {
+       "oeil": [
+        -9,
+        -0.6,
+        5.4
+       ],
+       "vise": [
+        18,
+        1.6,
+        0.4
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 46
+      },
+      "ligne": "discontinue",
+      "acteurs": [],
+      "script": [
+       [
+        "p3+1.6",
+        "vitesse",
+        14,
+        4
+       ],
+       [
+        "p3+1.8",
+        "voie",
+        2.7,
+        1500
+       ]
+      ],
+      "aides": [
+       {
+        "type": "fleche",
+        "ego": true,
+        "points": [
+         [
+          2.5,
+          0
+         ],
+         [
+          8,
+          0.1
+         ],
+         [
+          15,
+          1.3
+         ]
+        ],
+        "couleur": "rouge",
+        "p": 3,
+        "texte": [
+         "Elle tire à droite",
+         "en freinant"
+        ]
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Fais contrôler",
+         "tes freins, sans attendre"
+        ],
+        "ego": true,
+        "p": 4
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "type": "liste",
@@ -295,10 +506,94 @@
     5.0,
     7.0
    ],
-   "illu": {
-    "type": "voyants",
-    "suit": true
-   }
+   "illu": [
+    {
+     "type": "voyants",
+     "suit": true,
+     "fin": 3
+    },
+    {
+     "type": "planche",
+     "vues": [
+      "rappels",
+      "orange",
+      "temoinbr",
+      "bleu"
+     ],
+     "etapes": [
+      4,
+      5,
+      6,
+      7
+     ],
+     "p": 4
+    }
+   ],
+   "plans": [
+    {
+     "p": 3,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 44,
+      "cadre": {
+       "oeil": [
+        -9,
+        -1.6,
+        5.6
+       ],
+       "vise": [
+        18,
+        2.0,
+        0.4
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 48
+      },
+      "ligne": "discontinue",
+      "script": [
+       [
+        "p3+0.2",
+        "clignotant",
+        "d"
+       ],
+       [
+        "p3+0.4",
+        "voie",
+        4.3,
+        1500
+       ],
+       [
+        "p3+0.4",
+        "vitesse",
+        0,
+        5.6
+       ],
+       [
+        "p3+2.2",
+        "feux",
+        {
+         "clignotant": null,
+         "detresse": true
+        }
+       ]
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Rouge",
+         "arrête-toi en sécurité"
+        ],
+        "ego": true,
+        "p": 3
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "type": "liste",
@@ -308,68 +603,266 @@
    "items": [
     [
      "ABS",
-     "Empêche les roues de se bloquer : tu peux braquer en freinant"
+     "Les roues ne se bloquent pas : tu peux braquer"
     ],
     [
      "ESP",
-     "Remet la voiture dans sa ligne"
+     "Il remet la voiture dans sa ligne"
+    ],
+    [
+     "Leur limite",
+     "La distance d’arrêt ne raccourcit pas"
     ]
    ],
    "dire": "La voiture devant freine : tu freines fort, et l’ABS empêche tes roues de se bloquer. Tu peux encore braquer, c’est-à-dire tourner le volant. L’ESP remet la voiture dans sa ligne quand elle commence à glisser. Mais aucun des deux ne raccourcit ta distance d’arrêt : garde tes distances.",
    "decor": {
     "env": "route",
-    "kmh": 60,
-    "camera": "plan",
+    "camera": "fixe",
+    "kmh": 58,
+    "cadre": {
+     "oeil": [
+      -10,
+      -1.4,
+      6.6
+     ],
+     "vise": [
+      20,
+      0.6,
+      0.3
+     ],
+     "fov": 44,
+     "suit": true,
+     "large": 46
+    },
     "meteo": "pluie",
     "feux": {
      "croisement": true
     },
+    "ligne": "discontinue",
     "acteurs": [
      {
       "type": "voiture",
-      "S": 50,
+      "S": 46,
       "x": 1.75,
-      "kmh": 60,
-      "couleur": 15223370
+      "couleur": 15223370,
+      "kmh": 58
      }
     ],
     "script": [
      [
-      "p0+1",
+      0.8,
       "freiner",
       0,
-      15,
-      6
+      8,
+      7
      ],
      [
-      "p0+1.3",
+      1.5,
       "vitesse",
-      12,
-      7
+      14,
+      6.5
+     ],
+     [
+      "p1+0.2",
+      "voie",
+      -0.6,
+      1500
      ]
     ],
     "aides": [
      {
-      "type": "bandes",
-      "reac": 17,
-      "frein": 22,
-      "item": 0,
-      "textes": [
+      "type": "repere",
+      "hauteur": 2.0,
+      "texte": [
+       "Tu freines fort",
+       "les roues tournent encore"
+      ],
+      "ego": true,
+      "p": 0,
+      "fin": 1
+     },
+     {
+      "type": "fleche",
+      "ego": true,
+      "points": [
        [
-        "",
-        ""
+        2.5,
+        0
        ],
        [
-        "ABS",
-        "tu peux braquer"
+        8,
+        -0.5
+       ],
+       [
+        15,
+        -2.6
        ]
+      ],
+      "couleur": "vert",
+      "p": 1,
+      "texte": [
+       "Tu peux braquer",
+       "et éviter l’obstacle"
       ]
      }
     ]
    },
    "sync": [
     0.18,
-    2.06
+    2.06,
+    3.06
+   ],
+   "plans": [
+    {
+     "p": 2,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 50,
+      "cadre": {
+       "oeil": [
+        -9,
+        -2.0,
+        7.4
+       ],
+       "vise": [
+        22,
+        1.8,
+        0
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 50
+      },
+      "virage": 1.6,
+      "meteo": "pluie",
+      "feux": {
+       "croisement": true
+      },
+      "ligne": "continue",
+      "script": [
+       [
+        "p2+0.4",
+        "voie",
+        0.4,
+        1100
+       ],
+       [
+        "p2+1.8",
+        "voie",
+        1.75,
+        1300
+       ]
+      ],
+      "aides": [
+       {
+        "type": "fleche",
+        "ego": true,
+        "points": [
+         [
+          2.5,
+          0
+         ],
+         [
+          9,
+          -1.0
+         ],
+         [
+          17,
+          -3.0
+         ]
+        ],
+        "couleur": "rouge",
+        "large": 0.5,
+        "p": 2,
+        "texte": [
+         "Sans ESP",
+         "elle glisse"
+        ]
+       },
+       {
+        "type": "fleche",
+        "ego": true,
+        "points": [
+         [
+          2.5,
+          0
+         ],
+         [
+          10,
+          0
+         ],
+         [
+          21,
+          0.2
+         ]
+        ],
+        "couleur": "vert",
+        "large": 0.6,
+        "p": 2.35,
+        "texte": [
+         "Avec",
+         "elle garde sa ligne"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "p": 3,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 50,
+      "cadre": {
+       "oeil": [
+        -12,
+        3.0,
+        12
+       ],
+       "vise": [
+        25,
+        0.8,
+        0
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 48
+      },
+      "meteo": "pluie",
+      "feux": {
+       "croisement": true
+      },
+      "ligne": "discontinue",
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 62,
+        "x": 1.75,
+        "couleur": 15223370,
+        "kmh": 50
+       }
+      ],
+      "aides": [
+       {
+        "type": "bandes",
+        "reac": 15,
+        "frein": 21,
+        "p": 3,
+        "textes": [
+         [
+          "Même distance",
+          "avec ou sans aides"
+         ],
+         [
+          "",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -415,11 +908,68 @@
       "couleur": 3829232
      }
     ]
-   }
+   },
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 50,
+      "cadre": {
+       "oeil": [
+        -12,
+        3.0,
+        12
+       ],
+       "vise": [
+        25,
+        0.8,
+        0
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 48
+      },
+      "meteo": "pluie",
+      "feux": {
+       "croisement": true
+      },
+      "ligne": "discontinue",
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 62,
+        "x": 1.75,
+        "couleur": 15223370,
+        "kmh": 50
+       }
+      ],
+      "aides": [
+       {
+        "type": "bandes",
+        "reac": 15,
+        "frein": 21,
+        "p": 1,
+        "textes": [
+         [
+          "Avec ou sans ABS",
+          "la même distance"
+         ],
+         [
+          "",
+          ""
+         ]
+        ]
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "piege": [
-  "Croire que l’ABS raccourcit la distance d’arrêt.",
+  "L’ABS raccourcit la distance d’arrêt.",
   "Il empêche les roues de se bloquer : garde tes distances."
  ]
 }

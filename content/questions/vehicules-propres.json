@@ -20,8 +20,9 @@
   "type": "qcm",
   "q": "Pour circuler dans une ZFE, il faut :",
   "choix": [
-   "une vignette Crit’Air",
-   "un badge de péage"
+   "une vignette Crit’Air autorisée",
+   "un badge de péage",
+   "une voiture électrique"
   ],
   "bonnes": [
    0
@@ -35,7 +36,8 @@
   "q": "Le freinage régénératif :",
   "choix": [
    "recharge la batterie en ralentissant",
-   "bloque les roues"
+   "recharge la batterie en accélérant",
+   "use les freins plus vite"
   ],
   "bonnes": [
    0
@@ -48,8 +50,9 @@
   "type": "qcm",
   "q": "À basse vitesse, une voiture électrique est :",
   "choix": [
-   "très bruyante",
-   "presque silencieuse"
+   "aussi bruyante qu’une autre",
+   "presque silencieuse",
+   "plus bruyante qu’une autre"
   ],
   "bonnes": [
    1
@@ -60,10 +63,11 @@
   "id": "vp29-5",
   "cours": "vehicules-propres",
   "type": "qcm",
-  "q": "L’autonomie d’une électrique diminue :",
+  "q": "L’autonomie d’une voiture électrique diminue :",
   "choix": [
    "par temps froid et à vitesse élevée",
-   "uniquement en ville"
+   "surtout en ville, à petite vitesse",
+   "seulement quand elle est vieille"
   ],
   "bonnes": [
    0

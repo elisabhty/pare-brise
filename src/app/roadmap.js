@@ -53,7 +53,7 @@ function draw(el) {
     const me = r.status === 'now' && opts.mascot !== false
       ? `<div class="rm-me ${p.side}" style="top:${p.y}px;${p.side === 'L' ? `right:${w - p.x + 26}px` : `left:${p.x + 26}px`}">${plot({ size: 64, bubble: opts.here || 'Tu es ici' })}</div>` : '';
     return `<button class="rm-stop st-${r.status}" style="left:${p.x}px;top:${p.y}px" data-go="fiche" data-arg="${esc(r.id)}" aria-label="${esc(r.title)}">${mark}</button>${me}
-      <button class="rm-card ${cardSide} st-${r.status}" style="top:${p.y}px;${cardPos}" data-go="fiche" data-arg="${esc(r.id)}"><span class="rm-dot"></span><span class="rm-txt"><b>${esc(r.title)}</b><small>${esc(r.sub)}</small></span><span class="rm-tag">${esc(r.tag || '')}</span></button>`;
+      <button class="rm-card ${cardSide} st-${r.status}${r.reste ? ' reste' : ''}" style="top:${p.y}px;${cardPos}" data-go="fiche" data-arg="${esc(r.id)}"><span class="rm-dot"></span><span class="rm-txt"><b>${esc(r.title)}</b><small>${esc(r.sub)}</small></span><span class="rm-tag">${esc(r.tag || '')}</span></button>`;
   }).join('');
   el.style.height = H + 'px';
   el.innerHTML = svg + items;

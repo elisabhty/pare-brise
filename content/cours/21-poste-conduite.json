@@ -17,28 +17,45 @@
  ],
  "memo": [
   {
-   "texte": "Appui-tête",
-   "tag": "Son haut au niveau du haut du crâne"
+   "texte": "Le siège",
+   "tag": "Pédale de gauche à fond, jambe légèrement fléchie",
+   "n": 1
   },
   {
-   "texte": "Siège",
-   "tag": "Pédale de gauche à fond, jambe légèrement fléchie"
+   "texte": "Le dossier",
+   "tag": "Bras tendus, tes poignets touchent le haut du volant",
+   "n": 2
+  },
+  {
+   "texte": "L’appui-tête",
+   "tag": "Son haut au niveau du haut du crâne",
+   "n": 3
+  },
+  {
+   "texte": "Les rétroviseurs",
+   "tag": "Un petit bout de ta carrosserie sur les côtés",
+   "n": 4
+  },
+  {
+   "texte": "La ceinture",
+   "tag": "Bien à plat, sur l’épaule et le bassin",
+   "n": 5
   },
   {
    "texte": "Avant de partir",
    "tag": "Rétros, clignotant, angle mort"
   },
   {
-   "texte": "En quittant",
-   "tag": "Frein serré, vitesse engagée, moteur coupé, rétroviseur et angle mort avant d’ouvrir"
+   "texte": "En quittant la voiture",
+   "tag": "Frein serré, rapport engagé, moteur coupé"
   }
  ],
  "scenes": [
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 21 · Véhicule",
-   "titre": "S’installer et quitter",
+   "eyebrow": "Cours 21 · Prendre et quitter son véhicule",
+   "titre": "S’installer et quitter son véhicule",
    "sous": "avant même de démarrer",
    "dire": "Au volant, tout est réglé pour quelqu’un d’autre. Cours numéro 21 : s’installer, et quitter ta voiture. Regarde ce siège : une bonne position, c’est plus de contrôle et moins de blessures en cas de choc.",
    "decor": {
@@ -151,57 +168,131 @@
    "dire": "Tu quittes ta place : rétros, clignotant, puis tourne la tête vers l’angle mort, invisible dans tes rétros. Insère-toi sans gêner ceux qui arrivent.",
    "env": "ville",
    "kmh": 0,
-   "camera": "drone",
+   "camera": "fixe",
    "acteurs": [
     {
+     "type": "voiture",
+     "S": 9.5,
+     "x": 4.6,
+     "couleur": 10134447
+    },
+    {
+     "type": "voiture",
+     "S": -9.5,
+     "x": 4.6,
+     "couleur": 3028032
+    },
+    {
      "type": "velo",
-     "S": -6,
-     "x": 2.6,
-     "kmh": 16
+     "S": -21,
+     "x": 2.5,
+     "kmh": 14
     }
-   ],
-   "etiquettes": [
-    [
-     0,
-     "Angle mort",
-     "regarde avant de partir"
-    ]
    ],
    "voie": 4.6,
    "script": [
     [
-     2.4,
+     "p0+1.2",
      "clignotant",
      "g"
     ],
     [
-     3.2,
+     "p1+0.4",
+     "suivre",
+     [
+      [
+       0.2,
+       4.6
+      ],
+      [
+       4,
+       3.6
+      ],
+      [
+       8,
+       2.2
+      ],
+      [
+       13,
+       1.75
+      ],
+      [
+       30,
+       1.75
+      ]
+     ]
+    ],
+    [
+     "p1+0.4",
      "vitesse",
-     20,
+     18,
      2
     ],
     [
-     3.4,
-     "voie",
-     1.75,
-     2400
-    ],
-    [
-     6.2,
+     "p1+2.4",
      "clignotant",
      null
     ]
    ],
    "aides": [
     {
+     "type": "repere",
+     "hauteur": 2.0,
+     "texte": [
+      "1. Rétros",
+      "intérieur et gauche"
+     ],
+     "ego": true,
+     "p": 0,
+     "fin": 0.9
+    },
+    {
      "type": "zone",
      "ego": true,
-     "dx": -3.4,
-     "dz": -2.6,
-     "long": 5.2,
-     "large": 2.4,
-     "couleur": "rouge"
+     "dx": -2.6,
+     "dz": -3.0,
+     "long": 5.4,
+     "large": 2.0,
+     "couleur": "rouge",
+     "p": 0.5,
+     "texte": [
+      "Angle mort",
+      "tourne la tête"
+     ],
+     "etiquette": 0
+    },
+    {
+     "type": "cible",
+     "rayon": 1.0,
+     "acteur": 2,
+     "p": 0.6,
+     "texte": [
+      "Un cycliste",
+      "il passe d’abord"
+     ]
     }
+   ],
+   "cadre": {
+    "oeil": [
+     -12,
+     -1.4,
+     6.8
+    ],
+    "vise": [
+     6,
+     2.9,
+     0.5
+    ],
+    "fov": 44,
+    "large": 48
+   },
+   "libre": [
+    -24,
+    -16,
+    -8,
+    0,
+    8,
+    16
    ]
   },
   {
@@ -215,7 +306,7 @@
      "Toujours serré"
     ],
     [
-     "Une vitesse engagée",
+     "Un rapport engagé",
      "1re en montée, marche arrière en descente"
     ],
     [
@@ -227,7 +318,7 @@
      "Rétroviseur et angle mort avant d’ouvrir"
     ]
    ],
-   "dire": "En quittant ta voiture : frein de parking serré, une vitesse engagée, moteur coupé et clé ou badge avec toi. En pente, pour retenir la voiture : première en montée, marche arrière en descente, ou P en boîte automatique. Avant d’ouvrir ta portière : rétroviseur, puis coup d’œil dans l’angle mort. Regarde : un cycliste arrive. Si tu ouvres sans regarder, il tombe.",
+   "dire": "En quittant ta voiture : frein de parking serré, un rapport engagé, la première par exemple, moteur coupé et clé ou badge avec toi. En pente, pour retenir la voiture : première en montée, marche arrière en descente, ou P en boîte automatique. Avant d’ouvrir ta portière : rétroviseur, puis coup d’œil dans l’angle mort. Regarde : un cycliste arrive. Si tu ouvres sans regarder, il tombe.",
    "decor": {
     "env": "ville",
     "kmh": 0,
@@ -272,30 +363,159 @@
    "illu": {
     "type": "icones",
     "suit": true,
-    "cols": 4,
+    "fin": 1,
     "items": [
      {
       "i": "🅿️",
-      "t": "Frein",
+      "t": "Frein de parking",
       "s": "serré"
      },
      {
       "i": "⚙️",
-      "t": "Vitesse",
-      "s": "engagée"
+      "t": "Une vitesse",
+      "s": "engagée, ou P"
      },
      {
       "i": "🔑",
-      "t": "Moteur",
-      "s": "coupé"
+      "t": "Moteur coupé",
+      "s": "clé avec toi"
      },
      {
-      "i": "🪞",
-      "t": "Rétro + angle mort",
-      "s": "avant d’ouvrir"
+      "i": "🚪",
+      "t": "La portière",
+      "s": "regarde avant"
      }
     ]
-   }
+   },
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        -7.6,
+        -2.0,
+        3.0
+       ],
+       "vise": [
+        1.5,
+        4.2,
+        0.7
+       ],
+       "fov": 42,
+       "large": 42
+      },
+      "voie": 4.6,
+      "cote": 1.0,
+      "libre": [
+       -16,
+       -8,
+       0,
+       8,
+       16
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 7.4,
+        "x": 4.6,
+        "couleur": 10134447
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "En montée : première",
+         "en descente : marche arrière"
+        ],
+        "ego": true,
+        "p": 1
+       }
+      ]
+     }
+    },
+    {
+     "p": 2,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        8.6,
+        -0.6,
+        3.0
+       ],
+       "vise": [
+        -3.2,
+        3.6,
+        0.7
+       ],
+       "fov": 42,
+       "large": 44
+      },
+      "voie": 4.3,
+      "libre": [
+       -24,
+       -16,
+       -8,
+       0,
+       8
+      ],
+      "acteurs": [
+       {
+        "type": "velo",
+        "S": -46,
+        "x": 2.7,
+        "kmh": 14
+       }
+      ],
+      "script": [
+       [
+        "p4+0.4",
+        "vers",
+        0,
+        0,
+        0,
+        4
+       ]
+      ],
+      "aides": [
+       {
+        "type": "zone",
+        "ego": true,
+        "dx": -1.7,
+        "dz": -3.0,
+        "long": 5.2,
+        "large": 1.5,
+        "couleur": "rouge",
+        "p": 2,
+        "fin": 4,
+        "texte": [
+         "Rétro, angle mort",
+         "avant d’ouvrir"
+        ],
+        "etiquette": 0
+       },
+       {
+        "type": "cible",
+        "rayon": 1.2,
+        "acteur": 0,
+        "p": 3,
+        "texte": [
+         "Un cycliste",
+         "attends qu’il passe"
+        ]
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "type": "fin",
@@ -350,7 +570,7 @@
   }
  ],
  "piege": [
-  "Régler les rétroviseurs avant le siège.",
-  "D’abord le siège et le dossier : les rétroviseurs viennent une fois ta position réglée."
+  "Je règle les rétroviseurs avant le siège.",
+  "D’abord le siège et le dossier : les rétroviseurs viennent après."
  ]
 }

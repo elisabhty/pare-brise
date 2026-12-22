@@ -397,7 +397,7 @@ function buildRoute() {
   function conduire(dt) {
     const p = plan; if (!p.fige) p.eta = p.eta.map(e => e - dt);
     // l'allure s'ajuste un peu pour que le prochain panneau tombe juste, sans que ça se sente (24 à 52 km/h)
-    const n = p.S.findIndex((g, k) => g.parent && p.eta[k] > 0.25 && loin(g) > VU);
+    const n = p.S.findIndex((g, k) => g && g.parent && p.eta[k] > 0.25 && loin(g) > VU);
     if (!p.fige) { speedTarget = n < 0 ? VIT : Math.max(6.6, Math.min(14.5, (loin(p.S[n]) - VU) / p.eta[n])); accel = 3.2; }
     // le regard : le panneau nommé s'il est encore devant, sinon le prochain qui approche
     let g = p.cur >= 0 && p.S[p.cur] && p.S[p.cur].parent && loin(p.S[p.cur]) > 4.6 && loin(p.S[p.cur]) < 60 ? p.S[p.cur] : null;
@@ -618,9 +618,24 @@ function buildStudio() {
   };
 }
 
+/* Virages et côtes : dans les calculs, la route est droite ; elle se courbe au dernier moment, au dessin. Les deux coefficients voyagent dans deux
+   cases toujours nulles de la matrice de projection : tous les matériaux les lisent, sans rien leur ajouter. Les dix premiers mètres restent droits. */
+const courbe = { x: 0, y: 0 }, PLI = d => { const q = Math.max(0, d - 10); return q * q / (1 + q / 150); };
+THREE.ShaderChunk.project_vertex = THREE.ShaderChunk.project_vertex.replace('gl_Position = projectionMatrix * mvPosition;', `
+float pliD = max( 0.0, - mvPosition.z - 10.0 ); pliD = pliD * pliD / ( 1.0 + pliD / 150.0 );
+mvPosition.x += projectionMatrix[ 0 ][ 3 ] * pliD; mvPosition.y += projectionMatrix[ 1 ][ 3 ] * pliD;
+mat4 pliP = projectionMatrix; pliP[ 0 ][ 3 ] = 0.0; pliP[ 1 ][ 3 ] = 0.0;
+gl_Position = pliP * mvPosition;`);
+/* un point du monde, à l'écran : il suit la même courbe que ce qui est dessiné */
+const projeter = v => { if (worldName !== 'sim' || !(courbe.x || courbe.y)) return v.project(camera); v.applyMatrix4(camera.matrixWorldInverse); const p = PLI(-v.z); v.x += courbe.x * p; v.y += courbe.y * p; return v.applyMatrix4(camera.projectionMatrix); };
+
 /* =========================================================
    Moteur
    ========================================================= */
+/* de combien le centre optique remonte, selon la forme de la fenêtre (au volant, le poste occupe le bas : l'horizon redescend) */
+function biais(asp) { const bk = worldName === 'sim' ? Math.max(0, Math.min(1, (0.95 - asp) / 0.23)) : 0; return lerp(0.13, 0.055, worldName === 'sim' && worlds.sim.posteK || 0) * bk * bk * (3 - 2 * bk); }
+/* la fenêtre utile telle qu'elle sera une fois posée (une carte qui arrive la fait glisser) : proportions, et centre optique */
+const fenetre = () => { const r = regTw ? regTw.b : region, asp = W / Math.max(1, r.height * H); return { asp, biais: biais(asp) }; };
 function setFov(fovRegion, brut) {
   // écran très haut (portrait) : sur la route des leçons, on garde assez de champ en largeur pour voir les panneaux des deux côtés
   if (worldName === 'route' && region.height > 0) { const asp = W / Math.max(1, region.height * H); if (asp < 0.92) fovRegion = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(fovRegion) / 2) * 0.92 / asp)); }
@@ -628,7 +643,7 @@ function setFov(fovRegion, brut) {
   const rTop = region.top * H, rH = Math.max(1, region.height * H);
   // simulateur en portrait : le centre optique remonte (comme un objectif décentrable), l'horizon passe vers le tiers haut
   // (progressivement : quand la carte d'une question réduit la fenêtre, le passage de l'un à l'autre ne doit pas se voir)
-  const bk = worldName === 'sim' && !brut ? Math.max(0, Math.min(1, (0.95 - W / rH) / 0.23)) : 0, bias = lerp(0.13, 0.055, worldName === 'sim' && worlds.sim.posteK || 0) * bk * bk * (3 - 2 * bk);   // au volant, le poste occupe le bas : l'horizon redescend
+  const bias = brut ? 0 : biais(W / rH);
   const yc = rTop + rH * (0.5 - bias);
   const pxPerTan = rH / (2 * Math.tan(THREE.MathUtils.degToRad(fovRegion) / 2));
   let Hf, y0;
@@ -662,7 +677,10 @@ function loop(now) {
 let plateau = null, scenePlot = false;
 function peint(w, dt) {
   if (scenePlot && plateau) { plateau.dessine(renderer, dt, performance.now() / 1000, W, H, region); return; }
+  const P = camera.projectionMatrix.elements, pli = worldName === 'sim' && (courbe.x || courbe.y);
+  if (pli) { P[3] = courbe.x; P[7] = courbe.y; }
   if (bloomOn) composer.render(); else renderer.render(w.scene, camera);
+  if (pli) P[3] = P[7] = 0;
   if (w.apres) w.apres(dt, renderer, W, H, region);
 }
 function image(now) {
@@ -706,7 +724,7 @@ E.init = cv => {
   worlds.route = buildRoute();
   worlds.studio = buildStudio();
   worlds.sim = buildSim({
-    renderer: () => renderer, camera: () => camera, tween, ease, sleep, emit, makeSign, signTex, canvasTex, disposeObj, setFov, flashSign,
+    renderer: () => renderer, camera: () => camera, tween, ease, sleep, emit, makeSign, signTex, canvasTex, disposeObj, setFov, fenetre, flashSign, courbe: (x, y) => { courbe.x = x; courbe.y = y; },
     xfade: ms => { if (worldName === 'sim') E.xfade(ms); }, radial: () => RADIAL, busy: () => worldName !== 'salle' && worldName !== 'monde', setBloom: v => { if (worldName === 'sim') { bloom.strength = v; bloomOn = wantBloom(); } worlds.sim && (worlds.sim.bloom = v); }
   });
   plateau = buildPlateau({ camera: () => camera, setFov });
@@ -829,7 +847,7 @@ E.hidden = v => { hidden = !!v; };
 E.surPlateau = () => scenePlot;
 E.scenePlot = on => { scenePlot = !!on; }; Object.defineProperty(E, 'plateau', { get: () => plateau });
 /* un point du monde, à l'écran */
-E.projette = p => { const r = canvas.getBoundingClientRect(), v = p.clone().project(camera); return v.z < 1 ? { x: (v.x + 1) / 2 * r.width + r.left, y: (1 - v.y) / 2 * r.height + r.top } : null; };
+E.projette = p => { const r = canvas.getBoundingClientRect(), v = projeter(p.clone()); return v.z < 1 ? { x: (v.x + 1) / 2 * r.width + r.left, y: (1 - v.y) / 2 * r.height + r.top } : null; };
 E.info = () => ({ frames: renderer.info.render.frame, hidden, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, programs: (renderer.info.programs || []).length, dpr: renderer.getPixelRatio(), bloom: bloomOn, paused });
 Object.defineProperty(E, 'current', { get: () => worldName });
 E.region = (top, height) => { regTw = null; region = { top, height }; };
@@ -861,11 +879,29 @@ E.pickDeep = (cx, cy, objs) => {
 /* où se trouve un objet à l'écran (dy : hauteur au-dessus de son pied) */
 E.screenOf = (obj, dy = 1) => {
   const r = canvas.getBoundingClientRect(), p = new THREE.Vector3(); obj.getWorldPosition(p); p.y += dy;
-  const v = p.project(camera); return { x: (v.x + 1) / 2 * r.width + r.left, y: (1 - v.y) / 2 * r.height + r.top, vis: v.z < 1 && Math.abs(v.x) < 1.2 && Math.abs(v.y) < 1.2 };
+  const v = projeter(p); return { x: (v.x + 1) / 2 * r.width + r.left, y: (1 - v.y) / 2 * r.height + r.top, vis: v.z < 1 && Math.abs(v.x) < 1.2 && Math.abs(v.y) < 1.2 };
 };
 E.anchors = () => {
   const w = worlds[worldName]; if (!w) return [];
   const r = canvas.getBoundingClientRect();
-  return w.anchors().map(a => { const v = a.p.clone().project(camera); return { id: a.id, x: (v.x + 1) / 2 * r.width + r.left, y: (1 - v.y) / 2 * r.height + r.top, vis: v.z < 1 }; });
+  return w.anchors().map(a => { const v = projeter(a.p.clone()); return { id: a.id, x: (v.x + 1) / 2 * r.width + r.left, y: (1 - v.y) / 2 * r.height + r.top, vis: v.z < 1 }; });
 };
+/* pour les étiquettes : le point qu'elles montrent, l'objet désigné s'il y en a un, et le rectangle à l'écran de tout ce qui compte dans la scène */
+{ const c = new THREE.Vector3();
+  E.reperes = () => {
+    const w = worlds[worldName]; if (!w) return { ancres: [], occupe: [] };
+    const r = canvas.getBoundingClientRect(), occupe = [];
+    for (const o of w.occupe ? w.occupe() : []) {
+      if (o.b.isEmpty()) continue; let l = 1e9, t = 1e9, R = -1e9, b = -1e9, devant = true;
+      for (let i = 0; i < 8 && devant; i++) { c.set(i & 1 ? o.b.max.x : o.b.min.x, i & 2 ? o.b.max.y : o.b.min.y, i & 4 ? o.b.max.z : o.b.min.z).applyMatrix4(o.g.matrixWorld); const v = projeter(c); if (v.z >= 1) devant = false; const x = (v.x + 1) / 2 * r.width, y = (1 - v.y) / 2 * r.height; l = Math.min(l, x); R = Math.max(R, x); t = Math.min(t, y); b = Math.max(b, y); }
+      if (devant && R > 0 && l < r.width && b > 0 && t < r.height) occupe.push({ g: o.g, k: o.k, boite: o.b, l: l + r.left, r: R + r.left, t: t + r.top, b: b + r.top });
+    }
+    const ancres = w.anchors().map(a => {
+      let cible = null, mieux = 1e9;
+      occupe.forEach(o => { c.copy(a.p); o.g.worldToLocal(c); const B = o.boite, m = 0.7; if (c.x < B.min.x - m || c.x > B.max.x + m || c.z < B.min.z - m || c.z > B.max.z + m || c.y < B.min.y - 1 || c.y > B.max.y + 3 || c.y < B.min.y + 0.45 * (B.max.y - B.min.y)) return; const d = Math.hypot(c.x - (B.min.x + B.max.x) / 2, c.z - (B.min.z + B.max.z) / 2); if (d < mieux) { mieux = d; cible = o; } });
+      const v = projeter(a.p.clone()); return { id: a.id, x: (v.x + 1) / 2 * r.width + r.left, y: (1 - v.y) / 2 * r.height + r.top, vis: v.z < 1, cible, precis: a.precis };
+    });
+    return { ancres, occupe };
+  };
+}
 E.tween = tween;

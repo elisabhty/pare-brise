@@ -18,38 +18,38 @@
  "memo": [
   {
    "texte": "Permis B",
-   "tag": "Dès 17 ans, depuis 2024"
+   "tag": "Dès 17 ans"
   },
   {
    "texte": "Période probatoire",
    "tag": "6 points au départ · 3 ans, ou 2 après la conduite accompagnée"
   },
   {
-   "texte": "Après la probatoire",
+   "texte": "Ensuite",
    "tag": "12 points, si tu roules sans perdre de point"
   },
   {
-   "texte": "Stage de sensibilisation",
-   "tag": "Jusqu’à 4 points, obligatoire en probatoire dès 3 points perdus d’un coup"
+   "texte": "Bonus arrêté",
+   "tag": "Une infraction avec retrait de points : tu gardes ton plafond"
+  },
+  {
+   "texte": "Stage",
+   "tag": "Jusqu’à 4 points · obligatoire en probatoire dès 3 points perdus d’un coup"
   },
   {
    "texte": "Zéro point",
-   "tag": "Pour tout conducteur, permis plus valable : à repasser"
+   "tag": "Permis plus valable : 6 mois sans conduire (1 an la 2e fois en 5 ans), puis à repasser"
   },
   {
-   "texte": "Mes points permis",
-   "tag": "Le site officiel de ton solde de points"
-  },
-  {
-   "texte": "Bonus probatoire",
-   "tag": "Une infraction qui retire des points les arrête : tu gardes ton plafond"
+   "texte": "Ton solde",
+   "tag": "Sur le site officiel « Mes points permis »"
   }
  ],
  "scenes": [
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 20 · Conducteur",
+   "eyebrow": "Cours 20 · Le conducteur",
    "titre": "Le permis à points",
    "sous": "un capital à protéger",
    "dire": "Tu viens d’obtenir ton permis et tu roules en ville. Cours numéro 20 : le permis à points. Tu commences avec six points. Ton défi : les garder.",
@@ -124,28 +124,46 @@
      "au bout de la période probatoire"
     ]
    ],
-   "dire": "Ton nouveau permis est en poche. Depuis 2024, le permis B se passe dès 17 ans. Au départ, tu as 6 points. Ils montent à 12 au bout de ta période probatoire, tes années de permis à l’essai. Condition : rouler sans perdre de point.",
+   "dire": "Voici les chiffres à retenir. Depuis 2024, le permis B se passe dès 17 ans. Au départ, tu as 6 points. Ils montent à 12 au bout de ta période probatoire, tes années de permis à l’essai. Condition : rouler sans perdre de point.",
    "decor": {
     "env": "route",
-    "kmh": 70,
-    "camera": "plan",
+    "camera": "derriere",
+    "kmh": 60,
     "ligne": "discontinue",
     "acteurs": [
      {
       "type": "voiture",
-      "S": 90,
+      "S": 80,
       "x": 1.75,
-      "kmh": 70,
-      "couleur": 10134447
+      "couleur": 10134447,
+      "kmh": 60
      },
      {
       "type": "voiture",
       "S": 260,
       "x": -1.75,
-      "kmh": -70,
-      "couleur": 3829232
+      "couleur": 3829232,
+      "kmh": -60
      }
-    ]
+    ],
+    "aides": [
+     {
+      "type": "repere",
+      "hauteur": 1.25,
+      "texte": [
+       "Disque « A »",
+       "permis tout neuf"
+      ],
+      "ego": true,
+      "dz": -2.3,
+      "dx": -0.5,
+      "p": 0,
+      "fin": 1
+     }
+    ],
+    "ego": {
+     "disqueA": true
+    }
    },
    "sync": [
     1.81,
@@ -160,7 +178,7 @@
     "pas": [
      {
       "points": 6,
-      "texte": "Permis B dès 17 ans"
+      "texte": "Dès 17 ans"
      },
      {
       "points": 6,
@@ -172,7 +190,8 @@
       "texte": "12 points ensuite"
      }
     ],
-    "suit": true
+    "suit": true,
+    "p": 1
    }
   },
   {
@@ -288,46 +307,229 @@
    "dire": "Ta période probatoire ajoute des règles. L’alcool est limité à 0,2 gramme par litre de sang. Un seul verre peut suffire à dépasser cette limite : pour toi, c’est zéro verre. Les vitesses sont réduites : 110 sur autoroute. 100 sur les routes à chaussées séparées, avec un muret ou une glissière au milieu. 80 sur les routes à double sens, même celles à 90. Regarde : le disque « A » à l’arrière, obligatoire pendant toute ta période probatoire. Pour tout conducteur, à zéro point, le permis n’est plus valable : il faut le repasser. Avec 6 points, une seule infraction qui en retire 6 suffit, comme un refus de priorité à un piéton.",
    "decor": {
     "env": "route",
-    "kmh": 80,
     "camera": "derriere",
-    "ego": {
-     "disqueA": true
-    },
+    "kmh": 60,
     "ligne": "discontinue",
-    "signaux": [
-     [
-      "B14:80",
-      150
-     ]
-    ],
     "acteurs": [
      {
       "type": "voiture",
-      "S": 260,
+      "S": 200,
       "x": -1.75,
-      "kmh": -80,
-      "couleur": 10134447
+      "couleur": 10134447,
+      "kmh": -60
      }
     ],
-    "aides": [
+    "loupes": [
      {
-      "type": "repere",
-      "ego": true,
-      "dz": -2.3,
-      "dx": -0.5,
-      "hauteur": 1.25,
-      "item": 2,
-      "texte": [
-       "Disque « A »",
-       "à l’arrière"
-      ]
+      "p": 1,
+      "dessin": "verre",
+      "texte": "Zéro verre"
      }
-    ]
+    ],
+    "ego": {
+     "disqueA": true
+    }
    },
    "sync": [
     1.01,
     3.06,
     6.12
+   ],
+   "plans": [
+    {
+     "p": 3,
+     "decor": {
+      "env": "autoroute",
+      "camera": "derriere",
+      "kmh": 100,
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 70,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 100
+       },
+       {
+        "type": "voiture",
+        "S": -24,
+        "x": -1.75,
+        "couleur": 15223370,
+        "kmh": 125
+       }
+      ],
+      "loupes": [
+       {
+        "p": 3,
+        "signe": "B14:110",
+        "texte": "Autoroute",
+        "fin": 4
+       },
+       {
+        "p": 4,
+        "signe": "B14:100",
+        "texte": "Chaussées séparées"
+       }
+      ],
+      "ego": {
+       "disqueA": true
+      }
+     }
+    },
+    {
+     "p": 5,
+     "decor": {
+      "env": "route",
+      "camera": "derriere",
+      "kmh": 72,
+      "ligne": "discontinue",
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 220,
+        "x": -1.75,
+        "couleur": 10134447,
+        "kmh": -72
+       }
+      ],
+      "loupes": [
+       {
+        "p": 5,
+        "signe": "B14:80",
+        "texte": "Même sur une route à 90",
+        "fin": 6
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 1.25,
+        "texte": [
+         "Disque « A »",
+         "toute la probatoire"
+        ],
+        "ego": true,
+        "dz": -2.3,
+        "dx": -0.5,
+        "p": 6
+       }
+      ],
+      "ego": {
+       "disqueA": true
+      }
+     }
+    },
+    {
+     "p": 7,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        22,
+        -3.2,
+        5.2
+       ],
+       "vise": [
+        38,
+        3.2,
+        1.0
+       ],
+       "fov": 42,
+       "large": 48
+      },
+      "voie": 3.4,
+      "loupes": [
+       {
+        "p": 7,
+        "dessin": "permis",
+        "texte": "0 point",
+        "gauche": true
+       }
+      ],
+      "depart": 30,
+      "libre": [
+       34,
+       44,
+       52
+      ],
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 30.6,
+        "x": 1.5,
+        "gilet": true,
+        "cap": -90
+       },
+       {
+        "type": "police",
+        "S": 43,
+        "x": 4.6
+       },
+       {
+        "type": "pieton",
+        "S": 39.5,
+        "x": 5.2,
+        "gilet": true,
+        "cap": 180
+       }
+      ]
+     }
+    },
+    {
+     "p": 8,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 30,
+      "cadre": {
+       "oeil": [
+        18.5,
+        -0.6,
+        4.1
+       ],
+       "vise": [
+        31.6,
+        2.5,
+        0.5
+       ],
+       "fov": 40,
+       "large": 42
+      },
+      "depart": -6,
+      "passage": 32,
+      "libre": [
+       12,
+       20,
+       28,
+       36
+      ],
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 32,
+        "x": 4.7,
+        "cap": 90,
+        "haut": 16743050,
+        "geste": "signe"
+       }
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 0.95,
+        "acteur": 0,
+        "p": 8,
+        "couleur": "rouge",
+        "texte": [
+         "Refus de priorité",
+         "−6 points d’un coup"
+        ]
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -352,18 +554,21 @@
    "dire": "Tu as perdu un seul point ? Il revient après six mois sans perdre de point. Sinon, tes points remontent jusqu’à ton plafond après 2 ans sans perdre de point. Il faut 3 ans si l’une de tes infractions était un délit, une infraction grave jugée au tribunal. Pareil pour une contravention de 4e ou 5e classe, par exemple une amende forfaitaire de 135 euros. Un stage de sensibilisation, une formation à la sécurité routière, rend jusqu’à 4 points, sans dépasser ton plafond. Tu peux en faire un par an, au plus. En probatoire, si tu perds 3 points ou plus d’un coup, ce stage devient obligatoire. Ton solde de points se consulte sur le site officiel « Mes points permis ».",
    "decor": {
     "env": "route",
-    "kmh": 70,
-    "camera": "plan",
+    "camera": "derriere",
+    "kmh": 60,
     "ligne": "discontinue",
     "acteurs": [
      {
       "type": "voiture",
-      "S": 90,
-      "x": 1.75,
-      "kmh": 70,
-      "couleur": 10134447
+      "S": 200,
+      "x": -1.75,
+      "couleur": 10134447,
+      "kmh": -60
      }
-    ]
+    ],
+    "ego": {
+     "disqueA": true
+    }
    },
    "sync": [
     1.42,
@@ -440,7 +645,7 @@
   }
  ],
  "piege": [
-  "Croire qu’un stage rend toujours 4 points.",
+  "Un stage rend toujours 4 points.",
   "Jusqu’à 4 points, sans dépasser ton plafond."
  ]
 }

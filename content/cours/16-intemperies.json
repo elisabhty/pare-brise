@@ -24,33 +24,33 @@
    "tag": "Distance d’arrêt × 1,5"
   },
   {
-   "texte": "Aquaplaning",
+   "texte": "Pluie : 110 · 100 · 80",
+   "tag": "Autoroute · chaussées séparées · routes à 90"
+  },
+  {
+   "texte": "Tu vois à moins de 50 m",
+   "tag": "50 km/h partout"
+  },
+  {
+   "texte": "La voiture flotte : l’aquaplanage",
    "tag": "Ne freine pas : lâche l’accélérateur, volant droit"
   },
   {
-   "texte": "Visibilité de moins de 50 m",
-   "tag": "50 km/h partout, même si un panneau indique plus"
-  },
-  {
    "texte": "Chaussée glissante",
-   "tag": "Danger : la route glisse, ralentis",
+   "tag": "Ralentis avant",
    "panneau": "A4"
   },
   {
-   "texte": "Loi montagne",
-   "tag": "1er nov. → 31 mars : pneus hiver ou 4 saisons montagne-flocon, sinon chaînes ou chaussettes",
+   "texte": "Montagne, 1er novembre au 31 mars",
+   "tag": "Pneus hiver, ou chaînes ou chaussettes dans le coffre",
    "panneau": "B58"
-  },
-  {
-   "texte": "Pluie : 110 · 100 · 80",
-   "tag": "Autoroute · chaussées séparées · routes à 90"
   }
  ],
  "scenes": [
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 16 · Route",
+   "eyebrow": "Cours 16 · La route",
    "titre": "Pluie, brouillard, neige",
    "sous": "adapter sa conduite",
    "dire": "Le ciel se couvre pendant ton trajet. Des nuages sombres, puis la pluie sur le pare-brise. Cours numéro 16 : la météo. Elle change tes vitesses maximales, et surtout tes distances.",
@@ -105,21 +105,251 @@
      "kmh": 60
     }
    ],
-   "aides": [
+   "plans": [
     {
-     "type": "bandes",
-     "reac": 18,
-     "frein": 36,
-     "textes": [
-      [
-       "18 m",
-       "de réaction"
+     "p": 1,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 60,
+      "cadre": {
+       "oeil": [
+        -13,
+        3.6,
+        13
+       ],
+       "vise": [
+        27,
+        0.6,
+        0
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 48
+      },
+      "ligne": "discontinue",
+      "aides": [
+       {
+        "type": "bandes",
+        "reac": 18,
+        "frein": 36,
+        "p": 1,
+        "textes": [
+         [
+          "Sol mouillé",
+          "54 m pour s’arrêter"
+         ],
+         [
+          "",
+          ""
+         ]
+        ]
+       },
+       {
+        "type": "mesure",
+        "long": 36,
+        "dx": -3.2,
+        "p": 1,
+        "texte": [
+         "Sol sec",
+         "36 m"
+        ]
+       }
       ],
-      [
-       "≈ 36 m",
-       "de freinage, sol mouillé"
-      ]
-     ]
+      "meteo": "pluie",
+      "feux": {
+       "croisement": true
+      }
+     }
+    },
+    {
+     "p": 2,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 44,
+      "cadre": {
+       "oeil": [
+        -10,
+        -1.2,
+        4.2
+       ],
+       "vise": [
+        14,
+        1.4,
+        0.2
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 46
+      },
+      "ligne": "discontinue",
+      "aides": [
+       {
+        "type": "eau",
+        "S": 46,
+        "x": 2.3,
+        "long": 4.5,
+        "large": 1.9,
+        "p": 2
+       },
+       {
+        "type": "eau",
+        "S": 58,
+        "x": 1.0,
+        "long": 4.5,
+        "large": 1.9,
+        "p": 2
+       },
+       {
+        "type": "eau",
+        "S": 71,
+        "x": 2.4,
+        "long": 4.5,
+        "large": 1.9,
+        "p": 2
+       },
+       {
+        "type": "eau",
+        "S": 84,
+        "x": 1.2,
+        "long": 4.5,
+        "large": 1.9,
+        "p": 2
+       },
+       {
+        "type": "eau",
+        "S": 98,
+        "x": 2.2,
+        "long": 4.5,
+        "large": 1.9,
+        "p": 2
+       },
+       {
+        "type": "eau",
+        "S": 112,
+        "x": 1.3,
+        "long": 4.5,
+        "large": 1.9,
+        "p": 2
+       },
+       {
+        "type": "eau",
+        "S": 127,
+        "x": 2.4,
+        "long": 4.5,
+        "large": 1.9,
+        "p": 2
+       },
+       {
+        "type": "eau",
+        "S": 142,
+        "x": 1.1,
+        "long": 4.5,
+        "large": 1.9,
+        "p": 2
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Les premières gouttes",
+         "les pires"
+        ],
+        "ego": true,
+        "p": 2,
+        "fin": 3
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Eau, poussière, huile",
+         "comme du savon"
+        ],
+        "ego": true,
+        "p": 3
+       }
+      ],
+      "meteo": "pluie",
+      "feux": {
+       "croisement": true
+      }
+     }
+    },
+    {
+     "p": 4,
+     "decor": {
+      "env": "autoroute",
+      "camera": "plan",
+      "kmh": 100,
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 66,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 100
+       },
+       {
+        "type": "voiture",
+        "S": -20,
+        "x": -1.75,
+        "couleur": 15223370,
+        "kmh": 112
+       },
+       {
+        "type": "voiture",
+        "S": 320,
+        "x": -7.0,
+        "couleur": 3829232,
+        "kmh": -95
+       },
+       {
+        "type": "voiture",
+        "S": 520,
+        "x": -7.0,
+        "couleur": 10134447,
+        "kmh": -95
+       }
+      ],
+      "loupes": [
+       {
+        "p": 4.3,
+        "signe": "B14:110",
+        "texte": "Autoroute"
+       },
+       {
+        "p": 4.5,
+        "signe": "B14:100",
+        "texte": "Chaussées séparées"
+       },
+       {
+        "p": 4.76,
+        "signe": "B14:80",
+        "texte": "Routes à 90",
+        "fin": 5
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "ego": true,
+        "dx": -6.2,
+        "dz": 26,
+        "hauteur": 1.1,
+        "p": 5,
+        "texte": [
+         "Un muret",
+         "entre les deux sens"
+        ]
+       }
+      ],
+      "meteo": "pluie",
+      "feux": {
+       "croisement": true
+      }
+     }
     }
    ]
   },
@@ -145,49 +375,153 @@
    "dire": "Regarde : une couche d’eau sépare tes pneus de la route, c’est l’aquaplaning. Tes roues ne touchent plus la route : le volant devient léger. Ne freine pas, ne donne pas de coup de volant : lâche doucement l’accélérateur. Tiens le volant droit, jusqu’à ce que les pneus accrochent de nouveau.",
    "decor": {
     "env": "route",
-    "kmh": 70,
-    "camera": "plan",
-    "meteo": "pluie",
-    "feux": {
-     "croisement": true
+    "camera": "fixe",
+    "kmh": 66,
+    "cadre": {
+     "oeil": [
+      5.4,
+      7.2,
+      1.7
+     ],
+     "vise": [
+      0.2,
+      1.8,
+      0.35
+     ],
+     "fov": 40,
+     "suit": true,
+     "large": 40
     },
     "ligne": "discontinue",
-    "acteurs": [
-     {
-      "type": "voiture",
-      "S": 230,
-      "x": -1.75,
-      "kmh": -60,
-      "couleur": 10134447
-     }
-    ],
-    "script": [
-     [
-      "p2",
-      "vitesse",
-      45,
-      1.2
-     ]
-    ],
     "aides": [
      {
       "type": "eau",
       "ego": true,
-      "dz": 9,
-      "long": 12,
-      "large": 3.0,
-      "p": 0,
+      "dz": 0.2,
+      "long": 8.4,
+      "large": 3.6,
+      "p": 0
+     },
+     {
+      "type": "repere",
+      "hauteur": 2.0,
       "texte": [
-       "Film d’eau",
-       "les pneus flottent"
-      ]
+       "Un film d’eau",
+       "sous les pneus"
+      ],
+      "ego": true,
+      "p": 0,
+      "fin": 1
+     },
+     {
+      "type": "repere",
+      "hauteur": 2.0,
+      "texte": [
+       "Volant léger",
+       "plus rien n’accroche"
+      ],
+      "ego": true,
+      "p": 1
      }
-    ]
+    ],
+    "meteo": "pluie",
+    "feux": {
+     "croisement": true
+    }
    },
    "sync": [
     1.03,
     2.58,
     3.0
+   ],
+   "plans": [
+    {
+     "p": 2,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 66,
+      "cadre": {
+       "oeil": [
+        -9,
+        -0.6,
+        4.6
+       ],
+       "vise": [
+        16,
+        1.6,
+        0.5
+       ],
+       "fov": 42,
+       "suit": true,
+       "large": 44
+      },
+      "ligne": "discontinue",
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 90,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 60
+       }
+      ],
+      "script": [
+       [
+        "p2+2.6",
+        "vitesse",
+        44,
+        1.4
+       ]
+      ],
+      "aides": [
+       {
+        "type": "eau",
+        "ego": true,
+        "dz": 2,
+        "long": 14,
+        "large": 3.2,
+        "p": 2,
+        "fin": 3
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Lâche l’accélérateur",
+         "ni frein, ni coup de volant"
+        ],
+        "ego": true,
+        "p": 2,
+        "fin": 3
+       },
+       {
+        "type": "fleche",
+        "points": [
+         [
+          3,
+          0
+         ],
+         [
+          20,
+          0
+         ]
+        ],
+        "couleur": "vert",
+        "ego": true,
+        "p": 3,
+        "texte": [
+         "Tout droit",
+         "jusqu’à ce que ça accroche"
+        ]
+       }
+      ],
+      "meteo": "pluie",
+      "feux": {
+       "croisement": true
+      }
+     }
+    }
    ]
   },
   {
@@ -203,7 +537,251 @@
    "feux": {
     "croisement": true,
     "brouillardAv": true
-   }
+   },
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "autoroute",
+      "camera": "plan",
+      "kmh": 48,
+      "meteo": "brouillard",
+      "feux": {
+       "croisement": true,
+       "brouillardAv": true,
+       "brouillardAr": true
+      },
+      "signaux": [
+       [
+        "B14:130",
+        58,
+        7.4,
+        1.9
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 38,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 48
+       }
+      ],
+      "loupes": [
+       {
+        "p": 1,
+        "signe": "B14:130",
+        "texte": "Même ici",
+        "fin": 2
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "50 km/h",
+         "au maximum"
+        ],
+        "ego": true,
+        "p": 1
+       }
+      ]
+     },
+     "titre": "Pas plus de 50 km/h",
+     "eyebrow": "Brouillard"
+    },
+    {
+     "p": 2,
+     "decor": {
+      "env": "autoroute",
+      "camera": "fixe",
+      "kmh": 0,
+      "meteo": "brouillard",
+      "feux": {
+       "croisement": true,
+       "brouillardAv": true
+      },
+      "cadre": {
+       "oeil": [
+        -9,
+        7.8,
+        10
+       ],
+       "vise": [
+        27,
+        2.6,
+        0
+       ],
+       "fov": 44,
+       "large": 46
+      },
+      "depart": -1,
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 54.5,
+        "x": 1.75,
+        "couleur": 15223370,
+        "feux": true
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 0.4,
+        "texte": [
+         "La ligne du bord",
+         "ton repère"
+        ],
+        "p": 2,
+        "fin": 3,
+        "S": 19,
+        "x": 3.62
+       },
+       {
+        "type": "zone",
+        "S": 19,
+        "x": 3.62,
+        "long": 38,
+        "large": 0.8,
+        "couleur": "jaune",
+        "opacite": 0.7,
+        "p": 3,
+        "texte": [
+         "Un trait",
+         "38 m"
+        ],
+        "etiquette": 0
+       },
+       {
+        "type": "zone",
+        "S": 45,
+        "x": 3.62,
+        "long": 14,
+        "large": 0.8,
+        "couleur": "blanc",
+        "opacite": 0.4,
+        "p": 3.5,
+        "texte": [
+         "Un espace",
+         "14 m : 50 m en tout"
+        ],
+        "etiquette": 0
+       },
+       {
+        "type": "zone",
+        "S": 19,
+        "x": 3.62,
+        "long": 38,
+        "large": 0.8,
+        "couleur": "jaune",
+        "opacite": 0.35,
+        "p": 2,
+        "fin": 3
+       }
+      ]
+     },
+     "titre": "Un trait, un espace",
+     "eyebrow": "Ton repère sur autoroute"
+    },
+    {
+     "p": 4,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 0,
+      "meteo": "brouillard",
+      "feux": {
+       "croisement": true,
+       "brouillardAv": true
+      },
+      "cadre": {
+       "oeil": [
+        -10,
+        5.6,
+        11
+       ],
+       "vise": [
+        26,
+        0.2,
+        0
+       ],
+       "fov": 44,
+       "large": 46
+      },
+      "depart": -1,
+      "ligne": "discontinue",
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 54,
+        "x": 1.75,
+        "couleur": 15223370
+       }
+      ],
+      "aides": [
+       {
+        "type": "zone",
+        "S": 26,
+        "x": 0,
+        "long": 52,
+        "large": 0.9,
+        "couleur": "jaune",
+        "opacite": 0.55,
+        "p": 4,
+        "texte": [
+         "4 traits, 4 espaces",
+         "environ 50 m"
+        ],
+        "etiquette": 0
+       }
+      ]
+     },
+     "titre": "Quatre traits",
+     "eyebrow": "Ton repère sur route"
+    },
+    {
+     "p": 5,
+     "decor": {
+      "env": "route",
+      "camera": "derriere",
+      "kmh": 40,
+      "meteo": "brouillard",
+      "feux": {
+       "croisement": true,
+       "brouillardAv": true,
+       "brouillardAr": true
+      },
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 46,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 40
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 0.75,
+        "texte": [
+         "Croisement + brouillard",
+         "et de la distance"
+        ],
+        "ego": true,
+        "dz": -2.2,
+        "dx": -0.5,
+        "p": 5
+       }
+      ]
+     },
+     "titre": "Tes feux",
+     "eyebrow": "Dans le brouillard"
+    }
+   ]
   },
   {
    "type": "liste",
@@ -227,58 +805,105 @@
    "dire": "Le vent pousse ta voiture : tiens ton volant à deux mains. Les rafales, ces coups de vent soudains, surprennent en sortie de forêt, de tunnel, ou sur un pont. Et laisse de la marge aux camions et aux deux-roues : le vent peut les pousser sur le côté.",
    "decor": {
     "env": "route",
-    "kmh": 45,
-    "camera": "plan",
+    "camera": "fixe",
+    "kmh": 52,
+    "cadre": {
+     "oeil": [
+      -10,
+      -3.0,
+      6.2
+     ],
+     "vise": [
+      17,
+      2.4,
+      0.8
+     ],
+     "fov": 44,
+     "suit": true,
+     "large": 48
+    },
     "ligne": "discontinue",
     "signaux": [
      [
       "A24",
-      35
+      48,
+      4.4,
+      1.7
      ]
-    ],
-    "acteurs": [
-     {
-      "type": "velo",
-      "S": 80,
-      "x": 3.4,
-      "kmh": 20
-     },
-     {
-      "type": "camion",
-      "S": 220,
-      "x": -1.75,
-      "kmh": -70
-     }
     ],
     "script": [
      [
-      "p2",
+      "p0+1.2",
       "voie",
-      0.7,
-      1800
+      2.35,
+      700
+     ],
+     [
+      "p0+2.4",
+      "voie",
+      1.75,
+      900
+     ],
+     [
+      "p1+4",
+      "voie",
+      2.4,
+      600
+     ],
+     [
+      "p1+5.2",
+      "voie",
+      1.75,
+      900
      ]
     ],
     "aides": [
      {
       "type": "manche",
-      "S": 62,
-      "x": 5.6
+      "S": 38,
+      "x": 5.8
      },
      {
-      "type": "cible",
-      "S": 62,
-      "x": 5.6,
-      "rayon": 1.0,
-      "item": 1
+      "type": "manche",
+      "S": 112,
+      "x": 6.4
      },
      {
-      "type": "zone",
-      "acteur": 0,
-      "dx": -1.15,
-      "long": 2.2,
-      "large": 1.5,
-      "couleur": "orange",
-      "item": 2
+      "type": "fleche",
+      "points": [
+       [
+        7,
+        -5.4
+       ],
+       [
+        4.6,
+        -1.6
+       ]
+      ],
+      "couleur": "bleu",
+      "ego": true,
+      "large": 0.7,
+      "p": 0,
+      "texte": [
+       "Le vent",
+       ""
+      ]
+     },
+     {
+      "type": "pont",
+      "S": 152,
+      "long": 36
+     },
+     {
+      "type": "repere",
+      "hauteur": 1.4,
+      "texte": [
+       "Sur un pont",
+       "la rafale surprend"
+      ],
+      "p": 1,
+      "S": 166,
+      "x": -4.6
      }
     ]
    },
@@ -286,6 +911,99 @@
     0.45,
     1.01,
     2.26
+   ],
+   "plans": [
+    {
+     "p": 2,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 46,
+      "cadre": {
+       "oeil": [
+        -10,
+        -3.0,
+        6.2
+       ],
+       "vise": [
+        17,
+        2.4,
+        0.8
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 48
+      },
+      "ligne": "discontinue",
+      "acteurs": [
+       {
+        "type": "velo",
+        "S": 19,
+        "x": 3.2,
+        "kmh": 20
+       },
+       {
+        "type": "camion",
+        "S": 190,
+        "x": -1.75,
+        "kmh": -50
+       }
+      ],
+      "script": [
+       [
+        "p2+0.2",
+        "vitesse",
+        21,
+        5
+       ],
+       [
+        "p2+2",
+        "vers",
+        0,
+        20,
+        -0.7,
+        4
+       ],
+       [
+        "p2+2.7",
+        "vers",
+        0,
+        20,
+        0.35,
+        4
+       ],
+       [
+        "p2+3.8",
+        "vers",
+        0,
+        20,
+        0,
+        4
+       ]
+      ],
+      "aides": [
+       {
+        "type": "zone",
+        "long": 2.4,
+        "large": 1.5,
+        "couleur": "orange",
+        "acteur": 0,
+        "dx": -1.15,
+        "p": 2,
+        "texte": [
+         "Le vent le pousse",
+         "laisse de la marge"
+        ],
+        "etiquette": 0
+       },
+       {
+        "type": "manche",
+        "S": 62,
+        "x": 5.8
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -306,6 +1024,7 @@
      "type": "bandes",
      "reac": 12,
      "frein": 35,
+     "p": 0,
      "textes": [
       [
        "12 m",
@@ -316,6 +1035,122 @@
        "de freinage, sur neige"
       ]
      ]
+    }
+   ],
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 36,
+      "meteo": "neige",
+      "feux": {
+       "croisement": true
+      },
+      "cadre": {
+       "oeil": [
+        -8,
+        -1.6,
+        4.2
+       ],
+       "vise": [
+        20,
+        1.2,
+        0.2
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 46
+      },
+      "aides": [
+       {
+        "type": "eau",
+        "S": 52,
+        "x": 1.75,
+        "long": 26,
+        "large": 3.3,
+        "p": 1,
+        "texte": [
+         "Du verglas",
+         "presque invisible"
+        ]
+       }
+      ]
+     },
+     "titre": "Le verglas",
+     "eyebrow": "L’hiver"
+    },
+    {
+     "p": 2,
+     "decor": {
+      "env": "route",
+      "camera": "cockpit",
+      "kmh": 28,
+      "meteo": "neige",
+      "feux": {
+       "croisement": true
+      },
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 60,
+        "x": 1.75,
+        "couleur": 15223370,
+        "kmh": 28
+       }
+      ]
+     },
+     "titre": "Tout en douceur",
+     "eyebrow": "L’hiver"
+    },
+    {
+     "p": 3,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 30,
+      "meteo": "neige",
+      "feux": {
+       "croisement": true
+      },
+      "cadre": {
+       "oeil": [
+        -9,
+        -3.4,
+        6.0
+       ],
+       "vise": [
+        24,
+        2.0,
+        0.2
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 50
+      },
+      "aides": [
+       {
+        "type": "pont",
+        "S": 40,
+        "long": 30
+       },
+       {
+        "type": "eau",
+        "S": 55,
+        "x": 1.75,
+        "long": 24,
+        "large": 3.3,
+        "p": 3,
+        "texte": [
+         "Sur le pont",
+         "le verglas d’abord"
+        ]
+       }
+      ]
+     },
+     "titre": "Ponts et ombre",
+     "eyebrow": "L’hiver"
     }
    ]
   },
@@ -337,28 +1172,38 @@
    "dire": "Tu montes en montagne. C’est la loi montagne : du 1er novembre au 31 mars, certaines communes imposent des équipements d’hiver. Elles l’annoncent à l’entrée par ce panneau blanc bordé de rouge. Ta voiture doit alors avoir des pneus hiver ou quatre saisons, marqués d’une montagne avec un flocon. Sinon, des chaînes ou des chaussettes à neige, des housses en tissu pour les pneus, dans le coffre.",
    "decor": {
     "env": "route",
-    "kmh": 40,
     "camera": "plan",
+    "kmh": 36,
     "meteo": "neige",
     "feux": {
      "croisement": true
     },
-    "acteurs": [
-     {
-      "type": "voiture",
-      "S": 60,
-      "x": 1.75,
-      "kmh": 40,
-      "couleur": 15223370
-     }
-    ],
+    "relief": "montagne",
     "signaux": [
      [
       "B58",
-      70
+      96,
+      4.4,
+      1.9
      ]
     ],
-    "relief": "montagne"
+    "acteurs": [
+     {
+      "type": "voiture",
+      "S": 54,
+      "x": 1.75,
+      "couleur": 15223370,
+      "kmh": 36
+     }
+    ],
+    "loupes": [
+     {
+      "p": 2,
+      "signe": "B58",
+      "texte": "À l’entrée",
+      "fin": 3
+     }
+    ]
    },
    "sync": [
     1.27,
@@ -428,11 +1273,69 @@
       "couleur": 10134447
      }
     ]
-   }
+   },
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 66,
+      "cadre": {
+       "oeil": [
+        5.4,
+        7.2,
+        1.7
+       ],
+       "vise": [
+        0.2,
+        1.8,
+        0.35
+       ],
+       "fov": 40,
+       "suit": true,
+       "large": 40
+      },
+      "ligne": "discontinue",
+      "script": [
+       [
+        "p1+1.4",
+        "vitesse",
+        46,
+        1.4
+       ]
+      ],
+      "aides": [
+       {
+        "type": "eau",
+        "ego": true,
+        "dz": 0.2,
+        "long": 7.4,
+        "large": 2.9,
+        "p": 1
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Aquaplaning",
+         "pas de coup de frein"
+        ],
+        "ego": true,
+        "p": 1
+       }
+      ],
+      "meteo": "pluie",
+      "feux": {
+       "croisement": true
+      }
+     }
+    }
+   ]
   }
  ],
  "piege": [
-  "Freiner quand la voiture flotte sur l’eau.",
-  "Aquaplaning : lâche doucement l’accélérateur, volant droit."
+  "La voiture flotte sur l’eau : je freine.",
+  "Lâche doucement l’accélérateur, volant droit."
  ]
 }

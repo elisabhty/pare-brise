@@ -20,20 +20,20 @@
  ],
  "memo": [
   {
-   "texte": "Distance de réaction (1 s)",
-   "tag": "vitesse sans le zéro × 3"
+   "texte": "Distance de réaction",
+   "tag": "Vitesse sans le zéro, × 3 · à 50 : 15 m"
   },
   {
    "texte": "Distance d’arrêt, sol sec",
-   "tag": "vitesse sans le zéro, au carré"
+   "tag": "Vitesse sans le zéro, au carré · à 50 : 25 m"
   },
   {
    "texte": "Distance d’arrêt, sol mouillé",
-   "tag": "× 1,5"
+   "tag": "× 1,5 · à 50 : 38 m"
   },
   {
    "texte": "Distance de sécurité",
-   "tag": "2 secondes"
+   "tag": "2 secondes au moins"
   }
  ],
  "scenes": [
@@ -41,7 +41,7 @@
    "type": "titre",
    "ch": 0,
    "eyebrow": "Cours 4 · Le conducteur",
-   "titre": "Distances d’arrêt",
+   "titre": "Distances d’arrêt et de sécurité",
    "sous": "voir les mètres sur la route",
    "vitesse": 90,
    "dire": "Tu roules à 50 kilomètres heure, toujours à la même vitesse. Un obstacle apparaît au loin : il te faut de la place pour t’arrêter. Cours numéro 4 : les distances d’arrêt. Combien de mètres ? Ça dépend de ta vitesse : on les mesure sur la route, devant toi.",
@@ -96,72 +96,297 @@
    }
   },
   {
-   "type": "reperes",
+   "type": "situation",
    "ch": 0,
    "eyebrow": "Temps de réaction · 1 s",
    "titre": "À 50 : 15 m",
-   "reperes": [
+   "puce": "Vitesse sans le zéro × 3",
+   "dire": "Tu vois le danger : ton pied lâche l’accélérateur et va sur le frein. Entre voir et freiner, il se passe environ une seconde : c’est ton temps de réaction. Pour compter une seconde, dis : un crocodile. Pendant ce temps, la voiture avance encore. Calcul rapide : prends ta vitesse sans le zéro, et fais fois 3. À 50 kilomètres heure : 5 fois 3, 15 mètres, ta distance de réaction. Une seconde, c’est quand tu es en forme : fatigue, alcool ou téléphone l’allongent beaucoup.",
+   "env": "route",
+   "kmh": 50,
+   "camera": "fixe",
+   "cadre": {
+    "oeil": [
+     -9,
+     3.6,
+     7.5
+    ],
+    "vise": [
+     17,
+     1.0,
+     0
+    ],
+    "fov": 46,
+    "suit": true,
+    "large": 46
+   },
+   "ligne": "discontinue",
+   "acteurs": [
+    {
+     "type": "voiture",
+     "S": 34,
+     "x": 1.75,
+     "couleur": 15223370,
+     "kmh": 50
+    }
+   ],
+   "script": [
     [
-     15,
-     "Réaction · 15 m"
+     "p0+0.8",
+     "freiner",
+     0,
+     26,
+     3
+    ],
+    [
+     "p0+1.9",
+     "vitesse",
+     26,
+     3.2
+    ],
+    [
+     "p3",
+     "vitesse",
+     46,
+     2
+    ],
+    [
+     "p3",
+     "vers",
+     0,
+     46,
+     0,
+     2
     ]
    ],
-   "puce": "Vitesse sans le zéro × 3",
-   "dire": "Tu vois le danger : ton pied lâche l’accélérateur et va sur le frein. Entre voir et freiner, il se passe environ une seconde : c’est ton temps de réaction. Le temps de dire : un crocodile. Pendant ce temps, la voiture avance encore. Calcul rapide : prends ta vitesse sans le zéro, et fais fois 3. À 50 kilomètres heure : 5 fois 3, 15 mètres, ta distance de réaction. Une seconde, c’est quand tu es en forme : fatigue, alcool ou téléphone l’allongent beaucoup."
+   "aides": [
+    {
+     "type": "bandes",
+     "reac": 15,
+     "frein": 0.1,
+     "p": 1,
+     "fin": 6,
+     "textes": [
+      [
+       "1 seconde",
+       "15 m à 50 km/h"
+      ],
+      [
+       "",
+       ""
+      ]
+     ]
+    },
+    {
+     "type": "bandes",
+     "reac": 30,
+     "frein": 0.1,
+     "p": 6,
+     "textes": [
+      [
+       "2 secondes",
+       "fatigue, téléphone : 30 m"
+      ],
+      [
+       "",
+       ""
+      ]
+     ]
+    }
+   ]
   },
   {
-   "type": "reperes",
+   "type": "situation",
    "ch": 1,
    "eyebrow": "Sol sec · à 50 km/h",
    "titre": "Arrêt : 25 m",
-   "reperes": [
-    [
-     15,
-     "Réaction · 15 m"
+   "puce": "Vitesse sans le zéro, au carré",
+   "dire": "L’obstacle approche : tu freines jusqu’à l’arrêt complet. Pour la distance d’arrêt sur sol sec, prends ta vitesse sans le zéro, au carré, c’est-à-dire multipliée par elle-même. À 50 : 5 fois 5, 25 mètres. Dans ces 25 mètres : 15 mètres pour réagir, et 10 pour freiner. La distance d’arrêt, c’est la distance de réaction plus la distance de freinage.",
+   "env": "route",
+   "kmh": 46,
+   "camera": "fixe",
+   "cadre": {
+    "oeil": [
+     -9,
+     3.6,
+     7.5
     ],
+    "vise": [
+     17,
+     1.0,
+     0
+    ],
+    "fov": 46,
+    "suit": true,
+    "large": 46
+   },
+   "ligne": "discontinue",
+   "acteurs": [
+    {
+     "type": "voiture",
+     "S": 66,
+     "x": 1.75,
+     "couleur": 15223370,
+     "freine": true
+    }
+   ],
+   "script": [
     [
-     25,
-     "Arrêt · 25 m"
+     0.4,
+     "arret",
+     32
     ]
    ],
-   "puce": "Vitesse sans le zéro, au carré",
-   "dire": "L’obstacle approche : tu freines jusqu’à l’arrêt complet. Pour la distance d’arrêt sur sol sec, prends ta vitesse sans le zéro, au carré, c’est-à-dire multipliée par elle-même. À 50 : 5 fois 5, 25 mètres. Dans ces 25 mètres : 15 mètres pour réagir, et 10 pour freiner. La distance d’arrêt, c’est la distance de réaction plus la distance de freinage."
+   "aides": [
+    {
+     "type": "bandes",
+     "reac": 15,
+     "frein": 10,
+     "p": 1,
+     "textes": [
+      [
+       "15 m",
+       "pour réagir"
+      ],
+      [
+       "10 m",
+       "pour freiner"
+      ]
+     ]
+    }
+   ]
   },
   {
-   "type": "reperes",
+   "type": "situation",
    "ch": 1,
    "eyebrow": "Sol sec · à 90 km/h",
    "titre": "Arrêt : 81 m",
-   "reperes": [
-    [
-     27,
-     "Réaction · 27 m"
-    ],
-    [
-     81,
-     "Arrêt · 81 m"
-    ]
-   ],
    "puce": "9 × 9 = 81",
-   "dire": "Sur route, à 90 : 9 fois 9, 81 mètres. Presque deux fois plus vite qu’à 50, mais plus de trois fois plus de distance. Un peu plus vite, beaucoup plus loin."
+   "dire": "Sur route, à 90 : 9 fois 9, 81 mètres. Presque deux fois plus vite qu’à 50, mais plus de trois fois plus de distance. Un peu plus vite, beaucoup plus loin.",
+   "env": "route",
+   "kmh": 80,
+   "camera": "fixe",
+   "cadre": {
+    "oeil": [
+     -13,
+     4.2,
+     14
+    ],
+    "vise": [
+     46,
+     1.0,
+     0
+    ],
+    "fov": 44,
+    "suit": true,
+    "large": 44
+   },
+   "ligne": "discontinue",
+   "acteurs": [
+    {
+     "type": "voiture",
+     "S": 150,
+     "x": 1.75,
+     "couleur": 15223370,
+     "kmh": 62
+    }
+   ],
+   "aides": [
+    {
+     "type": "bandes",
+     "reac": 27,
+     "frein": 54,
+     "p": 0,
+     "textes": [
+      [
+       "27 m",
+       "pour réagir"
+      ],
+      [
+       "54 m",
+       "pour freiner"
+      ]
+     ]
+    },
+    {
+     "type": "mesure",
+     "long": 25,
+     "dx": -2.6,
+     "p": 1,
+     "texte": [
+      "À 50 km/h",
+      "25 m"
+     ]
+    }
+   ]
   },
   {
-   "type": "reperes",
+   "type": "situation",
    "ch": 1,
    "eyebrow": "Sol mouillé · à 80 km/h",
    "titre": "Arrêt : 96 m",
-   "reperes": [
-    [
-     64,
-     "Sec · 64 m"
-    ],
-    [
-     96,
-     "Mouillé · 96 m"
-    ]
-   ],
    "puce": "× 1,5",
-   "dire": "Il pleut : la route mouillée glisse, tes pneus accrochent moins. Sur sol mouillé, multiplie la distance d’arrêt par 1,5. À 80, 8 fois 8 font 64 mètres. Sous la pluie, environ 96 mètres."
+   "dire": "Il pleut : la route mouillée glisse, tes pneus accrochent moins. Sur sol mouillé, multiplie la distance d’arrêt par 1,5. À 80, 8 fois 8 font 64 mètres. Sous la pluie, environ 96 mètres.",
+   "env": "route",
+   "meteo": "pluie",
+   "feux": {
+    "croisement": true
+   },
+   "kmh": 70,
+   "camera": "fixe",
+   "cadre": {
+    "oeil": [
+     -13,
+     4.2,
+     14
+    ],
+    "vise": [
+     46,
+     1.0,
+     0
+    ],
+    "fov": 44,
+    "suit": true,
+    "large": 44
+   },
+   "ligne": "discontinue",
+   "acteurs": [
+    {
+     "type": "voiture",
+     "S": 130,
+     "x": 1.75,
+     "couleur": 10134447,
+     "kmh": 70
+    }
+   ],
+   "aides": [
+    {
+     "type": "mesure",
+     "long": 64,
+     "dx": -2.6,
+     "p": 2,
+     "texte": [
+      "Sol sec",
+      "64 m"
+     ]
+    },
+    {
+     "type": "bandes",
+     "reac": 24,
+     "frein": 72,
+     "p": 3,
+     "textes": [
+      [
+       "",
+       ""
+      ],
+      [
+       "Sol mouillé",
+       "96 m environ"
+      ]
+     ]
+    }
+   ]
   },
   {
    "type": "chiffres",
@@ -223,6 +448,243 @@
    "sync": [
     1.22,
     7.18
+   ],
+   "plans": [
+    {
+     "p": 3,
+     "decor": {
+      "env": "autoroute",
+      "camera": "fixe",
+      "kmh": 44,
+      "cadre": {
+       "oeil": [
+        84,
+        9.5,
+        6.5
+       ],
+       "vise": [
+        104,
+        1.0,
+        0.4
+       ],
+       "fov": 42,
+       "large": 48
+      },
+      "depart": 20,
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 61,
+        "x": 1.75,
+        "couleur": 15223370,
+        "kmh": 44
+       }
+      ],
+      "aides": [
+       {
+        "type": "poteau",
+        "S": 104,
+        "x": 5.6
+       },
+       {
+        "type": "repere",
+        "hauteur": 4.6,
+        "texte": [
+         "Départ",
+         "elle passe le poteau"
+        ],
+        "p": 3,
+        "fin": 4,
+        "S": 104,
+        "x": 5.6
+       },
+       {
+        "type": "repere",
+        "hauteur": 4.6,
+        "texte": [
+         "1… 2…",
+         "un crocodile, deux crocodiles"
+        ],
+        "p": 4,
+        "fin": 5,
+        "S": 104,
+        "x": 5.6
+       },
+       {
+        "type": "repere",
+        "hauteur": 4.6,
+        "texte": [
+         "À toi",
+         "après 2 secondes au moins"
+        ],
+        "p": 5,
+        "S": 104,
+        "x": 5.6
+       }
+      ]
+     }
+    },
+    {
+     "p": 6,
+     "decor": {
+      "env": "autoroute",
+      "camera": "fixe",
+      "kmh": 88,
+      "cadre": {
+       "oeil": [
+        -13,
+        4.2,
+        14
+       ],
+       "vise": [
+        46,
+        1.0,
+        0
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 44
+      },
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 66,
+        "x": 1.75,
+        "couleur": 15223370,
+        "kmh": 88
+       }
+      ],
+      "aides": [
+       {
+        "type": "zone",
+        "ego": true,
+        "dz": 33,
+        "long": 59,
+        "large": 2.4,
+        "couleur": "vert",
+        "p": 6,
+        "texte": [
+         "60 m environ",
+         "2 secondes à 110"
+        ],
+        "etiquette": 0
+       }
+      ]
+     }
+    },
+    {
+     "p": 7,
+     "decor": {
+      "env": "autoroute",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        -14,
+        9,
+        17
+       ],
+       "vise": [
+        46,
+        2.6,
+        0
+       ],
+       "fov": 42,
+       "large": 44
+      },
+      "depart": -1,
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 95,
+        "x": 1.75,
+        "couleur": 15223370
+       }
+      ],
+      "aides": [
+       {
+        "type": "zone",
+        "S": 19,
+        "x": 3.62,
+        "long": 38,
+        "large": 0.8,
+        "couleur": "jaune",
+        "opacite": 0.6,
+        "p": 7,
+        "texte": [
+         "1er trait",
+         ""
+        ],
+        "etiquette": 0
+       },
+       {
+        "type": "zone",
+        "S": 71,
+        "x": 3.62,
+        "long": 38,
+        "large": 0.8,
+        "couleur": "jaune",
+        "opacite": 0.6,
+        "p": 8,
+        "texte": [
+         "2e trait",
+         "100 m environ en tout"
+        ],
+        "etiquette": 0
+       }
+      ]
+     }
+    },
+    {
+     "p": 10,
+     "decor": {
+      "env": "autoroute",
+      "camera": "fixe",
+      "kmh": 60,
+      "cadre": {
+       "oeil": [
+        -13,
+        4.2,
+        14
+       ],
+       "vise": [
+        46,
+        1.0,
+        0
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 44
+      },
+      "chevrons": true,
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 82,
+        "x": 1.75,
+        "couleur": 15223370,
+        "kmh": 60
+       }
+      ],
+      "aides": [
+       {
+        "type": "zone",
+        "ego": true,
+        "dz": 41,
+        "long": 72,
+        "large": 2.4,
+        "couleur": "vert",
+        "opacite": 0.2,
+        "p": 11,
+        "texte": [
+         "2 chevrons",
+         "au moins"
+        ],
+        "etiquette": 0
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -279,7 +741,7 @@
   }
  ],
  "piege": [
-  "Confondre distance de réaction et distance d’arrêt.",
-  "À 70 : 21 m pour réagir, mais 49 m pour t’arrêter."
+  "À 70 km/h, il faut 21 m pour s’arrêter.",
+  "49 m. Les 21 m, c’est seulement la distance de réaction."
  ]
 }

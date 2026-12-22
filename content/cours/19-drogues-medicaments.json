@@ -17,27 +17,38 @@
  ],
  "memo": [
   {
-   "texte": "Stupéfiants",
-   "tag": "Tolérance zéro : une simple trace suffit"
+   "texte": "Drogues",
+   "tag": "Tolérance zéro : une trace suffit"
   },
   {
-   "texte": "Conduire après des stupéfiants",
-   "tag": "Délit : jusqu’à 2 ans de prison, 4 500 € d’amende, 6 points"
+   "texte": "Conduire après en avoir pris",
+   "tag": "Délit : 6 points, jusqu’à 3 ans de prison et 9 000 €"
   },
   {
-   "texte": "Pictogramme rouge",
-   "tag": "Ne conduis pas : ton médecin dira quand reprendre"
+   "texte": "Avec de l’alcool en plus",
+   "tag": "9 points, jusqu’à 5 ans de prison et 15 000 €"
+  },
+  {
+   "texte": "Pictogramme jaune",
+   "tag": "Lis la notice avant de conduire",
+   "picto": "jaune"
   },
   {
    "texte": "Pictogramme orange",
-   "tag": "Conduis seulement après l’avis d’un médecin ou d’un pharmacien"
+   "tag": "Demande d’abord l’avis d’un médecin ou d’un pharmacien",
+   "picto": "orange"
+  },
+  {
+   "texte": "Pictogramme rouge",
+   "tag": "Ne conduis pas : ton médecin dira quand reprendre",
+   "picto": "rouge"
   }
  ],
  "scenes": [
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 19 · Conducteur",
+   "eyebrow": "Cours 19 · Le conducteur",
    "titre": "Drogues et médicaments",
    "sous": "ce qui altère sans prévenir",
    "dire": "Avant de prendre le volant, tu regardes la boîte de ton médicament. Cours numéro 19 : les drogues et les médicaments. Certains effets sont invisibles pour toi : tu te sens bien, et pourtant tes réflexes ralentissent.",
@@ -97,45 +108,133 @@
    ],
    "dire": "Pour les stupéfiants, c’est-à-dire les drogues comme le cannabis, c’est tolérance zéro. Une simple trace suffit pour être en infraction. Lors d’un contrôle, le dépistage se fait par un test salivaire. S’il est positif, une analyse en laboratoire le confirme. Les effets du cannabis, par exemple : des réflexes plus lents, et des distances mal jugées.",
    "decor": {
-    "env": "route",
-    "kmh": 30,
-    "camera": "proche",
-    "meteo": "jour",
-    "acteurs": [
-     {
-      "type": "pieton",
-      "S": 35,
-      "x": 4.3,
-      "gilet": true,
-      "cap": -90
-     },
-     {
-      "type": "ambulance",
-      "S": 44,
-      "x": 4.7,
-      "couleur": 1981066
-     },
-     {
-      "type": "pieton",
-      "S": 46,
-      "x": 5.6,
-      "gilet": true,
-      "haut": 1981066
-     }
-    ],
+    "env": "ville",
+    "camera": "fixe",
+    "kmh": 24,
+    "cadre": {
+     "oeil": [
+      22,
+      -3.2,
+      5.2
+     ],
+     "vise": [
+      38,
+      3.2,
+      1.0
+     ],
+     "fov": 42,
+     "large": 48
+    },
     "script": [
      [
       0.3,
+      "clignotant",
+      "d"
+     ],
+     [
+      0.5,
+      "voie",
+      3.4,
+      1800
+     ],
+     [
+      0.7,
       "arret",
-      31
+      32
+     ],
+     [
+      "p2",
+      "geste",
+      0,
+      "bas"
+     ],
+     [
+      "p2+0.3",
+      "acteur",
+      0,
+      -3.4,
+      -0.55
+     ],
+     [
+      "p2+2.2",
+      "acteur",
+      0,
+      0,
+      0
+     ],
+     [
+      "p2+2.3",
+      "cap",
+      0,
+      90
      ]
+    ],
+    "loupes": [
+     {
+      "p": 2,
+      "dessin": "salive",
+      "texte": "Test salivaire",
+      "gauche": true,
+      "fin": 3
+     },
+     {
+      "p": 3,
+      "dessin": "labo",
+      "texte": "Analyse au laboratoire",
+      "gauche": true,
+      "fin": 4
+     }
     ],
     "aides": [
      {
       "type": "cible",
+      "rayon": 1.0,
       "acteur": 0,
-      "rayon": 0.9,
-      "item": 1
+      "p": 0,
+      "fin": 1,
+      "texte": [
+       "Contrôle",
+       "zéro drogue au volant"
+      ]
+     },
+     {
+      "type": "repere",
+      "hauteur": 2.0,
+      "texte": [
+       "Une trace suffit",
+       "même si tu te sens bien"
+      ],
+      "ego": true,
+      "p": 1,
+      "fin": 2
+     }
+    ],
+    "depart": 16,
+    "libre": [
+     34,
+     44,
+     52
+    ],
+    "acteurs": [
+     {
+      "type": "pieton",
+      "S": 35,
+      "x": 4.2,
+      "gilet": true,
+      "cap": 200,
+      "geste": "signe"
+     },
+     {
+      "type": "police",
+      "S": 43,
+      "x": 4.6
+     },
+     {
+      "type": "pieton",
+      "S": 39.5,
+      "x": 5.2,
+      "gilet": true,
+      "cap": 180
      }
     ]
    },
@@ -143,6 +242,77 @@
     0.8,
     2.73,
     4.01
+   ],
+   "plans": [
+    {
+     "p": 4,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 40,
+      "cadre": {
+       "oeil": [
+        -10,
+        -1.6,
+        7.0
+       ],
+       "vise": [
+        22,
+        1.0,
+        0.2
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 48
+      },
+      "libre": [
+       40,
+       48,
+       56
+      ],
+      "passage": 58,
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 58,
+        "x": 5.2,
+        "vx": -1.0,
+        "haut": 16743050
+       }
+      ],
+      "script": [
+       [
+        "p4+3",
+        "arret",
+        57
+       ]
+      ],
+      "aides": [
+       {
+        "type": "bandes",
+        "reac": 24,
+        "frein": 12,
+        "p": 4,
+        "textes": [
+         [
+          "Tu réagis trop tard",
+          "réflexes ralentis"
+         ],
+         [
+          "",
+          ""
+         ]
+        ]
+       },
+       {
+        "type": "cible",
+        "rayon": 1.0,
+        "acteur": 0,
+        "p": 4
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -152,56 +322,86 @@
    "titre": "Après usage de stupéfiants",
    "items": [
     [
-     "2",
+     "3",
      "ans",
-     "de prison au maximum, 3 avec de l’alcool"
+     "de prison au maximum, 5 avec de l’alcool"
     ],
     [
-     "4 500",
+     "9 000",
      "€",
-     "d’amende au maximum, 9 000 avec de l’alcool"
+     "d’amende au maximum, 15 000 avec de l’alcool"
     ],
     [
      "6",
      "points",
-     "retirés"
+     "retirés, 9 avec de l’alcool"
     ]
    ],
-   "dire": "Le test salivaire est positif. Conduire après avoir consommé des stupéfiants, c’est un délit : une infraction grave, jugée au tribunal. Tu risques jusqu’à 2 ans de prison et 4 500 euros d’amende, et on te retire 6 points. Avec de l’alcool en plus : jusqu’à 3 ans de prison et 9 000 euros.",
+   "dire": "Le test salivaire est positif. Conduire après avoir consommé des stupéfiants, c’est un délit : une infraction grave, jugée au tribunal. Tu risques jusqu’à 3 ans de prison et 9 000 euros d’amende, et on te retire 6 points. Avec de l’alcool en plus : jusqu’à 5 ans de prison, 15 000 euros et 9 points.",
    "vitesse": 0,
    "decor": {
-    "env": "route",
-    "kmh": 30,
-    "camera": "proche",
-    "meteo": "jour",
+    "env": "ville",
+    "camera": "fixe",
+    "kmh": 0,
+    "cadre": {
+     "oeil": [
+      22,
+      -3.2,
+      5.2
+     ],
+     "vise": [
+      38,
+      3.2,
+      1.0
+     ],
+     "fov": 42,
+     "large": 48
+    },
+    "voie": 3.4,
+    "feux": {
+     "detresse": true
+    },
+    "loupes": [
+     {
+      "p": 0,
+      "dessin": "salive",
+      "texte": "Positif",
+      "gauche": true,
+      "fin": 1
+     },
+     {
+      "p": 3,
+      "dessin": "verre",
+      "texte": "Avec alcool : pire",
+      "gauche": true
+     }
+    ],
+    "depart": 30,
+    "libre": [
+     34,
+     44,
+     52
+    ],
     "acteurs": [
      {
       "type": "pieton",
-      "S": 35,
-      "x": 4.3,
+      "S": 30.6,
+      "x": 1.5,
       "gilet": true,
       "cap": -90
      },
      {
-      "type": "ambulance",
-      "S": 44,
-      "x": 4.7,
-      "couleur": 1981066
+      "type": "police",
+      "S": 43,
+      "x": 4.6
      },
      {
       "type": "pieton",
-      "S": 46,
-      "x": 5.6,
+      "S": 39.5,
+      "x": 5.2,
       "gilet": true,
-      "haut": 1981066
+      "cap": 180
      }
-    ],
-    "script": [
-     [
-      0.3,
-      "arret",
-      31
-     ]
     ]
    },
    "sync": [
@@ -229,7 +429,7 @@
      "« Attention, danger » : ne conduis pas"
     ]
    ],
-   "dire": "Regarde la boîte : sur certains médicaments, un pictogramme, un petit dessin, montre une voiture dans un triangle. Trois couleurs, trois niveaux de danger. Jaune : sois prudent, et lis la notice, le papier dans la boîte, avant de conduire. Orange : sois très prudent, et conduis seulement après l’avis d’un médecin ou d’un pharmacien. Rouge : ne conduis pas. Ton médecin te dira quand reprendre le volant.",
+   "dire": "Regarde la boîte : sur certains médicaments, un pictogramme, un petit dessin, montre une voiture dans un triangle. Trois couleurs, trois niveaux de danger. Jaune : prudence, et lis la notice, le papier dans la boîte, avant de conduire. Orange : grande prudence, et conduis seulement après l’avis d’un médecin ou d’un pharmacien. Rouge : ne conduis pas. Ton médecin te dira quand reprendre le volant.",
    "puces": [
     "1",
     "2",
@@ -291,35 +491,78 @@
    "dire": "Cours terminé. Le piège de l’examen : même si tu te sens bien, une trace suffit. Passe à la pratique.",
    "decor": {
     "env": "ville",
-    "kmh": 30,
-    "camera": "plan",
+    "camera": "fixe",
+    "kmh": 24,
+    "cadre": {
+     "oeil": [
+      22,
+      -3.2,
+      5.2
+     ],
+     "vise": [
+      38,
+      3.2,
+      1.0
+     ],
+     "fov": 42,
+     "large": 48
+    },
+    "script": [
+     [
+      0.3,
+      "clignotant",
+      "d"
+     ],
+     [
+      0.5,
+      "voie",
+      3.4,
+      1800
+     ],
+     [
+      0.7,
+      "arret",
+      32
+     ]
+    ],
+    "aides": [
+     {
+      "type": "repere",
+      "hauteur": 2.0,
+      "texte": [
+       "Tu te sens bien ?",
+       "une trace suffit quand même"
+      ],
+      "ego": true,
+      "p": 1
+     }
+    ],
+    "depart": 16,
+    "libre": [
+     34,
+     44,
+     52
+    ],
     "acteurs": [
      {
-      "type": "voiture",
-      "S": 160,
-      "x": -1.75,
-      "kmh": -30,
-      "couleur": 15223370
+      "type": "pieton",
+      "S": 35,
+      "x": 4.2,
+      "gilet": true,
+      "cap": 200,
+      "geste": "signe"
+     },
+     {
+      "type": "police",
+      "S": 43,
+      "x": 4.6
      },
      {
       "type": "pieton",
-      "S": 38,
-      "x": 6.6,
-      "kmh": 3.5
-     },
-     {
-      "type": "pieton",
-      "S": 62,
-      "x": -6.5,
-      "kmh": -3.2,
-      "haut": 16742938
-     },
-     {
-      "type": "pieton",
-      "S": 85,
-      "x": 6.4,
-      "kmh": -3,
-      "haut": 3122042
+      "S": 39.5,
+      "x": 5.2,
+      "gilet": true,
+      "cap": 180
      }
     ]
    }
@@ -327,6 +570,6 @@
  ],
  "piege": [
   "« Je me sens bien, je peux conduire. »",
-  "Stupéfiants : tolérance zéro, une simple trace suffit."
+  "Drogues : tolérance zéro, une simple trace suffit."
  ]
 }

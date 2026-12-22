@@ -18,35 +18,42 @@
  ],
  "memo": [
   {
-   "texte": "Ordre",
-   "tag": "Protéger, alerter, secourir"
+   "texte": "Protéger",
+   "tag": "Feux de détresse, gilet, triangle à 30 m au moins",
+   "n": 1
   },
   {
-   "texte": "Triangle",
-   "tag": "À au moins 30 m, avant le virage ou la côte"
+   "texte": "Alerter",
+   "tag": "112 partout en Europe · 15, 17 ou 18 · 114 si tu n’entends pas",
+   "n": 2
   },
   {
-   "texte": "112",
-   "tag": "Numéro d’urgence de toute l’Union européenne"
+   "texte": "Secourir",
+   "tag": "Seulement les gestes que tu connais",
+   "n": 3
+  },
+  {
+   "texte": "Elle saigne beaucoup",
+   "tag": "Appuie fort sur la plaie"
+  },
+  {
+   "texte": "Inconsciente, mais elle respire",
+   "tag": "Sur le côté"
   },
   {
    "texte": "Motard blessé",
-   "tag": "Laisser toujours son casque en place"
-  },
-  {
-   "texte": "Gilet et triangle",
-   "tag": "Obligatoires à bord"
+   "tag": "Laisse toujours son casque"
   },
   {
    "texte": "Ne rien faire",
-   "tag": "Non-assistance à personne en danger : un délit"
+   "tag": "Un délit : la non-assistance à personne en danger"
   }
  ],
  "scenes": [
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 25 · Secours",
+   "eyebrow": "Cours 25 · Les premiers secours",
    "titre": "Protéger, alerter, secourir",
    "sous": "les gestes qui sauvent",
    "dire": "Devant toi, un accident : deux voitures viennent de se percuter. Ta priorité : éviter un second accident, avec les feux de détresse, puis le triangle. Cours numéro 25 : les premiers secours. Trois mots, dans cet ordre : protéger, alerter, secourir. La loi t’oblige à agir, au minimum en alertant les secours. Ne rien faire est un délit, une infraction grave jugée au tribunal : la non-assistance à personne en danger.",
@@ -112,39 +119,367 @@
    "dire": "Première étape, protéger : allume tes feux de détresse, et enfile ton gilet avant de sortir. Puis le triangle, à au moins 30 mètres, avant le virage ou le haut de la côte. Ainsi, les autres le voient de loin. Seulement si tu peux le poser sans danger. Gilet et triangle sont obligatoires à bord : garde le gilet à portée de main. Fais mettre tout le monde à l’abri, loin des voitures. Derrière la glissière, la barrière en métal, s’il y en a une. Coupe le contact des voitures accidentées, et pas de cigarette : risque d’incendie.",
    "env": "route",
    "kmh": 0,
-   "camera": "drone",
+   "camera": "fixe",
    "acteurs": [
     {
      "type": "voiture",
      "S": 34,
-     "x": 1.2,
-     "cap": 28,
-     "couleur": 9876911
+     "x": 1.4,
+     "couleur": 10134447,
+     "cap": 24
+    },
+    {
+     "type": "voiture",
+     "S": 39.4,
+     "x": -0.4,
+     "couleur": 15223370,
+     "cap": -150
     },
     {
      "type": "pieton",
-     "S": 26,
-     "x": 4.2,
-     "gilet": true
-    },
-    {
-     "type": "triangle",
-     "S": 4,
-     "x": 1.75
+     "S": 7.6,
+     "x": 4.4,
+     "gilet": true,
+     "cache": true,
+     "cap": 180
     }
    ],
-   "etiquettes": [
+   "cadre": {
+    "oeil": [
+     -6,
+     -2.6,
+     5.6
+    ],
+    "vise": [
+     14,
+     2.8,
+     0.7
+    ],
+    "fov": 44,
+    "large": 48
+   },
+   "depart": 8,
+   "voie": 2.6,
+   "ligne": "discontinue",
+   "script": [
     [
-     2,
-     "Triangle",
-     "à 30 m au moins"
+     0.4,
+     "feux",
+     {
+      "detresse": true
+     }
     ],
     [
-     1,
-     "Gilet",
-     "avant de sortir"
+     3.8,
+     "montrer",
+     2
     ]
-   ]
+   ],
+   "aides": [
+    {
+     "type": "repere",
+     "hauteur": 2.0,
+     "texte": [
+      "1. Feux de détresse",
+      "tout de suite"
+     ],
+     "ego": true,
+     "p": 0,
+     "fin": 1
+    },
+    {
+     "type": "cible",
+     "rayon": 0.9,
+     "acteur": 2,
+     "p": 0.62,
+     "fin": 1,
+     "texte": [
+      "2. Gilet",
+      "avant de sortir"
+     ]
+    }
+   ],
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        -46,
+        -3.6,
+        9.5
+       ],
+       "vise": [
+        -12,
+        1.6,
+        0
+       ],
+       "fov": 46,
+       "large": 50
+      },
+      "depart": 8,
+      "voie": 2.6,
+      "feux": {
+       "detresse": true
+      },
+      "ligne": "discontinue",
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 34,
+        "x": 1.4,
+        "couleur": 10134447,
+        "cap": 24
+       },
+       {
+        "type": "voiture",
+        "S": 39.4,
+        "x": -0.4,
+        "couleur": 15223370,
+        "cap": -150
+       },
+       {
+        "type": "pieton",
+        "S": -4,
+        "x": 4.4,
+        "gilet": true,
+        "kmh": -15
+       },
+       {
+        "type": "triangle",
+        "S": -24,
+        "x": 1.9,
+        "taille": 1.9,
+        "cache": true
+       },
+       {
+        "type": "voiture",
+        "S": -150,
+        "x": 1.75,
+        "couleur": 3829232,
+        "kmh": 40
+       }
+      ],
+      "script": [
+       [
+        "p1+4.2",
+        "acteur",
+        2,
+        0,
+        0
+       ],
+       [
+        "p1+4.4",
+        "montrer",
+        3
+       ],
+       [
+        "p2+0.4",
+        "vers",
+        4,
+        14,
+        0,
+        4
+       ],
+       [
+        "p3+0.6",
+        "vers",
+        4,
+        0,
+        0,
+        4
+       ]
+      ],
+      "aides": [
+       {
+        "type": "zone",
+        "S": -9,
+        "x": 3.0,
+        "long": 30,
+        "large": 0.5,
+        "couleur": "bleu",
+        "opacite": 0.8,
+        "p": 1,
+        "texte": [
+         "30 m au moins",
+         "avant un virage ou une côte"
+        ],
+        "etiquette": 0
+       },
+       {
+        "type": "cible",
+        "rayon": 1.0,
+        "acteur": 3,
+        "p": 2,
+        "fin": 3,
+        "texte": [
+         "Vu de loin",
+         "ils ralentissent"
+        ]
+       },
+       {
+        "type": "cible",
+        "rayon": 1.0,
+        "acteur": 3,
+        "p": 3,
+        "texte": [
+         "Sans danger ?",
+         "sinon, tu ne le poses pas"
+        ]
+       }
+      ]
+     },
+     "titre": "À 30 mètres au moins",
+     "eyebrow": "Le triangle"
+    },
+    {
+     "p": 4,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        -1.6,
+        8.4,
+        3.0
+       ],
+       "vise": [
+        7.4,
+        3.4,
+        0.7
+       ],
+       "fov": 42,
+       "large": 44
+      },
+      "depart": 8,
+      "voie": 2.6,
+      "feux": {
+       "detresse": true
+      },
+      "ligne": "discontinue",
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 9.0,
+        "x": 4.7,
+        "gilet": true,
+        "cap": -90
+       },
+       {
+        "type": "triangle",
+        "S": 6.4,
+        "x": 4.9,
+        "taille": 1.7
+       }
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 0.8,
+        "acteur": 0,
+        "p": 4,
+        "texte": [
+         "Le gilet",
+         "à portée de main"
+        ]
+       },
+       {
+        "type": "cible",
+        "rayon": 0.7,
+        "acteur": 1,
+        "p": 4.3,
+        "texte": [
+         "Le triangle",
+         "dans la voiture"
+        ]
+       }
+      ]
+     },
+     "titre": "Obligatoires à bord",
+     "eyebrow": "Gilet et triangle"
+    },
+    {
+     "p": 5,
+     "decor": {
+      "env": "autoroute",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        -12,
+        1.4,
+        5.4
+       ],
+       "vise": [
+        6,
+        6.8,
+        0.6
+       ],
+       "fov": 44,
+       "large": 50
+      },
+      "depart": 8,
+      "voie": 5.2,
+      "feux": {
+       "detresse": true
+      },
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 2.5,
+        "x": 8.5,
+        "gilet": true,
+        "cap": 40
+       },
+       {
+        "type": "pieton",
+        "S": 1.0,
+        "x": 8.7,
+        "gilet": true,
+        "haut": 16743050
+       },
+       {
+        "type": "camion",
+        "S": -110,
+        "x": 1.75,
+        "kmh": 80
+       },
+       {
+        "type": "voiture",
+        "S": -60,
+        "x": -1.75,
+        "couleur": 10134447,
+        "kmh": 110
+       }
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.1,
+        "acteur": 0,
+        "p": 5,
+        "texte": [
+         "À l’abri",
+         "derrière la glissière"
+        ]
+       }
+      ]
+     },
+     "titre": "Tout le monde à l’abri",
+     "eyebrow": "Protéger"
+    }
+   ],
+   "illu": {
+    "type": "planche",
+    "vues": [
+     "cigarette"
+    ],
+    "p": 7
+   }
   },
   {
    "type": "liste",
@@ -154,7 +489,7 @@
    "items": [
     [
      "112",
-     "Numéro d’urgence européen"
+     "Partout dans l’Union européenne"
     ],
     [
      "15",
@@ -170,7 +505,7 @@
     ],
     [
      "114",
-     "Par SMS, pour les personnes sourdes ou malentendantes"
+     "Par écrit, si tu n’entends pas ou ne peux pas parler"
     ]
    ],
    "dire": "Deuxième étape, alerter : tu prends ton téléphone. Le 112 fonctionne dans toute l’Union européenne, en France aussi : si tu hésites, fais le 112. Le 15 pour le SAMU, les médecins d’urgence. Le 18 pour les pompiers, le 17 pour la police ou la gendarmerie. Et le 114, par SMS, pour les personnes sourdes ou malentendantes.",
@@ -183,38 +518,59 @@
    ],
    "decor": {
     "env": "route",
+    "camera": "fixe",
     "kmh": 0,
-    "camera": "plan",
+    "cadre": {
+     "oeil": [
+      12,
+      0.2,
+      4.0
+     ],
+     "vise": [
+      30,
+      2.6,
+      0.8
+     ],
+     "fov": 42,
+     "large": 46
+    },
+    "depart": -30,
+    "ligne": "discontinue",
     "acteurs": [
      {
       "type": "voiture",
-      "S": 24,
-      "x": 1.2,
-      "cap": 28,
-      "couleur": 9876655
+      "S": 34,
+      "x": 1.4,
+      "couleur": 10134447,
+      "cap": 24
      },
      {
       "type": "voiture",
-      "S": 31,
-      "x": -0.6,
-      "cap": -150,
-      "couleur": 15223370
+      "S": 39.4,
+      "x": -0.4,
+      "couleur": 15223370,
+      "cap": -150
      },
      {
       "type": "pieton",
-      "S": 17,
-      "x": 4.4,
-      "gilet": true
+      "S": 26,
+      "x": 4.3,
+      "gilet": true,
+      "cap": 30,
+      "geste": "telephone"
      }
     ],
-    "script": [
-     [
-      0,
-      "feux",
-      {
-       "detresse": true
-      }
-     ]
+    "aides": [
+     {
+      "type": "cible",
+      "rayon": 0.9,
+      "acteur": 2,
+      "p": 0,
+      "texte": [
+       "Tu appelles",
+       "les secours"
+      ]
+     }
     ]
    },
    "sync": [
@@ -227,10 +583,11 @@
    "illu": {
     "type": "telephone",
     "suit": true,
+    "p": 1,
     "numeros": [
      [
       "112",
-      "Urgences, dans toute l’UE"
+      "Urgences, dans toute l’Europe"
      ],
      [
       "15",
@@ -246,7 +603,7 @@
      ],
      [
       "114",
-      "Par SMS, sourds et malentendants"
+      "SMS, tchat ou vidéo"
      ]
     ]
    }
@@ -341,105 +698,214 @@
    }
   },
   {
+   "ch": 1,
+   "type": "liste",
+   "eyebrow": "Alerter par écrit",
+   "titre": "Si tu n’entends pas : le 114",
+   "dire": "Tu n’entends pas, ou tu ne peux pas parler ? Le 114 répond par SMS, partout en France, jour et nuit. Son appli et son site proposent aussi le tchat, et la vidéo en langue des signes. Écris les mêmes choses : où, quoi, combien, quels dangers. Puis reste sur la conversation : les secours te répondent et te guident.",
+   "items": [
+    [
+     "114",
+     "SMS, tchat, vidéo : gratuit, jour et nuit"
+    ],
+    [
+     "Le même message",
+     "Où, quoi, combien, dangers"
+    ],
+    [
+     "Reste là",
+     "Attends la réponse des secours"
+    ]
+   ],
+   "sync": [
+    1.0,
+    3.0,
+    4.0
+   ],
+   "illu": {
+    "type": "telephone",
+    "etapes": [
+     1.0,
+     3.0,
+     4.0
+    ],
+    "sms": [
+     [
+      "Accident D12, sortie de Milly, vers Paris.",
+      1
+     ],
+     [
+      "2 voitures, 2 blessés. Un ne répond pas. Pas de feu.",
+      1
+     ],
+     [
+      "Reçu. Les secours partent. Respire-t-il ?",
+      0
+     ]
+    ]
+   },
+   "decor": {
+    "env": "route",
+    "camera": "fixe",
+    "kmh": 0,
+    "cadre": {
+     "oeil": [
+      12,
+      0.2,
+      4.0
+     ],
+     "vise": [
+      30,
+      2.6,
+      0.8
+     ],
+     "fov": 42,
+     "large": 46
+    },
+    "depart": -30,
+    "ligne": "discontinue",
+    "acteurs": [
+     {
+      "type": "voiture",
+      "S": 34,
+      "x": 1.4,
+      "couleur": 10134447,
+      "cap": 24
+     },
+     {
+      "type": "voiture",
+      "S": 39.4,
+      "x": -0.4,
+      "couleur": 15223370,
+      "cap": -150
+     },
+     {
+      "type": "pieton",
+      "S": 26,
+      "x": 4.3,
+      "gilet": true,
+      "cap": 30
+     }
+    ]
+   },
+   "ajout": true
+  },
+  {
    "type": "liste",
    "ch": 2,
    "eyebrow": "Secourir",
    "titre": "Les bons gestes",
    "items": [
     [
-     "Victime laissée en place",
+     "Ne la déplace pas",
      "Sauf danger immédiat"
     ],
     [
-     "Casque laissé en place",
-     "D’un motard blessé"
+     "Casque",
+     "Il reste sur la tête"
     ],
     [
      "Saignement",
-     "Appuyer fort sur la plaie"
+     "Appuie fort sur la plaie"
     ],
     [
-     "Inconscient qui respire",
-     "Position latérale de sécurité"
+     "Respiration",
+     "Regarde son ventre, 10 secondes"
     ],
     [
-     "Respiration arrêtée",
-     "Massage cardiaque et défibrillateur"
+     "Elle respire",
+     "Sur le côté : position latérale de sécurité"
+    ],
+    [
+     "Elle ne respire plus",
+     "Massage cardiaque, puis défibrillateur"
     ]
    ],
    "dire": "Troisième étape, secourir. Laisse une victime où elle est, sauf danger immédiat : un incendie, ou un risque d’être percutée. La bouger peut aggraver ses blessures. Ce motard au sol : laisse toujours son casque en place. Un saignement : appuie fort sur la plaie. Une victime inconsciente, qui ne te répond pas : respire-t-elle ? Regarde son ventre et sa poitrine se soulever, pendant 10 secondes. Si elle respire : position latérale de sécurité, sur le côté, pour éviter qu’elle s’étouffe. Si elle a arrêté de respirer : massage cardiaque, appuie fort et vite au centre de sa poitrine. Et fais chercher un défibrillateur, l’appareil qui peut relancer le cœur.",
    "decor": {
     "env": "route",
+    "camera": "fixe",
     "kmh": 0,
-    "camera": "plan",
+    "cadre": {
+     "oeil": [
+      15,
+      0.6,
+      3.4
+     ],
+     "vise": [
+      27.5,
+      4.6,
+      0.4
+     ],
+     "fov": 42,
+     "large": 44
+    },
+    "depart": -30,
+    "ligne": "discontinue",
     "acteurs": [
      {
       "type": "voiture",
-      "S": 24,
-      "x": 1.2,
-      "cap": 28,
-      "couleur": 9876655
-     },
-     {
-      "type": "voiture",
-      "S": 31,
-      "x": -0.6,
-      "cap": -150,
-      "couleur": 15223370
-     },
-     {
-      "type": "pieton",
-      "S": 17,
-      "x": 4.4,
-      "gilet": true
+      "S": 34,
+      "x": 1.4,
+      "couleur": 10134447,
+      "cap": 24
      },
      {
       "type": "moto",
       "S": 30,
-      "x": 3.4,
+      "x": 2.8,
       "couche": true,
       "cap": 60
      }
-    ],
-    "script": [
-     [
-      0,
-      "feux",
-      {
-       "detresse": true
-      }
-     ]
     ],
     "aides": [
      {
       "type": "victime",
       "S": 27,
-      "x": 5.6,
+      "x": 4.8,
       "casque": true
      },
      {
       "type": "cible",
       "S": 27,
-      "x": 5.6,
+      "x": 4.8,
       "rayon": 1.4,
-      "item": 0
-     },
-     {
-      "type": "cible",
-      "S": 30,
-      "x": 3.4,
-      "rayon": 1.4,
-      "item": 1
+      "p": 1,
+      "texte": [
+       "Ne la bouge pas",
+       "sauf feu ou risque de choc"
+      ]
      }
     ]
    },
    "sync": [
     1.08,
-    3.68,
+    3.1,
     4.04,
-    7.17,
-    8.08
-   ]
+    5.5,
+    7.1,
+    8.05
+   ],
+   "illu": {
+    "type": "planche",
+    "vues": [
+     "casque",
+     "plaie",
+     "respire",
+     "pls",
+     "massage",
+     "dae"
+    ],
+    "etapes": [
+     3,
+     4,
+     5,
+     7,
+     8,
+     9
+    ],
+    "p": 3
+   }
   },
   {
    "type": "fin",
@@ -500,7 +966,7 @@
   }
  ],
  "piege": [
-  "Retirer le casque d’un motard blessé.",
+  "Je retire le casque d’un motard blessé.",
   "Laisse toujours son casque en place."
  ]
 }

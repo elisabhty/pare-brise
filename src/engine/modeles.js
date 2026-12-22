@@ -172,6 +172,10 @@ const phareG = () => geo('phare', () => new THREE.SphereGeometry(0.1, 20, 12).sc
 const feuArG = () => geo('feuAr', () => RB(0.44, 0.14, 0.12, 0.055, 3));
 
 const TEINTES_VARIEES = ['citadine', 'berline', 'suv', 'citadine'];
+/* le bandeau bleu du toit : c'est lui qui dit « notre voiture ». « AUTO-ÉCOLE » pour qui apprend ; pour qui a déjà eu un permis, le nom de l'app (Rachid, réunion n° 2) */
+let toitTxt = 'AUTO-ÉCOLE', toitT = null;
+const peintToit = (x, w, hh) => { x.fillStyle = '#0A66FF'; x.fillRect(0, 0, w, hh); x.fillStyle = '#fff'; x.font = '800 74px -apple-system, "SF Pro Display", "Inter Variable", Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(toitTxt, w / 2, hh / 2 + 5, w - 40); };
+export function enseigne(t) { if (t === toitTxt) return; toitTxt = t; if (toitT) { peintToit(toitT.image.getContext('2d'), 512, 128); toitT.needsUpdate = true; } }
 export function carMesh(color = 0x3A6DF0, o = {}) {
   const g = new THREE.Group(), len = o.long || 4.2, type = o.type || (o.gyro || o.ecole ? 'citadine' : TEINTES_VARIEES[(color ^ (color >> 9)) & 3]);
   const C = caisseDe(type, len, true), h = C.h;
@@ -190,7 +194,7 @@ export function carMesh(color = 0x3A6DF0, o = {}) {
   if (o.ecole) {
     const s = new THREE.Group(); s.position.set(0, C.S.toit + 0.17, 0.35); g.add(s);
     s.add(mesh(geo('ecolePied', () => fusion([[RB(0.5, 0.08, 0.2, 0.03), 0x20252E, [0, -0.15, 0]]])), vcb()));
-    const t = mat('ecoleT', () => { const tx = new THREE.CanvasTexture(canvas(512, 128, (x, w, hh) => { x.fillStyle = '#0A66FF'; x.fillRect(0, 0, w, hh); x.fillStyle = '#fff'; x.font = '800 74px -apple-system, "SF Pro Display", "Inter Variable", Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('AUTO-ÉCOLE', w / 2, hh / 2 + 5, w - 40); })); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; return new THREE.MeshStandardMaterial({ map: tx, roughness: 0.35, emissiveMap: tx, emissive: 0xffffff, emissiveIntensity: 0 }); });
+    const t = mat('ecoleT', () => { const tx = new THREE.CanvasTexture(canvas(512, 128, peintToit)); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; toitT = tx; return new THREE.MeshStandardMaterial({ map: tx, roughness: 0.35, emissiveMap: tx, emissive: 0xffffff, emissiveIntensity: 0 }); });
     s.add(mesh(geo('ecole', () => RB(1.04, 0.26, 0.2, 0.07, 3)), mat('ecoleM', () => std(0x0A66FF, { roughness: 0.3 }))));
     for (const r of [0, Math.PI]) { const p = mesh(geo('ecoleF', () => new THREE.PlaneGeometry(0.92, 0.2)), t); p.rotation.y = r; p.position.z = r ? -0.102 : 0.102; s.add(p); }
   }
@@ -203,6 +207,96 @@ export function carMesh(color = 0x3A6DF0, o = {}) {
     if (!orange) for (const sx of [-1, 1]) { const band = mesh(geo('band' + len, () => RB(0.03, 0.11, len - 1.5, 0.012, 1)), mat('bandR', () => std(0xE32636, { roughness: 0.4 }))); band.position.set(sx * (C.W - 0.004), 0.74, 0.05); g.add(band); }
   }
   return shadowAll(g);
+}
+
+/* ======================= Secours et fourgons ======================= */
+/* Reconnaissables d'un coup d'œil : la police (voiture blanche, bande bleue), les pompiers (camion rouge à échelle), le SAMU et
+   l'ambulance (fourgons blancs, croix de vie). Le même fourgon, sans gyrophare, sert de camionnette. */
+const profil = (pts, W, r = 0.1) => {
+  const s = new THREE.Shape(); pts.forEach(([z, y], i) => (i ? s.lineTo(z, y) : s.moveTo(z, y))); s.closePath();
+  return new THREE.ExtrudeGeometry(s, { depth: W - 2 * r, bevelEnabled: true, bevelThickness: r, bevelSize: r * 0.7, bevelSegments: 3 }).rotateY(-Math.PI / 2).translate(W / 2 - r, 0, 0);
+};
+const lettres = (txt, fond, encre, l, h) => mat('let' + txt + fond + encre, () => {
+  const t = new THREE.CanvasTexture(canvas(Math.round(256 * l / h / 2), 128, (x, w, hh) => {
+    if (fond) { x.fillStyle = fond; x.fillRect(0, 0, w, hh); }
+    if (txt === '✶') { x.translate(w / 2, hh / 2); x.fillStyle = encre; for (let i = 0; i < 3; i++) { x.fillRect(-13, -56, 26, 112); x.rotate(Math.PI / 3); } x.strokeStyle = '#fff'; x.lineWidth = 5; x.beginPath(); x.moveTo(0, -30); x.lineTo(0, 32); x.moveTo(8, -20); x.bezierCurveTo(-18, -12, 18, 2, -8, 14); x.stroke(); return; }
+    x.fillStyle = encre; x.font = '800 92px -apple-system, "SF Pro Display", "Inter Variable", Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, w / 2, hh / 2 + 6, w - 24);
+  }));
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return new THREE.MeshStandardMaterial({ map: t, transparent: !fond, roughness: 0.45, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+});
+const ecrit = (g, txt, l, h, [x, y, z], cote, fond, encre) => { const m = mesh(geo(`pl${l}x${h}`, () => new THREE.PlaneGeometry(l, h)), lettres(txt, fond, encre, l, h)); m.position.set(x, y, z); m.rotation.y = { d: Math.PI / 2, g: -Math.PI / 2, ar: 0, av: Math.PI }[cote]; g.add(m); return m; };
+const flancs = (g, txt, l, h, x, y, z, fond, encre) => { ecrit(g, txt, l, h, [x, y, z], 'd', fond, encre); ecrit(g, txt, l, h, [-x, y, z], 'g', fond, encre); };
+/* deux feux bleus qui alternent, avec leur halo : ils se voient de loin, même de dos */
+export function bleus(g, pos, l = 0.42, orange = false) {
+  const b1 = new THREE.MeshStandardMaterial({ color: orange ? 0xff8a00 : 0x1238ff, emissive: orange ? 0xff7a00 : 0x2a5bff, emissiveIntensity: 0.2, roughness: 0.25 }), b2 = b1.clone(), H = [];
+  pos.forEach(([x, y, z], i) => { const m = i % 2 ? b2 : b1, b = mesh(orange ? geo('bcn', () => new THREE.CapsuleGeometry(0.09, 0.08, 5, 14)) : geo('bleu' + l, () => RB(l, 0.17, 0.26, 0.07, 3)), m); b.position.set(x, y, z); g.add(b); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloT(), color: orange ? 0xff9a1f : 0x3f74ff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); s.scale.setScalar(2.3); s.position.set(x, y + 0.05, z); g.add(s); H.push(s.material); });
+  g.userData.gyro = [b1, b2]; g.userData.halos = H; g.userData.own = [...(g.userData.own || []), b1, b2, ...H];
+}
+const haloT = () => mat('haloT', () => { const t = new THREE.CanvasTexture(canvas(64, 64, (x, w) => { const r = x.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,.95)'); r.addColorStop(0.25, 'rgba(255,255,255,.4)'); r.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = r; x.fillRect(0, 0, w, w); })); return t; });
+/* un point de lumière qui fait un halo (phares pleins feux, flammes) : la même tache douce, teintée */
+export function halo(couleur, taille, opacite = 0.9) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloT(), color: couleur, transparent: true, opacity: opacite, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); s.scale.setScalar(taille); return s; }
+export const fumeeT = () => mat('fumeeT', () => { const t = new THREE.CanvasTexture(canvas(64, 64, (x, w) => { const r = x.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,.85)'); r.addColorStop(0.55, 'rgba(255,255,255,.4)'); r.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = r; x.fillRect(0, 0, w, w); })); return t; });
+export function fourgonMesh(sorte = 'fourgon', couleur) {
+  const g = new THREE.Group(), W = 1.98, L = 5.4, N = 0x1B2028, c = couleur ?? (sorte === 'vsav' ? 0xD4202A : 0xF4F6FA);
+  g.add(mesh(geo('fgC', () => profil([[-2.6, 0.44], [-2.66, 0.92], [-2.46, 1.14], [-1.94, 1.3], [-1.24, 2.3], [-0.92, 2.42], [2.5, 2.42], [2.6, 2.3], [2.6, 0.44]], W)), peinture(c)));
+  g.add(mesh(geo('fgV', () => fusion([[RB(1.62, 1.12, 0.05, 0.02, 2), 0xffffff, [0, 1.87, -1.7], [0.61, 0, 0]], ...[-1, 1].map(s => [RB(0.04, 0.56, 0.86, 0.018, 1), 0xffffff, [s * (W / 2 + 0.002), 1.74, -0.86]]), ...[-1, 1].map(s => [RB(0.62, 0.5, 0.05, 0.02, 1), 0xffffff, [s * 0.42, 1.78, L / 2 - 0.015]])])), verre()));
+  g.add(mesh(geo('fgD', () => fusion([[RB(1.86, 0.2, 0.16, 0.06, 2), 0x39414E, [0, 0.5, -2.66]], [RB(1.0, 0.16, 0.06, 0.02, 1), N, [0, 0.86, -2.72]], [RB(1.86, 0.16, 0.14, 0.05, 2), 0x39414E, [0, 0.46, 2.64]], [RB(0.52, 0.115, 0.03, 0.01, 1), 0xF4F5F2, [0, 0.5, -2.75]], [RB(0.52, 0.115, 0.03, 0.01, 1), 0xF4F5F2, [0, 0.78, 2.69]], [RB(0.02, 1.7, 0.03, 0.006, 1), 0x8D95A1, [0, 1.45, 2.67]],
+    ...[-1, 1].flatMap(s => [[new THREE.SphereGeometry(0.15, 14, 10), 0xffffff, [s * 0.76, 0.98, -2.6], [0, 0, 0], [1.15, 0.85, 0.55]], [RB(0.16, 0.34, 0.16, 0.05, 2), N, [s * (W / 2 + 0.16), 1.5, -1.38]], [RB(0.02, 1.5, 0.028, 0.006, 1), 0x8D95A1, [s * (W / 2 + 0.006), 1.2, -0.38]], [geo('puitsF', () => new THREE.CylinderGeometry(0.42, 0.42, 0.3, 20).rotateZ(Math.PI / 2)), 0x0A0C10, [s * (W / 2 - 0.12), 0.38, -1.72]], [geo('puitsF'), 0x0A0C10, [s * (W / 2 - 0.12), 0.38, 1.68]]])])), vcb()));
+  g.userData.wheels = []; for (const s of [-1, 1]) for (const z of [-1.72, 1.68]) { const w = mesh(roueGeo(), vcb()); w.position.set(s * (W / 2 - 0.08), 0.35, z); g.add(w); g.userData.wheels.push(w); }
+  const tail = new THREE.MeshStandardMaterial({ color: 0xA00F1C, emissive: 0xff1a2a, emissiveIntensity: 0.25, roughness: 0.25 }); g.userData.tail = tail; g.userData.own = [tail];
+  for (const s of [-1, 1]) { const t = mesh(geo('fgT', () => RB(0.13, 0.42, 0.07, 0.03, 2)), tail); t.position.set(s * (W / 2 - 0.1), 1.02, 2.66); g.add(t); }
+  const x = W / 2 + 0.012;
+  if (sorte === 'samu') { flancs(g, 'SAMU', 1.7, 0.5, x, 1.72, 1.15, '#1549C4', '#FFFFFF'); flancs(g, '✶', 0.5, 0.5, x, 1.72, 2.26, null, '#1549C4'); ecrit(g, 'SAMU', 0.9, 0.26, [0, 1.28, 2.69], 'ar', '#1549C4', '#FFFFFF'); ecrit(g, 'SAMU', 0.8, 0.24, [0, 1.13, -2.745], 'av', null, '#1549C4'); }
+  if (sorte === 'ambulance') { flancs(g, 'AMBULANCE', 1.9, 0.36, x, 1.86, 1.05, null, '#1549C4'); flancs(g, '✶', 0.62, 0.62, x, 1.3, 1.05, null, '#1549C4'); ecrit(g, 'AMBULANCE', 1.3, 0.24, [0, 1.3, 2.69], 'ar', null, '#1549C4'); ecrit(g, 'AMBULANCE', 1.1, 0.2, [0, 1.13, -2.745], 'av', null, '#1549C4'); }
+  if (sorte === 'vsav') { flancs(g, 'POMPIERS', 2.0, 0.42, x, 1.76, 1.1, null, '#FFFFFF'); ecrit(g, 'POMPIERS', 1.3, 0.26, [0, 1.28, 2.69], 'ar', null, '#FFFFFF'); }
+  if (sorte !== 'fourgon') {
+    const b = sorte === 'samu' ? 0xF2C230 : sorte === 'vsav' ? 0xF6D21A : 0x1549C4;
+    g.add(mesh(geo('fgB' + b, () => fusion([-1, 1].map(s => [RB(0.03, 0.12, 4.0, 0.012, 1), b, [s * (W / 2 + 0.004), 0.94, 0.3]]))), vcb()));
+    g.add(mesh(geo('fgR', () => fusion([[RB(1.24, 0.06, 0.34, 0.02, 1), 0x20252E, [0, 2.52, -0.62]]])), vcb())); bleus(g, [[-0.36, 2.63, -0.62], [0.36, 2.63, -0.62]]);
+  }
+  g.add(ombre(2.7, L + 0.8)); return shadowAll(g);
+}
+export function pompiersMesh() {
+  const g = new THREE.Group(), R = 0xD4202A, N = 0x1B2028, W = 2.3, A = 0xC9CED6;
+  g.add(mesh(geo('ppC', () => fusion([[profil([[-3.5, 0.52], [-3.56, 1.5], [-3.3, 2.66], [-3.1, 2.78], [-1.5, 2.78], [-1.42, 2.66], [-1.42, 0.52]], W, 0.11), R], [RB(W, 2.0, 4.85, 0.08, 3), R, [0, 1.74, 1.1]], [RB(2.16, 0.3, 6.9, 0.06, 2), N, [0, 0.62, 0.05]]])), vcb()));
+  g.add(mesh(geo('ppV', () => fusion([[RB(1.98, 0.98, 0.05, 0.02, 2), 0xffffff, [0, 2.02, -3.545], [0.2, 0, 0]], ...[-1, 1].flatMap(s => [[RB(0.04, 0.72, 0.84, 0.018, 1), 0xffffff, [s * (W / 2 + 0.004), 2.06, -2.76]], [RB(0.04, 0.72, 0.6, 0.018, 1), 0xffffff, [s * (W / 2 + 0.004), 2.06, -1.9]]])])), verre()));
+  /* les coffres à rideau, la bande jaune, l'échelle sur le toit */
+  g.add(mesh(geo('ppD', () => fusion([
+    ...[-1, 1].flatMap(s => [-0.4, 1.12, 2.64].flatMap(z => [[RB(0.04, 1.08, 1.32, 0.015, 1), A, [s * (W / 2 + 0.002), 1.92, z]], ...[0, 1, 2, 3, 4].map(i => [RB(0.05, 0.02, 1.3, 0.006, 1), 0x8D95A1, [s * (W / 2 + 0.003), 1.5 + i * 0.21, z]])])),
+    ...[-1, 1].map(s => [RB(0.03, 0.14, 6.6, 0.012, 1), 0xF6D21A, [s * (W / 2 + 0.006), 1.18, 0.05]]), [RB(2.1, 0.14, 0.03, 0.012, 1), 0xF6D21A, [0, 1.18, 3.53]], [RB(2.24, 0.34, 0.2, 0.07, 3), 0xF4F6FA, [0, 0.68, -3.56]], [RB(1.3, 0.24, 0.05, 0.02, 1), N, [0, 1.12, -3.64]], [RB(0.52, 0.115, 0.03, 0.01, 1), 0xF4F5F2, [0, 0.66, -3.68]],
+    ...[-1, 1].flatMap(s => [[new THREE.SphereGeometry(0.15, 14, 10), 0xffffff, [s * 0.86, 1.02, -3.55], [0, 0, 0], [1.2, 0.85, 0.5]], [RB(0.14, 0.5, 0.2, 0.05, 2), N, [s * 1.34, 2.1, -3.36]], [RB(0.07, 0.1, 4.7, 0.03, 2), 0xE4E8EE, [s * 0.34, 2.98, 0.9]]]), ...Array.from({ length: 13 }, (_, i) => [new THREE.CylinderGeometry(0.028, 0.028, 0.66, 8).rotateZ(Math.PI / 2), 0xE4E8EE, [0, 2.98, -1.3 + i * 0.37]]), ...[-0.9, 2.7].map(z => [RB(1.0, 0.16, 0.1, 0.03, 1), 0x6E7683, [0, 2.84, z]])])), vcb()));
+  ecrit(g, 'POMPIERS', 1.5, 0.24, [0, 2.6, -3.43], 'av', '#D4202A', '#FFFFFF'); flancs(g, 'POMPIERS', 2.2, 0.32, W / 2 + 0.012, 0.99, 1.1, null, '#FFFFFF'); ecrit(g, 'POMPIERS', 1.7, 0.36, [0, 2.0, 3.545], 'ar', null, '#FFFFFF');
+  g.userData.wheels = []; const roue = geo('ppR', () => fusion([[new THREE.CylinderGeometry(0.48, 0.48, 0.32, 26).rotateZ(Math.PI / 2), 0x1B1E24], [new THREE.CylinderGeometry(0.28, 0.28, 0.34, 20).rotateZ(Math.PI / 2), 0xC2C8D1], [new THREE.CylinderGeometry(0.16, 0.2, 0.38, 16).rotateZ(Math.PI / 2), 0xD4202A]]));
+  for (const s of [-1, 1]) for (const z of [-2.55, 1.95]) { const w = mesh(roue, vcb()); w.position.set(s * 1.02, 0.48, z); g.add(w); g.userData.wheels.push(w); }
+  const tail = new THREE.MeshStandardMaterial({ color: 0xA00F1C, emissive: 0xff1a2a, emissiveIntensity: 0.25, roughness: 0.25 }); g.userData.tail = tail; g.userData.own = [tail];
+  for (const s of [-1, 1]) { const t = mesh(geo('ppT', () => RB(0.26, 0.18, 0.07, 0.03, 2)), tail); t.position.set(s * 0.92, 0.86, 3.55); g.add(t); }
+  bleus(g, [[-0.86, 2.92, -3.0], [0.86, 2.92, -3.0], [0.92, 2.86, 3.3], [-0.92, 2.86, 3.3]], 0.34);
+  g.add(ombre(3.0, 8)); return shadowAll(g);
+}
+/* la dépanneuse : une cabine, un plateau, et souvent une voiture dessus ; gyrophares orange */
+export function depanneuseMesh(charge) {
+  const g = new THREE.Group(), J = 0xF2B51D, N = 0x1B2028, W = 2.1;
+  g.add(mesh(geo('dpC', () => fusion([[profil([[-3.0, 0.5], [-3.06, 1.2], [-2.86, 1.5], [-2.5, 2.3], [-2.2, 2.42], [-1.15, 2.42], [-1.08, 2.32], [-1.08, 0.5]], W, 0.1), J], [RB(2.0, 0.24, 5.9, 0.06, 2), N, [0, 0.62, 0.1]], [RB(2.2, 0.12, 4.1, 0.04, 2), 0x8D95A1, [0, 0.86, 1.08]], ...[-1, 1].map(s => [RB(0.07, 0.2, 4.1, 0.03, 2), J, [s * 1.1, 0.9, 1.08]]), [RB(2.1, 0.9, 0.08, 0.03, 2), J, [0, 1.3, -0.92]], [RB(1.8, 0.24, 0.16, 0.06, 2), 0x39414E, [0, 0.62, -3.08]], [RB(0.52, 0.115, 0.03, 0.01, 1), 0xF4F5F2, [0, 0.62, -3.18]],
+    ...[-1, 1].flatMap(s => [[new THREE.SphereGeometry(0.14, 14, 10), 0xffffff, [s * 0.8, 1.02, -3.02], [0, 0, 0], [1.15, 0.85, 0.5]], [RB(0.14, 0.34, 0.16, 0.05, 2), N, [s * 1.2, 1.8, -2.52]]])])), vcb()));
+  g.add(mesh(geo('dpV', () => fusion([[RB(1.72, 0.84, 0.05, 0.02, 2), 0xffffff, [0, 1.94, -2.74], [0.42, 0, 0]], ...[-1, 1].map(s => [RB(0.04, 0.58, 0.9, 0.018, 1), 0xffffff, [s * (W / 2 + 0.002), 1.84, -1.86]])])), verre()));
+  g.userData.wheels = []; const roue = geo('dpR', () => fusion([[new THREE.CylinderGeometry(0.4, 0.4, 0.28, 24).rotateZ(Math.PI / 2), 0x1B1E24], [new THREE.CylinderGeometry(0.23, 0.23, 0.3, 18).rotateZ(Math.PI / 2), 0xC2C8D1]]));
+  for (const s of [-1, 1]) for (const z of [-2.1, 1.9]) { const w = mesh(roue, vcb()); w.position.set(s * 0.95, 0.4, z); g.add(w); g.userData.wheels.push(w); }
+  const tail = new THREE.MeshStandardMaterial({ color: 0xA00F1C, emissive: 0xff1a2a, emissiveIntensity: 0.25, roughness: 0.25 }); g.userData.tail = tail; g.userData.own = [tail];
+  for (const s of [-1, 1]) { const t = mesh(geo('ppT', () => RB(0.26, 0.18, 0.07, 0.03, 2)), tail); t.position.set(s * 0.86, 0.68, 3.08); g.add(t); }
+  bleus(g, [[-0.6, 2.58, -1.7], [0.6, 2.58, -1.7]], 0.3, true);
+  if (charge) { const v = carMesh(charge, { type: 'citadine' }); v.position.set(0, 0.94, 1.1); v.children.forEach(c => { if (c.userData.plat) c.visible = false; }); g.add(v); g.userData.own.push(...v.userData.own); }
+  g.add(ombre(2.8, 6.8)); return shadowAll(g);
+}
+/* un convoi exceptionnel : plus large, panneaux jaunes, gyrophares orange */
+export function convoi(g) {
+  g.scale.x = 1.22; for (const [z, c] of [[-6.62, 'av'], [4.42, 'ar']]) ecrit(g, 'CONVOI EXCEPTIONNEL', 2.3, 0.36, [0, c === 'av' ? 3.22 : 1.56, z], c, '#F6D21A', '#15181D');
+  bleus(g, [[-0.9, 3.14, -5.5], [0.9, 3.14, -5.5]], 0.3, true); return g;
+}
+export function policeMesh(gendarmerie = false) {
+  const c = gendarmerie ? 0x1C4A9C : 0xF4F6FA, g = carMesh(c, { type: 'berline' }), T = gendarmerie ? 'GENDARMERIE' : 'POLICE', f = gendarmerie ? '#F4F6FA' : '#1746B5', e = gendarmerie ? '#1C4A9C' : '#FFFFFF';
+  flancs(g, T, 1.75, 0.2, 0.918, 0.66, 0.0, f, e); ecrit(g, T, 0.9, 0.15, [0, 0.79, 2.105], 'ar', f, e); ecrit(g, T, 0.84, 0.14, [0, 0.62, -2.125], 'av', f, e);
+  g.add(mesh(geo('poB', () => fusion([[RB(1.08, 0.05, 0.3, 0.02, 1), 0x20252E, [0, 1.47, 0.12]], ...[-1, 1].map(s => [RB(0.02, 0.045, 2.6, 0.008, 1), 0xE32636, [s * 0.908, 0.79, 0.0]])])), vcb()));
+  bleus(g, [[-0.3, 1.56, 0.12], [0.3, 1.56, 0.12]]); return shadowAll(g);
 }
 
 /* Le cabriolet de Plot : la même caisse, sans toit ; un pare-brise cerclé, deux sièges, une banquette arrondie */
@@ -421,7 +515,7 @@ export const tramMesh = (color = 0x2FA37A) => rame(color, 11.2, [-5.8, 5.8], 'tr
 export const trainMesh = (color = 0xC9D0DA) => rame(color === 0xC9D0DA ? 0x0B5CAD : color, 11.4, [-11.7, 0, 11.7], 'train', 3.6, 1.1);
 
 /* ======================= Feu tricolore, triangle ======================= */
-export function lightMesh() {
+export function lightMesh(o = {}) {
   const g = new THREE.Group();
   g.add(mesh(geo('feuP', () => fusion([[new THREE.CylinderGeometry(0.065, 0.075, 3.1, 14), 0x3B424E, [0, 1.55, 0]], [new THREE.CylinderGeometry(0.13, 0.15, 0.2, 14), 0x2A303A, [0, 0.1, 0]], [new THREE.SphereGeometry(0.075, 12, 8), 0x3B424E, [0, 3.12, 0]]])), vcb()));
   const heads = [[2.55, 1], [1.45, 0.5]].map(([y, sc]) => {
@@ -431,6 +525,13 @@ export function lightMesh() {
     g.add(h); return lamps;
   });
   g.add(ombre(0.55, 0.55)); g.userData.lamps = heads; g.userData.own = heads.flat();
+  /* flèche verte à côté du feu (on peut aller dans la direction indiquée) ; petit panneau « vélo et flèche » sous le feu */
+  const carre = (cle, W, H, f, l, h2, y, z) => { const t = mat(cle, () => { const tx = new THREE.CanvasTexture(canvas(W, H, f)); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; return new THREE.MeshBasicMaterial({ map: tx, transparent: true, toneMapped: false }); }); const m = new THREE.Mesh(new THREE.PlaneGeometry(l, h2), t); m.position.set(0, y, z); g.add(m); return m; };
+  if (o.fleche) {
+    const b = mesh(geo('feuFl', () => RB(0.42, 0.42, 0.2, 0.09, 3)), mat('feuFlM', () => std(0x20252E, { roughness: 0.5 }))); b.position.set(o.fleche === 'g' ? -0.46 : 0.46, 2.23, 0.1); g.add(b);
+    const m = carre('feuFlT' + o.fleche, 128, 128, (x, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = '#0D1512'; x.beginPath(); x.arc(64, 64, 58, 0, 7); x.fill(); x.save(); x.translate(64, 64); if (o.fleche === 'g') x.scale(-1, 1); x.strokeStyle = '#3BF08A'; x.lineWidth = 13; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(-34, 0); x.lineTo(32, 0); x.moveTo(8, -26); x.lineTo(34, 0); x.lineTo(8, 26); x.stroke(); x.restore(); }, 0.34, 0.34, 2.23, 0.215); m.position.x = b.position.x;
+  }
+  if (o.velo) carre('feuVelo', 160, 144, (x, w, h) => { x.clearRect(0, 0, w, h); x.lineJoin = 'round'; x.beginPath(); x.moveTo(14, 12); x.lineTo(146, 12); x.lineTo(80, 128); x.closePath(); x.fillStyle = '#fff'; x.fill(); x.strokeStyle = '#D3112E'; x.lineWidth = 15; x.stroke(); x.strokeStyle = '#F2B200'; x.lineWidth = 5; x.beginPath(); x.arc(62, 54, 10, 0, 7); x.moveTo(98, 54); x.arc(88, 54, 10, 0, 7); x.moveTo(62, 54); x.lineTo(70, 38); x.lineTo(84, 38); x.lineTo(88, 54); x.moveTo(70, 38); x.lineTo(77, 54); x.lineTo(84, 38); x.stroke(); x.lineWidth = 6; x.beginPath(); x.moveTo(66, 80); x.lineTo(92, 80); x.moveTo(83, 71); x.lineTo(93, 80); x.lineTo(83, 89); x.stroke(); }, 0.62, 0.56, 1.62, 0.2);
   return shadowAll(g);
 }
 export function setLight(g, state) {
@@ -608,7 +709,7 @@ export const bancG = () => geo('banc', () => fusion([...[-0.16, 0, 0.16].map(x =
 export const poteletG = () => geo('potelet', () => fusion([[new THREE.CylinderGeometry(0.045, 0.05, 0.85, 12), 0x3A4350, [0, 0.42, 0]], [new THREE.SphereGeometry(0.065, 12, 8), 0x3A4350, [0, 0.88, 0]], [new THREE.CylinderGeometry(0.052, 0.052, 0.07, 12, 1, true), 0xffffff, [0, 0.74, 0]]]));
 /* la botte de paille, le poteau, la glissière */
 export const botteG = () => geo('botte', () => fusion([[new THREE.CylinderGeometry(0.66, 0.66, 1.2, 24, 1).rotateZ(Math.PI / 2), (x, y, z) => ((Math.abs(x) > 0.59) ? 0xEBD489 : 0xDDBF68)], ...[-0.3, 0.3].map(x => [new THREE.TorusGeometry(0.665, 0.012, 5, 24).rotateY(Math.PI / 2), 0xB99646, [x, 0, 0]])]));
-export const glissiereG = () => geo('glissP', () => { const s = new THREE.Shape(); [[0, -0.16], [0.05, -0.12], [0.05, -0.05], [0.01, 0], [0.05, 0.05], [0.05, 0.12], [0, 0.16], [-0.02, 0.16], [0.02, 0.1], [0.02, 0.06], [-0.02, 0], [0.02, -0.06], [0.02, -0.1], [-0.02, -0.16]].forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); const g = new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false }); g.translate(0, 0, -0.5); return g; });
+export const glissiereG = () => geo('glissP', () => { const s = new THREE.Shape(); [[0, -0.16], [0.05, -0.12], [0.05, -0.05], [0.01, 0], [0.05, 0.05], [0.05, 0.12], [0, 0.16], [-0.02, 0.16], [0.02, 0.1], [0.02, 0.06], [-0.02, 0], [0.02, -0.06], [0.02, -0.1], [-0.02, -0.16]].forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); const g = new THREE.ExtrudeGeometry(s, { depth: 1, steps: 160, bevelEnabled: false }); g.translate(0, 0, -0.5); return g; });
 
 /* ======================= Ciel ======================= */
 /* dégradé, soleil voilé, nuages de beau temps : le même ciel pour tous les mondes */

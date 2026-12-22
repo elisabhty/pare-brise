@@ -1,10 +1,10 @@
 /* La série de jours, en grand : une page à elle (le compteur, la semaine, le mois, le prochain palier), et sa fête, une fois par
    jour, quand la première activité est faite. Plot est là, en 3D, sur son plateau. */
-import { $, $$, esc, store, haptic, calme } from './util.js';
+import { $, $$, esc, store, haptic, calme, discret } from './util.js';
 import { has3D, Engine } from './world.js';
 import { Sound } from './sound.js';
-import { syncRegion } from './nav.js';
-import { streak, best as record, activeToday, activeCount, joursActifs } from './streak.js';
+import { syncRegion, bandeau } from './nav.js';
+import { streak, best as record, activeToday, activeCount, joursActifs, jourPrevu, prochaine, FLAME } from './streak.js';
 import { iso, today, addD, wd, JL } from './dates.js';
 
 export const PALIERS = [3, 7, 14, 30, 60, 100, 200, 365];
@@ -24,16 +24,17 @@ function calendrier(set) {
 let ouvert = false, enPause = false;
 export function ouvrirSerie({ fete = false } = {}) {
   const ov = $('#serieOv'); if (!ov || ouvert) return; ouvert = true;
-  const n = streak(), set = new Set(joursActifs()), fait = activeToday(), rec = record(), pal = PALIERS.find(p => p > n) || n + 1, avant = [0].concat(PALIERS).filter(p => p <= n).pop() || 0, k = (n - avant) / Math.max(1, pal - avant), reste = pal - n;
+  const n = streak(), set = new Set(joursActifs()), fait = activeToday(), rec = record(), pal = PALIERS.find(p => p > n) || n + 1, k = n / pal, reste = pal - n, libre = !jourPrevu(), rdv = prochaine();
   const titre = fete ? (n > 1 ? 'Série prolongée' : 'C’est parti') : n ? (fait ? 'Série du jour assurée' : 'Garde ta série') : 'Lance ta série';
-  const sous = fete ? (n > 1 ? 'Chaque jour compte : c’est comme ça qu’on retient.' : 'Premier jour fait. Reviens demain pour enchaîner.') : fait ? 'Reviens demain pour continuer.' : n ? 'Une seule activité aujourd’hui suffit.' : 'Un cours, des questions ou une pratique par jour suffit.';
+  const suite = rdv === 'demain' ? 'Reviens demain pour continuer.' : `Prochaine séance ${rdv} : tes jours de repos ne cassent pas ta série.`;
+  const sous = fete ? (n > 1 ? 'Un peu, souvent : c’est comme ça qu’on retient.' : `Premier jour fait. ${suite}`) : fait ? suite : n ? (libre ? `Jour de repos aujourd’hui. ${suite}` : 'Une seule activité aujourd’hui suffit.') : 'Un cours, des questions ou une pratique suffit.';
   ov.className = 'sr' + (fete ? ' fete' : '') + (n ? ' hot' : ''); ov.hidden = false;
   ov.innerHTML = `<div class="sr-plot" id="srPlot">${has3D ? '' : FLAMME}</div>
     <button class="sr-x" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-    <div class="sr-carte"><div class="sr-tete">${FLAMME}<div class="sr-n" aria-label="${n} jour${n > 1 ? 's' : ''} d’affilée"><span class="num" id="srN">${fete ? Math.max(0, n - 1) : n}</span><small>jour${n > 1 ? 's' : ''} d’affilée</small></div></div>
+    <div class="sr-carte"><div class="sr-tete">${FLAMME}<div class="sr-n" aria-label="${n} jour${n > 1 ? 's' : ''} de suite"><span class="num" id="srN">${fete ? Math.max(0, n - 1) : n}</span><small>jour${n > 1 ? 's' : ''} de suite</small></div></div>
       <h2 tabindex="-1">${titre}</h2><p>${sous}</p>
       <ol class="sr-sem" aria-label="Ta semaine">${semaine(set, fete)}</ol>
-      <div class="sr-pal"><div><b>Prochain palier : ${pal} jours</b><span>${reste === 1 ? 'demain' : `encore ${reste} jours`}</span></div><i><b style="transform:scaleX(${fete ? Math.max(0, (n - 1 - avant) / Math.max(1, pal - avant)) : k})"></b></i></div>
+      <div class="sr-pal"><div><b>Prochain objectif : ${pal} jours</b><span>${reste === 1 ? (fait || libre ? rdv : 'aujourd’hui') : `encore ${reste} jours`}</span></div><i><b style="transform:scaleX(${fete ? Math.max(0, (n - 1) / pal) : k})"></b></i></div>
       ${fete ? '' : `<div class="sr-st"><div><b class="num">${rec}</b><span>record</span></div><div><b class="num">${activeCount()}</b><span>jour${activeCount() > 1 ? 's' : ''} actif${activeCount() > 1 ? 's' : ''}</span></div></div>${calendrier(set)}`}
       <button class="btn" data-ok>${fete ? 'Continuer' : 'Fermer'}</button></div>`;
   const app = $('#app'); app.classList.add('en-fete'); requestAnimationFrame(() => ov.classList.add('on'));
@@ -46,10 +47,12 @@ export function ouvrirSerie({ fete = false } = {}) {
   const fermer = () => { if (!ouvert) return; ouvert = false; haptic(); Sound.ui('tap'); ov.classList.remove('on'); app.classList.remove('en-fete'); if (has3D) { Engine.xfade(420); Engine.scenePlot(false); Engine.pause(enPause); syncRegion(); } setTimeout(() => { if (!ouvert) { ov.hidden = true; ov.innerHTML = ''; } }, 420); };
   $('[data-ok]', ov).addEventListener('click', fermer); $('.sr-x', ov).addEventListener('click', fermer);
 }
-/* une fois par jour, après la première activité ; discret = déjà fêtée autrement */
-export function serieDuJour(discret = false) {
+/* une fois par jour, après la première activité, en bandeau ; deja = déjà fêtée autrement */
+export function serieDuJour(deja = false) {
   const t = iso(today()); if (!activeToday() || store.get('serieFetee', null) === t) return;
-  store.set('serieFetee', t); if (!discret) ouvrirSerie({ fete: true });
+  store.set('serieFetee', t); if (deja || discret()) return;
+  const n = streak(); haptic('ok'); Sound.ui('ok');
+  bandeau({ titre: n > 1 ? `${n} jours de suite` : 'Premier jour fait', texte: n > 1 ? 'Un peu, souvent : c’est comme ça qu’on retient.' : prochaine() === 'demain' ? 'Reviens demain pour continuer.' : `Prochaine séance ${prochaine()}.`, image: `<span class="bd-fl">${FLAME}</span>`, action: { label: 'Voir ma série', fn: () => ouvrirSerie() } });
 }
 /* au premier lancement de cette version, la journée déjà faite n'est pas fêtée après coup */
 export const amorceSerie = () => { if (store.get('serieFetee', null) === null) store.set('serieFetee', activeToday() ? iso(today()) : ''); };

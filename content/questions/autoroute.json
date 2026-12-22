@@ -3,7 +3,7 @@
   "id": "a10-1",
   "cours": "autoroute",
   "type": "qcm",
-  "q": "Sur autoroute, ta voie normale de circulation est :",
+  "q": "Sur autoroute, ma voie normale est :",
   "choix": [
    "celle de gauche",
    "celle du milieu",
@@ -18,10 +18,11 @@
   "id": "a10-2",
   "cours": "autoroute",
   "type": "qcm",
-  "q": "En cas de panne sur autoroute, tu attends les secours :",
+  "q": "En cas de panne sur autoroute, j’attends les secours :",
   "choix": [
    "dans la voiture",
-   "derrière la glissière"
+   "derrière la glissière",
+   "devant la voiture, bien visible"
   ],
   "bonnes": [
    1
@@ -46,11 +47,11 @@
   "id": "a10-4",
   "cours": "autoroute",
   "type": "qcm",
-  "q": "Un véhicule est arrêté sur la bande d’arrêt d’urgence, avec une lumière bleue qui tourne. Tu :",
+  "q": "Un véhicule est arrêté sur la bande d’arrêt d’urgence, avec une lumière bleue qui tourne. Je dois :",
   "choix": [
-   "ralentis et changes de voie si tu peux",
-   "gardes ta vitesse : il est sur la bande d’urgence",
-   "freines fort, jusqu’à t’arrêter derrière lui"
+   "ralentir, et changer de voie si je peux",
+   "garder ma vitesse : il est sur la bande",
+   "freiner fort, jusqu’à m’arrêter"
   ],
   "bonnes": [
    0
@@ -64,6 +65,7 @@
   "q": "Ce panneau indique :",
   "choix": [
    "le début d’une autoroute",
+   "le début d’une voie rapide",
    "la fin d’une autoroute"
   ],
   "bonnes": [
@@ -78,7 +80,7 @@
   "id": "a10-6",
   "cours": "autoroute",
   "type": "qcm",
-  "q": "Il pleut. Sur autoroute, tu roules au maximum à :",
+  "q": "Il pleut. Sur autoroute, je roule au maximum à :",
   "choix": [
    "130 km/h",
    "110 km/h",
@@ -88,5 +90,50 @@
    1
   ],
   "explication": "110 km/h. Sous la pluie, l’autoroute passe de 130 à 110 km/h. Le 100, c’est pour la voie rapide sous la pluie."
+ },
+ {
+  "id": "a10-7",
+  "cours": "autoroute",
+  "type": "qcm",
+  "q": "Panne sur l’autoroute : avant de sortir de la voiture, j’enfile :",
+  "choix": [
+   "mon gilet jaune",
+   "rien : je sors le plus vite possible",
+   "un casque, si j’en ai un"
+  ],
+  "bonnes": [
+   0
+  ],
+  "explication": "Ton gilet jaune, avant de sortir : on te voit de loin. Garde-le dans l’habitacle, pas dans le coffre."
+ },
+ {
+  "id": "a10-8",
+  "cours": "autoroute",
+  "type": "qcm",
+  "q": "Sur autoroute, l’écart de sécurité, c’est au moins :",
+  "choix": [
+   "deux chevrons",
+   "un chevron",
+   "trois chevrons"
+  ],
+  "bonnes": [
+   0
+  ],
+  "explication": "Deux chevrons : un chevron, danger ; deux chevrons, sécurité."
+ },
+ {
+  "id": "a10-9",
+  "cours": "autoroute",
+  "type": "qcm",
+  "q": "Une dépanneuse est arrêtée sur la bande d’arrêt d’urgence, lumière orange allumée. Je :",
+  "choix": [
+   "ralentis, et je change de voie si je peux",
+   "garde ma vitesse : elle n’est pas prioritaire",
+   "freine fort, jusqu’à m’arrêter derrière elle"
+  ],
+  "bonnes": [
+   0
+  ],
+  "explication": "Le corridor de sécurité vaut aussi pour elle : ralentis toujours, puis change de voie si tu peux. Pas de place à côté ? Décale-toi dans ta voie."
  }
 ]

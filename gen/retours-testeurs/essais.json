@@ -1,0 +1,3084 @@
+{
+ "attention": "Profils simulés : 20 personnages joués par une IA, pas de vraies personnes. À compléter par de vrais essais.",
+ "testeurs": [
+  {
+   "nom": "Nolan",
+   "age": 15,
+   "essai_1": {
+    "note": 7,
+    "recommande": true,
+    "impression": "L'arrivée est rapide, Plot et la 3D sont cool, et les questions avec les panneaux ça passe crème. Par contre le cours 1 est long pour moi et quand j'ai quitté la pratique au milieu, j'ai tout perdu, ça m'a saoulé.",
+    "aime": [
+     "Arrivée super courte : prénom, pseudo proposé tout seul, perso, rythme, et je suis à l'accueil avec un gros bouton pour commencer. Pas de compte ni de mot de passe.",
+     "Les questions avec 3 gros panneaux à toucher : je comprends en 3 secondes, rien à lire.",
+     "La correction est courte, en vert et rouge, et elle explique pourquoi en une ou deux phrases.",
+     "Pendant le cours, le gros panneau en haut change en même temps que la voix, et les mots importants sont dans les sous-titres.",
+     "La série avec la flamme, le palier à 3 jours et « Reviens demain » : ça donne envie de pas la casser."
+    ],
+    "problemes": [
+     {
+      "titre": "Pratique quittée = tout recommence à 1",
+      "ecran": "pratique cours 1 question 7 puis reprise",
+      "gravite": 3,
+      "type": "bug",
+      "vecu": "J'avais répondu à 6 questions sur 13 (image 57, j'étais à la 7e), j'ai touché la croix. Ça a quitté direct sans me prévenir. Quand j'ai relancé la pratique, je suis revenu à « 1 sur 13 » avec la première question.",
+      "proposition": "Sauvegarder la question en cours et proposer « Reprendre à la question 7 » ; sinon demander confirmation avant de quitter."
+     },
+     {
+      "titre": "Fiche mémo du cours 21 : il manque 3 réglages sur 5",
+      "ecran": "cours 21 fiche mémo",
+      "gravite": 3,
+      "type": "manque",
+      "vecu": "Le cours dit « 5 réglages pour t'installer » (siège, dossier, appui-tête, rétros, ceinture). Sur la fiche « Cours terminé » il y a seulement « Appui-tête » et « Siège », puis « Avant de partir » et « En quittant ». Le dossier, le réglage des rétros et la ceinture ont disparu, et l'ordre est mélangé (appui-tête avant siège).",
+      "proposition": "Mettre les 5 lignes numérotées : siège, dossier, appui-tête, rétroviseurs, ceinture."
+     },
+     {
+      "titre": "On me dit de regarder le cycliste mais un panneau blanc le cache",
+      "ecran": "cours 21 chapitre 2 (1:33)",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "La voix dit « Regarde : un cycliste arrive. » et à l'écran il y a la grosse liste « Bien quitter ta voiture » qui prend presque toute la place. Je n'ai vu aucun cycliste (vignette 3 de la planche).",
+      "proposition": "Replier la liste à ce moment-là et montrer la scène en grand avec le cycliste entouré."
+     },
+     {
+      "titre": "Cours 1 trop long, surtout le chapitre 2",
+      "ecran": "cours 1 chapitres 1 et 2",
+      "gravite": 2,
+      "type": "trop long",
+      "vecu": "Le lecteur affiche 5:32. Le chapitre 2 va d'environ 0:40 à 3:40, c'est presque toujours la même route avec une carte en haut, et je ne fais rien. Dans la vraie vie je serais parti sur TikTok.",
+      "proposition": "Couper le chapitre 2 par famille de panneaux et mettre une question à toucher après chaque famille."
+     },
+     {
+      "titre": "Le sous-titre passe par-dessus la liste des 7 règles",
+      "ecran": "cours 1 chapitre 5, « À retenir »",
+      "gravite": 2,
+      "type": "lisibilité",
+      "vecu": "À la fin, la liste « Les 7 règles » apparaît et la bulle de sous-titre se met dessus : je vois pas les règles 6 et 7 (vignette 4 de la planche, vers 5:21).",
+      "proposition": "Réduire la hauteur des lignes sur petit écran ou masquer le sous-titre pendant ce résumé."
+     },
+     {
+      "titre": "Le dessin du siège devient minuscule",
+      "ecran": "cours 21 chapitre 1, réglage du dossier",
+      "gravite": 1,
+      "type": "lisibilité",
+      "vecu": "Quand la carte « Dans l'ordre » grandit, le schéma du conducteur rétrécit jusqu'à être un timbre (vignette 4), pile quand la voix explique les poignets et le volant.",
+      "proposition": "Garder le schéma en grand avec seulement l'étape en cours écrite, et la liste complète à la fin."
+     },
+     {
+      "titre": "Plot me dit de faire la pratique alors que je l'avais commencée",
+      "ecran": "onglet Cours, popup",
+      "gravite": 1,
+      "type": "pas compris",
+      "vecu": "Après avoir fait 6 questions de la pratique, j'ai quitté et une fenêtre « Premier cours bouclé ! » m'a dit de faire la pratique, comme si j'avais rien fait.",
+      "proposition": "Afficher ce message dès la fin du cours, ou dire « Il te reste 7 questions »."
+     },
+     {
+      "titre": "13 situations ou 9 situations ?",
+      "ecran": "S'entraîner, Conduite 3D",
+      "gravite": 1,
+      "type": "texte",
+      "vecu": "L'accueil et la fiche du cours disent 13 situations pour la pratique 1, ici c'est « 9 situations en 3D · 4 questions ».",
+      "proposition": "Écrire « 13 questions » partout."
+     },
+     {
+      "titre": "Pavé à lire avant la pratique",
+      "ecran": "pratique cours 1, écran de démarrage",
+      "gravite": 1,
+      "type": "trop long",
+      "vecu": "Avant de jouer il y a un paragraphe de 6 lignes plus une bulle de Plot de 4 lignes. J'ai pas lu, j'ai touché « Démarrer ».",
+      "proposition": "Remplacer par « Regarde la scène, puis réponds comme à l'examen. » et enlever la bulle."
+     },
+     {
+      "titre": "Pas de défi trouvé pour revenir",
+      "ecran": "accueil, bas de page",
+      "gravite": 1,
+      "type": "idée",
+      "vecu": "J'ai cherché : il y a la série, le piège du jour, et un compteur d'étoiles à 0 dans Conduite 3D (image 88). Je n'ai pas trouvé de défi ni de moyen de me mesurer à des potes.",
+      "proposition": "Ajouter un « défi du jour » de 5 questions avec récompense, et dire à quoi servent les étoiles."
+     }
+    ]
+   },
+   "essai_2": {
+    "note": 8,
+    "recommande": true,
+    "impression": "C'est mieux qu'avant : ma place est gardée, la fiche du cours 21 est complète et le dessin du siège on le voit enfin. Mais la barre « Continuer » me suit partout et cache des boutons, et le cours 1 reste long.",
+    "aime": [],
+    "problemes": [
+     {
+      "titre": "La barre « Ta place est gardée » reste partout et cache « Lancer le cours »",
+      "ecran": "onglet Cours puis page du cours 21",
+      "gravite": 2,
+      "type": "bug",
+      "vecu": "Après avoir quitté la pratique du cours 2, la barre noire est restée sur la liste des cours (image 149) puis sur la page du cours 21, posée pile sur le gros bouton bleu. J'ai dû faire défiler pour pouvoir lancer le cours.",
+      "proposition": "La faire disparaître après quelques secondes ou au changement de page, et garder « Reprendre » sur la carte de la pratique, qui affichait encore « Commencer » (image 138)."
+     },
+     {
+      "titre": "Le test « Me tester d'abord » repart à 1 si je le quitte",
+      "ecran": "cours 1, me tester d'abord, question 7",
+      "gravite": 2,
+      "type": "bug",
+      "vecu": "J'ai quitté à la question 7 : sorti direct, message « Test arrêté », et en relançant je suis revenu à la première question.",
+      "proposition": "Garder la question en cours, ou demander « Arrêter le test ? Tu repartiras de 1 »."
+     },
+     {
+      "titre": "Le test pour passer le cours annonce plus long que le cours",
+      "ecran": "cours 1, départ du test",
+      "gravite": 2,
+      "type": "trop long",
+      "vecu": "La page du cours dit 6 minutes, et le test pour le sauter affiche 9 min. Ça donne pas envie.",
+      "proposition": "Faire un test de 7 ou 8 questions, ou afficher un temps réaliste (3 ou 4 min)."
+     },
+     {
+      "titre": "Le cours 1 continue tout seul après la première partie",
+      "ecran": "cours 1, fin de la première partie",
+      "gravite": 1,
+      "type": "pas compris",
+      "vecu": "Une petite bulle noire dit que je peux m'arrêter, posée sur le titre, et la vidéo enchaîne (vignette 8).",
+      "proposition": "Mettre en pause et proposer « Je continue » ou « Stop pour aujourd'hui »."
+     },
+     {
+      "titre": "« Plusieurs réponses » ressemble trop à « Une seule réponse »",
+      "ecran": "test cours 1, question 9",
+      "gravite": 1,
+      "type": "lisibilité",
+      "vecu": "Après 8 questions avec la même petite étiquette bleue « Une seule réponse », j'ai pas vu qu'elle avait changé, j'ai coché une seule case et c'était faux.",
+      "proposition": "Changer la couleur et écrire « coche-les toutes » comme dans les 5 questions du jour (image 115)."
+     }
+    ]
+   }
+  },
+  {
+   "nom": "Lina",
+   "age": 16,
+   "essai_1": {
+    "note": 6,
+    "recommande": true,
+    "impression": "L'appli est jolie, organisée, et elle me dit clairement ce qu'il faut avoir à l'examen, ça j'aime. Mais trop souvent la voix ou la question parle d'un truc que je ne vois pas (ou plus) à l'écran, et du coup je révise à l'aveugle.",
+    "aime": [
+     "Les situations vues d'en haut, avec la voiture rouge à droite et la bleue à gauche : je comprends tout de suite qui est où.",
+     "Quand je me trompe, la bonne réponse est en vert et l'explication est courte et claire (tourner à gauche).",
+     "Le piège de l'examen qu'on touche pour voir le bon réflexe, parfait pour mes fiches.",
+     "Le planning se recalcule en direct et me prévient franchement si je finis après l'examen.",
+     "L'écran Être au niveau : il me reste 32 cours, 35 sur 40 le jour J, vise 37 trois fois de suite. C'est exactement ce que je cherchais."
+    ],
+    "problemes": [
+     {
+      "titre": "Le cours sur les priorités montre une route vide sans intersection",
+      "ecran": "cours 3, chapitres 1 à 3",
+      "gravite": 3,
+      "type": "visuel",
+      "vecu": "Après l'introduction, j'ai regardé les trois chapitres : une route droite avec des panneaux qui défilent, sans croisement, sans autre voiture, sans rond-point ni ligne de stop, pendant que la voix explique qui passe (images 6, 7 et 8).",
+      "proposition": "Pour chaque règle, jouer une vraie scène d'intersection avec les véhicules concernés, et garder le panneau en vignette."
+     },
+     {
+      "titre": "Au moment de répondre ou de lire la correction, la scène n'est plus là",
+      "ecran": "pratique cours 3 questions 4 et 8",
+      "gravite": 3,
+      "type": "bug",
+      "vecu": "La correction me dit de regarder la scène mais ma voiture a déjà dépassé le croisement et il n'y a plus de voiture rouge. À la question du stop on me parle d'un cycliste que je ne voyais pas sur l'image de la question (image 48) : il n'apparaît que quand je touche Revoir (image 50).",
+      "proposition": "Arrêter la scène avec tous les acteurs visibles et la laisser ainsi jusqu'à la question suivante."
+     },
+     {
+      "titre": "Cours 33 : la voix montre des panneaux et des détails absents de l'écran",
+      "ecran": "cours 33 chapitres 1 et 2",
+      "gravite": 3,
+      "type": "visuel",
+      "vecu": "La voix dit ce triangle annonce un virage : la route est droite et je ne vois aucun triangle. Pareil près de l'école, aucun panneau visible (image 145). Regarde sous le camion est dit quand le camion n'est plus à l'image, et la biche a disparu quand on dit que je la rate (image 148).",
+      "proposition": "Caler chaque phrase sur son image (ralentir ou figer la scène) et ajouter les panneaux annoncés."
+     },
+     {
+      "titre": "C'est acquis alors que j'ai 10 sur 14",
+      "ecran": "pratique cours 3, résultat",
+      "gravite": 2,
+      "type": "texte",
+      "vecu": "J'ai fait 4 fautes, j'ai 71 sur 100, 2 étoiles et on me dit que c'est acquis, puis juste dessous qu'il faut 35 sur 40 à l'examen.",
+      "proposition": "Réserver acquis aux scores d'au moins 35 sur 40 (environ 88 %), sinon écrire presque, encore 2 bonnes réponses."
+     },
+     {
+      "titre": "Mes réponses ne me permet pas de comprendre mes fautes",
+      "ecran": "pratique cours 3, Mes réponses",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "On me dit de relire chaque explication, mais la liste affiche seulement un titre et Réponse attendue : B, sans le texte de B, ni ma réponse, ni l'explication.",
+      "proposition": "Rendre chaque ligne dépliable avec le texte complet des réponses et l'explication."
+     },
+     {
+      "titre": "La fiche mémo ne dit pas la règle de base sans panneau",
+      "ecran": "cours 3, fiche mémo",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "La première ligne montre le triangle à croix et parle de la prochaine intersection. Nulle part il n'est écrit sans panneau ni feu, priorité à droite, et le panneau de fin de route prioritaire n'est pas dessiné.",
+      "proposition": "Ajouter en tête Sans panneau ni feu : priorité à droite, et le dessin du losange barré."
+     },
+     {
+      "titre": "Plusieurs pourcentages et aucun ne me dit si je serai prête à temps",
+      "ecran": "planning, accueil, Mon examen",
+      "gravite": 2,
+      "type": "pas compris",
+      "vecu": "Le planning affiche 7 % d'avancement (5 sur 74 activités), l'accueil et Mon examen affichent 4 % et moi j'ai 3 cours sur 35. Je ne sais pas lequel suivre.",
+      "proposition": "Nommer chaque pourcentage (parcours fait, niveau examen) et afficher au niveau vers telle date."
+     },
+     {
+      "titre": "La date effacée laisse l'ancien calcul affiché",
+      "ecran": "planning, date d'examen",
+      "gravite": 1,
+      "type": "bug",
+      "vecu": "J'ai effacé la date d'examen : le champ est vide mais on me dit toujours que je finis 24 jours avant mon examen.",
+      "proposition": "Masquer la phrase tant que la date est vide."
+     },
+     {
+      "titre": "Questions à revoir : le compte m'étonne",
+      "ecran": "accueil",
+      "gravite": 1,
+      "type": "pas compris",
+      "vecu": "J'en avais 2 avant la pratique (image 2), j'ai fait 4 fautes, et après il n'y en a que 3.",
+      "proposition": "Ajouter toutes les fautes, ou expliquer à la fin de la pratique combien sont ajoutées et pourquoi."
+     },
+     {
+      "titre": "Situation ou question, je ou tu : ça change tout le temps",
+      "ecran": "pratique cours 3, questions 8 à 14",
+      "gravite": 1,
+      "type": "texte",
+      "vecu": "Après une question de cours le bouton dit Situation suivante, après une situation au stop il dit Question suivante. La dernière question commence par tu et finit par Je.",
+      "proposition": "Un seul libellé Suivant et une seule personne par question."
+     },
+     {
+      "titre": "14 situations ou 11 situations et 3 questions",
+      "ecran": "cours 3, page du cours",
+      "gravite": 1,
+      "type": "texte",
+      "vecu": "L'accueil et le haut de la page annoncent 14 situations en pratique, le bouton plus bas dit 11 situations en 3D et 3 questions.",
+      "proposition": "Écrire 14 questions, dont 11 en situation."
+     }
+    ]
+   },
+   "essai_2": {
+    "note": 8,
+    "recommande": true,
+    "impression": "Là je peux vraiment réviser avec : le cours 3 montre enfin les croisements, mes fautes sont expliquées et la fiche est complète. Il reste le cycliste qu'on ne voit pas, et un cours marqué Terminé alors qu'on m'a dit À refaire.",
+    "aime": [],
+    "problemes": [
+     {
+      "titre": "Le cycliste de la question du stop est invisible",
+      "ecran": "pratique cours 3 question 8",
+      "gravite": 3,
+      "type": "bug",
+      "vecu": "La question me parle d'un cycliste qui arrive de droite : sur l'image il n'y a que ma voiture et le panneau stop, et pareil pendant la correction (image 57).",
+      "proposition": "Figer la scène avec le cycliste dans le cadre, comme la voiture rouge de la question 4."
+     },
+     {
+      "titre": "Terminé dans le parcours alors que la pratique est À refaire",
+      "ecran": "onglet Cours et planning",
+      "gravite": 2,
+      "type": "texte",
+      "vecu": "J'ai eu 11 sur 14 avec la mention À refaire, mais le cours 3 est marqué Terminé avec une coche verte, et barré dans le planning (image 105).",
+      "proposition": "Ajouter un troisième état orange « À refaire » sous 88 % de réussite."
+     },
+     {
+      "titre": "Après le ralenti de correction, la voiture dont on parle a disparu",
+      "ecran": "pratique cours 3 question 4, correction",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "La scène se rejoue bien et je vois la voiture rouge passer (image 33), puis quelques secondes après il ne reste qu'une rue sans carrefour alors que le texte dit toujours de regarder la scène.",
+      "proposition": "Figer l'image au moment où ma voiture attend et où la rouge passe."
+     },
+     {
+      "titre": "Le titre du cours cache une ligne de la fiche à la fin",
+      "ecran": "cours 3, fin, fiche mémo",
+      "gravite": 1,
+      "type": "visuel",
+      "vecu": "En descendant jusqu'au piège, la carte Les priorités reste par-dessus la fiche et coupe la ligne du cédez-le-passage.",
+      "proposition": "Masquer la carte titre quand la fiche monte."
+     },
+     {
+      "titre": "Sous Ensuite il y a des activités déjà faites",
+      "ecran": "accueil, séance du jour",
+      "gravite": 1,
+      "type": "pas compris",
+      "vecu": "Après avoir créé le planning, la première chose sous Ensuite est une pratique barrée et cochée.",
+      "proposition": "Mettre les activités faites sous un titre « Déjà fait »."
+     }
+    ]
+   }
+  },
+  {
+   "nom": "Théo",
+   "age": 17,
+   "essai_1": {
+    "note": 6,
+    "recommande": true,
+    "impression": "Les cours et la route en 3D, j'adore : ça parle, le texte s'allume avec la voix et je comprends en regardant. Mais dès que c'est à moi de répondre, il faut lire : la pratique ne parle pas, et le bouton qui aide à lire est caché.",
+    "aime": [
+     "Dans le cours, la voix dit la phrase et les mots s'allument en même temps, en gros, sur fond blanc. Je suis sans me perdre.",
+     "En pratique, le compteur et le panneau en ZOOM me disent tout de suite ce qui se passe sans lire. Sous la pluie, je vois le compteur descendre à 110 à la correction.",
+     "La fiche à la fin du cours 2 : un panneau à côté de chaque chiffre, je retiens avec les images.",
+     "Lecture facile écarte bien les lettres et les mots dans les questions, c'est plus reposant.",
+     "Les réglages du début se font en touchant des grosses cases (jours, minutes, personnage), presque rien à écrire."
+    ],
+    "problemes": [
+     {
+      "titre": "La pratique ne lit pas les questions",
+      "ecran": "pratique cours 2 question 1 et question 8",
+      "gravite": 3,
+      "type": "manque",
+      "vecu": "J'ai fait 7 situations et j'ai attendu 20 secondes sur la 8e : aucune voix n'a lu la question ou les réponses, et je n'ai vu aucun bouton pour les écouter. Le cours, lui, parle tout le temps.",
+      "proposition": "Lire automatiquement question et réponses en pratique, avec un gros bouton haut-parleur pour réécouter."
+     },
+     {
+      "titre": "L'image ne montre pas la question (pas de ballon, pas de rue)",
+      "ecran": "examen rapide question 2",
+      "gravite": 3,
+      "type": "visuel",
+      "vecu": "La question parle d'un ballon qui traverse la rue. L'image montre une route de campagne vide. Les questions 1 (clignotant), 2 (ballon) et 3 (limiteur) ont le même décor (images 14, 17, 20).",
+      "proposition": "Une scène 3D adaptée à chaque question, au minimum l'objet cité (ballon, rue, tableau de bord du limiteur)."
+     },
+     {
+      "titre": "Cours 2 : la voix dit une route, l'image en montre une autre",
+      "ecran": "cours 2 chapitre 1, les quatre vitesses",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "La voix parle de la route à deux sens séparés par un muret (110), mais je vois la même petite route sans muret, avec un panneau 130 au loin. Pendant le 80, le panneau au loin est un 110. Pour l'autoroute, je ne vois ni pont ni autoroute.",
+      "proposition": "Changer le décor à chaque vitesse (le décor avec glissières existe déjà dans la partie pluie) et n'afficher que le panneau dont on parle."
+     },
+     {
+      "titre": "Lecture facile est caché et introuvable avant les questions",
+      "ecran": "arrivée, accueil, mon profil, série de questions",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "Je n'ai rien vu pour m'aider à lire à l'arrivée ni dans Mon profil. Je l'ai trouvé par hasard : un petit « Aa » en haut d'une série de questions, pendant que le chrono tourne (image 14). En pratique il n'y a pas ce bouton.",
+      "proposition": "Ajouter à l'arrivée une question « Tu préfères une lecture facile ? » avec un aperçu, un interrupteur dans Mon profil, et écrire « Lecture facile » à côté du Aa."
+     },
+     {
+      "titre": "Quand Lecture facile est activé, le bouton devient un rond blanc vide",
+      "ecran": "examen rapide et questions à revoir",
+      "gravite": 2,
+      "type": "bug",
+      "vecu": "J'ai touché « Aa » : les lettres du bouton ont disparu, il reste un rond blanc (images 16, 17, 20, 95). Je ne savais plus où appuyer pour l'enlever. Quand je le désactive, « Aa » revient (image 97).",
+      "proposition": "Fond bleu et « Aa » blanc quand l'option est active."
+     },
+     {
+      "titre": "L'examen rapide passe à la question suivante avant que j'aie fini",
+      "ecran": "examen rapide question 1",
+      "gravite": 2,
+      "type": "idée",
+      "vecu": "Le chrono d'une vingtaine de secondes s'est terminé pendant que je regardais : la question 1 a disparu et la 2 était là, sans me montrer la réponse.",
+      "proposition": "Afficher « Temps écoulé » avec la réponse, et proposer un temps plus long ou sans chrono pour s'entraîner, en démarrant le chrono après la fin de la lecture."
+     },
+     {
+      "titre": "Le piège de l'examen écrit la mauvaise réponse en gros",
+      "ecran": "cours 2 fiche mémo",
+      "gravite": 2,
+      "type": "texte",
+      "vecu": "En gros et en gras je lis « répondre 130 ». Comme je lis lentement, j'ai cru que c'était ça qu'il fallait répondre. La bonne réponse (110) est cachée derrière « Touche pour voir le bon réflexe ».",
+      "proposition": "Écrire « Jeune conducteur, autoroute, temps sec : 110 (pas 130) » avec 110 en vert et 130 barré."
+     },
+     {
+      "titre": "La pratique quittée recommence à zéro",
+      "ecran": "pratique cours 2 question 1",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "J'ai quitté à la situation 8 sur 14 avec la croix, sans message pour me prévenir. En la relançant, je suis revenu à 1 sur 14.",
+      "proposition": "Garder la progression et proposer « Reprendre à la situation 8 »."
+     },
+     {
+      "titre": "Beaucoup à lire à l'arrivée, et rien n'est dit à voix haute",
+      "ecran": "arrivée écran 1 puis les suivants",
+      "gravite": 2,
+      "type": "trop long",
+      "vecu": "Avant d'arriver à l'accueil j'ai eu 6 écrans de texte, environ 150 mots, plus une bulle à l'accueil. Le premier est un pavé gris centré de 6 lignes. Je n'ai entendu aucune voix. J'ai eu peur que ce soit encore un truc de lecture.",
+      "proposition": "Faire dire les textes par Plot et réduire le premier écran à une ligne : « 35 étapes, puis le code. On fait connaissance ? »"
+     },
+     {
+      "titre": "En pratique, la mise en situation est en gris clair et peu aidée",
+      "ecran": "pratique cours 2 questions 1 et 2",
+      "gravite": 1,
+      "type": "lisibilité",
+      "vecu": "La phrase qui explique la situation est en gris et centrée, au-dessus de la question en noir. Je la saute ou je la relis deux fois.",
+      "proposition": "Mettre le contexte en noir et aligné à gauche, surtout avec Lecture facile."
+     }
+    ]
+   },
+   "essai_2": {
+    "note": 8,
+    "recommande": true,
+    "impression": "Là ça change tout : ça me parle dès le début, les questions sont lues et la route ressemble à ce que dit la voix. Il reste des coins où je suis tout seul avec du texte, comme les définitions et la page des pièges.",
+    "aime": [],
+    "problemes": [
+     {
+      "titre": "Les définitions ne sont pas lues",
+      "ecran": "pratique cours 2 question 1, et cours 2 « Texte » mot zone 30",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "J'ai touché « agglomération » puis, avant, « zone 30 » : une fiche s'ouvre, aucune voix et aucun haut-parleur. Je dois la lire seul, alors que c'est pour un mot que je ne comprends pas.",
+      "proposition": "Lire la définition à l'ouverture (si la voix est activée) et ajouter le même bouton écouter que sous les questions."
+     },
+     {
+      "titre": "La page des pièges est un mur de texte sans voix",
+      "ecran": "S'entraîner, Les pièges",
+      "gravite": 2,
+      "type": "lisibilité",
+      "vecu": "Six paragraphes gris les uns sous les autres, pas d'image et je n'ai vu aucun haut-parleur. C'est la page qui m'apprend à lire les questions et j'ai abandonné au troisième.",
+      "proposition": "Un bouton écouter sur chaque carte, texte en noir, une phrase visible et le reste en touchant."
+     },
+     {
+      "titre": "Des images où la chose importante est minuscule",
+      "ecran": "examen rapide questions 2 et 3",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "La question dit qu'une voiture m'éblouit : je vois deux tout petits points au fond de la nuit, rien qui éblouit. À la question 3, le triangle est un point rouge très loin (image 82).",
+      "proposition": "Rapprocher la voiture avec un halo fort, et zoomer sur le triangle comme le « ZOOM » des panneaux en pratique."
+     },
+     {
+      "titre": "Pas de bouton pour réécouter dans l'examen rapide",
+      "ecran": "examen rapide question 1",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "La question est lue une fois. En haut il n'y a que la croix, « Aa » et le chrono : si j'ai raté un bout, je dois relire pendant que les 20 secondes tournent.",
+      "proposition": "Ajouter le bouton réécouter à côté de « Valider », et arrêter le chrono pendant la réécoute à l'entraînement."
+     },
+     {
+      "titre": "Deux bandeaux cachent la page",
+      "ecran": "S'entraîner après avoir quitté la pratique",
+      "gravite": 1,
+      "type": "visuel",
+      "vecu": "« Premier jour fait » en haut et « Ta place est gardée » en bas restaient sur la page : les cartes et le titre « Les pièges » étaient cachés derrière, et la date est coupée en trois lignes.",
+      "proposition": "Faire disparaître le bandeau de série tout seul, et réduire « Ta place est gardée » à une petite pastille."
+     },
+     {
+      "titre": "Phrase bizarre de Plot : « tes 1 question »",
+      "ecran": "S'entraîner",
+      "gravite": 1,
+      "type": "texte",
+      "vecu": "J'ai dû relire la bulle deux fois parce que la phrase ne veut rien dire.",
+      "proposition": "Écrire « Commence par ta question à revoir » quand il n'y en a qu'une."
+     }
+    ]
+   }
+  },
+  {
+   "nom": "Aminata",
+   "age": 18,
+   "essai_1": {
+    "note": 6,
+    "recommande": true,
+    "impression": "Le cours sans le son, franchement ça marche bien dans le bus, tout est écrit et les gros boutons sont sous mon pouce. Par contre mes questions à revoir m'ont saoulée : presque toujours la même photo de route vide, et des « pièges » qui parlent d'autre chose.",
+    "aime": [
+     "Sous-titres complets et gros qui avancent avec le cours : j'ai suivi tout le cours 13 sans le son.",
+     "Une fois la voix coupée dans un cours, elle reste coupée quand j'ouvre le cours 16.",
+     "Fiche mémo à la fin du cours, avec le piège qu'on touche pour voir le bon réflexe.",
+     "Pratique rapide : réponses et Valider en bas de l'écran, explication courte juste après, faisable d'une main.",
+     "Bouton Texte : tout le cours à lire, avec la phrase en cours surlignée."
+    ],
+    "problemes": [
+     {
+      "titre": "Les questions à revoir montrent une route vide qui n'a rien à voir",
+      "ecran": "S’entraîner / à revoir, questions 1 à 5, 7, 8, 11, 12",
+      "gravite": 3,
+      "type": "visuel",
+      "vecu": "La question parle d'un camion garé dans une rue, l'image est une route de campagne vide. Pareil pour la voiture qui freine devant moi (image 88), le carrefour (image 105) et la voiture à ma gauche (image 110).",
+      "proposition": "Mettre la scène qui correspond à chaque question, ou ne mettre aucune image quand il n'y en a pas."
+     },
+     {
+      "titre": "« Le piège » sous la correction parle d'un autre sujet",
+      "ecran": "à revoir, question 6 (panneau autoroute) et question 12 (contrôle technique)",
+      "gravite": 3,
+      "type": "texte",
+      "vecu": "Je me trompe sur le panneau de début d'autoroute et le piège affiché parle du corridor de sécurité. À la question 12 sur l'âge du contrôle technique, le piège parle de la déclaration de cession (image 134).",
+      "proposition": "Écrire un piège par question, ou ne rien afficher s'il n'y en a pas de lié à la question."
+     },
+     {
+      "titre": "Le bouton son de l'accueil ne coupe pas la voix des cours",
+      "ecran": "accueil puis cours 13",
+      "gravite": 3,
+      "type": "bug",
+      "vecu": "J'ai touché « Couper le son » sur l'accueil, j'ai lancé le cours 13 et la voix a parlé quand même. J'ai dû couper la voix une deuxième fois dans le lecteur.",
+      "proposition": "Que le bouton de l'accueil coupe aussi la voix, ou proposer un réglage « Sans son » qui coupe musique, bruits et voix."
+     },
+     {
+      "titre": "Fermer le texte du cours : la croix disparaît",
+      "ecran": "cours 16, panneau Texte",
+      "gravite": 2,
+      "type": "bug",
+      "vecu": "J'ouvre Texte en cours de lecture : la liste s'ouvre déjà descendue à la phrase en cours, sans croix visible et les boutons du lecteur sont cachés. J'ai glissé vers le bas sans que ça ferme ; la croix n'est réapparue qu'en remontant tout en haut (image 157), petite et en haut à droite.",
+      "proposition": "Garder l'en-tête fixe et ajouter un grand bouton « Fermer » en bas du panneau."
+     },
+     {
+      "titre": "L'image ne montre pas ce que dit la phrase (virage, carrefour)",
+      "ecran": "cours 13 chapitre 1 et pratique question 6",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "La question dit « virage serré » et on voit un camion sur une ligne droite. Dans le cours, les phrases sur le virage et sur le camion qui tourne au carrefour passent aussi sur une route droite (planche 11).",
+      "proposition": "Ajouter une scène avec un vrai virage et une avec un vrai carrefour."
+     },
+     {
+      "titre": "Mauvaises réponses trop évidentes",
+      "ecran": "pratique cours 13 question 2",
+      "gravite": 2,
+      "type": "idée",
+      "vecu": "Les choix faux sont « Ouvrir la portière » et « Changer de voie brusquement » : je réponds juste sans lire la scène.",
+      "proposition": "Remplacer par de vrais pièges : me décaler à droite pour l'aider, me fier au rétroviseur seul, accélérer avec la file."
+     },
+     {
+      "titre": "Retour et Chapitres tout en haut, durs à atteindre d'une main",
+      "ecran": "cours 16, lecteur",
+      "gravite": 1,
+      "type": "lisibilité",
+      "vecu": "Debout dans le bus, la flèche retour en haut à gauche et le bouton Chapitres en haut à droite sont hors de portée de mon pouce droit. Les commandes du bas vont bien.",
+      "proposition": "Ajouter Chapitres dans la barre du bas et permettre de glisser depuis le bord pour revenir."
+     },
+     {
+      "titre": "Phrase de question mal dite",
+      "ecran": "pratique cours 13 question 7",
+      "gravite": 1,
+      "type": "texte",
+      "vecu": "On lit que la vitesse est « plus rapide », ça sonne faux.",
+      "proposition": "Écrire « Une moto qui arrive roule souvent : plus vite qu'on le pense »."
+     },
+     {
+      "titre": "Rétroviseur tout noir au début du chapitre pluie",
+      "ecran": "cours 16 chapitre 1",
+      "gravite": 1,
+      "type": "bug",
+      "vecu": "Sur les deux premières vignettes (vers 0:16 et 0:23) le rétroviseur est un rectangle noir, puis la route apparaît dedans vers 0:31.",
+      "proposition": "Afficher l'image du rétroviseur dès le début de la scène, ou le masquer tant qu'elle n'est pas prête."
+     }
+    ]
+   },
+   "essai_2": {
+    "note": 8,
+    "recommande": true,
+    "impression": "Là c'est vraiment utilisable dans le bus : je coupe tout d'un seul bouton et l'image raconte presque toute seule ce qui est écrit. Il reste quelques trucs qui me font perdre du temps, comme la pratique cachée en bas de la page du cours.",
+    "aime": [],
+    "problemes": [
+     {
+      "titre": "Le camion garé n'est pas sur l'image",
+      "ecran": "S’entraîner / à revoir, question 3",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "La question parle d'un camion garé, l'image montre une rue avec des voitures mais pas de camion.",
+      "proposition": "Placer le camion au premier plan, sur la droite, dans cette scène."
+     },
+     {
+      "titre": "La pratique à faire est cachée en bas de la page du cours",
+      "ecran": "cours 12, page du cours",
+      "gravite": 2,
+      "type": "pas compris",
+      "vecu": "La liste dit « Cours vu, pratique à faire », mais en ouvrant le cours le seul gros bouton est « Revoir le cours ». J'ai dû descendre pour trouver « Lancer » (image 130).",
+      "proposition": "Mettre « Faire la pratique » en bouton principal et « Revoir le cours » en second."
+     },
+     {
+      "titre": "Arrêter « Me tester d’abord » ne propose pas de reprendre",
+      "ecran": "cours 16, test",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "J'ai quitté à la question 3 sur 11 : le message dit que le test est arrêté et la page ne propose aucune reprise, contrairement à la pratique normale. Je n'ai pas relancé le test.",
+      "proposition": "Garder la place du test, ou au moins prévenir avant de commencer qu'il faut le faire d'une traite."
+     },
+     {
+      "titre": "Retour et Chapitres toujours hors de portée du pouce",
+      "ecran": "cours 13, lecteur",
+      "gravite": 1,
+      "type": "lisibilité",
+      "vecu": "Debout avec la main droite, la flèche en haut à gauche et Chapitres en haut à droite sont trop loin.",
+      "proposition": "Ajouter Chapitres à la barre du bas et permettre de glisser depuis le bord pour revenir."
+     },
+     {
+      "titre": "Le message « Test arrêté » reste par-dessus l'accueil",
+      "ecran": "accueil",
+      "gravite": 1,
+      "type": "visuel",
+      "vecu": "Revenue à l'accueil, la bulle noire couvrait mon prénom et une partie du bouton son.",
+      "proposition": "Fermer le message au changement d'écran."
+     },
+     {
+      "titre": "Angles morts : devant et derrière pas dessinés quand la phrase les cite",
+      "ecran": "cours 13 chapitre 1",
+      "gravite": 1,
+      "type": "visuel",
+      "vecu": "Sur la vignette à 0:19, la phrase cite les quatre côtés mais je ne vois que les zones rouges de gauche et de droite. Je n'ai vu que cette vignette de la phrase.",
+      "proposition": "Allumer les quatre zones pendant cette phrase et les laisser jusqu'à la fin."
+     }
+    ]
+   }
+  },
+  {
+   "nom": "Enzo",
+   "age": 19,
+   "essai_1": {
+    "note": 5,
+    "recommande": false,
+    "impression": "La 3D a de la gueule et les corrections sont courtes et claires, ça change des applis à QCM. Mais dans Feu orange mon coup de frein ne fait rien, et au moment de décider il me manque souvent ce que je dois regarder : là je décroche.",
+    "aime": [
+     "L'arrivée se passe en une poignée de secondes grâce aux boutons Plus tard, sans forcer à tout remplir",
+     "Giratoire : on voit le rond-point d'en haut, la voiture qui arrive de gauche et les deux panneaux en gros dans le zoom, on comprend direct quoi faire",
+     "Feu orange : la correction donne les distances (orange à 38 m, il fallait environ 30 m), c'est concret et on apprend vraiment",
+     "Correction du cours 8 : ma réponse en rouge, la bonne en vert, une explication courte et le bouton Revoir",
+     "Le mode 360° tourne bien autour de la voiture, avec le trajet du dépassement dessiné au sol et un bouton Reprendre évident"
+    ],
+    "problemes": [
+     {
+      "titre": "Feu orange : le bouton Freiner ne réagit pas et la correction fait comme si je n'avais rien fait",
+      "ecran": "pratique défi Feu orange questions 2 et 3",
+      "gravite": 3,
+      "type": "bug",
+      "vecu": "J'ai touché Freiner pendant que le feu était vert (images 71 puis 77). La vitesse reste à 50, aucun retour. Ensuite on me dit Bonne décision, continuer était la bonne réponse, alors que j'ai freiné, puis au feu suivant Tu pouvais t'arrêter (image 79).",
+      "proposition": "Prendre en compte tout appui (la vitesse descend tout de suite au compteur), ou griser le bouton avec la mention Attends le feu orange"
+     },
+     {
+      "titre": "Qui passe ? : au moment de répondre on ne voit plus l'autre usager",
+      "ecran": "pratique défi Qui passe ? questions 1 et 2",
+      "gravite": 3,
+      "type": "visuel",
+      "vecu": "Pendant l'approche un bandeau annonce une voiture à droite, puis la vue passe en hauteur : à la question 2 le carrefour est vide, pas de panneau, pas de voiture, plus de bandeau. J'ai répondu au pif et on m'a dit que c'est elle qui devait me laisser passer. À la question 1 la voiture était à moitié hors de l'écran (image 16).",
+      "proposition": "Élargir la vue aérienne pour inclure l'autre usager et garder la phrase de situation affichée au-dessus des boutons"
+     },
+     {
+      "titre": "Le cycliste a disparu quand la correction me dit de regarder la scène",
+      "ecran": "pratique cours 8 question 2",
+      "gravite": 2,
+      "type": "bug",
+      "vecu": "Je me suis trompé exprès (1 m). La correction dit regarde la scène, mais il n'y a plus que ma voiture sur la route : le cycliste visible à la question (image 103) n'est plus là.",
+      "proposition": "Garder le cycliste à l'écran pendant la correction et tracer l'écart de 1,50 m entre lui et la voiture"
+     },
+     {
+      "titre": "Vue Conducteur du cours : on ne voit plus la route du tout",
+      "ecran": "cours 8 chapitre 1, angle de vue Conducteur",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "J'ai touché Auto jusqu'à Conducteur : la fiche des 4 points prend le haut, le tableau de bord et le volant prennent le bas, il ne reste que du ciel. Aucune route, aucun tracteur.",
+      "proposition": "En vue Conducteur, réduire la fiche à la ligne en cours et remonter le regard de la caméra pour que la route soit au milieu de l'écran"
+     },
+     {
+      "titre": "Le feu est minuscule, caché derrière les voitures ou hors champ",
+      "ecran": "pratique défi Feu orange questions 2 et 3",
+      "gravite": 2,
+      "type": "lisibilité",
+      "vecu": "Le feu fait quelques points de large au loin derrière une voiture garée, et quand on arrive à la ligne il sort de l'écran par la droite (image 78). Sur un défi de réflexe, je ne peux pas réagir à un truc que je vois à peine.",
+      "proposition": "Ajouter le même médaillon ZOOM que pour les panneaux avec la couleur du feu en direct, et un feu répétiteur dans le champ près de la ligne"
+     },
+     {
+      "titre": "Accident évité de justesse : on ne voit aucun accident évité",
+      "ecran": "pratique défi Qui passe ? questions 1 et 5",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "Je me suis trompé : le message parle d'un accident évité mais l'image montre juste une rue tranquille après le carrefour. Zéro freinage, zéro klaxon visible, l'autre voiture n'est pas là (pareil image 18).",
+      "proposition": "Figer l'image au point de conflit avec les deux véhicules et une zone rouge entre eux, ou rejouer la scène au ralenti"
+     },
+     {
+      "titre": "Rétroviseur qui montre la campagne alors que je roule en ville",
+      "ecran": "pratique défi Feu orange question 1",
+      "gravite": 2,
+      "type": "bug",
+      "vecu": "Devant moi des immeubles, des boutiques et une limite à 50 ; dans le rétro des champs, des sapins et des poteaux.",
+      "proposition": "Recharger l'image du rétroviseur avec le décor de la scène en cours dès la première question"
+     },
+     {
+      "titre": "Un des deux boutons de réponse est en bleu plein comme s'il était conseillé",
+      "ecran": "pratique défi Qui passe ? et Giratoires, feux et urgences",
+      "gravite": 2,
+      "type": "pas compris",
+      "vecu": "Je passe et Je cède le passage changent de place d'une question à l'autre et celui de gauche est toujours en bleu plein. J'ai cru que c'était la réponse présélectionnée ou un indice.",
+      "proposition": "Même style pour les deux et position fixe : céder à gauche, passer à droite"
+     },
+     {
+      "titre": "La même question de l'écart avec le cycliste revient deux fois dans la même pratique",
+      "ecran": "pratique cours 8 questions 2 et 7",
+      "gravite": 1,
+      "type": "texte",
+      "vecu": "Question 2 puis question 7 : même règle, mêmes trois réponses juste mélangées, et à la 7 il n'y a même pas de cycliste, seulement le panneau.",
+      "proposition": "Remplacer la question 7 par le cas en agglomération (1 m) avec un cycliste visible"
+     },
+     {
+      "titre": "Le zoom du panneau reste affiché sur l'écran de score",
+      "ecran": "fin du défi Qui passe ?",
+      "gravite": 1,
+      "type": "bug",
+      "vecu": "Sur l'écran 30 sur 100, le médaillon ZOOM avec le cédez le passage de la dernière question flotte encore en haut à gauche.",
+      "proposition": "Masquer le médaillon à l'affichage du score"
+     },
+     {
+      "titre": "Mes réponses ne dit pas pourquoi je me suis trompé",
+      "ecran": "fin du défi Qui passe ?",
+      "gravite": 1,
+      "type": "manque",
+      "vecu": "La liste affiche deux fois Pas de panneau avec juste À revoir ou Bonne décision : impossible de savoir quelle situation j'ai ratée.",
+      "proposition": "Rendre chaque ligne dépliable avec la situation et l'explication, et ajouter Rejouer seulement mes erreurs"
+     }
+    ]
+   },
+   "essai_2": {
+    "note": 8,
+    "recommande": true,
+    "impression": "Là ça ressemble à un jeu : je freine, la caisse pile à la ligne, et quand je force un carrefour je vois le choc qui a failli arriver. Il reste le cycliste qui s'évapore à la correction et un 360° qui part dans le vide.",
+    "aime": [],
+    "problemes": [
+     {
+      "titre": "360° depuis la vue Conducteur : voiture coupée, tracteur perdu, Recentrer sans effet",
+      "ecran": "cours 8 chapitre 1, mode exploration",
+      "gravite": 2,
+      "type": "bug",
+      "vecu": "J'étais en vue Conducteur derrière le tracteur (image 135), j'ai touché 360° et glissé une fois. Ma voiture est à moitié hors écran, plus de tracteur, le reste c'est de l'herbe. J'ai touché Recentrer : rien n'a bougé.",
+      "proposition": "Faire tourner la caméra autour du milieu entre ma voiture et le tracteur, et Recentrer doit revenir à une vue où les deux sont entiers"
+     },
+     {
+      "titre": "La correction du cycliste ne montre toujours pas le cycliste ni le 1,50 m",
+      "ecran": "pratique cours 8 question 2",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "J'ai répondu 1 m exprès. On me dit regarde la scène et il n'y a que ma voiture sur la route. Revoir la scène remet le cycliste devant (image 101) sans montrer l'écart.",
+      "proposition": "Figer la correction à côté du cycliste avec une flèche marquée 1,50 m"
+     },
+     {
+      "titre": "La barre Ta place est gardée reste posée sur la page et me suit",
+      "ecran": "S'entraîner puis page du cours 8",
+      "gravite": 1,
+      "type": "visuel",
+      "vecu": "Après avoir quitté la pratique, la barre noire cache le titre Chapitres sur la page du cours, et sur S'entraîner elle cachait le défi Qui passe (image 103).",
+      "proposition": "La faire disparaître après quelques secondes et mettre Reprendre sur la ligne de la pratique concernée"
+     },
+     {
+      "titre": "Le bandeau de résultat du Feu orange passe sur le médaillon du feu",
+      "ecran": "défi Feu orange",
+      "gravite": 1,
+      "type": "visuel",
+      "vecu": "Le message Arrêt correct recouvre le feu et le mot Rouge, pareil avec le message au vert (image 34).",
+      "proposition": "Descendre le bandeau sous le médaillon"
+     },
+     {
+      "titre": "La correction ne reprend pas les mots de la réponse",
+      "ecran": "pratique cours 8 question 1",
+      "gravite": 1,
+      "type": "texte",
+      "vecu": "J'ai coché Attendre de voir assez loin et l'explication commence par Attendre une zone sûre, comme l'ancienne réponse.",
+      "proposition": "Commencer l'explication par Attendre de voir assez loin"
+     },
+     {
+      "titre": "Toujours pas clair à quoi servent les étoiles",
+      "ecran": "score de Qui passe et S'entraîner",
+      "gravite": 1,
+      "type": "pas compris",
+      "vecu": "Trois étoiles grises au score (image 79) et un compteur 0 étoile sur 126, sans rien qui dise comment les avoir ni ce qu'elles débloquent.",
+      "proposition": "Écrire sous les étoiles du score combien de bonnes réponses il faut pour chacune"
+     }
+    ]
+   }
+  },
+  {
+   "nom": "Chloé",
+   "age": 21,
+   "essai_1": {
+    "note": 6,
+    "recommande": true,
+    "impression": "Les explications, quand elles sont là, sont nettes et les scènes aident vraiment à retenir. Mais après mon 33 sur 40 l'appli fait comme s'il ne s'était rien passé, et elle a jeté 12 réponses d'examen blanc sans me demander mon avis.",
+    "aime": [
+     "La correction d'une question à revoir explique le pourquoi, compare limiteur et régulateur, et renvoie au bon cours",
+     "Les corrections de la pratique donnent le barème complet : 135 €, 90 € si on paie vite, 375 € après 45 jours, ou 4 points et 135 € pour le stop",
+     "La fiche mémo du cours 27 est claire, avec les seuils d'alcool, le probatoire, et le piège suspension ou annulation",
+     "Le zoom sur le panneau dans les questions en situation : on le lit sans effort",
+     "« Être au niveau » dit pourquoi viser 37 et pas seulement 35"
+    ],
+    "problemes": [
+     {
+      "titre": "Quitter l'examen blanc se fait en un toucher et tout est perdu",
+      "ecran": "examen blanc question 13",
+      "gravite": 3,
+      "type": "bug",
+      "vecu": "Après 12 réponses, j'ai touché la croix : aucune confirmation, je suis tombée directement sur l'écran de série. Ensuite « Être au niveau » ne montre toujours que les notes 13 et 14 (image 60), sans reprise ni correction.",
+      "proposition": "Ajouter « Quitter l'examen ? Tes 12 réponses seront perdues » avec « Reprendre », ou enregistrer l'examen interrompu avec sa correction."
+     },
+     {
+      "titre": "Rien pour l'après-échec au vrai examen",
+      "ecran": "accueil et Mon examen",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "J'ai raté il y a trois semaines. L'accueil et « Mon examen » n'en disent rien. « Noter ma session » refuse une date passée (« Choisis une date à partir d'aujourd'hui. », image 11) et je n'ai vu aucun endroit où saisir mon résultat.",
+      "proposition": "Ajouter un bouton « J'ai déjà passé l'examen » qui demande le score et propose un programme de reprise ciblé."
+     },
+     {
+      "titre": "La voix parle d'alcool, l'écran reste sur la vitesse",
+      "ecran": "cours 27 chapitre 2",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "Pendant les passages sur 0,5 et 0,8 g/L, le permis probatoire à 0,2, les stupéfiants et l'assurance, l'écran garde « Selon l'écart » et le cadran des km/h. Au cours 26, l'amende de 11 € puis 135 € et le délai d'un mois pour la carte grise ne s'affichent pas non plus (image 125).",
+      "proposition": "Ajouter une carte « Alcool : 0,2 / 0,5 / 0,8 g/L » et une carte « Les délits », et au cours 26 une carte « 11 € / 5 jours / 135 € »."
+     },
+     {
+      "titre": "La pratique « sanctions » oublie alcool, délits et suspension",
+      "ecran": "pratique cours 27",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "Sur 7 situations, la 1re demande si on peut passer au rouge et la 2e ce qu'est un panneau 80, sans aucune sanction. Je n'en ai eu aucune sur l'alcool, les délits, ni suspension contre annulation, alors que c'est « le piège de l'examen » annoncé juste avant.",
+      "proposition": "Remplacer les deux premières par une question sur l'alcool en probatoire et une sur suspension ou annulation."
+     },
+     {
+      "titre": "« Mes réponses » ne donne aucune explication",
+      "ecran": "pratique cours 27 résultat",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "Après 4/7, la liste montre seulement « Réponse attendue : B », sans le texte de la réponse ni le pourquoi. Juste en dessous, on me dit de relire chaque explication (image 112).",
+      "proposition": "Rendre chaque ligne dépliable avec le texte des réponses et l'explication déjà écrite dans la correction."
+     },
+     {
+      "titre": "Niveau 29 % avec 26 cours sur 35, sans explication",
+      "ecran": "Mon examen",
+      "gravite": 2,
+      "type": "pas compris",
+      "vecu": "J'ai fait 26 cours sur 35 et l'accueil montre une barre aux trois quarts, mais « Mon examen » m'annonce 29 %. La fiche « Être au niveau » ne dit pas comment c'est calculé.",
+      "proposition": "Afficher le détail sous le chiffre, par exemple la part des cours et la part des examens blancs."
+     },
+     {
+      "titre": "Le graphique des examens blancs est plat et la moyenne surprend",
+      "ecran": "Mon examen, Être au niveau",
+      "gravite": 2,
+      "type": "bug",
+      "vecu": "Les barres « 13 » et « 14 » ne sont que deux petits traits de même hauteur, très loin de l'échelle des lignes 35 et 37, même après attente. La moyenne affichée est 13,4 alors que les deux notes visibles donneraient 13,5.",
+      "proposition": "Corriger la hauteur des barres et dire sur quels examens porte la moyenne."
+     },
+     {
+      "titre": "Des mauvaises réponses trop absurdes pour un examen « comme le jour J »",
+      "ecran": "examen blanc question 5",
+      "gravite": 2,
+      "type": "texte",
+      "vecu": "Pour un pneu sous-gonflé, les leurres sont « L'ignorer » et « Accélérer pour le regonfler ». Les questions 6 et 7 sont du même genre (images 32 et 35).",
+      "proposition": "Remplacer les leurres comiques par des erreurs plausibles, surtout dans l'examen blanc."
+     },
+     {
+      "titre": "Le délai de l'amende minorée est incomplet",
+      "ecran": "cours 27 chapitre 1",
+      "gravite": 1,
+      "type": "règle",
+      "vecu": "Le cours et la correction (image 93) disent 15 jours pour payer 90 € et 45 jours avant 375 €, sans parler du paiement en ligne.",
+      "proposition": "Ajouter « 15 jours de plus si tu paies en ligne ou par télépaiement »."
+     },
+     {
+      "titre": "« Regarde la scène » alors que le feu n'est plus visible",
+      "ecran": "pratique cours 27 question 1",
+      "gravite": 1,
+      "type": "visuel",
+      "vecu": "Après ma mauvaise réponse sur le feu rouge, la correction me dit de regarder la scène, mais l'image montre une rue sans feu.",
+      "proposition": "Cadrer la scène de correction sur le feu et la voiture à l'arrêt."
+     },
+     {
+      "titre": "« Excès retenu » jamais expliqué",
+      "ecran": "pratique cours 27 question 6",
+      "gravite": 1,
+      "type": "pas compris",
+      "vecu": "La scène affiche 105 km/h pour une limite à 80 et la correction parle d'un « excès retenu » de 25, mot que je n'ai entendu nulle part dans le cours 27.",
+      "proposition": "Ajouter la définition dans le cours ou dans la correction."
+     }
+    ]
+   },
+   "essai_2": {
+    "note": 8,
+    "recommande": true,
+    "impression": "Là on m'a écoutée : l'appli sait que j'ai raté, le cours 27 montre enfin ce qu'il dit, et mes erreurs sont expliquées noir sur blanc. Il reste des sources un peu légères pour qui vérifie, et un chiffre qui semble en contredire un autre.",
+    "aime": [],
+    "problemes": [
+     {
+      "titre": "Deux maximums de points qui semblent se contredire",
+      "ecran": "Ce qui a changé, 11 juillet 2025 / cours 27 fin",
+      "gravite": 2,
+      "type": "règle",
+      "vecu": "La liste annonce 9 points pour alcool et stupéfiants ensemble, alors que le cours 27 et sa fiche disent 6 points au maximum par infraction et 8 pour plusieurs à la fois (image 31). Doute : je ne sais pas lequel est incomplet.",
+      "proposition": "Vérifier le texte et ajouter « sauf alcool et stupéfiants ensemble : 9 points » au cours, ou corriger la carte."
+     },
+     {
+      "titre": "Un délit sourcé par un simple décret",
+      "ecran": "Ce qui a changé, 29 décembre 2025",
+      "gravite": 2,
+      "type": "règle",
+      "vecu": "Le délit des 50 km/h de trop n'a pour référence qu'un décret. En droit, un délit et sa peine de prison sont créés par la loi, pas par un décret.",
+      "proposition": "Citer la loi et l'article du Code de la route, puis le décret d'application."
+     },
+     {
+      "titre": "Des sources qu'on ne peut pas vérifier",
+      "ecran": "Ce qui a changé",
+      "gravite": 1,
+      "type": "texte",
+      "vecu": "Plusieurs cartes disent seulement « Service Public » ou « Arrêté préfectoral » (image 24), sans article, numéro ni lien.",
+      "proposition": "Mettre l'article ou le numéro du texte, et rendre la source touchable."
+     },
+     {
+      "titre": "La scène de correction du feu rouge ne montre pas le feu",
+      "ecran": "pratique cours 27 question 1",
+      "gravite": 1,
+      "type": "visuel",
+      "vecu": "Après ma mauvaise réponse, on me dit de regarder la scène, où je ne vois plus aucun feu.",
+      "proposition": "Cadrer la correction sur le feu et la ligne d'arrêt."
+     },
+     {
+      "titre": "Le plan de reprise reste très général",
+      "ecran": "Mon examen, On repart",
+      "gravite": 1,
+      "type": "idée",
+      "vecu": "J'ai indiqué 7 fautes : une phrase s'ajoute, mais le plan reste le même, avec trois fois « Un examen rapide » (jours 1, 3 et 4).",
+      "proposition": "Après le jour 1, remplacer les jours 3 et 4 par mes thèmes les plus faibles."
+     },
+     {
+      "titre": "« J'ai eu mon permis : Avant 2000 » coché d'office",
+      "ecran": "Ce qui a changé",
+      "gravite": 1,
+      "type": "pas compris",
+      "vecu": "J'ai dit avoir raté le code, donc je n'ai pas le permis, et l'écran me présente « Avant 2000 » comme déjà choisi.",
+      "proposition": "Masquer ce filtre quand on prépare l'examen."
+     }
+    ]
+   }
+  },
+  {
+   "nom": "Mehdi",
+   "age": 24,
+   "essai_1": {
+    "note": 5,
+    "recommande": true,
+    "impression": "Les cours sont courts, ça se cale bien entre deux courses et dans un cours je retombe à peu près où j'étais. Mais j'ai perdu ma moitié de pratique en fermant l'appli, et sur les vélos ce qu'on me dit n'est souvent pas ce qu'on me montre.",
+    "aime": [
+     "Je ferme en plein cours, je fais Reprendre et je repars à peu près où j’étais, quelques secondes avant, sans tout me retaper.",
+     "La fiche mémo de fin de cours tient sur un écran : 1 m / 1,50 m, 14 ans, 25 km/h, angle mort, casque.",
+     "Quand je me trompe, je vois ma réponse en rouge, la bonne en vert et une explication de deux lignes.",
+     "Dans S'entraîner, Plot me dit direct par quoi commencer : mes 2 erreurs. Pour 5 minutes c'est parfait.",
+     "La pratique parle de l'ouverture de portière devant un cycliste : en vrai à vélo c'est LE danger."
+    ],
+    "problemes": [
+     {
+      "titre": "Pratique fermée au milieu : tout repart à zéro",
+      "ecran": "pratique cours 12 question 1",
+      "gravite": 3,
+      "type": "bug",
+      "vecu": "J'ai répondu à 5 situations sur 10, fermé l'appli, rouvert, relancé la pratique du cours 12 : je retombe à 1 sur 10. Rien sur l'accueil ni sur la page du cours ne disait qu'une pratique était en cours. Ma faute sur les 1,50 m n'a pas été ajoutée aux erreurs : toujours 2 à revoir (image 87).",
+      "proposition": "Enregistrer chaque réponse dès Valider, proposer « Reprendre à 6 sur 10 » sur l'accueil et la page du cours, et ajouter l'erreur à revoir tout de suite."
+     },
+     {
+      "titre": "L'accueil oublie le cours que je viens de suivre",
+      "ecran": "accueil",
+      "gravite": 2,
+      "type": "bug",
+      "vecu": "J'ai lancé le cours 12, fermé à 0:47 et rouvert : l'accueil me propose toujours le cours 3, pas un mot sur le 12. Il a fallu aller dans Cours et faire défiler très loin pour le retrouver (il est bien marqué En cours, image 26).",
+      "proposition": "La carte de l'accueil reprend la dernière activité commencée (cours ou pratique), avec le prochain cours en dessous."
+     },
+     {
+      "titre": "Dépasser un vélo : on voit une route vide",
+      "ecran": "cours 12 écran « Laisse de la place »",
+      "gravite": 3,
+      "type": "visuel",
+      "vecu": "Pendant que la voix parle de route trop étroite, de trottinette et de casque enfant, l'image montre une route sans vélo, sans voiture, sans rien. J'ai rejoué le passage, pareil.",
+      "proposition": "Garder le cycliste et la voiture à l'écran tout le passage, avec la cote de l'écart, et montrer un enfant avec casque pour la dernière phrase."
+     },
+     {
+      "titre": "Angle mort : le cycliste est devant, pas dans l'angle mort",
+      "ecran": "cours 12 écran « Avant de tourner à droite »",
+      "gravite": 3,
+      "type": "visuel",
+      "vecu": "L'étiquette « Angle mort, invisible dans le rétroviseur » pointe un cycliste qui est DEVANT la voiture, donc bien visible. Il ne remonte jamais dans la zone rouge, qui reste vide (image 41). Pareil en pratique question 4 : le cycliste est devant (image 73).",
+      "proposition": "Faire partir le vélo de derrière, le faire remonter dans la zone rouge et y accrocher l'étiquette, dans le cours et dans la question."
+     },
+     {
+      "titre": "Sas vélo expliqué sans sas ni feu",
+      "ecran": "cours 12 écran « Piste, sas, double sens »",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "La voix décrit le sas au feu, la case avec un vélo peint et la ligne où s'arrêter. L'image reste une route de campagne avec le panneau de piste cyclable : aucun feu, aucune case. Le titre reste « Piste cyclable obligatoire ».",
+      "proposition": "Ajouter un plan de feu avec sas et changer le titre en « Sas vélo »."
+     },
+     {
+      "titre": "Il manque le droit de chevaucher la ligne continue pour doubler un vélo",
+      "ecran": "cours 12 texte « Dépasser un vélo »",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "J'ai lu tout le texte du cours : les distances et « tu attends », mais rien sur la ligne continue. À vélo c'est là que les voitures me frôlent. La portière n'est pas non plus dans le cours, alors que la pratique la demande (image 58) et annonce qu'on y retrouve tout ce qu'on a vu.",
+      "proposition": "Ajouter ces deux points au cours et à la fiche mémo."
+     },
+     {
+      "titre": "Piste cyclable « réservée aux vélos » dans un cours sur les trottinettes",
+      "ecran": "cours 12 écran « Piste cyclable obligatoire »",
+      "gravite": 1,
+      "type": "règle",
+      "vecu": "Doute : sur les pistes je roule avec des trottinettes électriques, et il me semble qu'elles y ont leur place en ville. Le cours dit « réservée aux vélos » et le chapitre trottinettes ne dit jamais où elles doivent rouler.",
+      "proposition": "Écrire « réservée aux vélos et trottinettes électriques » après vérification, et ajouter « où rouler » dans les règles trottinettes."
+     },
+     {
+      "titre": "Des mauvaises réponses trop évidentes",
+      "ecran": "pratique cours 12 question 2",
+      "gravite": 2,
+      "type": "texte",
+      "vecu": "Les choix sont « L'ignorer », « Accélérer pour passer » ou la seule longue phrase prudente. J'ai pas eu à réfléchir. Question 1 pareil avec « Feu rouge invisible » (image 58).",
+      "proposition": "Remplacer par des réponses plausibles (klaxonner pour prévenir, serrer à gauche sans ralentir) de longueur proche."
+     },
+     {
+      "titre": "Le bouton Reprendre le cours est caché sous la barre du bas",
+      "ecran": "accueil",
+      "gravite": 1,
+      "type": "lisibilité",
+      "vecu": "Sur mon écran 360×740, à l'ouverture le gros bouton est coupé par les onglets : on ne lit plus son texte, il faut faire défiler. Au soleil et pressé, je le rate.",
+      "proposition": "Réduire la scène 3D et la bulle de Plot sur petit écran pour que la carte du cours tienne au-dessus de la barre."
+     },
+     {
+      "titre": "Dessins des pneus minuscules et très pâles",
+      "ecran": "cours 34 écran « Les pneus »",
+      "gravite": 1,
+      "type": "lisibilité",
+      "vecu": "La bande avec coupures, témoins, sous-gonflage et pression a des légendes toutes petites et les trois éléments inactifs sont presque invisibles. Écran sale en plein soleil, je vois rien.",
+      "proposition": "Afficher uniquement le schéma en cours, en pleine largeur, légende d'au moins 14 px."
+     },
+     {
+      "titre": "Panneau triangle vide pour « Priorité à droite, sans panneau »",
+      "ecran": "cours 3 écran « Priorité à droite »",
+      "gravite": 1,
+      "type": "visuel",
+      "vecu": "La carte dit « Sans panneau » et affiche à côté un panneau triangulaire rouge sans rien dedans. J'ai cru à une image pas chargée.",
+      "proposition": "Mettre un dessin de carrefour sans signalisation."
+     }
+    ]
+   },
+   "essai_2": {
+    "note": 8,
+    "recommande": true,
+    "impression": "Là je peux couper quand je veux : l'appli garde mon cours, ma pratique et mes fautes. Et sur les vélos je vois enfin presque tout ce qu'on me dit, il reste des étiquettes et des titres qui disent des trucs de travers.",
+    "aime": [],
+    "problemes": [
+     {
+      "titre": "Question angle mort : le vélo est devant moi, bien visible",
+      "ecran": "pratique cours 12 question 4",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "La scène figée montre le cycliste devant la voiture, et la correction parle d'un cycliste qui remonte le long de ma voiture, invisible dans les rétros. Après la réponse il est toujours devant (image 63).",
+      "proposition": "Placer le cycliste à l'arrière droit dans la question, ou le faire remonter à la correction."
+     },
+     {
+      "titre": "Carte « Interdit aux voitures » au-dessus du double sens cyclable",
+      "ecran": "cours 12 écran « Piste, sas, double sens » (début)",
+      "gravite": 2,
+      "type": "texte",
+      "vecu": "La carte d'intro montre les panneaux piste cyclable et double sens cyclable avec en dessous Interdit aux voitures. Or dans une rue à double sens cyclable je roule en voiture, le cours le dit juste après.",
+      "proposition": "Écrire « Les espaces des vélos » ou mettre l'interdiction seulement sur la piste et le sas."
+     },
+     {
+      "titre": "Carte « Réservée aux vélos » alors que la voix ajoute les trottinettes",
+      "ecran": "cours 12 écran « Piste cyclable obligatoire »",
+      "gravite": 1,
+      "type": "texte",
+      "vecu": "La voix dit vélos et trottinettes électriques, la carte dit vélos seulement, et elle reste affichée pendant toute l'explication du sas.",
+      "proposition": "Sous-titre « Vélos et trottinettes » et carte propre pour le sas."
+     },
+     {
+      "titre": "Étiquette « le vélo est caché » sur une zone vide",
+      "ecran": "cours 12 écran « Avant de tourner à droite »",
+      "gravite": 1,
+      "type": "visuel",
+      "vecu": "Le vélo est déjà reparti devant, entouré en jaune, pendant que l'étiquette dit qu'il est caché dans la zone rouge vide. J'ai dû revoir le passage pour comprendre.",
+      "proposition": "Faire attendre le cycliste dans la zone jusqu'à la fin de la phrase."
+     },
+     {
+      "titre": "La portière est demandée en pratique mais pas dans le texte du cours 12",
+      "ecran": "pratique cours 12 question 1",
+      "gravite": 1,
+      "type": "manque",
+      "vecu": "La première question porte sur la portière d'une voiture garée. Je ne l'ai pas trouvée dans le texte du cours 12 que j'ai parcouru.",
+      "proposition": "Ajouter la portière dans la partie Dépasser un vélo, c'est le danger numéro un à vélo."
+     }
+    ]
+   }
+  },
+  {
+   "nom": "Oksana",
+   "age": 27,
+   "essai_1": {
+    "note": 7,
+    "recommande": true,
+    "impression": "Les distances, j'ai vraiment compris : je vois les mètres sur la route et les calculs sont faciles. Mais pour les mots difficiles je suis souvent seule, et quelquefois la voix parle d'une chose que je ne vois pas sur l'image.",
+    "aime": [
+     "Les mètres dessinés sur la route (réaction, arrêt, sec et mouillé) et une formule courte à chaque fois : je comprends même sans tous les mots.",
+     "La correction dit le chiffre nécessaire et le chiffre vu dans la scène (44 m contre à peine 20 m), et elle explique le piège 33 m / 121 m.",
+     "Le texte sous la voix et le bouton « Texte » : je peux relire les phrases à ma vitesse.",
+     "Le Lexique explique « chaussée » avec des mots simples et donne le lien vers le cours.",
+     "La fiche « Cours terminé » résume tout en 4 lignes courtes."
+    ],
+    "problemes": [
+     {
+      "titre": "Pas d'aide sur les mots dans le cours et la pratique, le Lexique est caché",
+      "ecran": "cours 4 | pratique cours 4 | S'entraîner (bas de page)",
+      "gravite": 2,
+      "type": "pas compris",
+      "vecu": "Pendant les cours 1 et 4 et la pratique, je n'ai vu aucun mot souligné à toucher. J'ai trouvé le Lexique seulement en descendant tout en bas de l'onglet S'entraîner. Il dit que les mots soulignés s'expliquent dans les séries.",
+      "proposition": "Souligner aussi les mots du Lexique dans le texte des cours, les sous-titres en pause et les questions de pratique, et ajouter un bouton Lexique dans le lecteur de cours."
+     },
+     {
+      "titre": "« chevron » est dans le cours 4 mais pas dans le Lexique",
+      "ecran": "Lexique, recherche « chevron »",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "Le cours 4 parle de chevrons. J'ai cherché le mot dans le Lexique : rien.",
+      "proposition": "Ajouter « chevron » avec un petit dessin, et vérifier les autres mots des cours (bande d'arrêt d'urgence, témoin d'usure, accélérateur, infraction)."
+     },
+     {
+      "titre": "La voix parle de la voiture devant et d'un poteau, je ne les vois pas",
+      "ecran": "cours 4, chapitre 3, distance de sécurité",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "La voix dit de compter quand la voiture devant passe un poteau. Sur les images que j'ai vues, devant moi il y a seulement une bande verte : pas de voiture dans ma voie, pas de poteau repéré (une voiture bleue passe sur l'autre chaussée).",
+      "proposition": "Mettre une voiture dans ma voie et un poteau bien visible (entouré), avec « 1… 2 » affiché en grand au moment où la voix compte."
+     },
+     {
+      "titre": "Cours 23 : « regarde ce pneu » mais on ne voit pas le pneu",
+      "ecran": "cours 23, chapitre 1",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "La voix dit de regarder la roue et un pneu dégonflé, puis l'éclairage qui s'allume. Je vois une petite voiture au loin dans la rue, souvent cachée derrière les cartes. Je ne sais pas ce qu'est un pneu dégonflé juste avec ça.",
+      "proposition": "Zoomer la caméra sur la roue (dégonflée, puis témoins d'usure), puis sur les phares et les essuie-glaces quand la voix en parle."
+     },
+     {
+      "titre": "Quitter la pratique fait tout recommencer, sans prévenir",
+      "ecran": "pratique cours 4",
+      "gravite": 2,
+      "type": "bug",
+      "vecu": "J'ai fermé avec la croix à la question 8 sur 11 pour chercher un mot : aucun message. Plus tard j'ai relancé la pratique : retour à la première question.",
+      "proposition": "Sauvegarder la position et proposer « Reprendre à la question 8 » ou « Recommencer »."
+     },
+     {
+      "titre": "« un crocodile » : je ne comprends pas pourquoi un animal",
+      "ecran": "cours 4, chapitre 1, temps de réaction",
+      "gravite": 2,
+      "type": "pas compris",
+      "vecu": "J'entends et je lis « crocodile » quand on parle du temps de réaction. Il n'y a pas d'explication : c'est une façon française de compter, je ne la connais pas.",
+      "proposition": "Dire « Pour compter une seconde, dis : un crocodile » et afficher « 1 crocodile = 1 seconde »."
+     },
+     {
+      "titre": "Mauvaise réponse : « regarde la scène » mais la scène ne montre rien",
+      "ecran": "pratique cours 4 question 2",
+      "gravite": 1,
+      "type": "pas compris",
+      "vecu": "J'ai répondu « Une seconde ». On me dit de regarder la scène : je vois une voiture loin devant, sans compteur de secondes ni repère.",
+      "proposition": "Au moment de la correction, dessiner la bande des 2 secondes entre les deux voitures."
+     },
+     {
+      "titre": "Le même cours 1 a deux noms de thème",
+      "ecran": "cours 1, première carte et page du cours",
+      "gravite": 1,
+      "type": "texte",
+      "vecu": "Dans la vidéo le cours 1 est « Signalisation », sur la page du cours il est « La circulation routière » (image 11 contre image 14).",
+      "proposition": "Utiliser le même nom de thème dans le lecteur et dans la liste."
+     },
+     {
+      "titre": "Des expressions difficiles pour un niveau B1",
+      "ecran": "arrivée, S'entraîner, message après un cours",
+      "gravite": 1,
+      "type": "texte",
+      "vecu": "Je n'ai pas vraiment compris « bouclé », « pendant que c'est frais », « jour J », « le code au bout », « d'affilée », « palier ». Le message « Premier cours bouclé » est aussi arrivé quand j'ouvrais S'entraîner, après le cours 4.",
+      "proposition": "Écrire « Premier cours terminé ! Fais les exercices maintenant. », « le jour de l'examen » au lieu de « jour J », « jours de suite » au lieu de « d'affilée »."
+     }
+    ]
+   },
+   "essai_2": {
+    "note": 8,
+    "recommande": true,
+    "impression": "C'est beaucoup mieux pour moi : je touche les mots difficiles, je vois le pneu et le poteau, et ma place est gardée. Mais quelques phrases me trompent encore, et pour mon permis étranger je ne sais toujours pas quoi faire après 2 ans en France.",
+    "aime": [],
+    "problemes": [
+     {
+      "titre": "Permis étranger : rien pour quelqu'un en France depuis plus d'un an",
+      "ecran": "Mon examen → Échange, ou examen ?",
+      "gravite": 3,
+      "type": "manque",
+      "vecu": "Je suis en France depuis 2 ans. L'écran parle de conduire 1 an et de demander l'échange pendant cette année, mais pas de ce qui arrive après.",
+      "proposition": "Ajouter « Plus d'un an en France ? » avec une réponse claire et vérifiée : droit de conduire ou non, échange encore possible ou non, exceptions."
+     },
+     {
+      "titre": "La correction dit « à peine 20 m » mais la scène montre une voiture loin",
+      "ecran": "pratique cours 4 question 3",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "J'ai répondu « suffisante » exprès. La correction dit de regarder la scène : j'ai regardé 12 secondes, la voiture est petite et loin, la vitesse affiche 66.",
+      "proposition": "Figer la scène au moment de la question et dessiner les deux distances (20 m en rouge, 44 m en vert)."
+     },
+     {
+      "titre": "« Je suis une voiture » : je comprends que je suis une voiture",
+      "ecran": "pratique cours 4 question 2",
+      "gravite": 2,
+      "type": "texte",
+      "vecu": "La voix et l'écran disent cette phrase. J'ai d'abord pensé au verbe être, pas au verbe suivre.",
+      "proposition": "Écrire « Il y a une voiture devant moi. La route est sèche. »"
+     },
+     {
+      "titre": "« Les creux dépassent » : je ne comprends pas le dessin du pneu",
+      "ecran": "cours 23, chapitre 1, dessin du pneu",
+      "gravite": 2,
+      "type": "pas compris",
+      "vecu": "Sous le dessin du bon pneu, il est écrit que les creux dépassent. Pour moi un creux est un trou, il ne peut pas dépasser.",
+      "proposition": "Écrire « Le témoin orange est plus bas que le bord : le pneu est bon »."
+     },
+     {
+      "titre": "Mon examen me fait demander le numéro avant de savoir si je peux échanger",
+      "ecran": "Mon examen",
+      "gravite": 2,
+      "type": "pas compris",
+      "vecu": "Le gros bouton bleu dit « Faire ma demande » (NEPH), et « Échange, ou examen ? » est plus petit en dessous. Je ne sais pas lequel faire d'abord.",
+      "proposition": "Pour « permis étranger », mettre « Échange, ou examen ? » en étape 1, en grand, avant le NEPH."
+     }
+    ]
+   }
+  },
+  {
+   "nom": "Julien",
+   "age": 29,
+   "essai_1": {
+    "note": 6,
+    "recommande": true,
+    "impression": "La 3D et les explications donnent envie, et la plupart des étiquettes ont un texte ou un chiffre, pas juste une couleur. Mais en pratique, avec ma deutéranopie, je ne distingue pas bien ce que j'ai réussi de ce que j'ai raté, et à des moments clés on me dit de regarder un truc que je ne vois pas.",
+    "aime": [
+     "Sur la route des cours, un cours vu a une coche et le mot « Terminé » : je n'ai pas besoin de la couleur.",
+     "Après la réponse, un texte dit quoi retenir (« Réponse : A », « Bonne réponse ») avec une explication courte et claire.",
+     "Les vignettes Crit'Air portent leur chiffre en gros, donc lisibles sans reconnaître les couleurs.",
+     "Le Décodeur écrit la famille en toutes lettres (Danger, Obligation, Route prioritaire) avec quoi faire : très bon pour moi.",
+     "La fiche mémo des panneaux associe la forme, le dessin et les mots."
+    ],
+    "problemes": [
+     {
+      "titre": "Juste ou faux signalé seulement par vert et rouge",
+      "ecran": "pratique cours 6 question 1 et barre de progression",
+      "gravite": 3,
+      "type": "lisibilité",
+      "vecu": "J'ai répondu B (faux). Les cases A et B deviennent l'une verte, l'autre rouge, avec la même forme et sans coche ni croix : je dois lire le texte en dessous pour savoir. En haut, les petits traits de progression réussis et ratés ne diffèrent que par la couleur (image 37).",
+      "proposition": "Mettre une grosse coche sur la bonne réponse, une croix et « Ta réponse » sur la mauvaise, et donner aux traits ratés une forme différente (hachures, croix)."
+     },
+     {
+      "titre": "Le feu passe à l'orange mais on ne voit aucun feu",
+      "ecran": "cours 6 écran feu orange fixe",
+      "gravite": 3,
+      "type": "bug",
+      "vecu": "La voix dit de regarder le feu changer. La voiture est arrêtée devant la ligne, et aucun feu n'est à l'écran pendant toute la fin de l'explication (revu une deuxième fois, image 20). On ne le voit que de loin, avant (image 19).",
+      "proposition": "Cadrer la caméra pour garder le feu visible à l'arrêt, ou ajouter un médaillon ZOOM du feu où l'on voit la position de la lampe allumée."
+     },
+     {
+      "titre": "Le planning accepte une date d'examen en 2020",
+      "ecran": "planning",
+      "gravite": 2,
+      "type": "bug",
+      "vecu": "J'ai saisi 01/01/2020. L'appli annonce que je finis 2574 jours après mon examen, me conseille d'ajouter un jour et me laisse créer le planning. Ensuite Plot parle d'un « examen du 1er janvier » sans année, comme si c'était dans quelques jours (images 148 et 159).",
+      "proposition": "Bloquer les dates antérieures à aujourd'hui avec « Cette date est déjà passée » et afficher l'année dans le message de Plot."
+     },
+     {
+      "titre": "Flèche verte, panneau vélo, sas vélo et geste de l'agent introuvables",
+      "ecran": "cours 6 écrans « Qui commande ? » et « Feux particuliers »",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "La voix décrit un petit panneau vélo sous le feu, une case vélo au sol et un agent bras levé (image 14). Sur les vues du haut, le feu et l'agent sont minuscules et je n'ai distingué ni flèche, ni panneau, ni sas, ni bras levé.",
+      "proposition": "Un gros plan ou un médaillon ZOOM pour chacun de ces cas, comme pour les panneaux en pratique."
+     },
+     {
+      "titre": "« Le feu orange clignote » : le feu paraît éteint",
+      "ecran": "pratique cours 6 question 7",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "La scène est figée, le feu au loin est tout petit et noir, sans lampe allumée visible, avant comme après ma réponse (image 79).",
+      "proposition": "Figer la scène lampe allumée et ajouter le médaillon ZOOM avec un symbole de clignotement."
+     },
+     {
+      "titre": "Quitter la pratique efface tout sans prévenir",
+      "ecran": "pratique cours 6 question 6 sur 14",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "J'ai touché la croix à la 6e question : sortie immédiate, sans confirmation. En rouvrant la pratique, je repars de l'écran « Démarrer » puis de la première question.",
+      "proposition": "Sauvegarder la série en cours et proposer « Reprendre » ou « Recommencer »."
+     },
+     {
+      "titre": "Vignettes exclues des ZFE presque invisibles",
+      "ecran": "cours 29 écran Zones à faibles émissions",
+      "gravite": 2,
+      "type": "lisibilité",
+      "vecu": "La légende sous les vignettes est en tout petit rouge très pâle sur blanc, et les croix sur les vignettes sont à peine perceptibles. Je n'arrive pas à savoir lesquelles sont barrées.",
+      "proposition": "Texte foncé plus grand et croix épaisses à contour contrasté sur les vignettes concernées."
+     },
+     {
+      "titre": "Décodeur : on ne voit pas en même temps le panneau et les couleurs",
+      "ecran": "décodeur",
+      "gravite": 2,
+      "type": "lisibilité",
+      "vecu": "Avec le panneau à l'écran, les boutons de couleur sont sous la barre du bas. Je dois descendre pour choisir la couleur puis remonter pour voir le résultat, à chaque essai.",
+      "proposition": "Réduire l'aperçu 3D et la carte Famille, ou garder l'aperçu fixe en haut."
+     },
+     {
+      "titre": "Décodeur : un panneau qui n'existe pas est quand même dessiné",
+      "ecran": "décodeur octogone + barré",
+      "gravite": 1,
+      "type": "bug",
+      "vecu": "Octogone + Barré affiche un octogone barré en 3D juste au-dessus de « Cette combinaison n’existe pas en France ». Pour Triangle + Fond bleu, au contraire, le cadre est gris et vide (image 113).",
+      "proposition": "Toujours vider l'aperçu (ou le barrer d'une grande croix avec « N'existe pas »)."
+     },
+     {
+      "titre": "14 situations, ou 10 situations et 4 questions ?",
+      "ecran": "cours 6 fiche et fin de cours",
+      "gravite": 1,
+      "type": "texte",
+      "vecu": "La page du cours propose la pratique comme « 10 situations en 3D · 4 questions », la fin du cours annonce 14 situations en 3D.",
+      "proposition": "Écrire partout « 10 situations en 3D et 4 questions »."
+     },
+     {
+      "titre": "« Cours 1 à 3 · 11 cours en tout » se lit mal",
+      "ecran": "cours (route)",
+      "gravite": 1,
+      "type": "pas compris",
+      "vecu": "Le panneau de thème annonce 3 cours et 11 cours à la fois ; j'ai d'abord cru à une erreur.",
+      "proposition": "Écrire « 3 cours ici, 8 autres plus loin »."
+     }
+    ]
+   },
+   "essai_2": {
+    "note": 7,
+    "recommande": true,
+    "impression": "Gros progrès : je sais enfin ce que j'ai réussi ou raté sans me fier à la couleur, et au cours 6 je vois les feux, la flèche et le sas. Par contre un bandeau qu'on ne voit plus bloque des boutons, et deux chiffres du planning et du niveau ne me paraissent pas tenir debout.",
+    "aime": [],
+    "problemes": [
+     {
+      "titre": "Un bandeau devenu invisible bloque des boutons",
+      "ecran": "série « Une ou plusieurs réponses » question 1 et planning",
+      "gravite": 3,
+      "type": "bug",
+      "vecu": "Après avoir quitté la pratique, j'ouvre la série : « Valider » est bien bleu mais deux appuis au centre ne font rien, seul un appui tout en bas du bouton passe. Le texte « Ta place est gardée » est encore présent sur l'écran sans se voir. Pareil ensuite pour « Créer mon planning » (image 105). Sur « Les pièges » le bandeau, visible, me suivait et cachait du texte (image 56).",
+      "proposition": "Retirer complètement le bandeau après quelques secondes et à chaque changement d'écran."
+     },
+     {
+      "titre": "Le planning met d'anciens cours dans la séance d'aujourd'hui",
+      "ecran": "planning",
+      "gravite": 2,
+      "type": "bug",
+      "vecu": "J'ai créé le planning (20 min par séance, sans date). Il affiche aussitôt « Séance terminée » avec 12 activités et environ 90 min pour ce mardi, dont des pratiques anciennes, et la suite seulement jeudi.",
+      "proposition": "Marquer l'ancien travail « déjà fait » hors calendrier et commencer le planning au premier cours non vu."
+     },
+     {
+      "titre": "18 % ne correspond pas au détail affiché",
+      "ecran": "Mon examen, Être au niveau",
+      "gravite": 2,
+      "type": "bug",
+      "vecu": "Le détail donne examens blancs 0 % (la moitié), cours 34 % (un quart), questions maîtrisées 17 % (un quart). Cela fait environ 13 %, pas 18 %.",
+      "proposition": "Corriger le calcul ou afficher la part qui manque, avec les points apportés par chaque ligne."
+     },
+     {
+      "titre": "Feu orange clignotant toujours invisible en pratique",
+      "ecran": "pratique cours 6 question 7",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "La question parle d'un feu orange qui clignote, mais le feu au loin paraît éteint et il n'y a pas de médaillon, contrairement au cours.",
+      "proposition": "Ajouter le médaillon avec la lampe du milieu allumée et un symbole de clignotement (dans le cours aussi, sur mon image figée du passage le médaillon avait les trois lampes éteintes, image 13)."
+     },
+     {
+      "titre": "« Regarde la scène » mais le feu est sorti de l'image",
+      "ecran": "pratique cours 6 question 1 corrigée",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "Après ma mauvaise réponse, la voiture est arrêtée à 0 km/h et aucun feu n'est à l'écran.",
+      "proposition": "Garder le feu dans le cadre ou afficher son médaillon pendant la correction."
+     },
+     {
+      "titre": "Bonne réponse oubliée pas signalée comme telle",
+      "ecran": "série à plusieurs réponses, correction",
+      "gravite": 1,
+      "type": "idée",
+      "vecu": "J'avais coché A et D. B et C, que j'ai oubliées, ont la même coche que A : seule l'absence de « Ta réponse » les distingue.",
+      "proposition": "Écrire « Oubliée » sur les bonnes réponses non cochées."
+     }
+    ]
+   }
+  },
+  {
+   "nom": "Sarah",
+   "age": 32,
+   "essai_1": {
+    "note": 7,
+    "recommande": true,
+    "impression": "Les cours sont courts, clairs, et je retrouve ma place dedans même quand on me coupe, ce qui est vital chez moi. Par contre la pratique efface tout si je dois lâcher le téléphone, et la série quotidienne ne colle pas avec mes 3 soirs par semaine.",
+    "aime": [
+     "Après avoir fermé l'appli en plein cours 5, la fiche du cours propose « Reprendre le cours » et je repars au même passage (vers 0:47 sur 1:38).",
+     "Le texte du cours : toute la leçon écrite, la phrase en cours surlignée, on touche une phrase pour y aller. Parfait quand j'ai raté un bout à cause des enfants ou que je ne peux pas mettre le son.",
+     "Plot parle gentiment : « C'est fait pour aujourd'hui, Sarah ! » puis « Un peu chaque jour ». Je me sens encouragée, pas engueulée.",
+     "Le planning annonce tout de suite le nombre de séances et la date de fin prévue quand je choisis mes soirs et 10 minutes.",
+     "Quand je me trompe, la bonne réponse est montrée avec une explication courte et sans reproche."
+    ],
+    "problemes": [
+     {
+      "titre": "Quitter la pratique au milieu fait tout perdre",
+      "ecran": "pratique cours 5 question 1 à 2",
+      "gravite": 3,
+      "type": "manque",
+      "vecu": "J'ai répondu à 2 questions sur 6 (une juste, une fausse), touché la croix : sortie immédiate sans rien me demander. En relançant, je suis de nouveau à « 1 sur 6 ». Mon erreur sur le café ne s'est pas ajoutée aux questions à revoir, resté à 2 (images 64 et 81).",
+      "proposition": "Enregistrer chaque réponse dès qu'elle est validée, proposer « Reprendre à la question 3 » et ajouter tout de suite les erreurs aux questions à revoir."
+     },
+     {
+      "titre": "L'accueil ne me propose pas de reprendre le cours interrompu",
+      "ecran": "accueil",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "J'ai fermé l'appli à la moitié du cours 5 puis rouvert : l'accueil me pousse vers la pratique du cours 2 et le cours 3, rien sur le cours 5. Il faut aller dans Cours et descendre la liste pour le retrouver.",
+      "proposition": "Tant qu'un cours est commencé, afficher en premier une carte « Reprendre : Alcool et conduite, chapitre 1 »."
+     },
+     {
+      "titre": "La série quotidienne contredit mon planning de 3 soirs",
+      "ecran": "série",
+      "gravite": 2,
+      "type": "idée",
+      "vecu": "J'ai réglé lundi, mardi et jeudi (image 93). La série compte pourtant en jours d'affilée et me dit de revenir demain, un mercredi où je n'ai rien de prévu. Je sais que je vais la perdre et culpabiliser.",
+      "proposition": "Compter la série sur les jours choisis dans le planning et écrire « Prochaine séance jeudi »."
+     },
+     {
+      "titre": "Cours 22 : l'image affiche -3 points pendant que la voix dit sans perte de points",
+      "ecran": "cours 22 écran La ceinture",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "Vignettes 3 et 4 de la planche : la voix parle du passager adulte qui paie lui-même, puis « C'est toi qui paies les 135 euros, sans perte de points », mais l'écran garde le permis avec « 135 € » et « -3 points ».",
+      "proposition": "Ajouter deux visuels : passager adulte (il paie) et mineur (le conducteur paie 135 €, 0 point)."
+     },
+     {
+      "titre": "« Prochain palier : 3 jours, demain » alors que c'était aujourd'hui",
+      "ecran": "série",
+      "gravite": 2,
+      "type": "bug",
+      "vecu": "J'étais à 2 jours avec aujourd'hui pas encore fait. L'écran annonçait le palier de 3 jours pour demain. J'ai travaillé le soir même et j'ai eu « 3 jours d'affilée ! » (image 78).",
+      "proposition": "Si l'activité du jour n'est pas faite, écrire « ce soir » ou « aujourd'hui »."
+     },
+     {
+      "titre": "Après ma soirée, la séance du jour reste vide avec une pastille rouge",
+      "ecran": "accueil",
+      "gravite": 2,
+      "type": "pas compris",
+      "vecu": "Ce soir j'ai fini le cours 5 et commencé sa pratique, puis créé le planning. L'accueil affiche « 2 à faire », barre vide, et une pastille rouge 2. J'ai l'impression d'être déjà en retard.",
+      "proposition": "Compter l'activité déjà faite ce jour-là, ou faire démarrer le planning au prochain soir choisi, sans pastille rouge."
+     },
+     {
+      "titre": "« 0 remède » à côté des taux, on croit que c'est une limite",
+      "ecran": "cours 5 écran Ce qu'il faut retenir",
+      "gravite": 2,
+      "type": "pas compris",
+      "vecu": "Vignette 4 : trois gros chiffres « 0,5 », « 0,2 », « 0 ». Le 0 est légendé « remède : seul le temps fait baisser ». Fatiguée, je lis « zéro quelque chose » comme un troisième taux.",
+      "proposition": "Enlever le gros 0 et mettre une ligne avec une horloge : « Seul le temps fait baisser »."
+     },
+     {
+      "titre": "Les premières questions sont trop faciles",
+      "ecran": "pratique cours 5 questions 1 et 2",
+      "gravite": 1,
+      "type": "idée",
+      "vecu": "Question 1 : « Boire un café suffit » ou « Un verre est toujours permis » s'éliminent sans avoir suivi le cours. Question 2 sur le café : pareil (image 61).",
+      "proposition": "Commencer par des choix proches (0,2 ou 0,5 g/L ; 0,1 ou 0,25 mg/L)."
+     },
+     {
+      "titre": "La fiche mémo oublie les taux dans l'air expiré",
+      "ecran": "cours 5 fiche mémo",
+      "gravite": 1,
+      "type": "manque",
+      "vecu": "Le cours m'apprend 0,25 et 0,1 mg/L d'air expiré, mais la fiche ne garde que les g/L.",
+      "proposition": "Écrire « 0,5 g/L de sang = 0,25 mg/L d'air » et « 0,2 g/L = 0,1 mg/L »."
+     },
+     {
+      "titre": "Barre du palier 7 jours vide alors que j'en suis à 3",
+      "ecran": "série",
+      "gravite": 1,
+      "type": "visuel",
+      "vecu": "J'ouvre la série après ma soirée : « encore 4 jours » mais la barre est totalement vide, comme si je repartais de zéro.",
+      "proposition": "Remplir la barre à 3 sur 7."
+     },
+     {
+      "titre": "Le texte du cours passe sous la carte du titre",
+      "ecran": "cours 22 texte du cours",
+      "gravite": 1,
+      "type": "visuel",
+      "vecu": "J'ai ouvert « Texte » : le haut du panneau est recouvert par la carte « Un siège adapté » et un mot est coupé en deux.",
+      "proposition": "Masquer la carte de scène quand le texte est ouvert."
+     },
+     {
+      "titre": "« 25 m au lieu de 15 » sans dire à quelle vitesse",
+      "ecran": "cours 5 chapitre 2 Les effets",
+      "gravite": 1,
+      "type": "pas compris",
+      "vecu": "L'étiquette sur la route compare 25 m et 15 m, je n'ai vu aucune vitesse à l'écran.",
+      "proposition": "Ajouter « à 50 km/h » (ou la vitesse prévue) sur l'étiquette."
+     }
+    ]
+   },
+   "essai_2": {
+    "note": 8,
+    "recommande": true,
+    "impression": "Là, je peux lâcher le téléphone en plein cours ou en pleine pratique sans rien perdre, et l'appli me dit enfin que mes soirs de repos sont permis. Il reste un bouton de planning qui ne répondait pas quand j'appuyais en plein milieu, et ça m'aurait fait croire que l'appli était cassée.",
+    "aime": [],
+    "problemes": [
+     {
+      "titre": "Les boutons « Créer mon planning » et « Appliquer » ne répondent pas au milieu",
+      "ecran": "planning",
+      "gravite": 3,
+      "type": "bug",
+      "vecu": "Après avoir quitté une pratique, j'ai réglé mes soirs et appuyé au centre de « Créer mon planning » plusieurs fois, même après 15 secondes d'attente : rien. Seul le haut du bouton a marché. Pareil ensuite avec « Appliquer » (image 65). À l'écran on ne voit rien devant, mais le texte du bandeau « Ta place est gardée » est encore présent sur la page (lecture, image 54) : il semble recouvrir le bouton.",
+      "proposition": "Retirer complètement le bandeau quand il disparaît ou quand on change d'écran, pour qu'il ne bloque plus les appuis."
+     },
+     {
+      "titre": "« 25 m au lieu de 15 » toujours sans vitesse",
+      "ecran": "cours 5 chapitre 2 Les effets",
+      "gravite": 1,
+      "type": "pas compris",
+      "vecu": "J'ai revu le chapitre, l'étiquette compare deux distances sans que je voie à quelle vitesse.",
+      "proposition": "Ajouter la vitesse sur l'étiquette."
+     },
+     {
+      "titre": "Le bandeau « Ta place est gardée » cache le titre des chapitres",
+      "ecran": "cours 22 fiche du cours",
+      "gravite": 1,
+      "type": "visuel",
+      "vecu": "En quittant la pratique, le bandeau noir se pose sur « Chapitres » et le premier chapitre.",
+      "proposition": "Le placer en haut de l'écran comme le bandeau des 3 jours."
+     }
+    ]
+   }
+  },
+  {
+   "nom": "David",
+   "age": 36,
+   "essai_1": {
+    "note": 6,
+    "recommande": true,
+    "impression": "Je peux suivre sans le son : tout ce que la voix dit, je le lis, et le 114 est là. Mais dans le cours sur les véhicules prioritaires, l'image ne me montre ni les feux bleus ni la sirène, alors que moi je n'ai que l'image.",
+    "aime": [
+     "Les sous-titres sont gros, mot à mot, et continuent quand je coupe la voix.",
+     "Le texte du cours : je relis tout à mon rythme et je touche une phrase pour y revenir. Il y a aussi passage précédent et la vitesse 0,85×.",
+     "Le 114 par SMS pour les sourds est écrit en toutes lettres avec les autres numéros. Enfin une appli qui pense à nous.",
+     "La fiche mémo et le piège de l'examen à la fin : court, clair, visuel."
+    ],
+    "problemes": [
+     {
+      "titre": "Les feux bleus et la sirène ne se voient pas dans le cours",
+      "ecran": "cours 14 écran « Ils arrivent, Feux bleus et sirène »",
+      "gravite": 3,
+      "type": "visuel",
+      "vecu": "Pendant qu'on parle de feux bleus et de sirène, je vois des voitures ordinaires. Une voiture rouge porte l'étiquette « Prioritaire », mais je ne vois aucun gyrophare bleu sur elle et aucun dessin de sirène. Au début (« un véhicule prioritaire approche »), je ne trouve aucun véhicule prioritaire à l'écran (planche 26).",
+      "proposition": "Montrer un véhicule reconnaissable avec gyrophares bleus clignotants et gros plan, ajouter des ondes ou un pictogramme « sirène » animé avec les deux notes alternées, et le montrer arriver dans le rétroviseur."
+     },
+     {
+      "titre": "La sirène n'existe que dans les mots, rien pour un conducteur sourd",
+      "ecran": "pratique cours 14 question 2",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "La question dit que j'entends une sirène. Je ne l'entends pas, et la route est vide : aucun signe visuel. Je n'ai vu nulle part, dans le cours 14 et sa pratique, comment un sourd repère un véhicule prioritaire.",
+      "proposition": "Afficher un pictogramme sirène avec sa direction, et ajouter une phrase : surveiller les rétroviseurs, les reflets bleus, les autres voitures qui se rangent."
+     },
+     {
+      "titre": "« Au feu rouge » sans pompiers, et la voiture n'attend pas devant un feu",
+      "ecran": "pratique cours 14 question 9",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "La question parle d'un feu rouge et de pompiers derrière moi. L'image montre ma voiture seule au milieu de la rue, un feu vu de dos sur le côté, aucun camion de pompiers. Pareil dans le cours : je vois un « passage libre » vert mais ni feu rouge ni pompiers (planche 33).",
+      "proposition": "Refaire la scène avec le feu rouge de face, la ligne d'arrêt et le véhicule des pompiers qui approche."
+     },
+     {
+      "titre": "114 : seulement par SMS, et ensuite on m'explique un appel avec la voix",
+      "ecran": "cours 25 écran « Alerter » puis « Clair et complet »",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "On me donne le 114 par SMS, très bien. Juste après, tout montre un appel : « En ligne avec les secours », « Raccroche seulement quand on te le dit ». Je ne sais pas comment faire par SMS. Je connais aussi le 114 en vidéo en langue des signes et en tchat (appli Urgence 114), pas cités.",
+      "proposition": "Ajouter un écran « Si tu n'entends pas » : 114 par SMS, tchat ou visio LSF, exemple de message, rester sur la conversation jusqu'à ce qu'on te libère."
+     },
+     {
+      "titre": "Les gestes de secours ne sont pas montrés",
+      "ecran": "cours 25 écran « Secourir, Les bons gestes »",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "La voix parle de casque, de respiration, de position latérale de sécurité. L'image reste la même route vue de très loin, le motard est un petit point sombre à peine visible. La liste affichée s'arrête à « Saignement » pendant qu'on parle de la position sur le côté.",
+      "proposition": "Ajouter une illustration par geste et les lignes « Respiration » et « Position latérale de sécurité » dans la liste."
+     },
+     {
+      "titre": "La croix pour fermer le texte du cours est cachée à l'ouverture",
+      "ecran": "cours 14 écran « Texte du cours »",
+      "gravite": 2,
+      "type": "bug",
+      "vecu": "J'ai ouvert « Texte » au milieu du cours. Pas de titre ni de croix, seulement le texte qui passe sous le carton « Feux bleus et sirène ». J'ai dû glisser le doigt vers le bas pour voir « Le texte du cours » et la croix (image 31).",
+      "proposition": "Garder le titre et la croix fixes, seul le texte défile, et cacher le carton du cours derrière."
+     },
+     {
+      "titre": "L'étiquette « Prioritaire » s'affiche par-dessus le texte du cours",
+      "ecran": "cours 14 écran « Texte du cours »",
+      "gravite": 1,
+      "type": "bug",
+      "vecu": "Quand le texte est ouvert, la bulle de la scène reste devant et cache des mots de deux phrases.",
+      "proposition": "Masquer les étiquettes de la scène 3D quand le panneau est ouvert."
+     },
+     {
+      "titre": "La suite de la phrase est très pâle, difficile à lire en avance",
+      "ecran": "cours 25 sous-titres",
+      "gravite": 1,
+      "type": "lisibilité",
+      "vecu": "Au début d'une phrase, presque tout est en gris très clair et ça fonce au rythme de la voix. Moi je ne suis pas la voix, je veux lire la phrase d'un coup puis regarder l'image.",
+      "proposition": "Ajouter un réglage « sous-titres sans effet karaoké », ou activer le texte plein quand la voix est coupée."
+     },
+     {
+      "titre": "Question gyrophare : le tracteur n'a pas de gyrophare visible",
+      "ecran": "pratique cours 14 question 7",
+      "gravite": 1,
+      "type": "visuel",
+      "vecu": "On me demande ce que signale un gyrophare orange, mais sur le tracteur devant moi je n'en vois pas. La question ressemble beaucoup à la question 4, déjà répondue.",
+      "proposition": "Agrandir et faire clignoter le gyrophare, et remplacer le doublon par un cas de reconnaissance à l'image."
+     }
+    ]
+   },
+   "essai_2": {
+    "note": 8,
+    "recommande": true,
+    "impression": "Cette fois je vois les sirènes, le 114 m'est expliqué par écrit et les gestes de secours sont dessinés : on a pensé à moi. Mais dans certaines questions, ce que dit la phrase (pompiers, lumières orange, sirène) n'est toujours pas dans l'image.",
+    "aime": [],
+    "problemes": [
+     {
+      "titre": "Au feu rouge, la correction ne montre ni pompiers ni bon geste",
+      "ecran": "pratique cours 14 question 9",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "J'ai répondu faux exprès. Pendant 10 secondes je vois ma voiture seule, le feu rouge en grand, mais aucun camion de pompiers, aucune ligne, aucun décalage dessiné.",
+      "proposition": "Mettre le camion avec feux bleus et pictogramme sirène, dessiner la ligne à ne pas franchir et une flèche de décalage."
+     },
+     {
+      "titre": "Convoi exceptionnel « lumières orange allumées » sans lumière orange",
+      "ecran": "pratique cours 14 question 7",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "Je vois un camion rouge ordinaire qui arrive en face, sans aucune lumière orange et pas particulièrement large. Même chose après la réponse (image 80).",
+      "proposition": "Ajouter les gyrophares orange clignotants, un chargement large et le panneau du convoi."
+     },
+     {
+      "titre": "Le pictogramme sirène n'est pas sur toutes les questions avec sirène",
+      "ecran": "pratique cours 14 question 3",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "La question 2 a le grand pictogramme « SIRÈNE » (image 41). Les questions 1 et 3 parlent aussi de sirène, mais je ne le vois pas sur l'écran de la question.",
+      "proposition": "Afficher le pictogramme dès que l'énoncé contient la sirène, avec la direction d'où elle vient quand on la connaît."
+     },
+     {
+      "titre": "Le défibrillateur « te parle » : rien pour un sauveteur sourd",
+      "ecran": "cours 25 écran « Secourir »",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "Le dessin dit que l'appareil parle et qu'il faut suivre ses consignes. Moi je ne l'entends pas, et je ne vois pas quoi faire.",
+      "proposition": "Ajouter « Tu n'entends pas ? Suis les dessins et les voyants de l'appareil, ou demande à un témoin de te montrer »."
+     },
+     {
+      "titre": "La sirène à trois tons n'a pas son dessin",
+      "ecran": "cours 14 écran « Ils arrivent, ambulance privée »",
+      "gravite": 1,
+      "type": "visuel",
+      "vecu": "La sirène à deux tons avait un dessin « Deux tons » (image 17). Pour l'ambulance privée je ne vois que des cercles jaunes, comme pour la voiture à feux bleus sans sirène (image 20).",
+      "proposition": "Afficher le même encadré avec trois notes, et pas d'ondes pour le véhicule sans sirène."
+     }
+    ]
+   }
+  },
+  {
+   "nom": "Fatou",
+   "age": 41,
+   "essai_1": {
+    "note": 7,
+    "recommande": true,
+    "impression": "Au début je me suis sentie bien accueillie, on me parle simplement et Mon examen me montre par quoi commencer sans me faire payer n'importe quoi. Mais mes cases cochées ne s'affichaient pas, dans le cours 7 on me parle de choses que je ne vois pas, et pour mon stress je n'ai presque rien trouvé.",
+    "aime": [
+     "L'arrivée est douce : Plot me tutoie, une question à la fois, je peux mettre Plus tard, et on me dit que tout reste sur mon téléphone",
+     "L'avertissement sur les faux sites payants avec la bonne adresse ants.gouv.fr en gras : c'est exactement ma peur",
+     "Changer, annuler, repasser est écrit en phrases courtes : je sais ce que je perds et ce que je récupère avec mes 30 €",
+     "Le cours 7 est court, avec les phrases écrites en même temps que la voix et une fiche mémo à la fin",
+     "Le Lexique explique NEPH et France Titres avec des mots simples et en gros"
+    ],
+    "problemes": [
+     {
+      "titre": "Les documents que je coche ne s'affichent pas cochés",
+      "ecran": "Mon examen, étape 1 NEPH, Tes documents",
+      "gravite": 3,
+      "type": "bug",
+      "vecu": "J'ai touché plusieurs fois les cases : le compteur restait à 0/3 (images 24 et 28). Après avoir fermé et rouvert, des cases étaient cochées. J'ai ensuite touché le justificatif d'identité : il est resté vide, 2/3 (image 36), et il n'est apparu coché, 3/3, qu'en rouvrant (image 40).",
+      "proposition": "Mettre à jour la case et le compteur au moment du toucher, sans devoir fermer le panneau"
+     },
+     {
+      "titre": "La ligne mixte est expliquée mais on ne la voit pas",
+      "ecran": "cours 7, chapitre 1, ligne mixte (0:54 à 1:05)",
+      "gravite": 3,
+      "type": "visuel",
+      "vecu": "La voix dit qu'une continue et une discontinue sont collées, mais sur les images que j'ai vues la route garde une ligne discontinue simple et le titre reste Ligne discontinue, On peut la franchir, même quand la voix dit Continue : c'est interdit. Et à la fin on me dit que c'est le piège de l'examen.",
+      "proposition": "Afficher une vraie ligne mixte vue de près, changer le titre, et montrer les deux cas l'un après l'autre"
+     },
+     {
+      "titre": "Regarde la scène, mais la scène ne montre pas la ligne d'annonce",
+      "ecran": "pratique cours 7 question 2",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "On me parle de traits plus longs et rapprochés. À la question (image 106) je vois des pointillés ordinaires, et à la correction, qui me dit de regarder la scène, je vois une ligne continue. Je me suis trompée et je n'ai pas pu comprendre avec l'image.",
+      "proposition": "Arrêter la scène sur la ligne d'annonce, vue de près, pendant la question et la correction"
+     },
+     {
+      "titre": "Ces hachures blanches : il n'y a aucune hachure à l'écran",
+      "ecran": "pratique cours 7 question 6",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "La question montre seulement Plot sur un socle alors qu'elle dit Ces hachures. Les questions 3, 4 et 5 sur la ligne jaune, la ligne mixte et la ligne continue n'ont pas d'image de route non plus.",
+      "proposition": "Mettre la scène 3D avec le marquage sur chaque question qui parle de quelque chose à voir"
+     },
+     {
+      "titre": "Rien pour m'aider avec la peur de l'examen",
+      "ecran": "Mon examen, étape 4 Le jour J",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "J'ai cherché de quoi me rassurer. Le jour J ne propose que de noter ma session : rien sur comment ça se passe, quoi emporter, combien de temps ça dure, si je peux faire répéter. J'ai seulement trouvé la petite phrase Pourquoi 37 (image 44). Dans les autres onglets ouverts je n'ai pas vu de page sur le stress.",
+      "proposition": "Ouvrir sur Le jour J une page Comment ça se passe, visible sans réservation : arrivée, pièce d'identité, déroulé, résultat, respiration"
+     },
+     {
+      "titre": "La liste Aie sous la main a l'air déjà cochée",
+      "ecran": "Mon examen, étape 3 Réserver ma place",
+      "gravite": 2,
+      "type": "pas compris",
+      "vecu": "Les quatre lignes ont un rond bleu avec une coche, alors que je n'ai pas de NEPH et le message orange le dit juste au-dessus. J'ai cru un instant que l'appli pensait que j'avais tout.",
+      "proposition": "Remplacer les coches par des puces ou des cases à cocher"
+     },
+     {
+      "titre": "Mon examen ne dit pas ce que veut dire NEPH ni comment faire sur le site",
+      "ecran": "Mon examen, étape 1 NEPH",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "Le panneau me dit les papiers et le bouton, mais pas ce que sont les lettres NEPH ni ce que je vais devoir faire une fois sur le site (créer un compte ? quelle rubrique ?). L'explication du mot est cachée dans le Lexique de l'onglet S'entraîner (image 170). Les démarches en ligne m'angoissent.",
+      "proposition": "Ajouter le sens du mot et 3 ou 4 étapes courtes à suivre sur ants.gouv.fr avant le bouton"
+     },
+     {
+      "titre": "Je ne sais pas si l'appli elle-même est gratuite",
+      "ecran": "accueil et Mon examen",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "Pendant l'arrivée et mes visites des onglets, je lis que le NEPH est gratuit, la place 30 € et que Pare-Brise n'encaisse rien pour le centre, mais je n'ai rien vu qui dise si l'appli me fera payer plus tard. J'ai peur de m'investir puis de devoir payer.",
+      "proposition": "Écrire sur le premier écran si tout est gratuit, ou ce qui est payant et combien"
+     },
+     {
+      "titre": "La phrase qui rassure est écrite en gris très pâle",
+      "ecran": "Mon examen, étape 2 Être au niveau",
+      "gravite": 1,
+      "type": "lisibilité",
+      "vecu": "Pourquoi 37 est la seule chose qui parle de mon stress et c'est le texte le plus difficile à lire du panneau.",
+      "proposition": "Mettre ce texte en foncé, dans un petit encadré"
+     },
+     {
+      "titre": "Les cases de Ma session dépassent à droite",
+      "ecran": "Mon examen, Le jour J, Ma session",
+      "gravite": 1,
+      "type": "visuel",
+      "vecu": "Les champs Date, Heure, Lieu et les boutons Enregistrer et Annuler vont presque jusqu'au bord droit, alors qu'il y a une marge à gauche.",
+      "proposition": "Recentrer le contenu du panneau sur l'écran de 375 de large"
+     },
+     {
+      "titre": "La voix parle d'un contrôle de police qu'on ne voit pas",
+      "ecran": "cours 35 chapitre 1",
+      "gravite": 1,
+      "type": "visuel",
+      "vecu": "La voix dit qu'il y a un contrôle de police devant moi, mais sur les images de la planche je ne vois que la rue, les voitures et les papiers dessinés.",
+      "proposition": "Ajouter le contrôle dans la scène, ou changer la phrase"
+     },
+     {
+      "titre": "Je ne comprends pas à quoi sert de choisir mon âge",
+      "ecran": "Mon examen, étape 1 NEPH, Tes documents",
+      "gravite": 1,
+      "type": "pas compris",
+      "vecu": "J'ai touché 25 ans et + : le bouton devient bleu et les trois documents restent les mêmes, sans aucune phrase pour me dire que c'est bon pour mon âge.",
+      "proposition": "Écrire au-dessus Ton âge change la liste, et après le choix : À ton âge, voici les 3 papiers"
+     }
+    ]
+   },
+   "essai_2": {
+    "note": 8,
+    "recommande": true,
+    "impression": "C'est beaucoup plus rassurant : je comprends le numéro de candidat, je sais comment se passe l'examen et mes cases se cochent. Mais il y a encore des questions où on me parle de quelque chose que je ne vois pas, et je ne sais toujours pas si l'appli est gratuite.",
+    "aime": [],
+    "problemes": [
+     {
+      "titre": "Des questions sur ce qu'on voit, sans image de la route",
+      "ecran": "pratique cours 7 questions 3, 4, 5 et 6",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "La question dit ces hachures blanches et je ne vois que Plot. Pareil pour la ligne jaune et la ligne mixte (images 91 et 96), alors que le cours sait maintenant les montrer.",
+      "proposition": "Remettre sur ces questions les scènes du cours : zébras, ligne jaune, ligne mixte"
+     },
+     {
+      "titre": "La ligne d'annonce ne se voit pas dans sa question",
+      "ecran": "pratique cours 7 question 2",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "Je me suis trompée, on me dit regarde la scène, je la revois et les traits au milieu restent courts avec de grands espaces.",
+      "proposition": "Mettre la voiture juste devant la ligne d'annonce pendant la question et la correction"
+     },
+     {
+      "titre": "L'image ne montre pas des chaussées séparées",
+      "ecran": "S'entraîner, Les limitations de vitesse, question 2",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "La définition dit un terre-plein ou une barrière entre les deux sens (image 140), mais sur la photo de la question je vois une route ordinaire avec des pointillés au milieu et une maison. J'apprendrais à reconnaître la mauvaise route.",
+      "proposition": "Utiliser une scène avec la séparation au milieu"
+     },
+     {
+      "titre": "Lecture facile laisse des textes tout petits",
+      "ecran": "Mon examen, Le jour de l'examen",
+      "gravite": 2,
+      "type": "lisibilité",
+      "vecu": "J'ai activé Lecture facile à l'arrivée, mais les explications des 4 étapes restent petites et grises, comme les étapes du NEPH (image 25). Ailleurs la description est plus grosse que son titre (image 29).",
+      "proposition": "Appliquer Lecture facile à tous les textes des panneaux de Mon examen, et foncer Pourquoi 37"
+     },
+     {
+      "titre": "Je ne sais toujours pas si l'appli est gratuite",
+      "ecran": "arrivée",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "J'ai fait toute l'arrivée et aucune phrase ne parle du prix de l'appli. J'ai peur de payer pour rien.",
+      "proposition": "Écrire sur le premier écran si l'appli est gratuite, ou ce qui est payant et combien"
+     },
+     {
+      "titre": "Presque la même question qui revient",
+      "ecran": "pratique cours 7 questions 1 et 5, puis série cours 7 question 1",
+      "gravite": 1,
+      "type": "idée",
+      "vecu": "Dépasser une voiture sur une ligne continue m'est demandé à la question 1, puis à la 5, puis encore en premier dans la série (image 118).",
+      "proposition": "Remplacer la question 5 par un autre cas du cours"
+     }
+    ]
+   }
+  },
+  {
+   "nom": "Laurent",
+   "age": 45,
+   "essai_1": {
+    "note": 6,
+    "recommande": true,
+    "impression": "Encore une appli, je me suis dit, mais les règles que j’ai contrôlées tiennent la route et les explications sont claires. Par contre, trop souvent la voix montre du doigt quelque chose qui n’est pas à l’écran, et mes élèves apprennent d’abord avec les yeux.",
+    "aime": [
+     "Les 4 étapes (rétros, clignotant, angle mort, y aller) sont dites dans le même ordre partout, avec l’angle mort dessiné en rouge : c’est ce que je répète en leçon",
+     "Quand on se trompe, ma réponse en rouge, la bonne en vert et une explication courte et juste",
+     "Les deux véhicules qui tournent à gauche : les trajectoires dessinées qui se croisent se comprennent d’un coup d’œil",
+     "La page Les pièges : je peux / je dois, les petits mots, plusieurs réponses, pas de demi-point. Exactement ce qui fait rater",
+     "L’examen blanc annonce 40 situations, 35 pour réussir, pas de retour en arrière, et indique une ou plusieurs réponses"
+    ],
+    "problemes": [
+     {
+      "titre": "La voix parle du feu orange clignotant, on ne voit ni feu ni carrefour",
+      "ecran": "cours 32 chapitre 1, Qui commande ?",
+      "gravite": 3,
+      "type": "visuel",
+      "vecu": "J’ai écouté le chapitre : au moment où la voix dit qu’ici le feu clignote orange, la voiture roule sur une rue droite, sans feu ni carrefour visibles (vignettes 5 et 6). Le petit feu vu avant était noir, je n’y ai vu aucun orange.",
+      "proposition": "Arrêter la voiture avant le carrefour pendant toute la phrase et grossir le feu (vignette ZOOM comme pour les panneaux)"
+     },
+     {
+      "titre": "Lexique et cours 30 se contredisent sur Se déporter",
+      "ecran": "lexique, Se déporter",
+      "gravite": 3,
+      "type": "texte",
+      "vecu": "Le lexique dit que se déporter c’est sans changer de voie, et renvoie au cours 30. Or le cours 30 emploie se déporter pour changer de voie, et une question demande comment changer de file avec la réponse me déporter doucement.",
+      "proposition": "Écrire : décaler ta voiture sur le côté, dans ta voie ou pour en changer"
+     },
+     {
+      "titre": "Le cycliste dont parle la voix n’est pas à l’écran",
+      "ecran": "cours 30 chapitre 2, Tourner à droite",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "La voix dit que ce cycliste à ta droite passe avant toi : sur la vignette 5 il n’y a que la zone rouge vide, pas de cycliste. Sur la vignette 4 il était loin devant, pas à droite.",
+      "proposition": "Garder le cycliste dans le cadre, à droite de la voiture, pendant toute l’explication"
+     },
+     {
+      "titre": "Insertion et sortie d’autoroute : on ne voit ni l’insertion à faire ni la sortie",
+      "ecran": "cours 31 chapitre 2, L’insertion et La sortie",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "Sur les vignettes 1 à 6, la voiture est seule sur des voies toutes pareilles : aucun véhicule à qui céder le passage, aucune fin de voie d’insertion, aucun panneau ni bretelle de sortie que je puisse reconnaître.",
+      "proposition": "Montrer le trafic, la fin de la voie d’insertion, les panneaux de sortie et la voie qui s’écarte"
+     },
+     {
+      "titre": "Tourner à gauche sans aucun carrefour sur l’image",
+      "ecran": "pratique cours 32 question 1 et cours 30 question 8",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "On me demande quoi faire en tournant à gauche face à un véhicule : l’image montre une rue toute droite, sans route à gauche. Même chose au cours 30 (image 61). L’appli dit pourtant de répondre sur ce qu’on voit.",
+      "proposition": "Cadrer la scène sur le carrefour, avec la trajectoire prévue"
+     },
+     {
+      "titre": "Beaucoup de réponses fausses sont absurdes : aucun piège",
+      "ecran": "pratique cours 30, 31 et 32",
+      "gravite": 2,
+      "type": "idée",
+      "vecu": "J’ai eu des choix comme Personne, Tourner sans regarder, Tu coupes toutes les voies, S’arrêter sur ses rails. L’élève trouve sans avoir rien appris, puis se plante à l’examen.",
+      "proposition": "Remplacer par des erreurs crédibles : clignotant avant les rétros, rétro seul sans angle mort, passer car le cycliste est encore derrière"
+     },
+     {
+      "titre": "Question à plusieurs réponses ratée : on ne voit plus ce qu’on avait coché",
+      "ecran": "pratique cours 30 question 3",
+      "gravite": 2,
+      "type": "pas compris",
+      "vecu": "J’ai coché seulement D. À la correction A, B et D sont toutes en vert de la même façon : impossible de voir lesquelles j’ai oubliées.",
+      "proposition": "Ajouter coché par toi / oublié sur chaque ligne, et écrire A, B et D"
+     },
+     {
+      "titre": "Le tramway disparaît aussitôt, son étiquette reste sur la route vide",
+      "ecran": "cours 32 chapitre 2, Le tramway est prioritaire",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "Le tramway passe sur la vignette 5 ; sur la 6 il n’y a plus rien mais l’étiquette Tu le laisses passer reste, alors que la voix dit qu’il met longtemps à s’arrêter.",
+      "proposition": "Ralentir le tramway ou le garder dans le cadre, et retirer l’étiquette avec lui"
+     },
+     {
+      "titre": "Rond-point présenté comme l’inverse automatique du giratoire (nuance, à préciser)",
+      "ecran": "lexique, Giratoire",
+      "gravite": 1,
+      "type": "règle",
+      "vecu": "La définition laisse croire que le mot ou la forme suffit. Ce qui décide, c’est la signalisation à l’entrée : sans panneau, c’est la priorité à droite. Beaucoup de gens appellent rond-point un giratoire.",
+      "proposition": "Écrire : sans panneau cédez-le-passage à l’entrée, c’est la priorité à droite"
+     },
+     {
+      "titre": "La fiche mémo du cours 30 oublie tourner à droite et à gauche",
+      "ecran": "cours 30, fiche mémo",
+      "gravite": 1,
+      "type": "manque",
+      "vecu": "La fiche reprend les 4 étapes et se déporter, rien sur le cycliste ou le piéton quand je tourne à droite, ni sur les véhicules d’en face quand je tourne à gauche, alors que c’est le chapitre 2.",
+      "proposition": "Ajouter deux lignes : à droite, vélos et piétons tout droit d’abord ; à gauche, ceux d’en face d’abord"
+     },
+     {
+      "titre": "Pas d’arrêt ni de stationnement dans le lexique",
+      "ecran": "lexique, recherche stationnement",
+      "gravite": 1,
+      "type": "manque",
+      "vecu": "J’ai cherché stationnement : aucun résultat, et je n’ai vu ni arrêt ni dépassement en parcourant la liste. La différence arrêt / stationnement est un classique de l’examen.",
+      "proposition": "Ajouter arrêt, stationnement et dépassement, avec un lien vers leurs cours"
+     }
+    ]
+   },
+   "essai_2": {
+    "note": 7,
+    "recommande": true,
+    "impression": "C’est nettement mieux : le cycliste est là, les mauvaises réponses ressemblent à celles de mes élèves et on voit ce qu’on a oublié. Mais il reste une définition du stationnement qui est fausse, et à la correction on me dit de regarder une scène où il n’y a rien à voir.",
+    "aime": [],
+    "problemes": [
+     {
+      "titre": "La définition du stationnement est fausse",
+      "ecran": "lexique, Stationnement",
+      "gravite": 3,
+      "type": "règle",
+      "vecu": "J’ai cherché stationnement. La définition exige le moteur coupé. C’est faux, j’en suis sûr : attendre quelqu’un moteur tournant, ou quitter la voiture moteur allumé, c’est du stationnement. L’élève croira qu’il est à l’arrêt tant que le moteur tourne.",
+      "proposition": "Écrire : toute immobilisation qui n’est pas un arrêt, même moteur allumé ou toi au volant"
+     },
+     {
+      "titre": "Regarde la scène, mais il n’y a rien à y voir",
+      "ecran": "pratique cours 30, corrections des questions 5, 7 et 8 ; cours 10 question 1",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "Après une erreur on me dit de regarder la scène. Question 7 : le cycliste est devenu un point au loin. Question 8 (image 75) : la voiture d’en face a disparu. Question 5 (image 59) : la voiture à ma gauche est partie loin devant. Aucun angle mort ni trajectoire dessinés.",
+      "proposition": "Figer l’image au moment clé et dessiner la règle, au lieu de laisser la voiture continuer"
+     },
+     {
+      "titre": "Tourner à gauche sans rue à gauche",
+      "ecran": "pratique cours 30 question 8 et Me tester d’abord cours 32 question 1",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "La question parle de tourner à gauche, l’image montre une rue toute droite. Je l’avais signalé la première fois.",
+      "proposition": "Placer la voiture devant le carrefour avec la flèche du trajet, comme dans le cours"
+     },
+     {
+      "titre": "La fiche du cours 10 ne donne aucune vitesse",
+      "ecran": "cours 10, fiche de fin",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "J’ai lu la fiche en entier : entrée, voie, distance, sortie, panne, véhicule arrêté. Ni 130, ni 110 sous la pluie et en probatoire, ni 50 par brouillard. Ce sont les chiffres les plus demandés ; l’écran Ce qu’il faut retenir en donne une partie, pas la fiche.",
+      "proposition": "Ajouter : 130 / 110 pluie et probatoire / 50 sous 50 m de visibilité ; marche arrière et demi-tour interdits"
+     },
+     {
+      "titre": "Corridor de sécurité : on ne voit pas le geste ni les gens protégés",
+      "ecran": "cours 10 chapitre 3, Ralentis et décale-toi",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "Pendant Pas de place à côté, le cercle jaune est sur une voiture qui roule et le véhicule arrêté est minuscule au loin. Au moment où l’on parle des gens à pied, le couloir vert est dessiné près d’une voiture grise, et je ne vois personne à pied.",
+      "proposition": "Approcher la caméra du véhicule arrêté et dessiner le couloir le long de lui"
+     },
+     {
+      "titre": "A et C et D au lieu de A, C et D",
+      "ecran": "pratique, question à plusieurs réponses",
+      "gravite": 1,
+      "type": "texte",
+      "vecu": "La phrase de correction enchaîne les et.",
+      "proposition": "Écrire A, C et D"
+     }
+    ]
+   }
+  },
+  {
+   "nom": "Nathalie",
+   "age": 48,
+   "essai_1": {
+    "note": 6,
+    "recommande": true,
+    "impression": "La base est belle : une vraie direction artistique, des cartes propres et un parcours qui donne envie. Mais dès qu'on regarde de près, surtout dans le cours autoroute, l'image ne suit plus la voix, des éléments se recouvrent et les finitions lâchent.",
+    "aime": [
+     "Accueil très bien hiérarchisé : la scène, la bulle de Plot, puis une seule grande action « Lancer le cours ». On sait quoi faire.",
+     "Création du planning : jours, durée, date et résultat (21 séances, fin le 26 janv.) tiennent sur un écran clair, bien aéré.",
+     "Le parcours en route sinueuse avec ses cartes alternées et ses panneaux verts de chapitre : lisible, cohérent, agréable à dérouler.",
+     "La correction en pratique : vert et rouge nets, explication courte et utile juste sous la réponse.",
+     "La page Mon examen : quatre étapes numérotées, très calme, et une note honnête sur le paiement et le NEPH."
+    ],
+    "problemes": [
+     {
+      "titre": "La voix décrit un panneau et des interdits qui ne sont jamais montrés",
+      "ecran": "cours 10 écran « Rouler, Les règles de base »",
+      "gravite": 3,
+      "type": "visuel",
+      "vecu": "Pendant que la voix parle du panneau bleu d'autoroute, des piétons et vélos interdits puis de la voie rapide à 110, l'écran garde la même liste « Les règles de base » et la même route avec « Ta voie, celle de droite » (images 25 et 35). Je n'ai vu ni panneau, ni pictogramme, ni le chiffre.",
+      "proposition": "Ajouter une scène ou une carte par idée : le panneau en grand, les trois interdits en pictos, un 110 pour la voie rapide ; replier la liste précédente."
+     },
+     {
+      "titre": "Le véhicule à lumière bleue est une voiture blanche sans gyrophare visible",
+      "ecran": "pratique cours 10 question 12",
+      "gravite": 3,
+      "type": "visuel",
+      "vecu": "La question parle d'un véhicule arrêté avec une lumière bleue qui tourne. Je vois au loin une petite voiture blanche qui ressemble à la mienne, avec un bloc bleu sur le toit comme mon enseigne auto-école, et rien qui ressemble à un gyrophare allumé.",
+      "proposition": "Modéliser un véhicule distinct (police ou pompiers), gyrophare lumineux et cadrage rapproché ; même chose dans la scène du corridor du cours."
+     },
+     {
+      "titre": "Le sous-titre cache ma propre voiture",
+      "ecran": "cours 10 chapitres 1 et 2",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "La bulle de sous-titre couvre la moitié de la voiture auto-école. Dans la scène des chevrons elle disparaît complètement (image 25), alors qu'on me demande de compter les chevrons entre moi et la voiture de devant.",
+      "proposition": "Remonter le cadrage de la caméra en tenant compte de la hauteur du lecteur et du sous-titre."
+     },
+     {
+      "titre": "L'étiquette « Corridor » chevauche le titre",
+      "ecran": "cours 10 écran « Ralentis et décale-toi »",
+      "gravite": 2,
+      "type": "bug",
+      "vecu": "La petite étiquette accrochée au véhicule passe par-dessus le bas de la carte de titre, et elle répète mot pour mot ce titre.",
+      "proposition": "Interdire aux étiquettes 3D la zone du titre, ou supprimer celle-ci."
+     },
+     {
+      "titre": "Palier de série annoncé « demain » alors que c'est aujourd'hui",
+      "ecran": "page de la série",
+      "gravite": 2,
+      "type": "texte",
+      "vecu": "J'avais 2 jours d'affilée et pas encore d'activité du jour : la page dit à la fois qu'une activité aujourd'hui suffit et que le palier de 3 jours est pour demain. Après ma pratique, j'ai bien eu « 3 jours d'affilée ! » le jour même (image 118).",
+      "proposition": "Calculer le libellé en tenant compte de l'activité du jour non encore faite."
+     },
+     {
+      "titre": "Coches bleues sur des choses que je n'ai pas",
+      "ecran": "Mon examen, feuille « Réserver ma place »",
+      "gravite": 2,
+      "type": "pas compris",
+      "vecu": "Sous « Aie sous la main », les quatre lignes ont une coche pleine, dont « Ton NEPH », alors qu'un encadré juste au-dessus dit que je dois encore l'obtenir. On croit que tout est validé.",
+      "proposition": "Remplacer les coches par des puces, ou les lier à l'état réel."
+     },
+     {
+      "titre": "Titres et comptes différents d'un écran à l'autre",
+      "ecran": "fiche cours 10 et séries par cours",
+      "gravite": 2,
+      "type": "texte",
+      "vecu": "Les séries s'appellent « Les familles de panneaux » et « Les priorités » alors que les cours 1 et 3 s'appellent « Reconnaître les panneaux » et « Les priorités aux intersections ». La fiche du cours 10 annonce « 14 situations en pratique » (image 19) puis « 12 situations en 3D · 2 questions » juste en dessous (image 20).",
+      "proposition": "Reprendre partout le titre du cours et la même formule de compte ; choisir aussi entre « cours » et « leçon »."
+     },
+     {
+      "titre": "En-tête de question tronqué puis coupé en haut d'écran",
+      "ecran": "série de questions, question 1",
+      "gravite": 2,
+      "type": "lisibilité",
+      "vecu": "Le sur-titre est coupé par des points de suspension. Après Valider, l'écran remonte et cette ligne passe à moitié hors de l'écran, sous la zone de l'heure.",
+      "proposition": "Raccourcir (juste le nom du cours, ou deux lignes) et fixer l'en-tête pendant le défilement."
+     },
+     {
+      "titre": "En-tête de l'onglet Cours à l'étroit dans sa bulle",
+      "ecran": "onglet Cours, haut",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "« Cours » et ses deux lignes sont tassés dans une capsule très arrondie : le texte touche presque les bords, interlignage serré, et le style ne ressemble à aucun autre titre d'onglet.",
+      "proposition": "Augmenter les marges, réduire le rayon, aligner sur les titres de S'entraîner et Mon examen."
+     },
+     {
+      "titre": "Le bouton « Commencer l'examen rapide » se fond dans la carte",
+      "ecran": "S'entraîner, Questions",
+      "gravite": 2,
+      "type": "lisibilité",
+      "vecu": "Bouton blanc sur carte presque blanche, précédé d'un grand vide : on dirait un texte flottant ou un bouton désactivé.",
+      "proposition": "Fond bleu clair ou plein, et réduire l'espace vide au-dessus."
+     },
+     {
+      "titre": "Faute d'accord « 1 étoiles »",
+      "ecran": "S'entraîner, Conduite 3D",
+      "gravite": 1,
+      "type": "texte",
+      "vecu": "En gros sous le chiffre 1, le mot est au pluriel.",
+      "proposition": "Accorder le libellé au nombre."
+     },
+     {
+      "titre": "Titre du cours 3 cassé en trois lignes avec « aux » seul",
+      "ecran": "onglet Cours, parcours",
+      "gravite": 1,
+      "type": "visuel",
+      "vecu": "La mention « Prochain cours » prend la largeur et le titre devient « Les priorités / aux / intersections ».",
+      "proposition": "Placer « Prochain cours » sous le titre, à côté de la durée."
+     }
+    ]
+   },
+   "essai_2": {
+    "note": 8,
+    "recommande": true,
+    "impression": "Gros progrès : les cours montrent enfin ce que dit la voix, les titres sont rangés et l'appli se tient mieux d'un écran à l'autre. Il reste des étiquettes posées sur ce qu'elles désignent, des corrections qui disent « regarde la scène » sans rien y dessiner et un planning qui coche trop vite.",
+    "aime": [],
+    "problemes": [
+     {
+      "titre": "Le verbe « voie » renvoie à la définition d'une voie de circulation",
+      "ecran": "pratique cours 13 question 4, correction",
+      "gravite": 3,
+      "type": "bug",
+      "vecu": "Dans l'explication, « voie » (du verbe voir) est souligné comme un mot du lexique. Ce même lien ouvre « Voie : une bande de la chaussée » (image 79).",
+      "proposition": "Exclure les formes verbales du repérage automatique, ou marquer les mots du lexique à la main."
+     },
+     {
+      "titre": "« Regarde la scène » mais la règle n'y est pas dessinée",
+      "ecran": "pratique cours 13 questions 1 et 4, correction",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "On m'invite à regarder la scène pour comprendre l'angle mort : je vois un camion au loin et ma voiture, sans zone ni rétroviseur tracés. Pareil à la question 1 (image 53).",
+      "proposition": "Dessiner la zone dans chaque correction qui renvoie à la scène, sinon retirer « regarde la scène »."
+     },
+     {
+      "titre": "Des étiquettes cachent ce qu'elles montrent",
+      "ecran": "cours 12 sas vélo et cours 13 carrefour",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "« Jamais ici à droite d'un camion » est posée sur le camion, presque entièrement masqué. Au sas, « Première ligne » recouvre les cyclistes et la case (image 28).",
+      "proposition": "Décaler l'étiquette hors de l'objet dont parle la voix, avec un trait de rappel."
+     },
+     {
+      "titre": "Le planning coche des activités que je n'ai pas faites ou pas réussies",
+      "ecran": "planning, aujourd'hui",
+      "gravite": 2,
+      "type": "bug",
+      "vecu": "« Pratique : Reconnaître les panneaux » est barrée comme faite aujourd'hui alors que je ne l'ai pas ouverte aujourd'hui. Celle des poids lourds est cochée aussi, avec 2 sur 8 et « À refaire » (image 103).",
+      "proposition": "Ne pas verser les anciennes pratiques dans la séance du jour et afficher un pictogramme « à refaire » au lieu de la coche."
+     },
+     {
+      "titre": "La croix du profil chevauche la carte « permis étranger »",
+      "ecran": "profil, défilé en bas",
+      "gravite": 1,
+      "type": "visuel",
+      "vecu": "La croix flottante vient mordre le coin supérieur droit de la carte.",
+      "proposition": "Fixer un en-tête de feuille avec la croix, le contenu défile dessous."
+     },
+     {
+      "titre": "Un trait horizontal traverse la fiche du cours",
+      "ecran": "fiche cours 12",
+      "gravite": 1,
+      "type": "visuel",
+      "vecu": "Une fine ligne coupe la page entre la description et les trois cartes de chiffres. Une couture du même genre se voit sur l'accueil (image 2).",
+      "proposition": "Vérifier le raccord entre la zone 3D et le fond de page."
+     }
+    ]
+   }
+  },
+  {
+   "nom": "Rachid",
+   "age": 52,
+   "essai_1": {
+    "note": 6,
+    "recommande": true,
+    "impression": "Les chiffres récents sont là et je peux aller où je veux sans me taper les cours dans l'ordre, ça c'est bien. Mais on me parle comme à un gamin qui vient d'avoir son permis, et mon cas à moi, l'annulation, j'ai rien trouvé dessus.",
+    "aime": [
+     "Dans S'entraîner, mes thèmes les plus faibles sont affichés direct, avec 10 questions à un doigt de chacun, plus mes erreurs à revoir et l'examen blanc",
+     "Aucun cours verrouillé : j'ai ouvert le 20 puis le 18 sans avoir fait le 13",
+     "Cours 20 court et chiffré (17 ans, 6 et 12 points, 6 mois, 2 ou 3 ans, stage) avec une fiche mémo à la fin : je n'ai pas trouvé de chiffre faux par rapport à ce que je sais",
+     "Quand je me trompe, on me donne la bonne réponse et l'explication en quatre lignes, sans me faire la morale",
+     "La demande de NEPH dit clairement que c'est gratuit sur le site officiel et que des sites privés font payer"
+    ],
+    "problemes": [
+     {
+      "titre": "Rien pour celui dont le permis est annulé",
+      "ecran": "cours 20 fiche mémo, et Mon examen > NEPH",
+      "gravite": 3,
+      "type": "manque",
+      "vecu": "J'ai suivi tout le cours 20 puis ouvert Mon examen. Le cours dit seulement qu'à zéro point il faut repasser le permis, et la demande de NEPH ne parle que d'un premier dossier. Rien sur l'annulation, le délai, les visites, ce que je dois repasser.",
+      "proposition": "Ajouter un choix « Je repasse mon permis (annulation ou invalidation) » avec sa propre liste d'étapes dans Mon examen, et une scène dans le cours 20"
+     },
+     {
+      "titre": "On m'annonce 8 situations en 3D, j'ai 8 questions de cours devant le plot",
+      "ecran": "pratique cours 20 questions 1 à 8",
+      "gravite": 2,
+      "type": "texte",
+      "vecu": "La fin du cours promet des situations sur la route en 3D (image 17). J'ai fait les 8 : à chaque fois que j'ai regardé, c'était marqué « Question de cours » avec le plot sur son socle (images 20, 25, 29, 42, 48), pas de route.",
+      "proposition": "Écrire « 8 questions » quand il n'y a pas de scène, comme le cours 18 qui annonce « 1 situation en 3D · 7 questions »"
+     },
+     {
+      "titre": "On me parle comme à un jeune qui débute",
+      "ecran": "cours 20 début et pratique questions 1 et 3",
+      "gravite": 2,
+      "type": "texte",
+      "vecu": "Le cours démarre par « Tu viens d'obtenir ton permis » (image 11), puis les questions me traitent de jeune conducteur, et la voiture porte « AUTO-ÉCOLE ». J'ai 28 ans de métier.",
+      "proposition": "Dire « En permis probatoire, tu as bu un verre de vin » et proposer au départ un profil « je repasse le code »"
+     },
+     {
+      "titre": "La question du stage contredit le piège du cours",
+      "ecran": "pratique cours 20 question 7",
+      "gravite": 2,
+      "type": "texte",
+      "vecu": "Le cours dit que le piège c'est de croire qu'un stage rend toujours 4 points (image 17). Juste après, la question demande ce que rend un stage et la bonne réponse est « 4 points » tout court. Seule l'explication dit « jusqu'à ».",
+      "proposition": "Mettre en réponse « jusqu'à 4 points »"
+     },
+     {
+      "titre": "Des réponses tellement évidentes que ça ne teste rien",
+      "ecran": "pratique cours 20 question 2 et cours 18 question 3",
+      "gravite": 2,
+      "type": "idée",
+      "vecu": "Question sur le solde de points : « Attendre une infraction » parmi les choix, et seule la bonne réponse a des mots en gras. Au feu rouge avec le téléphone, deux choix dont « non » (image 98). J'ai répondu sans réfléchir.",
+      "proposition": "Enlever le gras dans les réponses et remplacer les choix absurdes par de vraies confusions (délais, seuils, cas particuliers)"
+     },
+     {
+      "titre": "Pas de moyen de dire ce que je sais déjà",
+      "ecran": "onglet Cours et accueil",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "Je voulais sauter ce que je connais. Je peux ouvrir n'importe quel cours, mais l'app me renvoie au cours 13 et annonce 35 cours dans l'ordre. Je n'ai vu ni test de niveau ni bouton « je connais ».",
+      "proposition": "Proposer « Teste-toi d'abord » qui valide les cours réussis et ne garde que les points faibles dans le parcours"
+     },
+     {
+      "titre": "27 mètres à 90 donné comme un chiffre exact",
+      "ecran": "cours 18 chapitre 1",
+      "gravite": 1,
+      "type": "règle",
+      "vecu": "Le cours affiche 15, 27 et 39 m par seconde à 50, 90 et 130. C'est la formule d'auto-école (dizaines fois 3), mais en vrai 90 km/h fait 25 m par seconde et 130 fait 36 m.",
+      "proposition": "Ajouter « environ » à l'écran et dans la voix : repère pour l'examen, arrondi large"
+     },
+     {
+      "titre": "Les pourcentages ne disent pas ce qu'ils mesurent",
+      "ecran": "S'entraîner, thèmes fragiles",
+      "gravite": 1,
+      "type": "pas compris",
+      "vecu": "Je lis 16 %, 21 %, 22 % en rouge sans savoir si c'est mes bonnes réponses ou la part du thème que j'ai travaillée. Pareil pour « Être au niveau 20 % » dans Mon examen.",
+      "proposition": "Écrire « 16 % maîtrisé » ou « 3 bonnes réponses sur 19 »"
+     },
+     {
+      "titre": "Image de l'examen rapide sans rapport avec la question",
+      "ecran": "examen rapide question 1",
+      "gravite": 1,
+      "type": "visuel",
+      "vecu": "Question sur la climatisation avec une route de campagne vide. J'ai cherché ce qu'il fallait voir pendant que le chrono tournait.",
+      "proposition": "Montrer le tableau de bord ou masquer l'image pour les questions sans situation"
+     }
+    ]
+   },
+   "essai_2": {
+    "note": 8,
+    "recommande": true,
+    "impression": "Là on a pensé à moi : mes démarches d'annulation sont écrites noir sur blanc, et je peux faire sauter un cours que je connais. Par contre l'accueil et le cours 20 me prennent encore pour un gars qui a son premier permis.",
+    "aime": [],
+    "problemes": [
+     {
+      "titre": "La demande de NEPH est celle d'un premier candidat",
+      "ecran": "Mon examen, étape 2",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "J'ai choisi « Je repasse mon permis », puis ouvert l'étape 2 : on me fait demander un numéro comme si je n'en avais jamais eu, avec les trois mêmes papiers et un choix d'âge dès 15 ans. Rien sur l'avis du médecin ni sur la décision d'annulation.",
+      "proposition": "Pour ce profil, dire quoi faire quand on a déjà un numéro et ajouter les pièces propres à l'annulation"
+     },
+     {
+      "titre": "L'accueil ne tient pas compte de ce que j'ai répondu",
+      "ecran": "accueil",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "J'ai dit que je repassais mon permis et j'arrive sur le cours 1, les panneaux, avec « je t'explique tout ». Ni mon étape tests et médecin, ni Ce qui a changé, ni l'idée de me tester.",
+      "proposition": "Pour ce profil, mettre sur l'accueil « Teste-toi d'abord », « Ce qui a changé » et la prochaine démarche"
+     },
+     {
+      "titre": "Bravo pour un cours que je n'ai pas regardé, et on me demande de faire sa pratique",
+      "ecran": "S'entraîner, bandeau après Me tester d'abord",
+      "gravite": 1,
+      "type": "bug",
+      "vecu": "Je viens de valider le cours 9 avec ses 8 questions. Un peu après, un bandeau me dit de faire la pratique que je viens justement de faire.",
+      "proposition": "Ne pas afficher ce bandeau quand le cours a été validé par le test"
+     },
+     {
+      "titre": "La fiche dit 6 mois sans conduire, sans le cas du 1 an",
+      "ecran": "cours 20 fiche mémo",
+      "gravite": 1,
+      "type": "texte",
+      "vecu": "La fiche annonce 6 mois pour zéro point. Mon examen dit 1 an si c'est la deuxième fois en 5 ans (image 17), et la fiche ne renvoie pas là-bas.",
+      "proposition": "Écrire « 6 mois (1 an la 2e fois en 5 ans) » et renvoyer vers Mon examen"
+     }
+    ]
+   }
+  },
+  {
+   "nom": "Martine",
+   "age": 57,
+   "essai_1": {
+    "note": 7,
+    "recommande": true,
+    "impression": "C'est clair, on m'explique pourquoi je me trompe et le gros texte reste presque partout très lisible. Mais avec mes lettres agrandies, des choses se cachent ou se chevauchent, et l'image ne montre pas toujours ce qu'on me raconte.",
+    "aime": [
+     "Le texte qui accompagne la voix est gros, bien contrasté, et les boutons sont larges : je suis le cours sans chercher mes lunettes.",
+     "Le panneau repris en grand dans la case ZOOM : sans ça je ne distinguerais pas la barre de la croix.",
+     "Quand je me trompe, ma réponse passe en rouge, la bonne en vert, et l'explication est simple.",
+     "Le piège de l'examen (feux de détresse) à la fin du cours : c'est exactement ce que je note dans mon carnet.",
+     "Changer mon planning est facile : je choisis 10 min, j'applique, et la séance du jour et la date de fin suivent."
+    ],
+    "problemes": [
+     {
+      "titre": "L'explication de la dernière question est cachée derrière le bouton",
+      "ecran": "pratique cours 9 question 8",
+      "gravite": 2,
+      "type": "lisibilité",
+      "vecu": "J'ai validé ma réponse sur la place Livraison : on ne voit qu'un bord vert pâle de l'explication, le reste est sous le bouton Voir le résultat. J'ai cru qu'il n'y en avait pas.",
+      "proposition": "Faire défiler automatiquement jusqu'à l'explication, ou réduire la mascotte et la question pour qu'elle tienne à l'écran."
+     },
+     {
+      "titre": "Sur la page du cours, le bouton Lancer le cours est caché sous la barre du bas",
+      "ecran": "cours 9 page de présentation",
+      "gravite": 2,
+      "type": "lisibilité",
+      "vecu": "En ouvrant le cours 9, je ne voyais qu'un liseré bleu sous les onglets. Il a fallu faire défiler pour trouver le bouton.",
+      "proposition": "Réduire l'image de la salle et la description en gros texte, ou fixer le bouton au-dessus des onglets."
+     },
+     {
+      "titre": "La liste des lieux interdits passe sous le sous-titre",
+      "ecran": "cours 9 chapitre 2",
+      "gravite": 2,
+      "type": "lisibilité",
+      "vecu": "Vers 1:25, le 4e point (autoroute, tunnel, passage à niveau) est coupé par le bloc de texte de la voix : la ligne Interdits, sauf urgence est à moitié mangée.",
+      "proposition": "Avec le texte agrandi, replier les points déjà lus ou faire remonter la liste pour garder le point en cours entier."
+     },
+     {
+      "titre": "La voix dit que je suis garée, l'image montre la voiture au milieu de la route",
+      "ecran": "cours 9 chapitre 3, La portière",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "La voix dit Te voilà garé puis un cycliste arrive le long de ta portière, mais la voiture auto-école est sur la voie, pas contre le trottoir, et la portière ouverte est sur une autre voiture plus loin.",
+      "proposition": "Garer la voiture auto-école le long du trottoir et montrer sa portière avec le cycliste qui approche."
+     },
+     {
+      "titre": "Mes réponses : Réponse attendue : B, sans dire ce qu'est B",
+      "ecran": "pratique cours 9 résultat, Mes réponses",
+      "gravite": 2,
+      "type": "pas compris",
+      "vecu": "Pour ma seule erreur, je lis Arrêt interdit et Réponse attendue : B. J'ai touché la ligne, rien ne s'ouvre. Je ne sais plus ce qu'était B, alors que le message juste avant me demande de relire chaque explication.",
+      "proposition": "Écrire la réponse complète (B : non) et ouvrir l'explication quand on touche la ligne."
+     },
+     {
+      "titre": "Mon erreur de la pratique n'est pas dans les Questions à revoir",
+      "ecran": "S'entraîner, Questions à revoir",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "J'ai raté la question sur le panneau avec la croix. Le compteur est resté à 2 et la série ne contient que des anciennes questions (limiteur, alcool).",
+      "proposition": "Ajouter les erreurs des pratiques en 3D à la liste à revoir, ou dire clairement qu'elles n'y vont pas."
+     },
+     {
+      "titre": "Les guillemets de Livraison sont éparpillés sur trois lignes",
+      "ecran": "pratique cours 9 question 8",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "La question se termine par un « seul sur une ligne, puis Livraison, puis » ? sur une autre. On dirait une erreur.",
+      "proposition": "Mettre des espaces insécables à l'intérieur des guillemets et avant le point d'interrogation."
+     },
+     {
+      "titre": "Prochain cours écrit par-dessus le titre du cours 3",
+      "ecran": "onglet Cours, route, cours 3",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "Sur la route des cours, la mention orange Prochain cours chevauche le mot intersections.",
+      "proposition": "Placer la mention sous le titre quand le texte est agrandi."
+     },
+     {
+      "titre": "La carte des amendes affiche un + sans montant",
+      "ecran": "cours 9 chapitre 2, Ce que ça coûte",
+      "gravite": 1,
+      "type": "visuel",
+      "vecu": "Pendant que la voix parle de la fourrière puis des 35 euros en double file, la carte ne montre qu'un grand + et fourrière possible sous un espace vide ; le 135 € n'est visible que sur une image plus tardive.",
+      "proposition": "Afficher 135 € avant le + fourrière, et ajouter le 35 € gênant sur la même carte."
+     },
+     {
+      "titre": "7 situations ou 8 situations ?",
+      "ecran": "cours 9 page de présentation et fin de cours",
+      "gravite": 1,
+      "type": "texte",
+      "vecu": "La page du cours annonce 7 situations en 3D et 1 question (image 9), la fin du cours annonce 8 situations en 3D.",
+      "proposition": "Écrire partout 7 situations et 1 question."
+     },
+     {
+      "titre": "La bonne réponse se devine toute seule",
+      "ecran": "pratique cours 9 question 4",
+      "gravite": 1,
+      "type": "idée",
+      "vecu": "La réponse A contient sa propre explication, face à une réponse B absurde. Je n'ai pas eu à réfléchir.",
+      "proposition": "Retirer la justification de la réponse (je m'écarte un peu) et la garder pour la correction."
+     },
+     {
+      "titre": "La scène ne montre pas le passager qu'on dépose",
+      "ecran": "pratique cours 9 question 1",
+      "gravite": 1,
+      "type": "visuel",
+      "vecu": "La question dit que je m'arrête pour déposer un passager, mais à l'image figée je vois la route, des voitures garées au loin et un piéton qui marche, pas ma voiture arrêtée.",
+      "proposition": "Montrer la scène de l'extérieur avec la voiture arrêtée et le passager qui sort."
+     }
+    ]
+   },
+   "essai_2": {
+    "note": 7,
+    "recommande": true,
+    "impression": "Les images suivent enfin la voix et mes erreurs sont bien expliquées, je les retrouve à revoir. Mais avec mes grosses lettres la fiche à retenir est coupée sur le côté, et « Lecture facile » m'a rapetissé le texte.",
+    "aime": [],
+    "problemes": [
+     {
+      "titre": "La fiche à retenir est coupée sur le côté",
+      "ecran": "cours 9 fin, fiche à retenir",
+      "gravite": 3,
+      "type": "lisibilité",
+      "vecu": "À la fin du cours, la fiche déborde à droite : titre « stationnem », phrases tronquées, piège de l'examen coupé (image 15). En glissant le doigt de côté, c'est alors le côté gauche qui disparaît (image 16).",
+      "proposition": "Faire passer les textes à la ligne et empêcher tout défilement de côté avec le texte agrandi."
+     },
+     {
+      "titre": "Lecture facile rapetisse le texte",
+      "ecran": "S'entraîner puis accueil, Lecture facile activée",
+      "gravite": 3,
+      "type": "bug",
+      "vecu": "J'ai activé « Lecture facile » : sur S'entraîner (image 79) et l'accueil, les lettres sont devenues nettement plus petites que juste avant (images 74 et 1).",
+      "proposition": "Ajouter l'agrandissement par-dessus le réglage de l'iPhone, ne jamais le remplacer."
+     },
+     {
+      "titre": "« Regarde la scène », mais la réponse la cache",
+      "ecran": "pratique cours 9 question 3, correction",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "Après mon erreur, la carte prend presque tout l'écran : je ne vois ni le dessin de la règle ni la case ZOOM en entier. À la question 2 (image 31) la place handicapé est elle aussi cachée.",
+      "proposition": "Avec le texte agrandi, replier la question après validation ou laisser le haut de l'écran à la scène, et faire défiler la carte."
+     },
+     {
+      "titre": "Lancer le cours caché sous les onglets",
+      "ecran": "cours 9 page de présentation",
+      "gravite": 2,
+      "type": "lisibilité",
+      "vecu": "Comme la première fois, je ne vois qu'un liseré bleu et je dois faire défiler.",
+      "proposition": "Fixer le bouton au-dessus des onglets ou réduire l'image de la salle avec le texte agrandi."
+     },
+     {
+      "titre": "Prochain cours toujours écrit sur le titre du cours 3",
+      "ecran": "onglet Cours, route",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "La mention orange chevauche le mot intersections, exactement comme avant.",
+      "proposition": "Mettre la mention sous le titre."
+     },
+     {
+      "titre": "Guillemets de Livraison toujours sur trois lignes",
+      "ecran": "pratique cours 9 question 8",
+      "gravite": 1,
+      "type": "visuel",
+      "vecu": "Le guillemet ouvrant reste seul en fin de ligne et le fermant passe à la ligne avec les deux points.",
+      "proposition": "Espaces insécables à l'intérieur des guillemets et avant les deux points."
+     }
+    ]
+   }
+  },
+  {
+   "nom": "Gérard",
+   "age": 63,
+   "essai_1": {
+    "note": 7,
+    "recommande": true,
+    "impression": "C'est joli, ça parle clairement et le bonhomme en plot ne me gronde pas, j'ai réussi l'arrivée tout seul. Mais il y a des fois où je ne sais pas comment sortir d'un panneau, et dans les cours on me raconte un ballon ou un bus que je ne vois pas.",
+    "aime": [
+     "Quand j'ai touché l'image et que tout a disparu, un message m'a tout de suite dit comment revenir",
+     "Les panneaux sont grands, posés au bord de la route et rangés sur une fiche : même moi je comprends la famille interdiction",
+     "Après la réponse, on me dit pourquoi en mots simples et on voit le piéton traverser",
+     "Dans la pratique, le panneau est agrandi avec « ZOOM », sans ça je ne l'aurais pas vu",
+     "L'arrivée est facile : une question à la fois, un gros bouton bleu, et « Plus tard » quand je ne veux pas"
+    ],
+    "problemes": [
+     {
+      "titre": "Le ballon, l'enfant et le bus annoncés par la voix ne sont pas à l'écran",
+      "ecran": "cours 11 écran « Un ballon, un enfant »",
+      "gravite": 3,
+      "type": "visuel",
+      "vecu": "J'ai regardé ce passage deux fois : la voix parle d'un ballon sur la route, d'un enfant et d'un bus arrêté, et moi je vois une rue avec des voitures garées, sans ballon, sans enfant, sans bus, derrière le volant à l'arrêt.",
+      "proposition": "Montrer le ballon, l'enfant et le bus au moment où la voix les nomme, en gros"
+     },
+     {
+      "titre": "Le panneau « Demande ton NEPH » n'a pas de croix pour le fermer",
+      "ecran": "mon examen, panneau NEPH",
+      "gravite": 2,
+      "type": "pas compris",
+      "vecu": "J'ai touché « Faire ma demande », un grand panneau est monté. Pas de croix ni de bouton retour, ni en haut ni en bas. J'ai touché au hasard le gris tout en haut et ça s'est fermé, par chance.",
+      "proposition": "Ajouter une croix fixe en haut du panneau, qui reste quand on fait défiler"
+     },
+     {
+      "titre": "Dans « Texte », la croix disparaît et les boutons du lecteur sont cachés",
+      "ecran": "cours 1, texte du cours",
+      "gravite": 2,
+      "type": "pas compris",
+      "vecu": "J'ai touché « Texte » : la page s'est ouverte au milieu, sans croix, sans bouton lecture. Il a fallu remonter tout en haut pour retrouver la croix.",
+      "proposition": "Garder le titre et la croix collés en haut du panneau"
+     },
+     {
+      "titre": "La voix parle d'une ville et de panneaux qui se succèdent, je vois une route de campagne vide",
+      "ecran": "cours 1 chapitre 1",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "La voix dit que j'arrive dans une ville et que les panneaux se succèdent. Sur les dernières vignettes, il n'y a que des arbres et la route, avec un gros « 7 règles essentielles ».",
+      "proposition": "Garder les panneaux visibles et proches pendant toute la phrase"
+     },
+     {
+      "titre": "La pratique repart à zéro quand on la quitte, sans prévenir",
+      "ecran": "pratique cours 11",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "J'ai répondu à 5 situations puis touché la croix : ça sort aussitôt, sans rien demander. La fiche propose « Lancer » et pas « Reprendre », et je suis revenu à « 1 sur 13 ».",
+      "proposition": "Enregistrer la place et proposer « Reprendre à la question 6 »"
+     },
+     {
+      "titre": "Des phrases sont coupées derrière le gros bouton bleu",
+      "ecran": "accueil du tout premier lancement et fin d'arrivée",
+      "gravite": 2,
+      "type": "lisibilité",
+      "vecu": "Avec mes lettres agrandies, la fin de la présentation de Plot est cachée sous « C'est parti ». Pareil après le planning, la dernière ligne est à moitié effacée (image 11). Je n'ai pas pensé à faire glisser.",
+      "proposition": "Sur petit écran, réduire l'image du haut pour que tout le texte tienne au-dessus du bouton"
+     },
+     {
+      "titre": "Les boutons du lecteur ne disent pas ce qu'ils font, et un réglage touché par hasard reste",
+      "ecran": "cours 1 puis cours 11, lecteur",
+      "gravite": 2,
+      "type": "pas compris",
+      "vecu": "J'ai touché « 1× » pour voir : c'est passé à « 1,25× » sans explication. Au cours 11, la voix était toujours réglée sur 1,25× et je ne savais pas que ça venait de moi.",
+      "proposition": "Écrire « Vitesse » sous le bouton et afficher un message quand on la change"
+     },
+     {
+      "titre": "Des mots de jeune et d'administration que je ne connais pas : NEPH, pince pour zoomer, 360°",
+      "ecran": "mon examen, et cours 1 mode exploration",
+      "gravite": 1,
+      "type": "texte",
+      "vecu": "« 360° » m'a ouvert un « Mode exploration » où il faut pincer. Je ne sais pas pincer un téléphone. Le bouton « Reprendre » m'a sauvé. Dans « Mon examen », NEPH est le premier mot qu'on me lance (image 34).",
+      "proposition": "Montrer le geste avec deux doigts dessinés et écrire « numéro de candidat » avant « NEPH »"
+     },
+     {
+      "titre": "Aucun personnage ne ressemble à quelqu'un de mon âge",
+      "ecran": "arrivée, choix du personnage",
+      "gravite": 1,
+      "type": "manque",
+      "vecu": "On m'a mis d'office une jeune femme. J'ai fait glisser : que des jeunes. J'ai pris le barbu faute de mieux.",
+      "proposition": "Ajouter un homme et une femme aux cheveux gris"
+     },
+     {
+      "titre": "Des réponses fausses tellement grosses qu'on ne réfléchit pas, et deux fois le même ballon",
+      "ecran": "pratique cours 11 questions 2 et 5",
+      "gravite": 1,
+      "type": "idée",
+      "vecu": "On me propose « Une panne moteur » pour un ballon qui roule, et la 5e question redemande à peu près la même chose.",
+      "proposition": "Remplacer les réponses absurdes par des erreurs possibles et espacer les deux ballons"
+     }
+    ]
+   },
+   "essai_2": {
+    "note": 8,
+    "recommande": true,
+    "impression": "Cette fois je vois le ballon, le petit et le bus quand on m'en parle, et je ne reste plus coincé, il y a des croix. Ce qui m'embête encore, c'est des fenêtres qui s'ouvrent au milieu, sans le titre, et un choix que j'ai cru fait et qui ne l'était pas.",
+    "aime": [],
+    "problemes": [
+     {
+      "titre": "Des fenêtres s'ouvrent au milieu ou en bas, sans leur titre",
+      "ecran": "mon examen, numéro de candidat ; mon profil",
+      "gravite": 2,
+      "type": "bug",
+      "vecu": "J'ai touché « Faire ma demande » deux fois : les deux fois la fenêtre s'est ouverte sur la fin, sans titre ni explication du début. Mon profil s'est aussi ouvert au milieu une fois (image 85). Je n'ai pas l'idée de remonter.",
+      "proposition": "Toujours ouvrir les fenêtres tout en haut"
+     },
+     {
+      "titre": "Changer « Pour quoi je suis là » et fermer avec la croix ne change rien",
+      "ecran": "mon profil",
+      "gravite": 2,
+      "type": "pas compris",
+      "vecu": "J'ai touché « Je prépare le code » puis la croix : l'onglet disait toujours « Mon niveau » et mon ancien choix était resté. Il fallait descendre tout en bas, sous les personnages et le prénom, pour toucher « Enregistrer ».",
+      "proposition": "Enregistrer le choix tout de suite et l'annoncer par un petit message"
+     },
+     {
+      "titre": "Le bouton pour réécouter la question est un petit dessin sans mot",
+      "ecran": "pratique cours 11",
+      "gravite": 1,
+      "type": "pas compris",
+      "vecu": "En bas à gauche il y a une petite bulle avec un triangle. Sans essayer, je ne devine pas que c'est pour réécouter, d'autant qu'il y a déjà un haut-parleur en haut.",
+      "proposition": "Écrire « Réécouter » à côté du dessin"
+     },
+     {
+      "titre": "Le message « Ta place est gardée » tombe par-dessus la page, et le bouton « Reprendre » est à moitié caché",
+      "ecran": "cours 11, après avoir quitté la pratique",
+      "gravite": 1,
+      "type": "lisibilité",
+      "vecu": "La bulle noire couvre les chiffres du cours, et dessous « Reprendre la pratique » passe derrière la barre du bas.",
+      "proposition": "Mettre le message en haut de l'écran et remonter le bouton"
+     }
+    ]
+   }
+  },
+  {
+   "nom": "Monique",
+   "age": 68,
+   "essai_1": {
+    "note": 6,
+    "recommande": true,
+    "impression": "Le cours sur la nuit est clair et ses images m'ont bien rafraîchi la mémoire. Mais sur ma tablette tout tient dans une colonne étroite, le cône fait très école maternelle et rien n'est prévu pour quelqu'un qui a déjà le permis.",
+    "aime": [
+     "Les images de nuit qui comparent les feux (environ 30 m, puis 100 m), et le schéma 30 m vus contre 49 m pour s'arrêter à 70 km/h : j'ai compris d'un coup d'oeil.",
+     "La fiche mémo de fin de cours, courte et ordonnée, avec le piège de l'examen. C'est ce que je recopierais dans mon carnet.",
+     "La correction est nette : ma réponse en rouge, la bonne en vert, et une explication simple qui dit pourquoi.",
+     "Dans les questions à revoir, l'explication distingue limiteur et régulateur et propose de revoir le cours 24.",
+     "Les gros boutons et les questions en gros caractères : je ne me trompe pas de doigt."
+    ],
+    "problemes": [
+     {
+      "titre": "Feux de position : l'image montre un grand faisceau de croisement à 30 m",
+      "ecran": "cours 15 écran feux de position",
+      "gravite": 3,
+      "type": "visuel",
+      "vecu": "La voix disait que les feux de position sont les plus faibles et n'éclairent pas la route. L'écran (vignettes 5 et 6 de la planche) gardait le titre Environ 30 mètres, l'étiquette feux de croisement et la route fortement éclairée, compteur à 0.",
+      "proposition": "Faire une scène à part pour les feux de position : vue extérieure de la voiture garée, faisceau éteint, titre Feux de position."
+     },
+     {
+      "titre": "Mon erreur en pratique n'apparaît pas dans les questions à revoir",
+      "ecran": "pratique cours 15 puis S'entraîner",
+      "gravite": 3,
+      "type": "bug",
+      "vecu": "Je me suis trompée à la question 4 (grosse averse), puis j'ai quitté à la question 8 avec la croix. L'onglet S'entraîner affichait toujours 2 questions à revoir, comme avant, et la série indiquait 1 / 2.",
+      "proposition": "Enregistrer chaque erreur dès la réponse validée, même si la pratique n'est pas terminée."
+     },
+     {
+      "titre": "Rien pour voir seulement ce qui a changé quand on a déjà le permis",
+      "ecran": "accueil, S'entraîner, Mon examen",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "J'ai parcouru l'accueil, S'entraîner, Mon examen et mon profil : je n'ai trouvé ni nouveautés du code, ni test pour faire le point. Mon examen me demande de faire une demande de NEPH et d'acheter une place, alors que je conduis depuis 45 ans. Pour ce que je ne sais plus, il n'y a que mes erreurs et les thèmes fragiles.",
+      "proposition": "Demander au premier lancement : je passe l'examen ou je me remets à niveau. Dans le second cas, proposer Ce qui a changé et Faire le point en 20 questions, et cacher le NEPH et la réservation."
+     },
+     {
+      "titre": "Sur la tablette, l'appli reste une colonne de téléphone",
+      "ecran": "accueil et tous les onglets",
+      "gravite": 2,
+      "type": "lisibilité",
+      "vecu": "Sur les quatre onglets, la fiche, le cours et la pratique, tout tient dans une bande au milieu avec de larges marges vides de chaque côté. Les images restent petites et les sous-titres gris et menus sont fatigants à lire.",
+      "proposition": "Prévoir une mise en page tablette (colonne d'environ 600 points, texte plus grand, fiche sur deux colonnes)."
+     },
+     {
+      "titre": "La voix parle d'un véhicule suivi de près mais la route est vide",
+      "ecran": "cours 15 écran ne pas éblouir",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "Vignettes 1 et 2 de la planche : titre Une voiture en face, la voix parle d'un véhicule suivi de près et de ses rétroviseurs, puis d'être ébloui, et je ne vois aucun véhicule ni aucune lumière qui éblouit.",
+      "proposition": "Ajouter la voiture suivie et changer le titre à ce moment-là."
+     },
+     {
+      "titre": "Le personnage et le ton font enfantin",
+      "ecran": "pratique cours 15 questions de cours, message de série",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "Sur les questions de cours, un cône à gros yeux et baskets occupe près de la moitié de l'écran. Plus tard une fenêtre me fête mes 3 jours et le seul bouton est Merci Plot ! Le tutoiement, lui aussi, me surprend.",
+      "proposition": "Ajouter un réglage Affichage sobre : mascotte masquée ou toute petite, pas de fenêtre de félicitations, bouton Continuer."
+     },
+     {
+      "titre": "Certaines réponses fausses sont tellement grosses qu'on ne teste rien",
+      "ecran": "pratique cours 15 questions 2, 3 et 6",
+      "gravite": 2,
+      "type": "texte",
+      "vecu": "On me propose de klaxonner fort ou d'éblouir un piéton, et ailleurs de regarder mon téléphone. Plusieurs questions n'ont que deux choix évidents, comme les feux de route pour une voiture garée.",
+      "proposition": "Remplacer les réponses absurdes par de vraies confusions (position ou croisement, brouillard avant ou arrière)."
+     },
+     {
+      "titre": "Le cours est marqué Terminé alors que la pratique ne l'est pas",
+      "ecran": "onglet Cours",
+      "gravite": 1,
+      "type": "pas compris",
+      "vecu": "J'ai arrêté la pratique à la question 8 sur 12 avec une erreur, sans qu'on me demande de confirmer. Le cours 15 porte la coche verte Terminé.",
+      "proposition": "Distinguer cours vu et pratique faite, et permettre de reprendre où l'on s'est arrêté."
+     },
+     {
+      "titre": "Le bouton Lecture facile devient un rond blanc vide",
+      "ecran": "questions à revoir",
+      "gravite": 1,
+      "type": "bug",
+      "vecu": "Après avoir activé Lecture facile, le bouton en haut à droite de la question est un rond blanc sans rien dedans, même après deux secondes. Je ne sais pas à quoi il sert.",
+      "proposition": "Corriger la couleur de l'icône à l'état actif."
+     },
+     {
+      "titre": "Le piéton sans gilet disparaît quand on explique quoi faire",
+      "ecran": "cours 15 chapitre 2 les piétons la nuit",
+      "gravite": 1,
+      "type": "visuel",
+      "vecu": "Vignette 4 de la planche : la voix dit de ralentir et de s'écarter du piéton sans gilet, mais je ne vois plus personne au bord de la route.",
+      "proposition": "Garder le piéton à l'écran et montrer l'écart."
+     }
+    ]
+   },
+   "essai_2": {
+    "note": 8,
+    "recommande": true,
+    "impression": "On a enfin compris que j'ai le permis : plus de démarches, les règles nouvelles datées, un point en 20 questions, et la page tient bien sur ma tablette. Il reste le gros cône, que le réglage discret ne rapetisse pas, et quelques dessins ou fiches incomplets.",
+    "aime": [],
+    "problemes": [
+     {
+      "titre": "Plot discret ne rend pas le cône discret",
+      "ecran": "Faire le point, question 1",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "J'ai activé Plot discret dans mon profil puis relancé Faire le point : le grand cône à baskets occupe toujours la place de l'image.",
+      "proposition": "En mode discret, supprimer le grand cône des questions sans scène, ou le remplacer par un dessin utile à la question."
+     },
+     {
+      "titre": "La correction dit tu ne l'éblouis pas mais il n'y a personne en face",
+      "ecran": "pratique cours 15 question 1, correction",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "J'ai répondu feux de route exprès. La question montrait une voiture arrivant en face ; sur le dessin de correction je vois ma voiture, son faisceau et une étiquette, mais plus la voiture d'en face.",
+      "proposition": "Garder la voiture d'en face sur le dessin, et si possible montrer en comparaison le faisceau des feux de route qui l'atteint."
+     },
+     {
+      "titre": "La fiche mémo oublie les feux de brouillard avant",
+      "ecran": "cours 15, fin de cours",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "Le cours explique les feux de brouillard avant et le récapitulatif annonce deux feux de brouillard, avant et arrière, mais la fiche n'a qu'une ligne pour l'arrière.",
+      "proposition": "Ajouter : Feux de brouillard avant : brouillard, neige, forte pluie."
+     },
+     {
+      "titre": "Faire le point ne garde pas ma place",
+      "ecran": "Mon niveau après avoir quitté Faire le point",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "J'ai quitté à la question 2 sur 20. Le bouton disait seulement Commencer, et en le relançant je suis repartie à la question 1 avec une autre question. La pratique d'un cours, elle, garde la place.",
+      "proposition": "Garder la place comme pour la pratique, avec le bouton Reprendre : question 2 sur 20."
+     },
+     {
+      "titre": "Une phrase incompréhensible dans les peines",
+      "ecran": "Ce qui a changé, 11 juillet 2025",
+      "gravite": 1,
+      "type": "texte",
+      "vecu": "En lisant la règle sur l'alcool et les stupéfiants, j'ai relu trois fois la fin sans la comprendre.",
+      "proposition": "Écrire : retrait de 9 points ; c'est une exception, car on n'en retire d'habitude pas plus de 8 à la fois."
+     },
+     {
+      "titre": "1 cours terminés, avec un s et la pratique pas finie",
+      "ecran": "accueil",
+      "gravite": 1,
+      "type": "texte",
+      "vecu": "L'accueil me rappelle que la pratique du cours 15 attend à la question 3, et juste en dessous compte ce cours comme terminé.",
+      "proposition": "Accorder au singulier et distinguer cours vu et cours terminé."
+     }
+    ]
+   }
+  },
+  {
+   "nom": "Jean-Pierre",
+   "age": 72,
+   "essai_1": {
+    "note": 6,
+    "recommande": true,
+    "impression": "La leçon est claire, bien ordonnée, et ses corrections disent souvent le pourquoi, ce qui me plaît. Mais trop souvent l'image ne montre pas ce que l'on me raconte, et la langue se relâche ici ou là.",
+    "aime": [
+     "La scène « Bloqué sur les rails » : les trois gestes numérotés s'ajoutent au moment où la voix les dit, avec la voiture entre les barrières.",
+     "La correction du passage à niveau donne la cause (le train arrive et met très longtemps à s'arrêter), pas seulement la bonne lettre.",
+     "Les pièges : cinq conseils numérotés, en phrases simples, qui partent bien de ce que l'on connaît.",
+     "Le lexique définit les mots avec des mots de tous les jours et renvoie au cours concerné.",
+     "La pratique du cours 17 reprend fidèlement les points de la leçon : la leçon amène bien aux questions."
+    ],
+    "problemes": [
+     {
+      "titre": "Des questions illustrées par une route vide, sans rapport avec l'énoncé",
+      "ecran": "pratique Questions à revoir, questions 1 à 4",
+      "gravite": 3,
+      "type": "visuel",
+      "vecu": "On me parle d'un camion garé au bord de la rue : je vois une route de campagne déserte, sans camion ni trottoir. La même image sert au limiteur de vitesse, à l'alcool et à la voiture qui freine devant moi, alors qu'aucune voiture n'y figure.",
+      "proposition": "Dessiner la scène de chaque question (camion, voiture devant, rue) ou retirer l'image quand elle n'apporte rien."
+     },
+     {
+      "titre": "Montagne : ni route étroite, ni pente nette, ni camion à l'écran",
+      "ecran": "cours 17 chapitre 3, puis pratique question 6",
+      "gravite": 3,
+      "type": "visuel",
+      "vecu": "La voix annonce une route de montagne trop étroite, puis le cas voiture contre camion. Je vois une large route à deux voies, la voiture d'en face disparaît et aucun camion n'apparaît à ce moment-là. Même route large à la question 6 (image 53).",
+      "proposition": "Resserrer la route à une seule voie, marquer la montée, montrer le camion et animer le recul."
+     },
+     {
+      "titre": "Le « piège » de la correction n'a rien à voir avec la question",
+      "ecran": "pratique Questions à revoir, questions 1 et 2",
+      "gravite": 2,
+      "type": "texte",
+      "vecu": "Je me trompe sur le limiteur de vitesse : sous « Piège classique » vient un second « Le piège » sur les yeux qui quittent la route. Sur le taux d'alcool, on me parle de café (image 117).",
+      "proposition": "N'afficher un piège que s'il porte sur la question, et rappeler que 0,5 g/L est la limite ordinaire et 0,2 celle du permis probatoire."
+     },
+     {
+      "titre": "Le passage à niveau raconté devant une route vide",
+      "ecran": "cours 17 chapitre 1",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "Pendant que la voix parle du feu rouge qui clignote et des barrières encore levées (vignettes 2 et 3 de la planche), je ne vois qu'une route droite, sans feu, sans barrières, sans rails.",
+      "proposition": "Placer la voiture devant le passage à niveau dès la première phrase de la scène."
+     },
+     {
+      "titre": "La fiche dit « rond-point », le lexique dit l'inverse",
+      "ecran": "fiche mémo cours 6 et lexique « Giratoire »",
+      "gravite": 2,
+      "type": "règle",
+      "vecu": "La fiche mémo écrit que, au rond-point avec cédez-le-passage, ceux du rond-point passent. Le lexique (image 95) appelle cela un giratoire et précise qu'il ne faut pas le confondre avec le rond-point, où c'est l'inverse.",
+      "proposition": "Écrire « Giratoire (cédez-le-passage à l'entrée) : ceux qui sont dans l'anneau passent d'abord »."
+     },
+     {
+      "titre": "Fiches mémo en style télégraphique, parfois incompréhensibles",
+      "ecran": "fiches mémo cours 17, 6 et 1",
+      "gravite": 2,
+      "type": "pas compris",
+      "vecu": "« voiture contre camion : la voiture » : la voiture quoi ? Au cours 6 (image 100), « Ordre » est donné en guise d'explication et « Interdit aux voitures » ne dit pas ce qui est interdit. Au cours 1 (image 105), « pas tous les barrés » reste obscur.",
+      "proposition": "« Voiture face à un camion : la voiture recule. » ; « Sas vélo : la voiture s'arrête à la première ligne. »"
+     },
+     {
+      "titre": "La question de montagne oublie « entre véhicules du même type »",
+      "ecran": "pratique cours 17 question 6",
+      "gravite": 2,
+      "type": "texte",
+      "vecu": "La question demande qui recule, sans dire quels véhicules se font face, alors que la leçon vient d'enseigner qu'entre voiture et camion la voiture recule même en montant. La précision n'arrive que dans la correction.",
+      "proposition": "Écrire « Deux voitures se font face sur une route étroite en pente. Laquelle doit reculer ? » et ajouter une question voiture contre camion, qui est justement le piège annoncé."
+     },
+     {
+      "titre": "Des réponses fausses qui ne trompent personne",
+      "ecran": "pratique cours 17 questions 2 et 3",
+      "gravite": 2,
+      "type": "idée",
+      "vecu": "On me propose « S’arrêter sans raison » : nul besoin d'avoir suivi la leçon. La correction de cette question donne en outre la réponse à la suivante (les deux balises, image 36).",
+      "proposition": "Proposer feux de position, feux de route, feux de croisement ; séparer les deux questions sur le tunnel."
+     },
+     {
+      "titre": "Familiarités indignes d'une leçon",
+      "ecran": "pratique Questions à revoir, correction question 3",
+      "gravite": 2,
+      "type": "texte",
+      "vecu": "Pour une bonne réponse, on me lance « Tu gères. » ; pour une mauvaise réponse sur deux possibles, « Presque ! » (image 117), ce qui n'a pas de sens.",
+      "proposition": "« Bien joué. » et « Pas tout à fait : retiens ceci. »"
+     },
+     {
+      "titre": "9 situations en 3D, ou 4 situations et 5 questions ?",
+      "ecran": "fin du cours 17 et page du cours 17",
+      "gravite": 1,
+      "type": "texte",
+      "vecu": "La fin du cours promet 9 situations en 3D, la page du cours (image 15) en annonce 4, plus 5 questions ; plusieurs sont en effet de simples questions de cours.",
+      "proposition": "Écrire « 4 situations en 3D et 5 questions » aux deux endroits."
+     },
+     {
+      "titre": "« Vitesse » désigne tantôt le rapport, tantôt l'allure",
+      "ecran": "cours 17 chapitre 3, descente",
+      "gravite": 1,
+      "type": "pas compris",
+      "vecu": "On me dit de passer une vitesse plus basse, puis de prendre la vitesse que je prendrais pour monter la pente : faut-il changer de rapport ou rouler moins vite ?",
+      "proposition": "« Repère : garde le rapport que tu utiliserais pour monter cette pente. »"
+     },
+     {
+      "titre": "Anglicisme et définition bancale au lexique",
+      "ecran": "lexique, « Aquaplaning »",
+      "gravite": 1,
+      "type": "texte",
+      "vecu": "Le mot d'entrée est anglais et la définition commence par « Quand », ce que j'ai corrigé pendant toute ma carrière.",
+      "proposition": "« Aquaplanage (on dit aussi aquaplaning) : tes pneus flottent sur une couche d'eau et la voiture ne répond plus. »"
+     }
+    ]
+   },
+   "essai_2": {
+    "note": 8,
+    "recommande": true,
+    "impression": "Voilà un devoir sérieusement recopié : les images montrent enfin ce que dit la voix, et les fiches ont retrouvé des verbes. Il reste quelques phrases à reprendre au crayon rouge.",
+    "aime": [],
+    "problemes": [
+     {
+      "titre": "Phrase mal construite sur les pneus",
+      "ecran": "pratique cours 28 question 2, correction",
+      "gravite": 2,
+      "type": "texte",
+      "vecu": "J'ai répondu juste et lu une correction où « ils » semble désigner les pneus bien gonflés devenus sous-gonflés.",
+      "proposition": "« Des pneus bien gonflés sont plus sûrs. Sous-gonflés, les pneus te font consommer davantage. »"
+     },
+     {
+      "titre": "Le résumé de la montagne oublie le camion, qui est justement le piège",
+      "ecran": "cours 17, fin, « Ce qu’il faut retenir »",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "Le tableau final compte une seule règle en montagne, celle des véhicules de même type, au moment même où la voix rappelle le cas du camion.",
+      "proposition": "Afficher « 2 règles en montagne : même type, celui qui descend recule ; voiture face à un camion, la voiture recule »."
+     },
+     {
+      "titre": "« 10 questions, dont 10 en 3D »",
+      "ecran": "page et fin du cours 17",
+      "gravite": 1,
+      "type": "texte",
+      "vecu": "On n'écrit pas « dont » quand la partie est égale au tout.",
+      "proposition": "Supprimer « dont » lorsque les deux nombres sont identiques."
+     },
+     {
+      "titre": "Définition embrouillée du permis probatoire",
+      "ecran": "lexique ouvert depuis la question sur l'alcool",
+      "gravite": 1,
+      "type": "texte",
+      "vecu": "J'ai touché le mot souligné : on croirait avoir 6 points pendant 3 ans seulement.",
+      "proposition": "« Il dure 3 ans, ou 2 ans après la conduite accompagnée. Tu commences avec 6 points. »"
+     },
+     {
+      "titre": "Les balises dites sous forme de devinette",
+      "ecran": "cours 17 chapitre 2",
+      "gravite": 1,
+      "type": "texte",
+      "vecu": "La voix, telle que la planche la transcrit, pose une question à laquelle personne ne répond.",
+      "proposition": "« Sur la paroi, c'est-à-dire le mur du tunnel, des balises bleues t'aident. »"
+     },
+     {
+      "titre": "« Il arrive bientôt » : qui donc ?",
+      "ecran": "cours 17 chapitre 1, panneau avec barrières",
+      "gravite": 1,
+      "type": "pas compris",
+      "vecu": "Sous « Passage à niveau avec barrières », le « il » peut être le train ou le passage annoncé par le panneau.",
+      "proposition": "« Ralentis : le passage à niveau approche. »"
+     }
+    ]
+   }
+  },
+  {
+   "nom": "Suzanne",
+   "age": 78,
+   "essai_1": {
+    "note": 7,
+    "recommande": true,
+    "impression": "C'est gentil, les phrases du bas sont écrites gros et les explications sont claires, je me suis sentie moins bête que je ne le craignais. Mais avec mes mains, la petite croix m'a fait sortir des questions sans rien me demander, et certaines images sont trop pâles ou ne montrent pas ce que la voix raconte.",
+    "aime": [
+     "Ce que dit la voix est écrit en bas en grandes lettres, avec les chiffres importants en gras : comme j'entends mal, je peux suivre.",
+     "Après une erreur, on me montre la bonne réponse en vert et on m'explique en une phrase simple, sans me gronder.",
+     "Quand j'ai appuyé un peu à côté du bouton, il ne s'est rien passé de fâcheux, je n'ai pas été envoyée ailleurs.",
+     "Les trois triangles jaune, orange et rouge avec une petite voiture : avec la voix, j'ai compris que rouge veut dire ne pas conduire et orange demander au médecin ou au pharmacien.",
+     "À la fin du cours, une fiche reprend l'essentiel et le piège de l'examen, je peux la relire tranquillement."
+    ],
+    "problemes": [
+     {
+      "titre": "La croix fait tout quitter sans demander, et on repart à la question 1",
+      "ecran": "pratique cours 22 question 6",
+      "gravite": 3,
+      "type": "manque",
+      "vecu": "Arrivée à la 6e question sur 7, j'ai touché la croix en haut à gauche. Je suis sortie aussitôt, sans aucune question. En relançant la pratique, je suis revenue à 1 sur 7 (image 69).",
+      "proposition": "Afficher « Arrêter l'exercice ? » avec un gros bouton « Continuer », et proposer « Reprendre à la question 6 »."
+     },
+     {
+      "titre": "La pratique annonce des situations en 3D sur la route, ce sont des questions écrites",
+      "ecran": "cours 22 fin, puis pratique cours 22",
+      "gravite": 2,
+      "type": "texte",
+      "vecu": "La fin du cours promet 7 situations sur la route en 3D. L'écran suivant dit « Des questions de cours, posées directement » (image 27), et les questions que j'ai vues n'ont que le plot sur son rond, pas de route (image 29).",
+      "proposition": "Pour ce cours, écrire « 7 questions de cours » sur la fin du cours et sur la page du cours, ou montrer de vraies scènes."
+     },
+     {
+      "titre": "L'écran affiche 3 points retirés pendant que la voix dit « sans perte de points »",
+      "ecran": "cours 22 chapitre 1, la ceinture",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "La voix parle du passager de moins de 18 ans, sans perte de points, mais l'écran garde en énorme « 135 € » et « 3 points », avec le permis et « −3 points » en rouge. J'ai cru que je perdais aussi des points.",
+      "proposition": "Pour le passager mineur, remettre les 12 points en bleu et afficher « 135 € pour toi, 0 point »."
+     },
+     {
+      "titre": "Les images ne montrent ni la ceinture, ni les enfants installés, ni l'animal",
+      "ecran": "cours 22 chapitres 2 et 3",
+      "gravite": 2,
+      "type": "visuel",
+      "vecu": "Pendant que la voix parle des enfants à l'arrière, des objets lourds dans le coffre ou du chien, je vois surtout une voiture de loin sur la route. Je n'ai vu ni intérieur, ni coffre ouvert, ni animal ; seul le coffre de toit est bien montré.",
+      "proposition": "Ajouter une vue en coupe de la voiture avec les places, le siège enfant, le coffre et le chien."
+     },
+     {
+      "titre": "Dessin des sièges minuscule et « Airbag passager OFF » presque invisible",
+      "ecran": "cours 22 chapitre 2",
+      "gravite": 2,
+      "type": "lisibilité",
+      "vecu": "Sous les trois petits sièges, les noms sont en tout petit et la ligne orange très pâle « Airbag passager OFF » ne se lit presque pas tant que la voix n'y est pas arrivée. « OFF » n'est pas un mot de chez moi.",
+      "proposition": "Agrandir les légendes, ne pas afficher la ligne tant qu'elle n'est pas dite, et écrire « Airbag passager désactivé »."
+     },
+     {
+      "titre": "La fiche mémo oublie le pictogramme jaune",
+      "ecran": "cours 19 fiche mémo",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "La fiche donne le rouge puis l'orange, mais pas le jaune, alors que le cours vient d'annoncer trois couleurs. Comme je prends des cachets, c'est la fiche que je relirais.",
+      "proposition": "Ajouter « Pictogramme jaune : sois prudente, lis la notice », classer jaune, orange, rouge et dessiner les triangles sur la fiche."
+     },
+     {
+      "titre": "Triangles pas encore expliqués très pâles, légendes trop petites",
+      "ecran": "cours 19 chapitre 2, médicaments",
+      "gravite": 2,
+      "type": "lisibilité",
+      "vecu": "Quand on parle du jaune, les triangles orange et rouge sont presque effacés et « très prudent », « ne conduis pas » ne se lisent pas. Même sous le jaune, « sois prudent » est très petit.",
+      "proposition": "Garder les trois triangles bien visibles, entourer celui dont on parle, et grossir les légendes."
+     },
+     {
+      "titre": "La série dit « 3 jours : demain » alors que c'était aujourd'hui",
+      "ecran": "série de jours",
+      "gravite": 2,
+      "type": "bug",
+      "vecu": "Le calendrier montre les 20 et 21 faits et le 22 (aujourd'hui) pas encore fait, avec « Prochain palier : 3 jours, demain ». Le même jour, après mes activités, l'application m'a fêté « 3 jours d'affilée » (image 72).",
+      "proposition": "Quand l'activité du jour n'est pas faite, écrire « aujourd'hui »."
+     },
+     {
+      "titre": "On me parle au masculin et on me tutoie",
+      "ecran": "cours 22 fin du cours",
+      "gravite": 1,
+      "type": "texte",
+      "vecu": "La voix et l'écran me disent « si toi, tu n'es pas attaché ». Le tutoiement partout me surprend un peu à mon âge, et je me demande si tout cela est fait pour des jeunes.",
+      "proposition": "Tourner les phrases sans accord (« si tu ne mets pas ta ceinture ») et proposer le choix entre « tu » et « vous »."
+     },
+     {
+      "titre": "Des explications en petit et en gris",
+      "ecran": "onglet Cours, haut de page",
+      "gravite": 1,
+      "type": "lisibilité",
+      "vecu": "La consigne sous le titre « Cours » est petite et serrée, sur un fond transparent au-dessus du dessin. J'ai dû approcher le téléphone.",
+      "proposition": "Grossir cette consigne et la mettre sur un fond blanc plein."
+     }
+    ]
+   },
+   "essai_2": {
+    "note": 8,
+    "recommande": true,
+    "impression": "Cette fois je vois les gens assis dans la voiture, le chien, les valises, et on me garde ma place quand mes doigts glissent : je me sens attendue. Il reste des écritures pâles ou petites, et « Faire le point » recommence à la première question si je sors.",
+    "aime": [],
+    "problemes": [
+     {
+      "titre": "« Faire le point » ne garde pas ma place",
+      "ecran": "faire le point, question 2",
+      "gravite": 2,
+      "type": "manque",
+      "vecu": "J'ai répondu à la question 1, je suis passée à la 2, puis j'ai touché la croix. Rien ne m'a été demandé, et « Commencer » m'a remise à « Question 1 / 20 ».",
+      "proposition": "Garder la place aussi pour les 20 questions, avec « Reprendre à la question 2 »."
+     },
+     {
+      "titre": "Avec Lecture facile, les réponses et les encadrés restent petits",
+      "ecran": "faire le point, question 1",
+      "gravite": 2,
+      "type": "lisibilité",
+      "vecu": "Le bouton « Aa » est allumé, mais « Oui » et « Non » sont écrits plus petit que la question, alors que Plot prend un grand tiers de l'écran et qu'il reste du vide en bas. Dans le cours, l'encadré du haut est aussi écrit petit (image 52).",
+      "proposition": "Grossir les réponses et les encadrés en lecture facile, et rétrécir Plot quand il n'y a pas de scène."
+     },
+     {
+      "titre": "Triangles en attente trop pâles",
+      "ecran": "cours 19 chapitre 2, médicaments",
+      "gravite": 2,
+      "type": "lisibilité",
+      "vecu": "Pendant qu'on parle du jaune, l'orange et le rouge sont à moitié effacés et leurs légendes grises se devinent à peine.",
+      "proposition": "Laisser les trois en couleur pleine et entourer celui dont on parle."
+     },
+     {
+      "titre": "Un message parle encore d'une pratique en 3D",
+      "ecran": "onglet Cours, message après le premier cours",
+      "gravite": 1,
+      "type": "texte",
+      "vecu": "Après le cours 22, on me dit de faire sa pratique en 3D, alors que ce sont 7 questions écrites.",
+      "proposition": "Écrire « Fais ses questions tout de suite » pour les cours sans scènes."
+     },
+     {
+      "titre": "Après une erreur, l'explication est cachée plus bas",
+      "ecran": "pratique cours 22 question 1, correction",
+      "gravite": 1,
+      "type": "visuel",
+      "vecu": "Le dessin est coupé par le bouton « Suivant » et je ne voyais pas l'explication écrite ; il faut penser à faire glisser.",
+      "proposition": "Faire remonter l'écran tout seul jusqu'à l'explication, ou la placer avant le dessin."
+     },
+     {
+      "titre": "Dans « Ce qui a changé », c'est « S'entraîner » qui est allumé",
+      "ecran": "ce qui a changé",
+      "gravite": 1,
+      "type": "pas compris",
+      "vecu": "Je viens de « Mon niveau », le haut de l'écran dit « Mon niveau » pour revenir, mais en bas c'est « S'entraîner » qui est bleu : je ne savais plus où j'étais.",
+      "proposition": "Garder l'onglet d'où l'on vient."
+     }
+    ]
+   }
+  }
+ ]
+}

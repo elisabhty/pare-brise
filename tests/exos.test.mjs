@@ -44,6 +44,9 @@ test('les situations d’examen ont des réponses A à D cohérentes et assez de
   sit.forEach(s => { assert.ok(s.choix.length >= 2 && s.choix.length <= 4, s.q); assert.ok(s.bonnes.length >= 1 && s.bonnes.every(k => k < s.choix.length), s.q); assert.ok(s.explication.length > 20, s.q); });
 });
 
+/* ce que la correction montre : la règle dessinée sur la scène arrêtée, ou la démonstration */
+const regle = s => !!s.fin && (s.fin.aides || []).some(a => (a.texte && a.texte[0]) || a.textes);
+const montre = s => regle(s) || !!(s.apres && s.apres.action);
 test('chaque pratique commence par les deux exercices immersifs du cours, avec leur démonstration 3D', () => {
   const pr = exos.filter(e => e.famille === 'Pratique');
   assert.equal(pr.length, 35);
@@ -51,7 +54,7 @@ test('chaque pratique commence par les deux exercices immersifs du cours, avec l
     const imm = p.situations.filter(s => s.immersif);
     assert.equal(imm.length, 2, p.id);
     assert.ok(p.situations[0].immersif && p.situations[1].immersif, `${p.id} : les exercices immersifs d'abord`);
-    for (const s of imm) { assert.equal(s.choix.length, 3); assert.equal(s.bonnes.length, 1); assert.ok(s.apres && s.apres.action, s.immersif); }
+    for (const s of imm) { assert.equal(s.choix.length, 3); assert.equal(s.bonnes.length, 1); assert.ok(montre(s), s.immersif); }
   }
   // la bonne réponse n'est pas toujours la première
   const pos = pr.flatMap(p => p.situations.filter(s => s.immersif).map(s => s.bonnes[0]));
@@ -87,10 +90,10 @@ test('les explications ne commencent pas par un verdict (elles s’affichent aus
   exos.flatMap(e => e.situations || []).forEach(s => assert.ok(!/^(Pas tout à fait|Piège classique|Faux|Raté)\b/.test(s.explication), s.explication.slice(0, 60)));
 });
 
-test('chaque situation en 3D montre la réponse : une démonstration après la question', () => {
+test('chaque situation en 3D montre la réponse : la règle dessinée, ou une démonstration', () => {
   const s3 = exos.filter(e => e.meca === 'examen').flatMap(e => e.situations.map(s => [e.id, s])).filter(([, s]) => s.mode !== 'qcm');
   assert.ok(s3.length >= 170);
-  s3.forEach(([id, s]) => assert.ok(s.apres && s.apres.action, `${id} : « ${s.q} » n'a pas de démonstration (gen/demonstrations.py)`));
-  const muettes = s3.filter(([, s]) => s.apres.action === 'aucune').length;
-  assert.ok(muettes <= 20, `${muettes} situations 3D sans rien à montrer`);
+  s3.forEach(([id, s]) => assert.ok(montre(s), `${id} : « ${s.q} » ne montre rien après la réponse (gen/panel_regles.py)`));
+  const muettes = s3.filter(([, s]) => !regle(s) && s.apres.action === 'aucune').map(([id, s]) => `${id} : ${s.q}`), sans = s3.filter(([, s]) => !regle(s)).length;
+  assert.deepEqual(muettes, [], 'situations 3D sans rien à montrer'); assert.ok(sans <= 12, `${sans} situations 3D sans règle dessinée`);
 });

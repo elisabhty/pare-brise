@@ -48,10 +48,11 @@
   "id": "ce12-4",
   "cours": "cyclistes-edpm",
   "type": "qcm",
-  "q": "Avant de tourner à droite, tu vérifies :",
+  "q": "Avant de tourner à droite, je vérifie :",
   "choix": [
    "l’angle mort à droite",
-   "seulement le rétroviseur intérieur"
+   "seulement le rétroviseur intérieur",
+   "seulement le rétroviseur gauche"
   ],
   "bonnes": [
    0
@@ -65,14 +66,30 @@
   "q": "Ce panneau signale :",
   "choix": [
    "une piste cyclable obligatoire",
-   "une interdiction aux vélos"
+   "une interdiction aux vélos",
+   "une piste cyclable conseillée"
   ],
   "bonnes": [
    0
   ],
-  "explication": "Une piste cyclable obligatoire. Rond bleu avec un vélo : les vélos doivent la prendre. Pour ta voiture, elle est interdite.",
+  "explication": "Une piste cyclable obligatoire. Rond bleu avec un vélo : les vélos doivent la prendre. Le carré bleu, lui, la conseille. Pour ta voiture, elle est interdite.",
   "panneaux": [
    "B22a"
   ]
+ },
+ {
+  "id": "ce12-6",
+  "cours": "cyclistes-edpm",
+  "type": "qcm",
+  "q": "Je tourne à droite. Le cycliste, à ma droite, va tout droit. Qui passe en premier ?",
+  "choix": [
+   "lui",
+   "moi : je suis devant lui",
+   "moi, si mon clignotant est allumé"
+  ],
+  "bonnes": [
+   0
+  ],
+  "explication": "Lui : il va tout droit, et toi, tu coupes sa route. Tourne la tête vers ton angle mort à droite, et laisse-le passer."
  }
 ]

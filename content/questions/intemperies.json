@@ -3,16 +3,16 @@
   "id": "i16-1",
   "cours": "intemperies",
   "type": "qcm",
-  "q": "Sous la pluie, ta distance d’arrêt est environ :",
+  "q": "Sous la pluie, ma distance d’arrêt est environ :",
   "choix": [
    "identique",
    "1,5 fois plus longue",
-   "2 fois plus courte"
+   "3 fois plus longue"
   ],
   "bonnes": [
    1
   ],
-  "explication": "Sous la pluie, compte environ une fois et demie ta distance d’arrêt sur sol sec : à 50, environ 38 m au lieu de 25."
+  "explication": "1,5 fois plus longue : à 50 km/h, environ 38 m au lieu de 25 sur sol sec."
  },
  {
   "id": "i16-2",
@@ -21,6 +21,7 @@
   "q": "Il se met à pleuvoir après plusieurs semaines sans pluie. La route est :",
   "choix": [
    "plus glissante que d’habitude",
+   "plus sûre : la pluie la nettoie",
    "aussi sûre que par temps sec"
   ],
   "bonnes": [
@@ -32,10 +33,11 @@
   "id": "i16-3",
   "cours": "intemperies",
   "type": "qcm",
-  "q": "Le 15 décembre, dans une commune de montagne signalée, avec des pneus d’été. Il te faut :",
+  "q": "Le 15 décembre, dans une commune de montagne signalée, avec des pneus d’été. Il me faut :",
   "choix": [
-   "des chaînes ou des chaussettes dans le coffre",
-   "rien de spécial"
+   "des chaînes ou des chaussettes à neige",
+   "rien, si la route est sèche",
+   "des pneus un peu dégonflés"
   ],
   "bonnes": [
    0
@@ -49,7 +51,8 @@
   "q": "Le verglas se forme en premier :",
   "choix": [
    "sur les ponts et à l’ombre",
-   "en plein soleil"
+   "dans les rues du centre-ville",
+   "sur les routes où l’on roule beaucoup"
   ],
   "bonnes": [
    0
@@ -63,7 +66,8 @@
   "q": "Ce panneau signale :",
   "choix": [
    "une chaussée glissante",
-   "un virage"
+   "un virage dangereux",
+   "un risque de vent"
   ],
   "bonnes": [
    0

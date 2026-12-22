@@ -3,15 +3,16 @@
   "id": "mtp17-1",
   "cours": "montagne-tunnels-pn",
   "type": "qcm",
-  "q": "Un bouchon commence juste après les rails, les barrières sont levées. Tu :",
+  "q": "Un bouchon commence juste après les rails, les barrières sont levées. Je :",
   "choix": [
    "attends avant les rails",
-   "t’engages : les barrières sont levées"
+   "avance : les barrières sont levées",
+   "avance, et je m’arrête sur les rails"
   ],
   "bonnes": [
    0
   ],
-  "explication": "Tu attends avant les rails : engage-toi seulement si tu es sûr de dégager les rails de l’autre côté. Jamais d’arrêt sur les rails.",
+  "explication": "Tu attends avant les rails : engage-toi seulement si tu peux les dégager, de l’autre côté. Jamais d’arrêt sur les rails.",
   "panneaux": [
    "A7"
   ]
@@ -20,24 +21,25 @@
   "id": "mtp17-2",
   "cours": "montagne-tunnels-pn",
   "type": "qcm",
-  "q": "En montagne, sur une route étroite, qui recule ?",
+  "q": "Deux voitures se font face, sur une route étroite en pente. Laquelle recule ?",
   "choix": [
-   "Celui qui monte",
-   "Celui qui descend"
+   "Celle qui monte",
+   "Celle qui descend",
+   "La plus petite des deux"
   ],
   "bonnes": [
    1
   ],
-  "explication": "Celui qui descend, entre deux véhicules du même type, sauf si c’est bien plus facile pour celui qui monte : redémarrer en montée est plus difficile."
+  "explication": "Celle qui descend, entre deux véhicules du même type, sauf si c’est bien plus facile pour celle qui monte : redémarrer en montée est plus difficile."
  },
  {
   "id": "mtp17-3",
   "cours": "montagne-tunnels-pn",
   "type": "qcm",
-  "q": "Dans ce tunnel, ni panneau ni ligne continue n’interdit de dépasser. Tu peux doubler ?",
+  "q": "Dans ce tunnel, ni panneau ni ligne continue n’interdit de dépasser. Je peux doubler :",
   "choix": [
    "oui, avec les précautions habituelles",
-   "non, jamais dans un tunnel"
+   "non, c’est toujours interdit dans un tunnel"
   ],
   "bonnes": [
    0
@@ -48,28 +50,45 @@
   "id": "mtp17-4",
   "cours": "montagne-tunnels-pn",
   "type": "qcm",
-  "q": "En descente, pour ménager les freins, tu :",
+  "q": "En descente, pour ménager les freins, je :",
   "choix": [
-   "passes au point mort",
-   "utilises le frein moteur"
+   "roule au point mort",
+   "utilise le frein moteur",
+   "freine tout le long, doucement"
   ],
   "bonnes": [
    1
   ],
-  "explication": "Le frein moteur : avant la descente, passe une vitesse plus basse. Au point mort, tu freinerais sans arrêt, et tes freins chaufferaient."
+  "explication": "Le frein moteur : avant la descente, prends un rapport plus bas. Au point mort, ou en freinant tout le long, tes freins chaufferaient."
  },
  {
   "id": "mtp17-5",
   "cours": "montagne-tunnels-pn",
   "type": "qcm",
-  "q": "Incendie dans un tunnel. Tu :",
+  "q": "Un incendie se déclare dans le tunnel, devant moi. Je :",
   "choix": [
-   "fais demi-tour",
-   "arrêtes ta voiture et sors à pied par une issue de secours"
+   "fais demi-tour pour sortir",
+   "coupe le moteur et sors à pied, par une issue de secours",
+   "reste dans la voiture, vitres fermées"
   ],
   "bonnes": [
    1
   ],
   "explication": "Tu arrêtes ta voiture : range-toi à droite, coupe le moteur, et rejoins à pied l’issue de secours la plus proche. Jamais de demi-tour."
+ },
+ {
+  "id": "mtp17-6",
+  "cours": "montagne-tunnels-pn",
+  "type": "qcm",
+  "q": "Une voiture et un camion se font face, sur une route étroite en pente. Qui recule ?",
+  "choix": [
+   "La voiture",
+   "Le camion",
+   "Celui qui descend"
+  ],
+  "bonnes": [
+   0
+  ],
+  "explication": "La voiture : entre deux véhicules différents, le plus maniable recule. Descendre ou monter ne compte qu’entre deux véhicules du même type."
  }
 ]

@@ -20,15 +20,19 @@
  "memo": [
   {
    "texte": "Permis définitif",
-   "tag": "0,5 g/L"
+   "tag": "0,5 g par litre de sang = 0,25 mg par litre d’air"
   },
   {
    "texte": "Permis probatoire",
-   "tag": "0,2 g/L"
+   "tag": "0,2 g par litre de sang = 0,1 mg par litre d’air"
   },
   {
-   "texte": "Seul le temps fait baisser l’alcoolémie",
-   "tag": "Ni café, ni eau, ni douche"
+   "texte": "0,8 g ou plus",
+   "tag": "Délit, pour tout le monde"
+  },
+  {
+   "texte": "Faire baisser l’alcool",
+   "tag": "Seul le temps : ni café, ni eau, ni douche"
   }
  ],
  "scenes": [
@@ -100,39 +104,59 @@
    "dire": "Après le permis probatoire, ton permis devient définitif. Dès 0,5 gramme d’alcool par litre de sang, c’est une infraction. Regarde l’éthylotest : il mesure l’alcool dans ton souffle. C’est la même limite, écrite autrement : 0,25 milligramme par litre d’air expiré. Un verre fait monter le taux d’environ 0,2 à 0,25 gramme. Deux verres peuvent déjà dépasser 0,5.",
    "decor": {
     "env": "ville",
-    "kmh": 30,
-    "camera": "proche",
+    "camera": "fixe",
+    "kmh": 24,
+    "cadre": {
+     "oeil": [
+      22,
+      -3.2,
+      5.2
+     ],
+     "vise": [
+      38,
+      3.2,
+      1.0
+     ],
+     "fov": 42,
+     "large": 48
+    },
     "meteo": "nuit",
     "feux": {
      "croisement": true
     },
+    "depart": 16,
+    "libre": [
+     34,
+     44,
+     52
+    ],
     "acteurs": [
      {
       "type": "pieton",
       "S": 35,
-      "x": 4.3,
+      "x": 4.2,
       "gilet": true,
-      "cap": -90
+      "cap": 200,
+      "geste": "signe"
      },
      {
-      "type": "ambulance",
-      "S": 44,
-      "x": 4.7,
-      "couleur": 1981066
+      "type": "police",
+      "S": 43,
+      "x": 4.6
      },
      {
       "type": "pieton",
-      "S": 46,
-      "x": 5.6,
+      "S": 39.5,
+      "x": 5.2,
       "gilet": true,
-      "haut": 1981066
+      "cap": -60
      }
     ],
     "script": [
      [
-      0.3,
+      0.2,
       "arret",
-      31
+      31.5
      ]
     ]
    },
@@ -168,39 +192,62 @@
    "dire": "En conduite accompagnée, puis pendant ton permis probatoire, la limite est bien plus basse. Dès 0,2 gramme d’alcool par litre de sang, c’est une infraction. Dans ton souffle : 0,1 milligramme par litre d’air expiré. Un seul verre peut suffire à la dépasser : pour toi, c’est zéro verre.",
    "decor": {
     "env": "ville",
-    "kmh": 30,
-    "camera": "proche",
+    "camera": "fixe",
+    "kmh": 24,
+    "cadre": {
+     "oeil": [
+      22,
+      -3.2,
+      5.2
+     ],
+     "vise": [
+      38,
+      3.2,
+      1.0
+     ],
+     "fov": 42,
+     "large": 48
+    },
+    "ego": {
+     "disqueA": true
+    },
     "meteo": "nuit",
     "feux": {
      "croisement": true
     },
+    "depart": 16,
+    "libre": [
+     34,
+     44,
+     52
+    ],
     "acteurs": [
      {
       "type": "pieton",
       "S": 35,
-      "x": 4.3,
+      "x": 4.2,
       "gilet": true,
-      "cap": -90
+      "cap": 200,
+      "geste": "signe"
      },
      {
-      "type": "ambulance",
-      "S": 44,
-      "x": 4.7,
-      "couleur": 1981066
+      "type": "police",
+      "S": 43,
+      "x": 4.6
      },
      {
       "type": "pieton",
-      "S": 46,
-      "x": 5.6,
+      "S": 39.5,
+      "x": 5.2,
       "gilet": true,
-      "haut": 1981066
+      "cap": -60
      }
     ],
     "script": [
      [
-      0.3,
+      0.2,
       "arret",
-      31
+      31.5
      ]
     ]
    },
@@ -265,7 +312,7 @@
       "textes": [
        [
         "25 m",
-        "de réaction, au lieu de 15"
+        "de réaction à 50 km/h, au lieu de 15"
        ],
        [
         "",
@@ -303,8 +350,8 @@
      "g/L probatoire"
     ],
     [
-     "0",
-     "remède : seul le temps fait baisser"
+     "Temps",
+     "lui seul fait baisser l’alcool"
     ]
    ],
    "dire": "Cours terminé. Concrètement : celui qui conduit reste à zéro alcool. Tu as bu ? Alors dors sur place, ou rentre autrement. Passe à la pratique pour vérifier les chiffres.",
@@ -332,11 +379,64 @@
       "p": 0
      }
     ]
-   }
+   },
+   "plans": [
+    {
+     "p": 3,
+     "decor": {
+      "env": "ville",
+      "camera": "garee",
+      "kmh": 0,
+      "meteo": "nuit",
+      "voie": 4.6,
+      "feux": {
+       "position": false
+      },
+      "libre": [
+       0,
+       8
+      ],
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 0.4,
+        "x": 6.5,
+        "kmh": 3.6
+       },
+       {
+        "type": "pieton",
+        "S": -1.4,
+        "x": 7.1,
+        "kmh": 3.6,
+        "haut": 16743050
+       },
+       {
+        "type": "voiture",
+        "S": 60,
+        "x": 1.75,
+        "couleur": 15905331,
+        "kmh": -10
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "ego": true,
+        "hauteur": 2.1,
+        "p": 3,
+        "texte": [
+         "La voiture reste là",
+         "tu rentres autrement"
+        ]
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "piege": [
-  "Croire qu’un café fait baisser l’alcoolémie.",
+  "Un café fait baisser l’alcoolémie.",
   "Seul le temps la fait baisser : ni café, ni eau, ni douche."
  ]
 }

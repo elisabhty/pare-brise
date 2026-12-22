@@ -20,13 +20,14 @@
   "type": "qcm",
   "q": "La pression des pneus se contrôle :",
   "choix": [
-   "« à froid » : pneus froids, avant de rouler",
-   "après un long trajet"
+   "pneus froids, avant de rouler",
+   "pneus chauds, après un long trajet",
+   "quand on veut : cela ne change rien"
   ],
   "bonnes": [
    0
   ],
-  "explication": "« À froid » : pneus froids, avant de rouler. Un pneu chaud donne une mesure faussée."
+  "explication": "Pneus froids, avant de rouler : on dit « à froid ». Un pneu chaud donne une mesure faussée."
  },
  {
   "id": "e23-3",
@@ -34,7 +35,7 @@
   "type": "qcm",
   "q": "Un voyant orange signale :",
   "choix": [
-   "une alerte grave",
+   "un danger : je m’arrête tout de suite",
    "un défaut à faire vérifier"
   ],
   "bonnes": [
@@ -46,10 +47,11 @@
   "id": "e23-4",
   "cours": "entretien",
   "type": "qcm",
-  "q": "L’ABS permet :",
+  "q": "L’ABS me permet :",
   "choix": [
    "de garder la direction en freinant fort",
-   "de s’arrêter deux fois plus court"
+   "de m’arrêter beaucoup plus court",
+   "de ne jamais glisser dans un virage"
   ],
   "bonnes": [
    0

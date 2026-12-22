@@ -91,7 +91,7 @@ export function buildCockpit(K, monde) {
   let basR = null;
   const C = {
     scene: s, camera: cam, actif: () => k > 0.004, get k() { return k; },
-    montre(on, net) { but = on ? 1 : 0; if (net) k = but; },
+    montre(on, net) { if (on && !but) n = 0; but = on ? 1 : 0; if (net) k = but; },
     meteo(m) {
       const nuit = m === 'nuit', gris = m === 'pluie' || m === 'brouillard'; hemi.intensity = nuit ? 0.62 : gris ? 1.25 : 1.35; sun.intensity = nuit ? 0.22 : gris ? 0.6 : 2.2; hemi.color.set(nuit ? 0x8C9CD0 : 0xE9F0FF);
       s.environment = null; s.userData.nav.color.setScalar(nuit ? 0.42 : 1);
@@ -119,5 +119,6 @@ export function buildCockpit(K, monde) {
     }
   };
   combine(0, {}, '', '');
+  if (typeof window !== 'undefined' && window.__expose) window.__retro = C;
   return C;
 }

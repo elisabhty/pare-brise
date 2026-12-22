@@ -38,8 +38,8 @@
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 29 · Environnement",
-   "titre": "Électrique, Crit’Air, ZFE",
+   "eyebrow": "Cours 29 · L’environnement",
+   "titre": "Électrique, Crit’Air et ZFE",
    "sous": "les nouvelles règles de la ville",
    "dire": "En voiture électrique, tu traverses la ville : regarde, une borne de recharge. Cours numéro 29 : la vignette Crit’Air, les zones à faibles émissions et la voiture électrique.",
    "vitesse": 40,
@@ -182,35 +182,37 @@
    "dire": "Tu roules vers le centre d’une grande ville. À l’entrée, regarde ce panneau blanc bordé de rouge, avec le mot « zone ». Il annonce une ZFE, une zone à faibles émissions. Pour un air plus propre, les voitures qui polluent trop n’ont pas le droit d’y rouler. Pour y circuler, la vignette Crit’Air est obligatoire, et les voitures les plus polluantes sont interdites. Les vignettes autorisées sont indiquées sous le panneau. Il y a des ZFE dans certaines grandes villes. Leurs règles changent d’une ville à l’autre, et elles peuvent évoluer : vérifie celles de ta ville.",
    "decor": {
     "env": "ville",
-    "kmh": 28,
     "camera": "plan",
+    "kmh": 26,
+    "signaux": [
+     [
+      "B56",
+      60,
+      6.2,
+      1.8
+     ]
+    ],
     "acteurs": [
      {
       "type": "voiture",
-      "S": 160,
+      "S": 140,
       "x": -1.75,
-      "kmh": -30,
-      "couleur": 15223370
+      "couleur": 10134447,
+      "kmh": -28
      },
      {
       "type": "pieton",
-      "S": 38,
-      "x": 6.6,
-      "kmh": 3.5
-     },
+      "S": 44,
+      "x": 7.0,
+      "kmh": 3
+     }
+    ],
+    "loupes": [
      {
-      "type": "pieton",
-      "S": 62,
-      "x": -6.5,
-      "kmh": -3.2,
-      "haut": 16742938
-     },
-     {
-      "type": "pieton",
-      "S": 85,
-      "x": 6.4,
-      "kmh": -3,
-      "haut": 3122042
+      "p": 1,
+      "signe": "B56",
+      "texte": "Entrée de ZFE",
+      "fin": 3
      }
     ]
    },
@@ -223,7 +225,8 @@
     "type": "critair",
     "zfe": true,
     "suit": true,
-    "panneau": "B56"
+    "panneau": "B56",
+    "p": 3
    }
   },
   {
@@ -233,27 +236,109 @@
    "titre": "Silencieuse",
    "dire": "Regarde : un piéton traverse devant toi, sans t’avoir entendu arriver. Pourquoi ? À basse vitesse, ta voiture électrique fait très peu de bruit. Jusqu’à 20 kilomètres heure environ, elle émet un petit son d’alerte. Mais un piéton distrait, avec ses écouteurs, peut ne pas l’entendre : ralentis, et regarde-le.",
    "env": "ville",
-   "kmh": 15,
-   "camera": "poursuite",
+   "kmh": 20,
+   "camera": "fixe",
    "acteurs": [
     {
      "type": "pieton",
-     "S": 20,
-     "x": 4.6,
-     "vx": -0.9
+     "S": 32,
+     "x": 5.6,
+     "vx": -0.75,
+     "haut": 16743050
     }
    ],
    "script": [
     [
-     0.3,
+     0.4,
      "arret",
-     16
+     28.6
     ],
     [
-     8,
+     "p2+1",
+     "acteur",
+     0,
+     0,
+     -0.5
+    ],
+    [
+     "p4+3",
      "vitesse",
-     15
+     10
     ]
+   ],
+   "cadre": {
+    "oeil": [
+     18.5,
+     -0.6,
+     4.1
+    ],
+    "vise": [
+     31.6,
+     2.5,
+     0.5
+    ],
+    "fov": 40,
+    "large": 42
+   },
+   "depart": 4,
+   "passage": 32,
+   "libre": [
+    12,
+    20,
+    28,
+    36
+   ],
+   "loupes": [
+    {
+     "p": 4,
+     "dessin": "casqueaudio",
+     "texte": "Avec ses écouteurs"
+    }
+   ],
+   "aides": [
+    {
+     "type": "cible",
+     "rayon": 0.95,
+     "acteur": 0,
+     "p": 0,
+     "fin": 2,
+     "texte": [
+      "Il ne t’a pas entendu",
+      "il traverse"
+     ]
+    },
+    {
+     "type": "repere",
+     "hauteur": 2.0,
+     "texte": [
+      "Moteur électrique",
+      "presque aucun bruit"
+     ],
+     "ego": true,
+     "p": 2,
+     "fin": 3
+    },
+    {
+     "type": "repere",
+     "hauteur": 2.0,
+     "texte": [
+      "Petit son d’alerte",
+      "jusqu’à 20 km/h environ"
+     ],
+     "ego": true,
+     "p": 3,
+     "fin": 4
+    },
+    {
+     "type": "cible",
+     "rayon": 0.95,
+     "acteur": 0,
+     "p": 4,
+     "texte": [
+      "Regarde-le",
+      "et ralentis"
+     ]
+    }
    ]
   },
   {
@@ -264,7 +349,7 @@
    "items": [
     [
      "Freinage régénératif",
-     "Lâcher l’accélérateur ralentit et recharge la batterie"
+     "Lâche l’accélérateur : elle ralentit et se recharge"
     ],
     [
      "Accélération immédiate",
@@ -272,85 +357,174 @@
     ],
     [
      "Autonomie",
-     "Les km possibles, batterie pleine : moins avec le froid et la vitesse"
+     "Les kilomètres possibles, batterie pleine"
+    ],
+    [
+     "Long trajet",
+     "Repère où recharger"
     ]
    ],
    "dire": "Tu lâches l’accélérateur, et ta voiture électrique ralentit nettement en rechargeant sa batterie : c’est le freinage régénératif. Tu accélères de nouveau : l’accélération est immédiate, alors appuie doucement. L’autonomie, c’est le nombre de kilomètres que tu peux faire batterie pleine. Elle baisse avec le froid et la vitesse. Avant un long trajet, repère où tu pourras recharger.",
    "decor": {
     "env": "ville",
+    "camera": "fixe",
     "kmh": 40,
-    "camera": "plan",
+    "cadre": {
+     "oeil": [
+      -9,
+      -1.8,
+      5.8
+     ],
+     "vise": [
+      16,
+      1.4,
+      0.5
+     ],
+     "fov": 44,
+     "suit": true,
+     "large": 46
+    },
     "acteurs": [
      {
       "type": "voiture",
-      "S": 160,
+      "S": 150,
       "x": -1.75,
-      "kmh": -30,
-      "couleur": 15223370
+      "couleur": 10134447,
+      "kmh": -30
      },
      {
       "type": "pieton",
-      "S": 38,
-      "x": 6.6,
-      "kmh": 3.5
-     },
-     {
-      "type": "pieton",
-      "S": 62,
-      "x": -6.5,
-      "kmh": -3.2,
-      "haut": 16742938
-     },
-     {
-      "type": "pieton",
-      "S": 85,
-      "x": 6.4,
-      "kmh": -3,
-      "haut": 3122042
+      "S": 48,
+      "x": 6.8,
+      "kmh": 3
      }
     ],
     "script": [
      [
-      "p0+0.5",
+      "p0+0.8",
       "vitesse",
-      18,
-      1.6
+      16,
+      1.8
      ],
      [
-      "p1",
+      "p1+0.4",
       "vitesse",
-      42,
-      3.2
+      46,
+      3.4
      ]
+    ],
+    "loupes": [
+     {
+      "p": 0,
+      "dessin": "batterie",
+      "texte": "Elle se recharge",
+      "fin": 1
+     }
+    ],
+    "aides": [
+     {
+      "type": "repere",
+      "hauteur": 2.0,
+      "texte": [
+       "Tu lâches l’accélérateur",
+       "elle ralentit nettement"
+      ],
+      "ego": true,
+      "p": 0,
+      "fin": 1
+     },
+     {
+      "type": "repere",
+      "hauteur": 2.0,
+      "texte": [
+       "Accélération immédiate",
+       "appuie doucement"
+      ],
+      "ego": true,
+      "p": 1
+     }
     ]
    },
    "sync": [
     0.81,
     1.01,
-    2.0
+    2.0,
+    4.0
    ],
    "illu": {
-    "type": "icones",
-    "suit": true,
-    "cols": 3,
-    "items": [
-     {
-      "i": "🔋",
-      "t": "Lâcher l’accélérateur",
-      "s": "recharge la batterie"
-     },
-     {
-      "i": "⚡",
-      "t": "Accélération",
-      "s": "immédiate"
-     },
-     {
-      "i": "❄️",
-      "t": "Autonomie",
-      "s": "baisse : froid, vitesse"
+    "type": "planche",
+    "vues": [
+     "autonomie"
+    ],
+    "p": 2,
+    "fin": 4
+   },
+   "plans": [
+    {
+     "p": 4,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        10,
+        -2.0,
+        4.4
+       ],
+       "vise": [
+        22,
+        5.2,
+        0.8
+       ],
+       "fov": 42,
+       "large": 46
+      },
+      "depart": -40,
+      "libre": [
+       8,
+       16,
+       24,
+       32
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 22,
+        "x": 4.6,
+        "couleur": 16054010
+       },
+       {
+        "type": "pieton",
+        "S": 19,
+        "x": 6.8,
+        "cap": 60,
+        "haut": 16743050
+       }
+      ],
+      "aides": [
+       {
+        "type": "borne",
+        "S": 21,
+        "x": 6.0,
+        "vers": 0
+       },
+       {
+        "type": "cible",
+        "S": 21,
+        "x": 6.0,
+        "rayon": 0.8,
+        "hauteur": 2.2,
+        "p": 4,
+        "texte": [
+         "Une borne",
+         "repère-la avant de partir"
+        ]
+       }
+      ]
      }
-    ]
-   }
+    }
+   ]
   },
   {
    "type": "fin",
@@ -399,7 +573,7 @@
   }
  ],
  "piege": [
-  "Croire que les règles des ZFE sont les mêmes partout.",
+  "Les règles des ZFE sont les mêmes partout.",
   "Elles changent d’une ville à l’autre : vérifie celles de ta ville."
  ]
 }

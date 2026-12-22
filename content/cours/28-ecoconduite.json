@@ -40,7 +40,7 @@
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 28 · Environnement",
+   "eyebrow": "Cours 28 · L’environnement",
    "titre": "Écoconduite",
    "sous": "moins consommer, plus de sécurité",
    "dire": "Tu roules sur une route dégagée, sans bouchon. Cours numéro 28 : l’écoconduite, c’est-à-dire conduire en consommant moins. La clé : anticiper, prévoir ce qui arrive devant toi. Bonne nouvelle : conduire économique, c’est aussi conduire plus sûr.",
@@ -91,29 +91,43 @@
      "La consommation grimpe vite avec la vitesse"
     ]
    ],
-   "dire": "Feu rouge au loin : anticipe, lâche l’accélérateur tôt plutôt que de freiner tard. Garde un rapport engagé, sans passer au point mort : le moteur retient la voiture et ne consomme presque rien. Passe les rapports tôt : vers 2 000 tours en diesel et 2 500 en essence. Ton tableau de bord peut aussi te l’indiquer. Le feu passe au vert : tu repars sans t’être arrêté, en consommant moins. Puis garde une vitesse stable : accélérer puis freiner, ces à-coups consomment. Dernier geste : rouler un peu moins vite. À 110 au lieu de 130, environ 20 pour cent de carburant en moins.",
+   "dire": "Feu rouge au loin : anticipe, lâche l’accélérateur tôt plutôt que de freiner tard. Garde un rapport engagé, sans passer au point mort : le moteur retient la voiture et ne consomme presque rien. Passe les rapports tôt : vers 2 000 tours en diesel et 2 500 en essence. Ton tableau de bord peut aussi te l’indiquer. Le feu passe au vert : tu repars sans arrêt, en consommant moins. Puis garde une vitesse stable : accélérer puis freiner, ces à-coups consomment. Dernier geste : rouler un peu moins vite. À 110 au lieu de 130, environ 20 pour cent de carburant en moins.",
    "vitesse": 70,
    "decor": {
-    "env": "route",
-    "kmh": 60,
-    "camera": "plan",
+    "env": "ville",
+    "camera": "fixe",
+    "kmh": 50,
+    "cadre": {
+     "oeil": [
+      -11,
+      -1.8,
+      7.6
+     ],
+     "vise": [
+      30,
+      1.8,
+      0.6
+     ],
+     "fov": 44,
+     "suit": true,
+     "large": 46
+    },
     "carrefour": {
-     "S": 160,
-     "ligne": "feu"
+     "S": 150
     },
     "acteurs": [
      {
       "type": "feu",
-      "S": 155.5,
-      "x": 5.2,
+      "S": 145.5,
+      "x": 5.3,
       "etat": "rouge"
      }
     ],
     "script": [
      [
-      "p0+0.6",
+      "p0+0.8",
       "vitesse",
-      28,
+      24,
       0.9
      ],
      [
@@ -123,22 +137,63 @@
       "vert"
      ],
      [
-      "p4+0.5",
+      "p4+0.4",
       "vitesse",
-      45,
-      1.2
+      42,
+      1.4
      ]
+    ],
+    "loupes": [
+     {
+      "p": 0,
+      "feu": "rouge",
+      "texte": "Au loin",
+      "fin": 2
+     },
+     {
+      "p": 2,
+      "dessin": "comptetours",
+      "texte": "2 000 à 2 500 tours",
+      "fin": 4
+     },
+     {
+      "p": 4,
+      "feu": "vert",
+      "fin": 5
+     }
     ],
     "aides": [
      {
-      "type": "cible",
-      "acteur": 0,
-      "rayon": 1.1,
-      "item": 0,
+      "type": "repere",
+      "hauteur": 2.0,
       "texte": [
-       "Feu rouge au loin",
-       "lâche l’accélérateur"
-      ]
+       "Lâche l’accélérateur",
+       "tôt, sans freiner"
+      ],
+      "ego": true,
+      "p": 0,
+      "fin": 1
+     },
+     {
+      "type": "repere",
+      "hauteur": 2.0,
+      "texte": [
+       "Un rapport engagé",
+       "presque zéro carburant"
+      ],
+      "ego": true,
+      "p": 1,
+      "fin": 2
+     },
+     {
+      "type": "repere",
+      "hauteur": 2.0,
+      "texte": [
+       "Tu repars",
+       "sans arrêt"
+      ],
+      "ego": true,
+      "p": 4
      }
     ]
    },
@@ -147,6 +202,115 @@
     2.0,
     5.16,
     6.36
+   ],
+   "plans": [
+    {
+     "p": 5,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 64,
+      "cadre": {
+       "oeil": [
+        -19,
+        2.6,
+        10
+       ],
+       "vise": [
+        12,
+        0.8,
+        0.2
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 48
+      },
+      "ligne": "discontinue",
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 84,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 64
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Vitesse stable",
+         "pas d’à-coups"
+        ],
+        "ego": true,
+        "p": 5
+       }
+      ]
+     }
+    },
+    {
+     "p": 6,
+     "decor": {
+      "env": "autoroute",
+      "camera": "fixe",
+      "kmh": 108,
+      "cadre": {
+       "oeil": [
+        -19,
+        2.6,
+        10
+       ],
+       "vise": [
+        12,
+        0.8,
+        0.2
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 48
+      },
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 70,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 108
+       },
+       {
+        "type": "voiture",
+        "S": -34,
+        "x": -1.75,
+        "couleur": 15223370,
+        "kmh": 128
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "110 au lieu de 130",
+         "20 % de carburant en moins"
+        ],
+        "ego": true,
+        "p": 6
+       },
+       {
+        "type": "cible",
+        "rayon": 1.8,
+        "acteur": 1,
+        "p": 7,
+        "couleur": "rouge",
+        "texte": [
+         "130",
+         "il consomme plus"
+        ]
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -175,37 +339,28 @@
    "dire": "Côté voiture : pneus bien gonflés, et coffre de toit retiré s’il ne sert pas. Sous-gonflés, ils te font consommer plus. Le coffre de toit aussi : il prend le vent. La climatisation fait consommer plus : allume-la quand il fait très chaud, ou pour désembuer les vitres. Garé, couper le moteur est obligatoire : sinon, 135 euros d’amende. Dans un bouchon qui dure, c’est conseillé : coupe-le aussi.",
    "decor": {
     "env": "ville",
+    "camera": "fixe",
     "kmh": 0,
-    "camera": "garee",
-    "voie": 4.6,
-    "acteurs": [
-     {
-      "type": "pieton",
-      "S": 9,
-      "x": 6.5,
-      "kmh": 3.2
-     },
-     {
-      "type": "pieton",
-      "S": 26,
-      "x": -6.4,
-      "kmh": -3,
-      "haut": 16742938
-     },
-     {
-      "type": "voiture",
-      "S": 150,
-      "x": -1.75,
-      "kmh": -25,
-      "couleur": 3829232
-     }
-    ],
+    "cadre": {
+     "oeil": [
+      -8.4,
+      -1.0,
+      3.6
+     ],
+     "vise": [
+      0.4,
+      4.7,
+      0.9
+     ],
+     "fov": 42,
+     "large": 44
+    },
     "ego": {
      "coffre": true
     },
     "script": [
      [
-      "p0+2.6",
+      "p0+3",
       "ego",
       {
        "coffre": false
@@ -216,11 +371,35 @@
      {
       "type": "cible",
       "ego": true,
-      "dx": 0.85,
-      "dz": -1.4,
-      "rayon": 0.7,
-      "item": 0
+      "dx": -0.95,
+      "dz": -1.35,
+      "rayon": 0.6,
+      "p": 0,
+      "fin": 0.5,
+      "texte": [
+       "Pneus gonflés",
+       "pas de carburant perdu"
+      ]
+     },
+     {
+      "type": "repere",
+      "hauteur": 2.0,
+      "texte": [
+       "Coffre de toit",
+       "retiré s’il est vide"
+      ],
+      "ego": true,
+      "p": 0.5,
+      "fin": 1
      }
+    ],
+    "voie": 4.3,
+    "libre": [
+     -16,
+     -8,
+     0,
+     8,
+     16
     ]
    },
    "sync": [
@@ -228,6 +407,262 @@
     2.04,
     3.0,
     4.06
+   ],
+   "illu": {
+    "type": "planche",
+    "vues": [
+     "sousgonfle"
+    ],
+    "p": 1,
+    "fin": 2
+   },
+   "plans": [
+    {
+     "p": 2,
+     "decor": {
+      "env": "route",
+      "camera": "derriere",
+      "kmh": 70,
+      "ligne": "discontinue",
+      "ego": {
+       "coffre": true
+      },
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 180,
+        "x": -1.75,
+        "couleur": 10134447,
+        "kmh": -60
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.3,
+        "texte": [
+         "Il prend le vent",
+         "tu consommes plus"
+        ],
+        "ego": true,
+        "dz": 0.3,
+        "p": 2
+       }
+      ]
+     }
+    },
+    {
+     "p": 3,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 26,
+      "cadre": {
+       "oeil": [
+        -8,
+        -1.8,
+        5.2
+       ],
+       "vise": [
+        14,
+        1.4,
+        0.5
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 46
+      },
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 130,
+        "x": -1.75,
+        "couleur": 10134447,
+        "kmh": -28
+       }
+      ],
+      "loupes": [
+       {
+        "p": 3,
+        "dessin": "clim",
+        "texte": "Seulement si besoin"
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Climatisation",
+         "grosse chaleur, buée"
+        ],
+        "ego": true,
+        "p": 3
+       }
+      ]
+     }
+    },
+    {
+     "p": 4,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        -8.4,
+        -1.4,
+        3.4
+       ],
+       "vise": [
+        0.8,
+        4.4,
+        0.8
+       ],
+       "fov": 42,
+       "large": 44
+      },
+      "aides": [
+       {
+        "type": "incendie",
+        "fumee": true,
+        "petit": true,
+        "ego": true,
+        "dx": -0.5,
+        "dz": -2.3,
+        "p": 4
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Garé, moteur allumé",
+         "135 €"
+        ],
+        "ego": true,
+        "p": 4
+       }
+      ],
+      "voie": 4.3,
+      "libre": [
+       -16,
+       -8,
+       0,
+       8,
+       16
+      ]
+     }
+    },
+    {
+     "p": 5,
+     "decor": {
+      "env": "autoroute",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        -13,
+        5.2,
+        12
+       ],
+       "vise": [
+        10,
+        -0.4,
+        0.2
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 48
+      },
+      "feux": {},
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 9,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 0,
+        "freine": true
+       },
+       {
+        "type": "voiture",
+        "S": 17,
+        "x": 1.75,
+        "couleur": 3829232,
+        "kmh": 0,
+        "freine": true
+       },
+       {
+        "type": "voiture",
+        "S": 25.5,
+        "x": 1.75,
+        "couleur": 3028032,
+        "kmh": 0,
+        "freine": true
+       },
+       {
+        "type": "voiture",
+        "S": 1,
+        "x": -1.75,
+        "couleur": 15223370,
+        "kmh": 0,
+        "freine": true
+       },
+       {
+        "type": "voiture",
+        "S": 10,
+        "x": -1.75,
+        "couleur": 16054010,
+        "kmh": 0,
+        "freine": true
+       },
+       {
+        "type": "voiture",
+        "S": 19,
+        "x": -1.75,
+        "couleur": 3122042,
+        "kmh": 0,
+        "freine": true
+       },
+       {
+        "type": "voiture",
+        "S": 28,
+        "x": -1.75,
+        "couleur": 10134447,
+        "kmh": 0,
+        "freine": true
+       },
+       {
+        "type": "voiture",
+        "S": -9,
+        "x": 1.75,
+        "couleur": 15905331,
+        "kmh": 0,
+        "freine": true
+       },
+       {
+        "type": "voiture",
+        "S": -8,
+        "x": -1.75,
+        "couleur": 3028032,
+        "kmh": 0,
+        "freine": true
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Bouchon qui dure",
+         "coupe le moteur"
+        ],
+        "ego": true,
+        "p": 5
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -271,7 +706,7 @@
   }
  ],
  "piege": [
-  "Garé, laisser le moteur tourner en attendant quelqu’un.",
+  "Voiture garée, je laisse tourner le moteur en attendant.",
   "Couper le moteur est obligatoire : sinon, 135 € d’amende."
  ]
 }

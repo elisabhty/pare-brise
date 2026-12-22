@@ -3,10 +3,11 @@
   "id": "pl213-1",
   "cours": "poids-lourds-2rm",
   "type": "qcm",
-  "q": "Tu ne vois pas le chauffeur du camion dans son rétroviseur. Cela signifie :",
+  "q": "Je ne vois pas le chauffeur du camion dans son rétroviseur. Cela veut dire :",
   "choix": [
-   "qu’il ne te voit pas",
-   "rien de particulier"
+   "qu’il ne me voit pas",
+   "qu’il me voit par sa vitre",
+   "qu’il regarde la route"
   ],
   "bonnes": [
    0
@@ -17,10 +18,11 @@
   "id": "pl213-2",
   "cours": "poids-lourds-2rm",
   "type": "qcm",
-  "q": "En agglomération, un bus quitte son arrêt avec son clignotant. Tu dois :",
+  "q": "En agglomération, un bus quitte son arrêt avec son clignotant. Je dois :",
   "choix": [
    "le laisser partir",
-   "accélérer pour passer avant"
+   "accélérer pour passer avant",
+   "passer : je suis déjà dans la voie"
   ],
   "bonnes": [
    0
@@ -33,8 +35,8 @@
   "type": "qcm",
   "q": "Dans un virage serré, un camion :",
   "choix": [
-   "reste au centre de sa voie",
-   "peut prendre de la place sur le côté"
+   "garde toujours sa voie",
+   "peut déborder sur la mienne"
   ],
   "bonnes": [
    1
@@ -45,28 +47,30 @@
   "id": "pl213-4",
   "cours": "poids-lourds-2rm",
   "type": "qcm",
-  "q": "La vitesse d’une moto qui arrive est :",
+  "q": "Une moto qui arrive roule souvent :",
   "choix": [
-   "facile à estimer",
-   "souvent plus rapide qu’on le pense"
+   "moins vite qu’on le pense",
+   "plus vite qu’on le pense",
+   "à la vitesse des voitures"
   ],
   "bonnes": [
    1
   ],
-  "explication": "Souvent plus rapide qu’on le pense. Une moto est étroite : elle paraît plus loin et plus lente qu’en vrai."
+  "explication": "Plus vite qu’on le pense. Une moto est étroite : elle paraît plus loin et plus lente qu’en vrai."
  },
  {
   "id": "pl213-5",
   "cours": "poids-lourds-2rm",
   "type": "qcm",
-  "q": "Pour dépasser un poids lourd, il faut :",
+  "q": "Pour dépasser un poids lourd, il me faut :",
   "choix": [
    "la même distance que pour une voiture",
-   "beaucoup plus de place"
+   "beaucoup plus de distance",
+   "moins de distance : il roule lentement"
   ],
   "bonnes": [
    1
   ],
-  "explication": "Beaucoup plus de place. Un poids lourd est long : tu restes plus longtemps à côté de lui, sur l’autre voie."
+  "explication": "Beaucoup plus de distance. Un poids lourd est long : tu restes plus longtemps à côté de lui, sur l’autre voie."
  }
 ]

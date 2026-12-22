@@ -18,30 +18,30 @@
  "memo": [
   {
    "texte": "Pause",
-   "tag": "Conseil : au moins 15 min toutes les 2 heures"
+   "tag": "15 minutes, toutes les 2 heures"
   },
   {
-   "texte": "Si tu as sommeil",
-   "tag": "Arrête-toi et dors 15 à 20 min"
+   "texte": "Tu as sommeil",
+   "tag": "Arrête-toi, et dors 15 à 20 minutes"
   },
   {
-   "texte": "Téléphone tenu en main",
-   "tag": "135 € et 3 points, même arrêté au feu rouge ou dans un bouchon"
+   "texte": "Téléphone en main",
+   "tag": "135 € et 3 points, même au feu rouge"
   },
   {
-   "texte": "Écouteurs, oreillettes, casques",
+   "texte": "Écouteurs, oreillette, casque audio",
    "tag": "Interdits : 135 € et 3 points"
   },
   {
    "texte": "Kit mains libres",
-   "tag": "Haut-parleurs de la voiture : autorisé, mais il distrait"
+   "tag": "Autorisé, mais il distrait"
   }
  ],
  "scenes": [
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 18 · Conducteur",
+   "eyebrow": "Cours 18 · Le conducteur",
    "titre": "Fatigue et distractions",
    "sous": "garder la tête à la route",
    "dire": "Tu conduis depuis longtemps. Tes paupières deviennent lourdes, ton attention baisse. Cours numéro 18 : la fatigue et les distractions. Regarde : à 90 kilomètres heure, une seconde d’inattention, c’est 27 mètres parcourus sans regarder la route.",
@@ -95,7 +95,7 @@
      "à 130 km/h"
     ]
    ],
-   "dire": "Regarde : en une seconde, tu parcours 15 mètres à 50, 27 à 90 et 39 à 130. C’est ta vitesse sans le zéro, fois 3, comme au cours 4. Essaie avec 90 : 9 fois 3, 27 mètres. Et lire un message prend bien plus qu’une seconde.",
+   "dire": "Regarde : en une seconde, tu parcours environ 15 mètres à 50, 27 à 90 et 39 à 130. C’est ta vitesse sans le zéro, fois 3, comme au cours 4. Essaie avec 90 : 9 fois 3, 27 mètres. Et lire un message prend bien plus qu’une seconde.",
    "vitesse": 90,
    "decor": {
     "env": "autoroute",
@@ -150,6 +150,71 @@
     0.48,
     0.7,
     0.85
+   ],
+   "plans": [
+    {
+     "p": 3,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 46,
+      "cadre": {
+       "oeil": [
+        -10,
+        -2.4,
+        7.4
+       ],
+       "vise": [
+        26,
+        0.8,
+        0.2
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 48
+      },
+      "libre": [
+       70,
+       78
+      ],
+      "passage": 76,
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 76,
+        "x": 5.4,
+        "vx": -0.9,
+        "haut": 16743050
+       }
+      ],
+      "loupes": [
+       {
+        "p": 3,
+        "dessin": "telephone",
+        "texte": "5 secondes"
+       }
+      ],
+      "script": [
+       [
+        "p3+3",
+        "vitesse",
+        6,
+        6
+       ]
+      ],
+      "aides": [
+       {
+        "type": "mesure",
+        "long": 70,
+        "p": 3,
+        "texte": [
+         "Un message lu",
+         "70 m à 50 km/h"
+        ]
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -174,32 +239,78 @@
    "dire": "Tu bâilles, tes paupières sont lourdes, ta nuque est raide : c’est la fatigue. Et ces kilomètres dont tu ne te souviens plus : des trous de mémoire. Dès le premier signe, arrête-toi, avant de t’endormir.",
    "decor": {
     "env": "autoroute",
-    "kmh": 110,
-    "camera": "plan",
-    "meteo": "couchant",
+    "camera": "fixe",
+    "kmh": 96,
+    "cadre": {
+     "oeil": [
+      -11,
+      -1.4,
+      6.6
+     ],
+     "vise": [
+      18,
+      1.6,
+      0.4
+     ],
+     "fov": 46,
+     "suit": true,
+     "large": 46
+    },
     "acteurs": [
      {
       "type": "voiture",
-      "S": 140,
+      "S": 96,
       "x": 1.75,
-      "kmh": 110,
-      "couleur": 10134447
+      "couleur": 10134447,
+      "kmh": 96
      }
     ],
     "script": [
      [
-      "p0+2.5",
+      "p0+3",
       "voie",
-      0.9,
+      3.3,
       2600
      ],
      [
-      "p0+5.4",
+      "p1+1.8",
+      "voie",
+      1.4,
+      700
+     ],
+     [
+      "p1+3",
       "voie",
       1.75,
       900
      ]
-    ]
+    ],
+    "aides": [
+     {
+      "type": "zone",
+      "ego": true,
+      "dx": 1.9,
+      "dz": 8,
+      "long": 26,
+      "large": 0.6,
+      "couleur": "rouge",
+      "opacite": 0.5,
+      "p": 1,
+      "fin": 2
+     },
+     {
+      "type": "repere",
+      "hauteur": 2.0,
+      "texte": [
+       "Tu dévies",
+       "sans t’en rendre compte"
+      ],
+      "ego": true,
+      "p": 1,
+      "fin": 2
+     }
+    ],
+    "meteo": "couchant"
    },
    "sync": [
     0.01,
@@ -209,7 +320,7 @@
    "illu": {
     "type": "icones",
     "suit": true,
-    "cols": 3,
+    "fin": 1,
     "items": [
      {
       "i": "🥱",
@@ -218,16 +329,103 @@
      },
      {
       "i": "🧍",
-      "t": "Raideurs",
+      "t": "Nuque raide",
       "s": "besoin de bouger"
      },
      {
       "i": "❔",
       "t": "Trous de mémoire",
-      "s": "les derniers km"
+      "s": "derniers km oubliés"
      }
     ]
-   }
+   },
+   "plans": [
+    {
+     "p": 2,
+     "decor": {
+      "env": "autoroute",
+      "camera": "fixe",
+      "kmh": 80,
+      "cadre": {
+       "oeil": [
+        -15,
+        0.6,
+        10
+       ],
+       "vise": [
+        28,
+        4.6,
+        0
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 52
+      },
+      "sortie": 70,
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 90,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 96
+       }
+      ],
+      "script": [
+       [
+        0.2,
+        "clignotant",
+        "d"
+       ],
+       [
+        0.6,
+        "voie",
+        4.2,
+        1900
+       ],
+       [
+        1.0,
+        "suivre",
+        [
+         [
+          58,
+          4.6
+         ],
+         [
+          70,
+          5.4
+         ],
+         [
+          90,
+          8.6
+         ],
+         [
+          118,
+          17
+         ],
+         [
+          140,
+          25
+         ]
+        ]
+       ]
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Prochaine aire",
+         "arrête-toi"
+        ],
+        "ego": true,
+        "p": 2
+       }
+      ],
+      "meteo": "couchant"
+     }
+    }
+   ]
   },
   {
    "type": "liste",
@@ -241,69 +439,137 @@
     ],
     [
      "Dormir 15 à 20 minutes",
-     "Dès les premiers signes"
+     "La seule solution au sommeil"
     ],
     [
-     "Café, fenêtre ouverte, musique",
-     "Ne remplacent pas le sommeil"
+     "Café, fenêtre, musique",
+     "Ils ne remplacent pas le sommeil"
     ]
    ],
    "dire": "Un parking : tu mets ton clignotant, c’est l’heure de la pause. Conseil : fais une pause d’au moins un quart d’heure toutes les deux heures, même sans fatigue. Et si tu as sommeil, la seule solution : t’arrêter et dormir 15 à 20 minutes. Le café, la fenêtre ouverte ou la musique ne remplacent pas le sommeil.",
    "decor": {
     "env": "route",
-    "kmh": 45,
-    "camera": "plan",
+    "camera": "fixe",
+    "kmh": 26,
+    "cadre": {
+     "oeil": [
+      14,
+      -5.0,
+      8.6
+     ],
+     "vise": [
+      36,
+      6.6,
+      0.4
+     ],
+     "fov": 44,
+     "large": 50
+    },
+    "depart": 9,
+    "ligne": "discontinue",
     "signaux": [
      [
       "C1a",
-      40
+      22,
+      4.6,
+      1.8
      ]
     ],
     "acteurs": [
      {
       "type": "voiture",
-      "S": 52,
-      "x": 5.0,
-      "kmh": 0,
-      "couleur": 10134447
+      "S": 28.35,
+      "x": 11.6,
+      "couleur": 10134447,
+      "cap": -90
      },
      {
       "type": "voiture",
-      "S": 60,
-      "x": 5.0,
-      "kmh": 0,
-      "couleur": 3829232
+      "S": 41.85,
+      "x": 11.6,
+      "couleur": 3829232,
+      "cap": -90
      },
      {
       "type": "pieton",
-      "S": 56,
-      "x": 7.6,
-      "kmh": 1.5
+      "S": 39,
+      "x": 13.6,
+      "kmh": 2,
+      "haut": 16743050
+     },
+     {
+      "type": "pieton",
+      "S": 41,
+      "x": 14.2,
+      "kmh": -1.4
      }
     ],
     "script": [
      [
-      "p0+0.8",
+      0.3,
       "clignotant",
       "d"
      ],
      [
-      "p0+1",
+      0.6,
+      "suivre",
+      [
+       [
+        21,
+        1.75
+       ],
+       [
+        27,
+        2.6
+       ],
+       [
+        32.6,
+        6.0
+       ],
+       [
+        33.8,
+        9.0
+       ],
+       [
+        33.8,
+        11.4
+       ]
+      ]
+     ],
+     [
+      0.9,
       "vitesse",
-      14,
-      1.5
+      15,
+      2
+     ],
+     [
+      5.6,
+      "vitesse",
+      0,
+      2.4
+     ],
+     [
+      5.2,
+      "clignotant",
+      null
      ]
     ],
     "aides": [
      {
-      "type": "table",
-      "S": 48,
-      "x": 8.2
+      "type": "parking",
+      "S": 27,
+      "x": 3.55,
+      "n": 6
      },
      {
       "type": "table",
-      "S": 64,
-      "x": 8.4
+      "S": 38,
+      "x": 15.6
+     },
+     {
+      "type": "table",
+      "S": 44,
+      "x": 16.2
      }
     ]
    },
@@ -312,29 +578,176 @@
     2.67,
     3.01
    ],
-   "illu": {
-    "type": "icones",
-    "suit": true,
-    "cols": 3,
-    "items": [
-     {
-      "i": "⏱️",
-      "t": "Toutes les 2 h",
-      "s": "au moins 15 min"
-     },
-     {
-      "i": "😴",
-      "t": "15 à 20 min",
-      "s": "de sieste"
-     },
-     {
-      "i": "☕",
-      "t": "Café",
-      "s": "ça ne suffit pas",
-      "barre": true
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        24,
+        4.0,
+        5.0
+       ],
+       "vise": [
+        36,
+        11.6,
+        0.8
+       ],
+       "fov": 44,
+       "large": 46
+      },
+      "depart": -60,
+      "signaux": [
+       [
+        "C1a",
+        22,
+        4.6,
+        1.8
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 33.75,
+        "x": 11.6,
+        "couleur": 16054010,
+        "cap": -90
+       },
+       {
+        "type": "voiture",
+        "S": 28.35,
+        "x": 11.6,
+        "couleur": 10134447,
+        "cap": -90
+       },
+       {
+        "type": "voiture",
+        "S": 39.150000000000006,
+        "x": 11.6,
+        "couleur": 3829232,
+        "cap": -90
+       },
+       {
+        "type": "pieton",
+        "S": 35.8,
+        "x": 10.6,
+        "cap": 40,
+        "geste": "ecartes",
+        "haut": 16743050
+       },
+       {
+        "type": "pieton",
+        "S": 39,
+        "x": 14.2,
+        "cap": 200
+       }
+      ],
+      "script": [
+       [
+        "p1+2",
+        "geste",
+        3,
+        "leve"
+       ],
+       [
+        "p1+4",
+        "geste",
+        3,
+        "ecartes"
+       ]
+      ],
+      "aides": [
+       {
+        "type": "parking",
+        "S": 27,
+        "x": 3.55,
+        "n": 6
+       },
+       {
+        "type": "table",
+        "S": 38,
+        "x": 15.4
+       },
+       {
+        "type": "table",
+        "S": 44,
+        "x": 16
+       },
+       {
+        "type": "cible",
+        "rayon": 0.9,
+        "acteur": 3,
+        "item": 0,
+        "texte": [
+         "Bouge, marche",
+         "un quart d’heure"
+        ]
+       }
+      ]
      }
-    ]
-   }
+    },
+    {
+     "p": 2,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        26,
+        5.4,
+        4.4
+       ],
+       "vise": [
+        34.6,
+        11.8,
+        0.8
+       ],
+       "fov": 42,
+       "large": 42
+      },
+      "depart": -60,
+      "meteo": "couchant",
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 33.75,
+        "x": 11.6,
+        "couleur": 16054010,
+        "cap": -90
+       },
+       {
+        "type": "voiture",
+        "S": 39.150000000000006,
+        "x": 11.6,
+        "couleur": 3829232,
+        "cap": -90
+       }
+      ],
+      "aides": [
+       {
+        "type": "parking",
+        "S": 27,
+        "x": 3.55,
+        "n": 6
+       },
+       {
+        "type": "cible",
+        "rayon": 1.9,
+        "acteur": 0,
+        "p": 2,
+        "texte": [
+         "Une sieste",
+         "15 à 20 minutes"
+        ]
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "type": "chiffres",
@@ -353,25 +766,48 @@
      "retirés"
     ]
    ],
-   "dire": "Ton téléphone vibre sur le siège. Téléphone tenu en main au volant : 135 euros et 3 points. Même arrêté à un feu rouge ou dans un bouchon : tu restes dans la circulation. Écouteurs, oreillettes et casques : interdits aussi, avec la même sanction. Le kit mains libres par les haut-parleurs de la voiture reste autorisé, mais il te distrait quand même. Et si tu commets une autre infraction en même temps, un excès de vitesse par exemple ? Les policiers peuvent garder ton permis tout de suite, jusqu’à 72 heures.",
+   "dire": "Ton téléphone vibre sur le siège. Téléphone tenu en main au volant : 135 euros et 3 points. Même à l’arrêt, au feu rouge ou dans un bouchon : tu restes dans la circulation. Écouteurs, oreillettes et casques : interdits aussi, avec la même sanction. Le kit mains libres par les haut-parleurs de la voiture reste autorisé, mais il te distrait quand même. Et si tu commets une autre infraction en même temps, un excès de vitesse par exemple ? Les policiers peuvent garder ton permis tout de suite, jusqu’à 72 heures.",
    "vitesse": 0,
    "decor": {
     "env": "ville",
-    "kmh": 30,
-    "camera": "plan",
+    "camera": "fixe",
+    "kmh": 28,
+    "cadre": {
+     "oeil": [
+      -9,
+      -2.0,
+      5.6
+     ],
+     "vise": [
+      15,
+      1.2,
+      0.5
+     ],
+     "fov": 46,
+     "suit": true,
+     "large": 46
+    },
     "acteurs": [
      {
       "type": "voiture",
-      "S": 160,
+      "S": 150,
       "x": -1.75,
-      "kmh": -30,
-      "couleur": 15223370
+      "couleur": 15223370,
+      "kmh": -30
      },
      {
       "type": "pieton",
       "S": 38,
       "x": 6.6,
       "kmh": 3.5
+     }
+    ],
+    "loupes": [
+     {
+      "p": 0,
+      "dessin": "telephone",
+      "texte": "Il vibre : laisse-le",
+      "fin": 1
      }
     ]
    },
@@ -396,8 +832,220 @@
      }
     ],
     "suit": true,
-    "icone": "📱"
-   }
+    "icone": "📱",
+    "p": 1,
+    "fin": 2
+   },
+   "plans": [
+    {
+     "p": 2,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        25,
+        4.2,
+        9.5
+       ],
+       "vise": [
+        46.5,
+        1.4,
+        0.6
+       ],
+       "fov": 42,
+       "large": 48
+      },
+      "depart": 36.4,
+      "carrefour": {
+       "S": 46
+      },
+      "acteurs": [
+       {
+        "type": "feu",
+        "S": 41.4,
+        "x": 5.3,
+        "etat": "rouge"
+       }
+      ],
+      "loupes": [
+       {
+        "p": 2,
+        "feu": "rouge"
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Même à l’arrêt",
+         "téléphone en main : interdit"
+        ],
+        "ego": true,
+        "p": 2
+       }
+      ]
+     }
+    },
+    {
+     "p": 3,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 26,
+      "cadre": {
+       "oeil": [
+        -9,
+        -2.0,
+        5.6
+       ],
+       "vise": [
+        15,
+        1.2,
+        0.5
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 46
+      },
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 150,
+        "x": -1.75,
+        "couleur": 10134447,
+        "kmh": -30
+       }
+      ],
+      "loupes": [
+       {
+        "p": 3,
+        "dessin": "ecouteurs",
+        "texte": "135 € et 3 points"
+       },
+       {
+        "p": 4,
+        "dessin": "hautparleur",
+        "texte": "Permis, mais distrait"
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Écouteurs, casque",
+         "interdits"
+        ],
+        "ego": true,
+        "p": 3,
+        "fin": 4
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Haut-parleurs",
+         "autorisés"
+        ],
+        "ego": true,
+        "p": 4
+       }
+      ]
+     }
+    },
+    {
+     "p": 5,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 24,
+      "cadre": {
+       "oeil": [
+        22,
+        -3.2,
+        5.2
+       ],
+       "vise": [
+        38,
+        3.2,
+        1.0
+       ],
+       "fov": 42,
+       "large": 48
+      },
+      "script": [
+       [
+        0.3,
+        "clignotant",
+        "d"
+       ],
+       [
+        0.5,
+        "voie",
+        3.4,
+        1800
+       ],
+       [
+        0.7,
+        "arret",
+        32
+       ]
+      ],
+      "loupes": [
+       {
+        "p": 6,
+        "dessin": "permis",
+        "texte": "Jusqu’à 72 heures",
+        "gauche": true
+       }
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.0,
+        "acteur": 0,
+        "p": 5,
+        "fin": 6,
+        "texte": [
+         "Téléphone + excès",
+         "deux infractions"
+        ]
+       }
+      ],
+      "depart": 16,
+      "libre": [
+       34,
+       44,
+       52
+      ],
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 35,
+        "x": 4.2,
+        "gilet": true,
+        "cap": 200,
+        "geste": "signe"
+       },
+       {
+        "type": "police",
+        "S": 43,
+        "x": 4.6
+       },
+       {
+        "type": "pieton",
+        "S": 39.5,
+        "x": 5.2,
+        "gilet": true,
+        "cap": 180
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "type": "fin",
@@ -433,11 +1081,66 @@
       "couleur": 10134447
      }
     ]
-   }
+   },
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        25,
+        4.2,
+        9.5
+       ],
+       "vise": [
+        46.5,
+        1.4,
+        0.6
+       ],
+       "fov": 42,
+       "large": 48
+      },
+      "depart": 36.4,
+      "carrefour": {
+       "S": 46
+      },
+      "acteurs": [
+       {
+        "type": "feu",
+        "S": 41.4,
+        "x": 5.3,
+        "etat": "rouge"
+       }
+      ],
+      "loupes": [
+       {
+        "p": 1,
+        "dessin": "telephone",
+        "texte": "Au feu aussi"
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Feu rouge",
+         "téléphone interdit"
+        ],
+        "ego": true,
+        "p": 1
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "piege": [
-  "Prendre son téléphone en main, arrêté au feu rouge.",
+  "Au feu rouge, je peux prendre mon téléphone en main.",
   "Interdit aussi : tu es encore dans la circulation."
  ]
 }

@@ -1,41 +1,51 @@
 /* Bien lire les questions : les pièges de formulation, le lexique des mots du code, et la lecture facile
-   (texte plus grand et plus aéré, pour les lecteurs dys ou qui apprennent le français). */
-import { $, $$, esc, fr, haptic, store, shuffle } from './util.js';
+   (tout le texte un cran plus grand, et plus aéré, pour les lecteurs dys ou qui apprennent le français). */
+import { $, $$, esc, fr, haptic, store, shuffle, tailleTexte } from './util.js';
 import { COURSES, QUESTIONS, course, courseNumber } from './content.js';
 import { courseState } from './progress.js';
 import { piegeHTML, bindPieges } from './piege.js';
 import { LEXIQUE, LIRE, motDe } from './lexique.js';
 import { openSheet } from './planning.js';
 import { Sound } from './sound.js';
+import { Voice, lire, taire } from './voice.js';
 
 /* ---------- lecture facile ---------- */
 export const lectureFacile = () => !!store.get('lf', false);
 export function setLectureFacile(on) {
   store.set('lf', !!on);
-  document.documentElement.classList.toggle('lf', !!on);
+  document.documentElement.classList.toggle('lf', !!on); tailleTexte();
   $$('[data-lf]').forEach(b => b.setAttribute('aria-checked', String(!!on)));
 }
 export function setupLire({ startSerie }) {
-  document.documentElement.classList.toggle('lf', lectureFacile());
+  document.documentElement.classList.toggle('lf', lectureFacile()); tailleTexte();
   $$('[data-lf]').forEach(b => b.setAttribute('aria-checked', String(lectureFacile())));
   document.addEventListener('click', e => {
     const lf = e.target.closest('[data-lf]');
     if (lf) { haptic(); Sound.ui('tick'); setLectureFacile(!lectureFacile()); return; }
+    const dire = e.target.closest('[data-dire]');
+    if (dire) { e.preventDefault(); haptic(); lire(dire.dataset.dire, true); return; }
+    if (e.target.closest('[data-close]')) taire();
     const mot = e.target.closest('[data-lx]');
     if (mot) { e.preventDefault(); haptic(); Sound.ui('tap'); ouvrirMot(mot.dataset.lx); return; }
     const ent = e.target.closest('[data-multi]');
     if (ent) { haptic(); Sound.ui('tap'); startSerie(serieMulti()); }
   });
+  document.addEventListener('keydown', e => { const m = (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('a[data-lx]'); if (m) { e.preventDefault(); m.click(); } });
   const f = $('#lxFiltre');
   if (f) f.addEventListener('input', () => renderLexique(f.value));
 }
+
+/* un petit haut-parleur : il lit le texte donné, même voix coupée (on l'a demandé) */
+const HP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h3.6L12.5 5v14l-4.9-4H4Z"/><path d="M16 9a4.4 4.4 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/></svg>';
+export const ecouterHTML = (texte, label = 'Écouter') => `<button type="button" class="ec" data-dire="${esc(texte)}" aria-label="${esc(label)}">${HP}</button>`;
 
 /* ---------- un mot, d'un toucher ---------- */
 export function ouvrirMot(nom) {
   const l = LEXIQUE.find(x => x.mot === nom) || motDe(nom); if (!l) return;
   const c = l.cours && course(l.cours);
-  openSheet(`<div class="bs-head"><h2>${esc(l.mot)}</h2></div><p class="lx-def">${fr(l.def)}</p>
+  openSheet(`<div class="bs-head"><h2>${esc(l.mot)}</h2></div><div class="lx-lu"><p class="lx-def">${fr(l.def)}</p>${ecouterHTML(l.def, 'Écouter la définition')}</div>
     <div class="bs-btns">${c ? `<button class="btn ghost" data-go="fiche" data-arg="${esc(c.id)}" data-close>Cours ${courseNumber(c)} · ${esc(c.titre)}</button>` : ''}<button class="btn" data-close>Compris</button></div>`);
+  if (Voice.on) lire(l.def);
 }
 
 /* ---------- les pièges de l'examen ---------- */
@@ -46,7 +56,7 @@ export function serieMulti() {
   return { titre: 'Une ou plusieurs réponses', ids: shuffle(multi.concat(seules).map(q => q.id)).slice(0, 20), mode: 'entrainement', retour: 'pieges' };
 }
 export function renderPieges() {
-  $('#pgLire').innerHTML = LIRE.map(([t, s], k) => `<li><span class="lq-n num">${k + 1}</span><div><b>${esc(t)}</b><p>${fr(s)}</p></div></li>`).join('');
+  $('#pgLire').innerHTML = LIRE.map(([t, s], k) => `<li><span class="lq-n num">${k + 1}</span><div><b>${esc(t)}</b><p>${fr(s)}</p></div>${ecouterHTML(`${t} ${s}`)}</li>`).join('');
   const n = [...QUESTIONS.values()].filter(q => q.bonnes && q.bonnes.length > 1).length;
   $('#pgMultiN').textContent = `${n} questions à plusieurs réponses, mêlées à d’autres`;
   const vus = COURSES.filter(c => c.piege && courseState(c.id).done), autres = COURSES.filter(c => c.piege && !courseState(c.id).done);
@@ -61,7 +71,7 @@ export function renderLexique(filtre = '') {
   const f = sansAccent(filtre.trim());
   const liste = LEXIQUE.filter(l => !f || sansAccent(l.mot).includes(f) || sansAccent(l.def).includes(f) || l.formes.some(x => sansAccent(x).includes(f)));
   $('#lxListe').innerHTML = liste.length ? liste.map(l => { const c = l.cours && course(l.cours);
-    return `<li><b>${esc(l.mot)}</b><p>${fr(l.def)}</p>${c ? `<button class="lx-c" data-go="fiche" data-arg="${esc(c.id)}">Cours ${courseNumber(c)} · ${esc(c.titre)}</button>` : ''}</li>`; }).join('')
+    return `<li><b>${esc(l.mot)}</b><p>${fr(l.def)}</p>${ecouterHTML(`${l.mot}. ${l.def}`, `Écouter la définition de ${l.mot}`)}${c ? `<button class="lx-c" data-go="fiche" data-arg="${esc(c.id)}">Cours ${courseNumber(c)} · ${esc(c.titre)}</button>` : ''}</li>`; }).join('')
     : '<li class="lx-vide"><p>Aucun mot ne correspond. Essaie un autre mot, sans accent si tu veux.</p></li>';
   $('#lxN').textContent = `${LEXIQUE.length} mots`;
 }

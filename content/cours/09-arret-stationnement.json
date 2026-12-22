@@ -21,44 +21,48 @@
  "memo": [
   {
    "texte": "Arrêt",
-   "tag": "Un court moment, au volant ou juste à côté, prêt à repartir"
-  },
-  {
-   "texte": "Stationnement interdit",
-   "tag": "Une barre : tu peux t’arrêter",
-   "panneau": "B6a1"
-  },
-  {
-   "texte": "Arrêt et stationnement interdits",
-   "tag": "Une croix : les deux sont interdits",
-   "panneau": "B6d"
-  },
-  {
-   "texte": "Avant d’ouvrir",
-   "tag": "Rétroviseur et angle mort · ouvre avec la main droite"
+   "tag": "Un court moment, au volant ou juste à côté"
   },
   {
    "texte": "Stationnement",
    "tag": "Tout le reste : tu t’éloignes, ou tu attends longtemps"
   },
   {
-   "texte": "Toujours interdit, même 10 secondes",
-   "tag": "Passage piéton, trottoir, voie de bus, piste cyclable, place handicapé sans carte, autoroute, tunnel, passage à niveau"
+   "texte": "Une barre",
+   "tag": "Stationnement interdit, arrêt permis",
+   "panneau": "B6a1"
   },
   {
-   "texte": "Très gênant",
-   "tag": "135 € et fourrière possible"
+   "texte": "Une croix",
+   "tag": "Arrêt et stationnement interdits",
+   "panneau": "B6d"
+  },
+  {
+   "texte": "Toujours interdit, même 10 secondes",
+   "tag": "Passage piéton, trottoir, voie de bus, piste cyclable, place réservée aux personnes handicapées, tunnel, passage à niveau"
   },
   {
    "texte": "Place « Livraison »",
-   "tag": "Arrêt pour vraiment charger ou décharger : oui · t’y garer : 35 €"
+   "tag": "Pour charger ou décharger seulement"
+  },
+  {
+   "texte": "Très gênant",
+   "tag": "135 €, et la fourrière possible · par exemple un trottoir"
+  },
+  {
+   "texte": "Gênant",
+   "tag": "35 € · par exemple la double file"
+  },
+  {
+   "texte": "Avant d’ouvrir",
+   "tag": "Rétroviseur et angle mort"
   }
  ],
  "scenes": [
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 9 · Circulation",
+   "eyebrow": "Cours 9 · La circulation routière",
    "titre": "Arrêt et stationnement",
    "sous": "s’immobiliser au bon endroit",
    "dire": "Tu cherches un endroit où arrêter ta voiture, dans une rue pleine de monde. Cours numéro 9 : l’arrêt et le stationnement. Deux mots, deux règles différentes. Le bon choix protège les piétons, les bus et les vélos.",
@@ -121,129 +125,227 @@
      "Tout le reste : tu t’éloignes, ou tu attends longtemps"
     ]
    ],
-   "dire": "L’arrêt, c’est un court moment pour déposer quelqu’un ou charger un objet : tu restes au volant, ou juste à côté, prêt à repartir. Le stationnement, c’est tout le reste : tu t’éloignes, par exemple pour monter un colis, ou tu attends longtemps, même assis dedans. Pourquoi c’est important ? Parce que certains panneaux interdisent seulement le stationnement.",
+   "dire": "L’arrêt, c’est un court moment pour déposer quelqu’un ou charger un objet : tu restes au volant, ou juste à côté. Le stationnement, c’est tout le reste : tu t’éloignes, par exemple pour monter un colis, ou tu attends longtemps, même sans sortir. Pourquoi c’est important ? Parce que certains panneaux interdisent seulement le stationnement.",
    "decor": {
     "env": "ville",
-    "kmh": 20,
-    "camera": "plan",
+    "camera": "fixe",
+    "kmh": 22,
+    "cadre": {
+     "oeil": [
+      16,
+      -1.6,
+      4.6
+     ],
+     "vise": [
+      31,
+      4.7,
+      0.9
+     ],
+     "fov": 42,
+     "large": 44
+    },
+    "depart": 2,
+    "libre": [
+     16,
+     24,
+     32,
+     40
+    ],
     "acteurs": [
      {
       "type": "pieton",
-      "S": 33,
-      "x": 6.4
-     },
-     {
-      "type": "voiture",
-      "S": 170,
-      "x": -1.75,
-      "kmh": -30,
-      "couleur": 3829232
+      "S": 28.4,
+      "x": 5.6,
+      "cache": true,
+      "haut": 16743050
      },
      {
       "type": "pieton",
-      "S": 28.6,
-      "x": 3.4,
-      "cache": true,
-      "haut": 16742938
+      "S": 40,
+      "x": 7.0,
+      "kmh": -3.2
      },
      {
       "type": "pieton",
-      "S": 28,
-      "x": 2.8,
+      "S": 27.4,
+      "x": 2.9,
       "cache": true,
-      "haut": 5789398
+      "haut": 3829232
      }
     ],
     "script": [
      [
-      0.6,
+      0.2,
       "clignotant",
       "d"
      ],
      [
-      1.0,
+      0.5,
       "voie",
-      4.0,
-      2400
+      4.3,
+      2200
      ],
      [
-      1.2,
+      0.7,
       "arret",
       30
      ],
      [
-      4.2,
+      4.0,
       "clignotant",
       null
      ],
      [
-      "p0+2.5",
-      "montrer",
-      2
-     ],
-     [
-      "p0+2.7",
-      "acteur",
-      2,
-      0,
-      1.1
-     ],
-     [
       "p0+4.6",
+      "montrer",
+      0
+     ],
+     [
+      "p0+4.9",
       "acteur",
-      2,
+      0,
+      2.6,
+      0.75
+     ],
+     [
+      "p0+7.2",
+      "acteur",
+      0,
       3.6,
       0
      ],
      [
       "p1+0.6",
       "montrer",
-      3
+      2
      ],
      [
       "p1+0.8",
       "acteur",
-      3,
-      0,
-      1.2
+      2,
+      -3.4,
+      0
      ],
      [
-      "p1+3",
+      "p1+2.3",
       "acteur",
-      3,
-      -3.6,
+      2,
+      0,
+      1.5
+     ],
+     [
+      "p1+5",
+      "acteur",
+      2,
+      3.6,
       0
      ]
     ],
     "aides": [
      {
       "type": "repere",
-      "ego": true,
-      "dz": 0,
-      "hauteur": 1.9,
-      "p": 0,
-      "fin": 1,
+      "hauteur": 2.0,
       "texte": [
        "Arrêt",
        "tu restes au volant"
-      ]
+      ],
+      "ego": true,
+      "p": 0,
+      "fin": 1
      },
      {
       "type": "repere",
-      "ego": true,
-      "dz": 0,
-      "hauteur": 1.9,
-      "p": 1,
+      "hauteur": 2.0,
       "texte": [
        "Stationnement",
-       "tu quittes ta voiture"
-      ]
+       "tu t’éloignes"
+      ],
+      "ego": true,
+      "p": 1
      }
     ]
    },
    "sync": [
     0.0,
     1.0
+   ],
+   "plans": [
+    {
+     "p": 2,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        16,
+        -1.6,
+        4.6
+       ],
+       "vise": [
+        31,
+        4.7,
+        0.9
+       ],
+       "fov": 42,
+       "large": 44
+      },
+      "depart": 26,
+      "voie": 4.3,
+      "libre": [
+       16,
+       24,
+       32,
+       40
+      ],
+      "signaux": [
+       [
+        "B6a1",
+        34,
+        6.3,
+        1.6
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 28,
+        "x": 6.4,
+        "kmh": 2.4,
+        "haut": 16743050
+       }
+      ],
+      "loupes": [
+       {
+        "p": 2,
+        "signe": "B6a1"
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Un arrêt bref",
+         "permis ici"
+        ],
+        "ego": true,
+        "p": 2,
+        "fin": 3
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Te garer",
+         "interdit ici"
+        ],
+        "ego": true,
+        "p": 3
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -269,6 +371,225 @@
    "sync": [
     0.3,
     1.06
+   ],
+   "decor": {
+    "env": "ville",
+    "camera": "fixe",
+    "kmh": 20,
+    "cadre": {
+     "oeil": [
+      16,
+      -1.6,
+      4.6
+     ],
+     "vise": [
+      31,
+      4.7,
+      0.9
+     ],
+     "fov": 42,
+     "large": 44
+    },
+    "depart": 4,
+    "libre": [
+     16,
+     24,
+     32,
+     40
+    ],
+    "signaux": [
+     [
+      "B6a1",
+      34,
+      6.3,
+      1.7
+     ]
+    ],
+    "acteurs": [
+     {
+      "type": "pieton",
+      "S": 28.4,
+      "x": 5.7,
+      "cache": true,
+      "haut": 16743050
+     }
+    ],
+    "script": [
+     [
+      0,
+      "clignotant",
+      "d"
+     ],
+     [
+      0.2,
+      "voie",
+      4.3,
+      1900
+     ],
+     [
+      0.4,
+      "arret",
+      30
+     ],
+     [
+      "p0+3.6",
+      "montrer",
+      0
+     ],
+     [
+      "p0+3.8",
+      "acteur",
+      0,
+      3,
+      0.6
+     ]
+    ],
+    "aides": [
+     {
+      "type": "repere",
+      "hauteur": 2.0,
+      "texte": [
+       "Un arrêt bref",
+       "permis"
+      ],
+      "ego": true,
+      "p": 0
+     }
+    ]
+   },
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 26,
+      "cadre": {
+       "oeil": [
+        16,
+        -1.6,
+        4.6
+       ],
+       "vise": [
+        31,
+        4.7,
+        0.9
+       ],
+       "fov": 42,
+       "large": 44
+      },
+      "depart": 6,
+      "libre": [
+       16,
+       24,
+       32,
+       40
+      ],
+      "signaux": [
+       [
+        "B6d",
+        34,
+        6.3,
+        1.7
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 30,
+        "x": 7.0,
+        "kmh": 3
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Ni arrêt",
+         "ni stationnement"
+        ],
+        "ego": true,
+        "p": 1
+       }
+      ]
+     }
+    },
+    {
+     "p": 2,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        12,
+        0,
+        4.6
+       ],
+       "vise": [
+        30,
+        5.2,
+        1.6
+       ],
+       "fov": 40,
+       "large": 42
+      },
+      "depart": -20,
+      "libre": [
+       16,
+       24,
+       32,
+       40
+      ],
+      "signaux": [
+       [
+        "B6a1",
+        25,
+        6.2,
+        1.9
+       ],
+       [
+        "B6d",
+        33,
+        6.4,
+        1.9
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 29,
+        "x": 7.3,
+        "kmh": 2
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 0.1,
+        "texte": [
+         "Une barre",
+         "le stationnement"
+        ],
+        "p": 2,
+        "S": 25,
+        "x": 6.2
+       },
+       {
+        "type": "repere",
+        "hauteur": 0.1,
+        "texte": [
+         "Une croix",
+         "les deux"
+        ],
+        "p": 2,
+        "S": 33,
+        "x": 6.4
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -297,73 +618,57 @@
    "dire": "Tu veux t’arrêter dix secondes, juste pour déposer quelqu’un. Même sans panneau, certains endroits sont toujours interdits. Le passage piéton, le trottoir, la voie de bus et la piste cyclable. La place handicapé aussi, sauf avec la carte de stationnement pour personnes handicapées. Là, t’arrêter ou te garer est très gênant : tu prends la place des autres. Tes feux de détresse n’y changent rien : l’arrêt reste interdit. Sur autoroute ou dans un tunnel : interdit, sauf urgence. Pareil sur un passage à niveau, là où la route croise une voie ferrée.",
    "decor": {
     "env": "ville",
-    "kmh": 15,
-    "camera": "plan",
-    "marquages": [
-     [
-      56,
-      4.6,
-      "handicape"
+    "camera": "fixe",
+    "kmh": 16,
+    "cadre": {
+     "oeil": [
+      16,
+      -1.6,
+      4.6
      ],
-     [
-      84,
-      3.3,
-      "velo"
-     ]
-    ],
+     "vise": [
+      31,
+      4.7,
+      0.9
+     ],
+     "fov": 42,
+     "large": 44
+    },
+    "depart": 0,
+    "voie": 1.75,
+    "libre": [],
     "acteurs": [
      {
-      "type": "voiture",
-      "S": 32,
-      "x": 4.4,
-      "kmh": 0,
-      "couleur": 15223370
-     },
-     {
-      "type": "voiture",
-      "S": 56,
-      "x": 4.6,
-      "kmh": 0,
-      "couleur": 10134447
+      "type": "pieton",
+      "S": 34,
+      "x": 7.0,
+      "kmh": -3
      },
      {
       "type": "pieton",
-      "S": 37,
-      "x": 6.6,
-      "kmh": 3
+      "S": 22,
+      "x": 7.3,
+      "kmh": 3,
+      "haut": 16743050
      }
+    ],
+    "script": [
+     [
+      0.4,
+      "clignotant",
+      "d"
+     ]
     ],
     "aides": [
      {
-      "type": "zone",
-      "S": 105.0,
-      "x": 3.3,
-      "long": 70,
-      "large": 1.35,
-      "couleur": "vert",
-      "opacite": 0.32,
-      "contour": false
-     },
-     {
-      "type": "cible",
-      "S": 32,
-      "x": 4.4,
-      "rayon": 1.6,
-      "item": 0
-     },
-     {
-      "type": "cible",
-      "S": 56,
-      "x": 4.6,
-      "rayon": 1.6,
-      "item": 1
-     },
-     {
-      "type": "cible",
-      "S": 84,
-      "x": 3.3,
-      "rayon": 1.3,
-      "item": 2
+      "type": "repere",
+      "hauteur": 2.0,
+      "texte": [
+       "Dix secondes",
+       "où s’arrêter ?"
+      ],
+      "ego": true,
+      "p": 0
      }
     ]
    },
@@ -372,6 +677,389 @@
     3.0,
     4.05,
     6.04
+   ],
+   "plans": [
+    {
+     "p": 2,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        16,
+        -1.6,
+        4.6
+       ],
+       "vise": [
+        31,
+        4.7,
+        0.9
+       ],
+       "fov": 42,
+       "large": 44
+      },
+      "depart": -20,
+      "libre": [
+       16,
+       24,
+       32,
+       40,
+       48
+      ],
+      "passage": 29,
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 29,
+        "x": 4.3,
+        "couleur": 15223370
+       },
+       {
+        "type": "voiture",
+        "S": 39,
+        "x": 7.0,
+        "couleur": 3829232
+       },
+       {
+        "type": "pieton",
+        "S": 25.2,
+        "x": 5.4,
+        "vx": -0.7
+       },
+       {
+        "type": "pieton",
+        "S": 34,
+        "x": 7.4,
+        "kmh": -2
+       }
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.9,
+        "acteur": 0,
+        "item": 0,
+        "texte": [
+         "Sur le passage",
+         "très gênant"
+        ]
+       },
+       {
+        "type": "cible",
+        "rayon": 1.9,
+        "acteur": 1,
+        "item": 0,
+        "texte": [
+         "Sur le trottoir",
+         "très gênant"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "p": 3,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        16,
+        -1.6,
+        4.6
+       ],
+       "vise": [
+        31,
+        4.7,
+        0.9
+       ],
+       "fov": 42,
+       "large": 44
+      },
+      "depart": -20,
+      "libre": [
+       16,
+       24,
+       32,
+       40
+      ],
+      "marquages": [
+       [
+        25,
+        4.5,
+        "handicape"
+       ],
+       [
+        33,
+        4.5,
+        "handicape"
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 33,
+        "x": 4.5,
+        "couleur": 15223370
+       }
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.9,
+        "acteur": 0,
+        "item": 1,
+        "texte": [
+         "Place handicapé",
+         "interdit sans la carte"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "p": 4,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        4,
+        -3.0,
+        7.0
+       ],
+       "vise": [
+        29,
+        2.4,
+        0.9
+       ],
+       "fov": 44,
+       "large": 48
+      },
+      "depart": -20,
+      "sansGarees": true,
+      "marquages": [
+       [
+        24,
+        3.4,
+        "bus"
+       ],
+       [
+        42,
+        3.4,
+        "bus"
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 34,
+        "x": 3.6,
+        "couleur": 15223370
+       },
+       {
+        "type": "bus",
+        "S": 4,
+        "x": 3.4,
+        "kmh": 20
+       }
+      ],
+      "script": [
+       [
+        0.1,
+        "vers",
+        1,
+        0,
+        0,
+        1.6
+       ]
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.9,
+        "acteur": 0,
+        "item": 2,
+        "texte": [
+         "Voie de bus",
+         "le bus est bloqué"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "p": 5,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        22,
+        -3.0,
+        6.0
+       ],
+       "vise": [
+        40,
+        3.0,
+        0.9
+       ],
+       "fov": 44,
+       "large": 48
+      },
+      "depart": 40,
+      "voie": 3.6,
+      "feux": {
+       "detresse": true
+      },
+      "sansGarees": true,
+      "marquages": [
+       [
+        50,
+        3.4,
+        "velo"
+       ],
+       [
+        32,
+        3.4,
+        "velo"
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "velo",
+        "S": 20,
+        "x": 3.4,
+        "kmh": 11
+       }
+      ],
+      "script": [
+       [
+        "p5+1.6",
+        "acteur",
+        0,
+        9,
+        -1.1
+       ],
+       [
+        "p5+3.2",
+        "acteur",
+        0,
+        12,
+        0
+       ]
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Feux de détresse",
+         "l’arrêt reste interdit"
+        ],
+        "ego": true,
+        "p": 5
+       }
+      ]
+     }
+    },
+    {
+     "p": 6,
+     "decor": {
+      "env": "autoroute",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        -14,
+        0.5,
+        7.5
+       ],
+       "vise": [
+        8,
+        3.6,
+        0.6
+       ],
+       "fov": 44,
+       "large": 48
+      },
+      "depart": 0,
+      "voie": 5.0,
+      "acteurs": [
+       {
+        "type": "camion",
+        "S": -30,
+        "x": 1.75,
+        "kmh": 80
+       },
+       {
+        "type": "voiture",
+        "S": -70,
+        "x": -1.75,
+        "couleur": 10134447,
+        "kmh": 115
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Interdit",
+         "sauf urgence"
+        ],
+        "ego": true,
+        "p": 6
+       }
+      ]
+     }
+    },
+    {
+     "p": 7,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        22,
+        -2.6,
+        6.5
+       ],
+       "vise": [
+        44,
+        2.2,
+        0.8
+       ],
+       "fov": 44,
+       "large": 50
+      },
+      "depart": 44,
+      "rails": 44,
+      "script": [],
+      "aides": [
+       {
+        "type": "pn",
+        "S": 44,
+        "ecart": 3.4
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Jamais ici",
+         "un train peut arriver"
+        ],
+        "ego": true,
+        "p": 7
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -383,60 +1071,394 @@
     [
      "135",
      "€",
-     "d’amende : très gênant"
+     "très gênant"
     ],
     [
      "+",
      "",
      "fourrière possible"
+    ],
+    [
+     "35",
+     "€",
+     "gênant : double file"
     ]
    ],
    "dire": "Passage piéton, trottoir, voie de bus, piste cyclable, place handicapé : ces endroits sont très gênants. T’y arrêter ou t’y garer coûte 135 euros. Et ta voiture peut partir à la fourrière : la police la fait enlever, et tu paies pour la récupérer. En double file, à côté des voitures garées, c’est seulement gênant : 35 euros. Retiens : très gênant, 135 euros ; gênant, 35 euros. Une place « Livraison » ? Tu peux t’y arrêter pour vraiment charger ou décharger, même avec ta voiture. T’y garer pour autre chose, c’est gênant : 35 euros.",
    "vitesse": 0,
    "decor": {
     "env": "ville",
-    "kmh": 20,
-    "camera": "proche",
-    "passage": 40,
+    "camera": "fixe",
+    "kmh": 0,
+    "cadre": {
+     "oeil": [
+      16,
+      -1.6,
+      4.6
+     ],
+     "vise": [
+      31,
+      4.7,
+      0.9
+     ],
+     "fov": 42,
+     "large": 44
+    },
+    "depart": -20,
+    "libre": [
+     16,
+     24,
+     32,
+     40
+    ],
+    "passage": 29,
     "acteurs": [
      {
       "type": "voiture",
-      "S": 40,
-      "x": 4.4,
-      "kmh": 0,
+      "S": 29,
+      "x": 4.3,
       "couleur": 15223370
      },
      {
       "type": "pieton",
-      "S": 42.5,
+      "S": 31.4,
       "x": 6.0,
-      "vx": -0.5,
-      "haut": 16742938
+      "vx": -0.55,
+      "haut": 16743050
+     },
+     {
+      "type": "pieton",
+      "S": 38,
+      "x": 7.2,
+      "kmh": -2
      }
-    ],
-    "script": [
-     [
-      0.3,
-      "arret",
-      31
-     ]
     ],
     "aides": [
      {
       "type": "cible",
+      "rayon": 1.9,
       "acteur": 0,
-      "rayon": 1.7,
-      "item": 0,
+      "p": 0,
       "texte": [
        "Très gênant",
-       "sur le passage"
+       "135 €"
       ]
      }
     ]
    },
    "sync": [
-    4.41,
-    2.28
+    1.69,
+    2.28,
+    3.82
+   ],
+   "plans": [
+    {
+     "p": 2,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        14,
+        -2.4,
+        5.0
+       ],
+       "vise": [
+        33,
+        4.0,
+        0.9
+       ],
+       "fov": 42,
+       "large": 48
+      },
+      "depart": -20,
+      "libre": [
+       16,
+       24,
+       32,
+       40,
+       48
+      ],
+      "passage": 29,
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 29,
+        "x": 4.3,
+        "couleur": 15223370
+       },
+       {
+        "type": "voiture",
+        "S": 36.4,
+        "x": 4.1,
+        "couleur": 15905331,
+        "gyro": "orange"
+       },
+       {
+        "type": "pieton",
+        "S": 33,
+        "x": 6.4,
+        "gilet": true,
+        "cap": 70
+       }
+      ],
+      "script": [
+       [
+        "p2+3.4",
+        "acteur",
+        0,
+        9,
+        0
+       ],
+       [
+        "p2+3.4",
+        "acteur",
+        1,
+        9,
+        0
+       ]
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.9,
+        "acteur": 1,
+        "p": 2,
+        "texte": [
+         "Fourrière",
+         "ta voiture part"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "p": 3,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        12,
+        -3.4,
+        5.6
+       ],
+       "vise": [
+        31,
+        2.6,
+        0.8
+       ],
+       "fov": 42,
+       "large": 48
+      },
+      "depart": -20,
+      "libre": [],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 29,
+        "x": 4.7,
+        "couleur": 10134447
+       },
+       {
+        "type": "voiture",
+        "S": 36.4,
+        "x": 4.7,
+        "couleur": 3028032
+       },
+       {
+        "type": "voiture",
+        "S": 29.4,
+        "x": 2.3,
+        "couleur": 15223370
+       },
+       {
+        "type": "voiture",
+        "S": 2,
+        "x": 1.0,
+        "couleur": 3829232,
+        "kmh": 22
+       }
+      ],
+      "script": [
+       [
+        "p3+1.2",
+        "vers",
+        3,
+        14,
+        -1.3,
+        4
+       ],
+       [
+        "p3+3",
+        "vers",
+        3,
+        26,
+        0,
+        3
+       ]
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.9,
+        "acteur": 2,
+        "p": 3,
+        "texte": [
+         "Double file",
+         "gênant : 35 €"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "p": 5,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        16,
+        -1.6,
+        4.6
+       ],
+       "vise": [
+        31,
+        4.7,
+        0.9
+       ],
+       "fov": 42,
+       "large": 44
+      },
+      "depart": -20,
+      "libre": [
+       16,
+       24,
+       32,
+       40
+      ],
+      "marquages": [
+       [
+        27,
+        4.5,
+        "livraison"
+       ],
+       [
+        32,
+        4.5,
+        "livraison"
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 25.4,
+        "x": 6.4,
+        "cap": 60
+       },
+       {
+        "type": "camion",
+        "S": 34,
+        "x": 4.5,
+        "couleur": 16054010
+       }
+      ],
+      "script": [
+       [
+        "p6+0.6",
+        "acteur",
+        0,
+        2,
+        0.5
+       ]
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 0.6,
+        "texte": [
+         "Charger, décharger",
+         "oui"
+        ],
+        "p": 6,
+        "fin": 7,
+        "S": 29,
+        "x": 4.5
+       }
+      ]
+     }
+    },
+    {
+     "p": 7,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        16,
+        -1.6,
+        4.6
+       ],
+       "vise": [
+        31,
+        4.7,
+        0.9
+       ],
+       "fov": 42,
+       "large": 44
+      },
+      "depart": -20,
+      "libre": [
+       16,
+       24,
+       32,
+       40
+      ],
+      "marquages": [
+       [
+        27,
+        4.5,
+        "livraison"
+       ],
+       [
+        32,
+        4.5,
+        "livraison"
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 30,
+        "x": 4.5,
+        "couleur": 15223370
+       },
+       {
+        "type": "pieton",
+        "S": 27,
+        "x": 6.6,
+        "kmh": -3.4
+       }
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.9,
+        "acteur": 0,
+        "p": 7,
+        "texte": [
+         "Garée là",
+         "gênant : 35 €"
+        ]
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -444,48 +1466,152 @@
    "ch": 2,
    "eyebrow": "Bien sortir",
    "titre": "La portière",
-   "dire": "Te voilà garé. Avant d’ouvrir ta portière : rétroviseur, puis angle mort, la zone que tes rétroviseurs ne montrent pas. Regarde : un cycliste arrive le long de ta portière. Astuce : ouvre ta portière avec la main droite. Ton corps tourne, et tu vois derrière toi. Et quand tu passes à côté d’une voiture garée avec quelqu’un dedans, écarte-toi : sa portière peut s’ouvrir.",
+   "dire": "Ta voiture est garée. Avant d’ouvrir ta portière : rétroviseur, puis angle mort, la zone que tes rétroviseurs ne montrent pas. Regarde : un cycliste arrive le long de ta portière. Astuce : ouvre ta portière avec la main droite. Ton corps tourne, et tu vois derrière toi. Et quand tu passes à côté d’une voiture garée avec quelqu’un dedans, écarte-toi : sa portière peut s’ouvrir.",
    "env": "ville",
    "kmh": 0,
-   "camera": "poursuite",
+   "camera": "fixe",
    "acteurs": [
     {
-     "type": "portiere",
-     "S": 14,
-     "x": 4.6,
-     "ouverte": true
-    },
-    {
      "type": "velo",
-     "S": -22,
-     "x": 2.6,
+     "S": -47,
+     "x": 2.7,
      "kmh": 15
     }
    ],
-   "etiquettes": [
-    [
-     1,
-     "Angle mort",
-     "un cycliste arrive",
-     2
-    ]
-   ],
    "script": [
     [
-     "p2+1.2",
-     "ouvrir",
-     0
+     "p3+0.8",
+     "ego",
+     {
+      "porte": true
+     }
     ]
    ],
    "aides": [
     {
      "type": "zone",
+     "long": 5.2,
+     "large": 1.5,
+     "couleur": "rouge",
+     "ego": true,
+     "dx": -1.7,
+     "dz": -3.0,
+     "p": 1,
+     "fin": 3,
+     "texte": [
+      "Angle mort",
+      "tourne la tête"
+     ],
+     "etiquette": 0
+    },
+    {
+     "type": "cible",
+     "rayon": 1.2,
      "acteur": 0,
-     "dx": -1.5,
-     "dz": 0.5,
-     "long": 1.4,
-     "large": 1.3,
-     "couleur": "rouge"
+     "p": 2,
+     "fin": 3,
+     "texte": [
+      "Un cycliste",
+      "il longe ta portière"
+     ]
+    },
+    {
+     "type": "repere",
+     "hauteur": 1.9,
+     "texte": [
+      "Main droite",
+      "ton corps tourne"
+     ],
+     "ego": true,
+     "dx": -1.0,
+     "p": 3
+    }
+   ],
+   "cadre": {
+    "oeil": [
+     8.6,
+     -0.6,
+     3.0
+    ],
+    "vise": [
+     -3.2,
+     3.6,
+     0.7
+    ],
+    "fov": 42,
+    "large": 44
+   },
+   "voie": 4.3,
+   "libre": [
+    -24,
+    -16,
+    -8,
+    0,
+    8
+   ],
+   "plans": [
+    {
+     "p": 5,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 22,
+      "cadre": {
+       "oeil": [
+        -9,
+        -0.8,
+        5.0
+       ],
+       "vise": [
+        11,
+        2.6,
+        0.6
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 46
+      },
+      "libre": [
+       16,
+       24,
+       32,
+       40
+      ],
+      "acteurs": [
+       {
+        "type": "portiere",
+        "S": 34,
+        "x": 4.6
+       }
+      ],
+      "script": [
+       [
+        "p5+1.8",
+        "voie",
+        0.5,
+        1700
+       ],
+       [
+        "p5+3",
+        "ouvrir",
+        0
+       ]
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.8,
+        "acteur": 0,
+        "p": 5,
+        "texte": [
+         "Quelqu’un dedans ?",
+         "écarte-toi"
+        ]
+       }
+      ]
+     },
+     "titre": "Une portière peut s’ouvrir",
+     "eyebrow": "Le long des voitures garées"
     }
    ]
   },
@@ -542,11 +1668,83 @@
       "haut": 3122042
      }
     ]
-   }
+   },
+   "plans": [
+    {
+     "p": 2,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        22,
+        -3.0,
+        6.0
+       ],
+       "vise": [
+        40,
+        3.0,
+        0.9
+       ],
+       "fov": 44,
+       "large": 48
+      },
+      "depart": 40,
+      "voie": 3.6,
+      "feux": {
+       "detresse": true
+      },
+      "sansGarees": true,
+      "marquages": [
+       [
+        50,
+        3.4,
+        "bus"
+       ],
+       [
+        32,
+        3.4,
+        "bus"
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "bus",
+        "S": 6,
+        "x": 3.4,
+        "kmh": 18
+       }
+      ],
+      "script": [
+       [
+        0.1,
+        "vers",
+        0,
+        0,
+        0,
+        1.3
+       ]
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Feux de détresse",
+         "l’arrêt reste interdit"
+        ],
+        "ego": true,
+        "p": 2
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "piege": [
-  "Allumer ses feux de détresse pour s’arrêter sur une place interdite.",
+  "Avec les feux de détresse, je peux m’arrêter sur une place interdite.",
   "L’arrêt interdit reste interdit."
  ]
 }

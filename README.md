@@ -47,6 +47,27 @@ Règles vérifiées pour ces corrections (textes en vigueur en novembre 2026) : 
 
 L'interface suit les codes d'iOS : police système (SF Pro sur iPhone, Inter en repli ailleurs), grands titres, listes groupées, boutons capsule et barre d'onglets flottante façon Liquid Glass.
 
+## Vingt testeurs, deux réunions (décembre 2026)
+
+Vingt profils de 15 à 78 ans, **simulés** (une IA joue chaque personnage), ont utilisé l'application deux fois et se sont réunis deux fois. Leurs essais, leurs votes et ce qui en est sorti : `gen/retours-testeurs/` (commencer par `decisions.md`). Ce qu'il faut garder :
+
+- **Statuts** (`but()`, `app/util.js`) : `code`, `rate`, `annule` (permis à repasser), `niveau` (déjà le permis), `etranger`. Ils changent l'accueil, « Mon examen » et le bandeau du toit (`enseigne()`, `engine/modeles.js`).
+- **« Me tester d'abord »** : la pratique du cours sans l'avoir vu ; validé à partir de `NIVEAU` %. La place est gardée (clé `<id>~test`, `reprise()` dans `app/exos.js`), comme pour « Faire le point » et le défi à un ami (`enCours()` dans `app/serie.js`).
+- **« Ce qui a changé »** (`app/nouveautes.js`, `app/retour.js`) : les règles nouvelles, datées et sourcées.
+- **Défi à un ami** (`app/duel.js`, `app/duel-core.js`) : le lien porte le score, le pseudo et les questions ; pas de serveur, pas de chrono. Un lien reçu est vérifié avant de servir.
+- **5 questions aujourd'hui** : trois viennent d'un cours vu il y a trois jours ou plus (`aRappeler()`, `app/screens.js`).
+- **Lecture facile** (`html.lf`) : `scripts/lecture-facile.mjs` agrandit les petites tailles au build, `tailleTexte()` s'ajoute à la taille de texte de l'iPhone, et une explication ne montre que sa première phrase. **Plot discret** (`html.discret`) : plus petit, sans félicitations.
+- **Étiquettes de la 3D** (`app/labels.js`) : elles cherchent une place autour de ce qu'elles nomment, sans le cacher.
+- **Questions** : à la première personne (« je »), explications en « tu », mauvaises réponses qui sont de vraies erreurs.
+
+Le contenu relu par les testeurs vient de **`gen/panel.py`, à lancer en dernier**, sur le contenu d'avant (commit `f83d32b`) :
+
+```bash
+git restore --source=f83d32b --worktree -- content && python3 gen/panel.py && npm run build
+```
+
+`panel_lecons.py` (scènes : `fin`, `bruit`, `notes`, `avec`, `accessoires`), `panel_textes.py` (voix, fiches, pièges), `panel_questions.py` (`Q`, `P`, `N`, `E`, et `S` pour la mise en scène) et `panel_regles.py` (la règle dessinée après chaque réponse : `R`, `V`, `D`).
+
 ## Structure
 
 ```
@@ -290,8 +311,9 @@ garde sa mise en situation (`contexte`, le « point de départ » du fichier sou
 verres. »), affichée au-dessus de la question : sans elle, « Que fais-tu ? » ne veut rien dire. Ceux qui n'ont rien à montrer
 en mouvement (`apres: aucune`) deviennent des questions directes.
 
-**Chaque situation 3D montre la réponse** (décembre 2026). Les 180 situations en 3D ont une démonstration : après la réponse, la
-scène reprend et la voiture fait ce qu'il fallait faire. Celles des 70 exercices immersifs viennent de `gen/immersifs.py`, les
+**Chaque situation 3D montre la réponse** (décembre 2026). Après la réponse, juste ou fausse, la règle se dessine sur l'image arrêtée
+(`fin`, posé par `gen/panel_regles.py` sur les 216 situations) : distance, ligne, trajet, angle mort. Un mauvais trajet est barré d'une
+croix, jamais seulement rouge. Le geste complet se joue si on touche « Voir le geste » : la voiture fait ce qu'il fallait faire. Celles des 70 exercices immersifs viennent de `gen/immersifs.py`, les
 autres de **`gen/demonstrations.py`**, à relancer après `gen/pratique.py` (il pose les champs `apres` dans
 `content/exercices.json`). Vocabulaire complet au-dessus de `demonstre()` (`src/app/exos.js`) : en plus des actions ci-dessus,
 `continuer`, `placer` (se décaler sans clignotant), `repart` (repartir quand la voie est libre), `acteurs` minutés qui accélèrent,

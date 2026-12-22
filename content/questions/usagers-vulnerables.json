@@ -3,10 +3,11 @@
   "id": "uv11-1",
   "cours": "usagers-vulnerables",
   "type": "qcm",
-  "q": "Un piéton montre clairement qu’il veut traverser. Tu dois :",
+  "q": "Un piéton montre clairement qu’il veut traverser. Je dois :",
   "choix": [
    "lui céder le passage",
-   "passer si tu es prioritaire"
+   "passer, si j’ai la priorité",
+   "m’arrêter seulement s’il s’est engagé"
   ],
   "bonnes": [
    0
@@ -49,13 +50,14 @@
   "type": "qcm",
   "q": "Ce panneau annonce :",
   "choix": [
-   "un passage piéton",
-   "un endroit fréquenté par des enfants"
+   "un passage pour les piétons",
+   "un endroit où passent des enfants",
+   "une rue réservée aux piétons"
   ],
   "bonnes": [
    1
   ],
-  "explication": "Un endroit fréquenté par des enfants, comme une école ou un parc. Le passage piéton, c’est le triangle avec un piéton.",
+  "explication": "Un endroit où passent des enfants, comme une école ou un parc. Le passage piéton, c’est le triangle avec un piéton.",
   "panneaux": [
    "A13a"
   ]
@@ -64,15 +66,45 @@
   "id": "uv11-5",
   "cours": "usagers-vulnerables",
   "type": "qcm",
-  "q": "Un ballon traverse la rue devant toi. Tu :",
+  "q": "Un ballon traverse la rue devant moi. Je :",
   "choix": [
-   "gardes ta vitesse : le ballon est déjà passé",
-   "freines : un enfant peut suivre",
-   "te déportes pour éviter le ballon, sans ralentir"
+   "garde ma vitesse : il est déjà passé",
+   "freine : un enfant peut suivre",
+   "me déporte pour l’éviter, sans ralentir"
   ],
   "bonnes": [
    1
   ],
   "explication": "Tu freines tout de suite. Un ballon qui roule annonce souvent un enfant qui court derrière."
+ },
+ {
+  "id": "uv11-6",
+  "cours": "usagers-vulnerables",
+  "type": "qcm",
+  "q": "Dans une aire piétonne, avec un panneau qui m’autorise à entrer, je roule :",
+  "choix": [
+   "au pas",
+   "à 20 km/h au maximum",
+   "à 30 km/h au maximum"
+  ],
+  "bonnes": [
+   0
+  ],
+  "explication": "Au pas, à la vitesse d’une personne qui marche, et les piétons sont toujours prioritaires. 20, c’est la zone de rencontre ; 30, la zone 30."
+ },
+ {
+  "id": "uv11-7",
+  "cours": "usagers-vulnerables",
+  "type": "qcm",
+  "q": "Près d’un parc, un enfant attend entre deux voitures garées. Je :",
+  "choix": [
+   "ralentis, le pied près du frein",
+   "garde ma vitesse : il m’a vu",
+   "klaxonne pour qu’il reste là"
+  ],
+  "bonnes": [
+   0
+  ],
+  "explication": "Tu ralentis, le pied près du frein : un enfant juge mal la vitesse d’une voiture, et il peut surgir d’un coup."
  }
 ]

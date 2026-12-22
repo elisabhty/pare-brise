@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import * as K3 from './modeles.js';
 import { buildCockpit } from './cockpit.js';
-import { V, lerp, clamp, rng, geo, mat, std, cloth, glow, shadowAll, canvas, M, carMesh, personMesh, animWalk, bikeMesh, animBike, scooterMesh, motoMesh, deerMesh, animDeer, ballMesh, tractorMesh, busMesh, tramMesh, trainMesh, lightMesh, setLight, triangleMesh, ciel, CIELS, solM, vent, defile } from './modeles.js';
+import { V, lerp, clamp, rng, geo, mat, std, cloth, glow, shadowAll, canvas, M, carMesh, fourgonMesh, policeMesh, pompiersMesh, depanneuseMesh, convoi, bleus, halo, fumeeT, personMesh, animWalk, bikeMesh, animBike, scooterMesh, motoMesh, deerMesh, animDeer, ballMesh, tractorMesh, busMesh, tramMesh, trainMesh, lightMesh, setLight, triangleMesh, ciel, CIELS, solM, vent, defile } from './modeles.js';
 
 export const LANE = 1.75;      // centre de notre voie
 export const FRONT = 1.9;      // du conducteur au pare-chocs avant
@@ -29,6 +29,7 @@ function markTex(kind, K) {
     else if (kind === 'rabat-droite' || kind === 'rabat-gauche') { const sd = kind === 'rabat-droite' ? 1 : -1; line([96 - sd * 36, 384], [96 - sd * 36, 260], [96 + sd * 30, 120]); head(96 + sd * 30, 118, sd * 0.44); }
     else if (kind === 'bus') { x.font = 'bold 92px Arial, Helvetica, sans-serif'; x.textAlign = 'center'; x.save(); x.translate(96, 192); x.scale(0.62, 1.9); x.fillText('BUS', 0, 30); x.restore(); }
     else if (kind === 'handicape') { x.fillStyle = '#1F5FD1'; x.beginPath(); x.roundRect ? x.roundRect(14, 60, 164, 264, 18) : x.rect(14, 60, 164, 264); x.fill(); x.fillStyle = '#fff'; x.strokeStyle = '#fff'; x.lineWidth = 14; x.beginPath(); x.arc(84, 104, 15, 0, 7); x.fill(); x.beginPath(); x.moveTo(84, 128); x.lineTo(84, 196); x.lineTo(132, 196); x.lineTo(150, 252); x.stroke(); x.beginPath(); x.moveTo(84, 156); x.lineTo(124, 156); x.stroke(); x.lineWidth = 12; x.beginPath(); x.arc(92, 222, 44, -0.3, Math.PI * 1.35); x.stroke(); }
+    else if (kind === 'livraison') { x.strokeStyle = '#FFC91F'; x.fillStyle = '#FFC91F'; x.lineWidth = 12; x.setLineDash([44, 22]); x.strokeRect(14, 12, 164, 360); x.setLineDash([]); x.save(); x.translate(96, 192); x.rotate(-Math.PI / 2); x.font = 'bold 50px Arial, Helvetica, sans-serif'; x.textAlign = 'center'; x.scale(1.02, 1.5); x.fillText('LIVRAISON', 0, 18, 320); x.restore(); }
     else if (kind === 'velo') { x.lineWidth = 12; x.save(); x.translate(96, 192); x.rotate(-Math.PI / 2); x.scale(1.5, 1); x.beginPath(); x.arc(-34, 22, 22, 0, 7); x.stroke(); x.beginPath(); x.arc(34, 22, 22, 0, 7); x.stroke(); x.beginPath(); x.moveTo(-34, 22); x.lineTo(-12, -6); x.lineTo(22, -6); x.lineTo(34, 22); x.moveTo(-12, -6); x.lineTo(4, 22); x.lineTo(22, -6); x.stroke(); x.restore(); }
     else if (kind === 'zebras') { x.lineWidth = 10; x.strokeRect(8, 8, 176, 368); x.save(); x.beginPath(); x.rect(8, 8, 176, 368); x.clip(); x.lineWidth = 16; for (let y = -200; y < 400; y += 46) { x.beginPath(); x.moveTo(0, y + 192); x.lineTo(192, y); x.stroke(); } x.restore(); }
   });
@@ -47,7 +48,7 @@ export function buildSim(K) {
 
   /* sol + collines lointaines : le grain est calé sur le monde, il défile avec la route */
   const groundMat = solM(K3.herbeT(), 4.8, { color: 0x8FBF6A, roughness: 1 });
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), groundMat); ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; ground.receiveShadow = true; s.add(ground);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900, 20, 90), groundMat); ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; ground.receiveShadow = true; s.add(ground);
   const hillMat = new THREE.MeshStandardMaterial({ color: 0x8FB4C9, roughness: 1, vertexColors: true, fog: false });
   const hills = new THREE.Group(); s.add(hills);
   for (let i = 0; i < 18; i++) { const h = new THREE.Mesh(K3.collineG(), hillMat), a = -1.5 + i * 0.176; h.position.set(Math.sin(a) * 300, -3, -Math.cos(a) * 300); h.scale.set(70 + (i * 37) % 60, 9 + (i * 13) % 17, 40); h.rotation.y = -a; hills.add(h); }
@@ -64,17 +65,17 @@ export function buildSim(K) {
   const ROADT = {
     route: () => canvas(512, 2048, (x, w, h) => { enrobe(x, w, h, [w * 0.25, w * 0.75]); for (let y = 0; y < h; y += 256) { usure(x, 16, y, 12, 160); usure(x, w - 28, y, 12, 160); } }),
     ville: () => canvas(512, 2048, (x, w, h) => { enrobe(x, w, h, [w * 0.347, w * 0.653]); x.fillStyle = 'rgba(40,42,48,.2)'; x.fillRect(0, 0, 16, h); x.fillRect(w - 16, 0, 16, h); for (let y = 0; y < h; y += 340) { usure(x, 96, y, 6, 180); usure(x, 410, y, 6, 180); } }),
-    autoroute: () => canvas(512, 2048, (x, w, h) => { enrobe(x, w, h, [w * 0.2, w * 0.55]); x.fillStyle = BLANC; x.fillRect(8, 0, 14, h); for (let y = 0; y < h; y += 512) { usure(x, 188, y, 10, 320); usure(x, 366, y, 18, 400); } })
+    autoroute: () => canvas(512, 2048, (x, w, h) => { enrobe(x, w, h, [w * 0.2, w * 0.55]); x.fillStyle = BLANC; x.fillRect(8, 0, 14, h); })
   };
   const roadTex = {}; const roadT = k => roadTex[k] || (roadTex[k] = tex(ROADT[k]()));
   const roadMat = solM(K3.grainT(), 1.6, { color: 0xffffff, roughness: 0.86, metalness: 0.02, envMapIntensity: 0.55 }, 0.85);
-  const road = new THREE.Mesh(new THREE.PlaneGeometry(1, 520), roadMat); road.rotation.x = -Math.PI / 2; road.receiveShadow = true; s.add(road);
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(1, 520, 1, 130), roadMat); road.rotation.x = -Math.PI / 2; road.receiveShadow = true; s.add(road);
   /* les rues qui croisent la nôtre : le même enrobé, sans raccord visible */
   const asphalte = () => mat('crossM', () => solM(K3.grainT(), 1.6, { color: new THREE.Color(BITUME), roughness: 0.86, metalness: 0.02, envMapIntensity: 0.55 }, 0.85));
   const dalles = () => mat('swkM', () => solM(K3.dallesT(), 2.4, { color: 0xC8C1B4, roughness: 0.92 }, 0.8));
   const granit = () => mat('bordM', () => solM(K3.grainT(), 1.2, { color: 0xE9E6DF, roughness: 0.8 }, 0.6));
   const shoulderMat = solM(K3.herbeT(), 2.4, { color: 0xC4BE9C, roughness: 1 });
-  const shoulders = [-1, 1].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 520), shoulderMat); m.rotation.x = -Math.PI / 2; m.receiveShadow = true; s.add(m); return m; });
+  const shoulders = [-1, 1].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 520, 1, 130), shoulderMat); m.rotation.x = -Math.PI / 2; m.receiveShadow = true; s.add(m); return m; });
 
   /* lumières : un soleil chaud, un ciel clair qui remplit les ombres sans les bleuir */
   const hemi = new THREE.HemisphereLight(0xF0F4FF, 0xB9AF98, 1.15); s.add(hemi);
@@ -144,10 +145,10 @@ export function buildSim(K) {
     const fogR = { pluie: [18, 170], brouillard: [4, 62], nuit: [25, 170], neige: [12, 120], couchant: [40, 300] }[meteo] ?? [70, 340];
     if (!s.fog) s.fog = new THREE.Fog(fogC, fogR[0], fogR[1]); else { s.fog.color.set(fogC); s.fog.near = fogR[0]; s.fog.far = fogR[1]; }
     const soir = meteo === 'couchant';
-    hemi.intensity = night ? 1.5 : meteo === 'pluie' ? 1.5 : meteo === 'brouillard' ? 1.9 : meteo === 'neige' ? 1.6 : soir ? 1.45 : 1.15;
+    hemi.intensity = night ? 1.5 : meteo === 'pluie' ? 2.15 : meteo === 'brouillard' ? 1.9 : meteo === 'neige' ? 1.6 : soir ? 1.45 : 1.15;
     hemi.color.set(night ? 0x8A97BE : soir ? 0xE6DCF4 : 0xF0F4FF); hemi.groundColor.set(night ? 0x3A3B45 : meteo === 'neige' ? 0xC8D2E0 : soir ? 0x9A8E9C : 0xB9AF98);
     sun.color.set(night ? 0x9DB4FF : soir ? 0xFFD3A4 : 0xFFF1DC);
-    sun.intensity = night ? 0.16 : meteo === 'pluie' ? 0.75 : meteo === 'brouillard' ? 0.35 : meteo === 'neige' ? 1.3 : soir ? 1.9 : 3.0;
+    sun.intensity = night ? 0.16 : meteo === 'pluie' ? 1.25 : meteo === 'brouillard' ? 0.35 : meteo === 'neige' ? 1.3 : soir ? 1.9 : 3.0;
     sun.shadow.intensity = !night && meteo !== 'brouillard' ? (meteo === 'pluie' ? 0.45 : 0.86) : 0;
     groundMat.color.set(meteo === 'neige' ? 0xF4F7FB : env === 'ville' ? 0xC4BDB0 : night ? 0x5E7F52 : 0x93C36C);
     hillMat.color.set(night ? 0x1A2648 : meteo === 'neige' ? 0xDDE6EF : meteo === 'brouillard' || meteo === 'pluie' ? 0xA3AEBA : soir ? 0xC79A98 : 0xA9CDBE);
@@ -157,7 +158,7 @@ export function buildSim(K) {
     if (M.ecoleT) M.ecoleT.emissiveIntensity = night ? 0.75 : 0;
     if (cockpit) cockpit.meteo(meteo);
     const wet = meteo === 'pluie';
-    [roadMat, asphalte()].forEach((m, i) => { m.roughness = wet ? 0.26 : 0.86; m.metalness = wet ? 0.12 : 0.02; m.envMapIntensity = wet ? 1.1 : 0.55; m.color.set(i ? BITUME : 0xffffff); if (wet) m.color.multiplyScalar(0.78); else if (soir) m.color.multiply(FRAIS); else if (meteo === 'neige') m.color.multiplyScalar(1.12); });
+    [roadMat, asphalte()].forEach((m, i) => { m.roughness = wet ? 0.3 : 0.86; m.metalness = wet ? 0.06 : 0.02; m.envMapIntensity = wet ? 1.25 : 0.55; m.color.set(i ? BITUME : 0xffffff); if (wet) m.color.multiplyScalar(0.94); else if (soir) m.color.multiply(FRAIS); else if (meteo === 'neige') m.color.multiplyScalar(1.12); });
     rain.visible = wet; snow.visible = meteo === 'neige';
     K.setBloom(night ? 0.5 : 0.22);
     P.decel = DECEL[meteo] ?? 6;
@@ -193,6 +194,7 @@ export function buildSim(K) {
     idle(step);
   }
 
+  const AXE_A = 0, BAU = { x: 3.62, trait: 38, pas: 52, de: 8 };        // un trait de la bande d'arrêt d'urgence commence en S = 0, puis tous les 52 m
   const roadWidth = { route: 7, ville: 11.4, autoroute: 10 };
   const roadX = { route: 0, ville: 0, autoroute: 1.25 };
   function load(spec = {}) {
@@ -201,13 +203,16 @@ export function buildSim(K) {
     cfg = { env: spec.env || 'route', meteo: spec.meteo || 'jour', ...spec };
     envLen = spec.longueur || 1600; stopAtEnd = spec.stopFin !== false;
     lightsCfg.clignotant = null; lightsCfg.voyant = null; graineP = spec.graine || 7;
-    P.s = spec.depart || 0; P.v = (spec.kmh || 0) / 3.6; P.target = P.v; P.mode = 'auto'; P.gas = P.brake = 0; P.x = spec.voie ?? LANE;
+    P.s = spec.depart || 0; P.v = (spec.kmh || 0) / 3.6; P.target = P.v; P.mode = 'auto'; P.gas = P.brake = 0; P.x = spec.voie ?? LANE; P.arc = null;
     corps.cap = corps.tang = corps.roul = 0; corps.px = P.x;
     const env = cfg.env;
-    road.scale.x = roadWidth[env]; road.position.set(roadX[env], 0, -200);
+    const large = spec.chaussee || roadWidth[env];      // « chaussee » : une route plus étroite (montagne, petite route de campagne)
+    road.scale.x = large; road.position.set(roadX[env], 0, -200);
     const hadMap = !!roadMat.map; roadMat.map = roadT(env); roadMat.map.repeat.set(1, 520 / (env === 'ville' ? 26 : 24)); if (!hadMap) roadMat.needsUpdate = true;
-    shoulders.forEach((m, i) => { const sx = i ? 1 : -1; m.visible = env !== 'ville'; m.position.set(roadX[env] + sx * (roadWidth[env] / 2 + 0.7), -0.01, -200); });
+    shoulders.forEach((m, i) => { const sx = i ? 1 : -1; m.visible = env !== 'ville'; m.position.set(roadX[env] + sx * (large / 2 + 0.7), -0.01, -200); });
     applyWeather(cfg.meteo, env);
+    // un virage (+ : à droite, 1 = franc), un haut de côte (cote : -1) ou une montée devant nous (cote : 1)
+    if (K.courbe) K.courbe((spec.virage || 0) * 0.0032, (spec.cote || 0) * 0.0011);
     const zones = (spec.zones || []).concat((spec.carrefours || []).map(S => ({ de: S - 14, a: S + 14 })));
     const free = S => !zones.some(z => S > z.de && S < z.a);
     buildDecor(env, free, spec);
@@ -226,8 +231,8 @@ export function buildSim(K) {
     let n = 0; const list = [];
     segs.forEach(sg => {
       // ligne mixte : continue de notre côté, discontinue de l'autre
-      if (sg.type === 'mixte') { const m = new THREE.Mesh(geo('cont', () => new THREE.PlaneGeometry(0.15, 1).rotateX(-Math.PI / 2)), white); m.scale.z = sg.a - sg.de; m.position.set(0.16, 0.012, local((sg.de + sg.a) / 2)); m.receiveShadow = true; run.add(m); for (let S = sg.de; S < sg.a; S += 13) if (free(S)) list.push([S + 1.5, -0.16]); return; }
-      if (sg.type === 'continue') { const m = new THREE.Mesh(geo('cont', () => new THREE.PlaneGeometry(0.15, 1).rotateX(-Math.PI / 2)), white); m.scale.z = sg.a - sg.de; m.position.set(0, 0.012, local((sg.de + sg.a) / 2)); m.receiveShadow = true; run.add(m); return; }
+      if (sg.type === 'mixte' || sg.type === 'mixte-libre') { const ct = sg.type === 'mixte' ? 1 : -1; const m = new THREE.Mesh(geo('cont', () => new THREE.PlaneGeometry(0.15, 1, 1, 200).rotateX(-Math.PI / 2)), white); m.scale.z = sg.a - sg.de; m.position.set(0.16 * ct, 0.012, local((sg.de + sg.a) / 2)); m.receiveShadow = true; run.add(m); for (let S = sg.de; S < sg.a; S += 13) if (free(S)) list.push([S + 1.5, -0.16 * ct]); return; }
+      if (sg.type === 'continue') { const m = new THREE.Mesh(geo('cont', () => new THREE.PlaneGeometry(0.15, 1, 1, 200).rotateX(-Math.PI / 2)), white); m.scale.z = sg.a - sg.de; m.position.set(0, 0.012, local((sg.de + sg.a) / 2)); m.receiveShadow = true; run.add(m); return; }
       const per = sg.type === 'annonce' ? 4.33 : 13;
       for (let S = sg.de; S < sg.a; S += per) if (free(S)) list.push(S + 1.5);
     });
@@ -285,7 +290,7 @@ export function buildSim(K) {
       inst('post', () => new THREE.BoxGeometry(0.12, 1, 0.12), mat('postM', () => std(0xE4E8ED, { metalness: 0.5, roughness: 0.4 })), gposts, false);
       const rail = new THREE.Mesh(K3.glissiereG(), mat('railM', () => std(0xD5DAE1, { metalness: 0.7, roughness: 0.32 }))); rail.scale.z = L + 240; rail.position.set(-4.3, 0.7, local(L / 2 - 100)); rail.castShadow = true; run.add(rail);
       // le versant : la vallée en contrebas, plus sombre, derrière la glissière
-      const val = new THREE.Mesh(geo('vallee', () => new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), mat('valleeM' + neige, () => solM(K3.herbeT(), 4.8, { color: neige ? 0xE6ECF3 : 0x74A867, roughness: 1 }))); val.scale.set(160, 1, L + 400); val.position.set(-85.5, 0.005, local(L / 2 - 100)); val.receiveShadow = true; run.add(val);
+      const val = new THREE.Mesh(geo('vallee', () => new THREE.PlaneGeometry(1, 1, 4, 160).rotateX(-Math.PI / 2)), mat('valleeM' + neige, () => solM(K3.herbeT(), 4.8, { color: neige ? 0xE6ECF3 : 0x74A867, roughness: 1 }))); val.scale.set(160, 1, L + 400); val.position.set(-85.5, 0.005, local(L / 2 - 100)); val.receiveShadow = true; run.add(val);
     }
 
     if (env === 'route' && !montagne) {
@@ -338,7 +343,7 @@ export function buildSim(K) {
       const IMM = [['pierre', 4, 5, 1], ['enduit', 3, 3, 1], ['moderne', 4, 5, 1], ['pierre', 5, 4, 2], ['enduit', 4, 4, 2]], murs = IMM.map(() => []);
       for (const sd of [-1, 1]) {
         let S = -210, avant = -1; while (S < L) { let k = (rb() * IMM.length) | 0; if (k === avant) k = (k + 1) % IMM.length; const w = K3.largeurDe(IMM[k][1]); if (free(S) && free(S + w) && free(S + w / 2)) { murs[k].push([sd * 9.5, 0, local(S + w / 2), 1, 1, 1, sd > 0 ? Math.PI : 0, TEINTE[(rb() * TEINTE.length) | 0]]); avant = k; S += w; } else S += free(S) ? 1 : 2; }
-        for (let S2 = -190; S2 < L; S2 += 6 + r() * 7) { if (!free(S2) || r() < 0.35 || reserve.some(q => Math.abs(q - S2) < 9)) continue; parked.push({ S: S2, x: sd * 4.6, c: [0x3A6DF0, 0xE84A4A, 0x2E3440, 0xF4F6FA, 0x9AA3AF, 0x2FA37A, 0xF2B233][(r() * 7) | 0], t: (r() * 3) | 0, sd }); S2 += 3; }
+        for (let S2 = -190; S2 < L; S2 += 6 + r() * 7) { if (spec.sansGarees || !free(S2) || r() < 0.35 || reserve.some(q => Math.abs(q - S2) < 9)) continue; parked.push({ S: S2, x: sd * 4.6, c: [0x3A6DF0, 0xE84A4A, 0x2E3440, 0xF4F6FA, 0x9AA3AF, 0x2FA37A, 0xF2B233][(r() * 7) | 0], t: (r() * 3) | 0, sd }); S2 += 3; }
         for (let S2 = -190; S2 < L; S2 += 18) if (free(S2)) { arbre(sd * 6.75, S2, 1.42 + rb() * 0.22, 2.75); fosses.push([sd * 6.75, 0.156, local(S2), 1.1, 1, 1.1]); }
         for (let S2 = -208; S2 < L; S2 += 26) if (free(S2)) { lampP.push([sd * 6.15, 0.1, local(S2), 1, 1, 1, sd > 0 ? 0 : Math.PI]); lampH.push([sd * 6.15, 0.1, local(S2), 1, 1, 1, sd > 0 ? 0 : Math.PI]); pools.push([sd * 4.6, 0.03, local(S2), 10, 1, 10]); taches.push([sd * 6.15, 0.16, local(S2), 0.7, 1, 0.7]); }
         for (let S2 = -196; S2 < L; S2 += 18) { if (!calme(S2) || rb() < 0.3) continue; if (rb() < 0.5) bancs.push([sd * 8.45, 0.15, local(S2), 1, 1, 1, sd > 0 ? 0 : Math.PI]); else jard.push([sd * 8.75, 0.02, local(S2), 1, 1, 1, 0]); taches.push([sd * 8.5, 0.16, local(S2), 1.0, 1, 2.3]); }
@@ -366,24 +371,44 @@ export function buildSim(K) {
 
     if (env === 'autoroute') {
       const posts = [], haieA = [];
-      for (let S = -200; S < L; S += 4) { posts.push([6.62, 0.4, local(S), 1, 1, 1]); posts.push([-3.97, 0.4, local(S), 1, 1, 1]); }
+      const horsSortie = S => !spec.sortie || S < spec.sortie - 6 || S > spec.sortie + 44;
+      for (let S = -200; S < L; S += 4) { if (horsSortie(S)) posts.push([6.62, 0.4, local(S), 1, 1, 1]); posts.push([-3.97, 0.4, local(S), 1, 1, 1]); }
       for (let S = -200; S < L; S += 9 + r() * 12) for (const sd of [-1, 1]) { if (r() < 0.62) { const x = sd > 0 ? 12 + r() * 30 : -24 - r() * 30; if (r() < 0.3) sapin(x, 0, S, 1.7 + r(), 6 + r() * 5); else arbre(x, S, 2 + r() * 1.1, 1.9 + r()); } }
-      for (let S = -200; S < L; S += 4) if (r() < 0.8) haieA.push([9.6 + r() * 0.5, 0.5, local(S), 1.5, 1.0, 1.0, Math.PI / 2, vert()]);
+      for (let S = -200; S < L; S += 4) if (r() < 0.8 && horsSortie(S) && horsSortie(S - 24)) haieA.push([9.6 + r() * 0.5, 0.5, local(S), 1.5, 1.0, 1.0, Math.PI / 2, vert()]);
       inst('post', () => new THREE.BoxGeometry(0.12, 1, 0.12), mat('postM', () => std(0xE4E8ED, { metalness: 0.5, roughness: 0.4 })), posts, false);
       inst('haie', K3.haieG, K3.feuillageM(), haieA);
       const rail = mat('railM', () => std(0xD5DAE1, { metalness: 0.7, roughness: 0.32 }));
-      for (const x of [6.6, -3.95]) { const m = new THREE.Mesh(K3.glissiereG(), rail); m.scale.set(x > 0 ? -1.4 : 1.4, 1, L + 240); m.position.set(x, 0.7, local(L / 2 - 100)); m.castShadow = true; run.add(m); }
+      const railDe = (x, a, b) => { const m = new THREE.Mesh(K3.glissiereG(), rail); m.scale.set(x > 0 ? -1.4 : 1.4, 1, b - a); m.position.set(x, 0.7, local((a + b) / 2)); m.castShadow = true; run.add(m); };
+      railDe(-3.95, -220, L + 20); if (spec.sortie) { railDe(6.6, -220, spec.sortie - 6); railDe(6.6, spec.sortie + 44, L + 20); } else railDe(6.6, -220, L + 20);
+      const blancA = mat('paintW', () => new THREE.MeshStandardMaterial({ color: 0xF6F6F1, roughness: 0.62 })), axe = [], bau = [];
+      for (let S = -195; S < L; S += 13) axe.push([AXE_A, 0.012, local(S + 1.5), 1, 1, 1]);
+      const fin = spec.insertion ?? -999, sortie = spec.sortie ?? -999;
+      for (let S = -200 - BAU.de; S < L; S += BAU.pas) if (S > fin - 4 && !(S + BAU.trait > sortie - 60 && S < sortie + 36)) bau.push([BAU.x, 0.012, local(S + BAU.trait / 2), 1, 1, 1]);
+      const T2 = []; if (spec.insertion) for (let S = -200; S < fin; S += 6.5) T2.push([BAU.x, 0.012, local(S + 1.5), 1, 1, 1]);
+      if (spec.sortie) for (let S = sortie - 60; S < sortie + 22; S += 6.5) T2.push([BAU.x, 0.012, local(S + 1.5), 1, 1, 1]);
+      inst('tiretT2', () => new THREE.PlaneGeometry(0.24, 3).rotateX(-Math.PI / 2), blancA, T2);
+      if (spec.insertion) for (let S = fin + 2; S < fin + 34; S += 4.5) API.marquage(S, 5.0, 'zebras');
+      if (spec.sortie) bretelle(sortie);
+      inst('tiretAxe', () => new THREE.PlaneGeometry(0.17, 3).rotateX(-Math.PI / 2), blancA, axe); inst('tiretBau', () => new THREE.PlaneGeometry(0.3, BAU.trait).rotateX(-Math.PI / 2), blancA, bau);
       const med = new THREE.Mesh(geo('med', () => { const sh = new THREE.Shape(); [[-0.32, 0], [0.32, 0], [0.2, 0.22], [0.12, 0.92], [-0.12, 0.92], [-0.2, 0.22]].forEach(([x, y], i) => (i ? sh.lineTo(x, y) : sh.moveTo(x, y))); return new THREE.ExtrudeGeometry(sh, { depth: 1, bevelEnabled: false }).translate(0, 0, -0.5); }), granit()); med.scale.z = L + 240; med.position.set(-4.45, 0, local(L / 2 - 100)); med.castShadow = med.receiveShadow = true; run.add(med);
       // l'autre chaussée, avec ses propres marquages
       const oppRoad = new THREE.Mesh(geo('oppR', () => new THREE.PlaneGeometry(9.2, 1).rotateX(-Math.PI / 2)), asphalte()); oppRoad.scale.z = L + 240; oppRoad.position.set(-9.6, 0.001, local(L / 2 - 100)); oppRoad.receiveShadow = true; run.add(oppRoad);
       const blanc = mat('paintW', () => new THREE.MeshStandardMaterial({ color: 0xF6F6F1, roughness: 0.62 })), tirets = [];
       for (let S = -200; S < L; S += 13) tirets.push([-8.6, 0.012, local(S), 1, 1, 1]);
       inst('tiretA', () => new THREE.PlaneGeometry(0.15, 4).rotateX(-Math.PI / 2), blanc, tirets);
-      for (const x of [-5.15, -12.1]) { const m = new THREE.Mesh(geo('cont', () => new THREE.PlaneGeometry(0.15, 1).rotateX(-Math.PI / 2)), blanc); m.scale.set(1.5, 1, L + 240); m.position.set(x, 0.012, local(L / 2 - 100)); run.add(m); }
+      for (const x of [-5.15, -12.1]) { const m = new THREE.Mesh(geo('cont', () => new THREE.PlaneGeometry(0.15, 1, 1, 200).rotateX(-Math.PI / 2)), blanc); m.scale.set(1.5, 1, L + 240); m.position.set(x, 0.012, local(L / 2 - 100)); run.add(m); }
       inst('pine', K3.sapinG, K3.sapinM(), sapins, true); planter();
     }
   }
 
+  /* la bretelle de sortie : une voie qui s'écarte à droite, avec ses bords blancs et la pointe en zébras */
+  function bretelle(S) {
+    const ctr = t => [S - 8 + t * 96, 5.0 + 22 * t * t * (1.35 - 0.35 * t)], N = 40, rub = (de, a, m, y) => { const pos = [], idx = []; for (let i = 0; i <= N; i++) { const [s0, x0] = ctr(i / N), [s1, x1] = ctr(Math.min(1, i / N + 0.01)), n = Math.hypot(s1 - s0, x1 - x0) || 1, nx = (s1 - s0) / n, ns = -(x1 - x0) / n; for (const w of [de, a]) pos.push(x0 + nx * w, y, -(s0 + ns * w)); if (i < N) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); if (g.attributes.normal.getY(0) < 0) { g.setIndex(idx.map((_, i) => idx[i - i % 3 + [0, 2, 1][i % 3]])); g.computeVertexNormals(); } aideGeos.push(g); const o = new THREE.Mesh(g, m); o.receiveShadow = true; run.add(o); };
+    const blanc = mat('paintW', () => new THREE.MeshStandardMaterial({ color: 0xF6F6F1, roughness: 0.62 }));
+    rub(-1.6, 2.6, asphalte(), 0.004); rub(1.7, 1.95, blanc, 0.013); rub(-1.6, -1.35, blanc, 0.013);
+    for (const [s0, x0] of [[S + 36, 4.6], [S + 40.5, 5.1]]) API.marquage(s0, x0, 'zebras');
+  }
   /* ======================= Acteurs ======================= */
   /* Un acteur : un groupe 3D posé en (S, x), avec une vitesse sur la route (vS) et en travers (vx).
      Le cap du modèle suit automatiquement son déplacement. */
@@ -399,11 +424,18 @@ export function buildSim(K) {
     a.ahead = () => a.S - P.s;
     return a;
   }
+  /* la boîte d'un objet, dans son propre repère (mesurée une fois) : sans les halos ni les faisceaux */
+  const boites = new WeakMap();
+  const boiteDe = g => {
+    let b = boites.get(g); if (b) return b;
+    b = new THREE.Box3(); const inv = new THREE.Matrix4(), m = new THREE.Matrix4(), q = new THREE.Box3(); g.updateWorldMatrix(true, true); inv.copy(g.matrixWorld).invert();
+    g.traverse(o => { if (!o.isMesh || !o.geometry || (o.material && (o.material.blending === THREE.AdditiveBlending || o.material.depthWrite === false))) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); b.union(q.copy(o.geometry.boundingBox).applyMatrix4(m.multiplyMatrices(inv, o.matrixWorld))); });
+    boites.set(g, b); return b;
+  };
   const API = {
     voiture(o = {}) { const g = carMesh(o.couleur ?? [0x3A6DF0, 0xE84A4A, 0x2E3440, 0x9AA3AF, 0x2FA37A][(Math.random() * 5) | 0], { gyro: o.gyro, long: o.long }); return actor(g, { kind: 'voiture', ...o, heading: o.heading ?? (o.sens === -1 ? Math.PI : 0) }); },
-    ambulance(o = {}) { return API.voiture({ gyro: true, ...o, couleur: o.couleur ?? 0xF4F6FA }); },
-    police(o = {}) { return API.voiture({ gyro: true, ...o, couleur: o.couleur ?? 0x1E3A8A }); },
-    pompiers(o = {}) { return API.voiture({ gyro: true, ...o, couleur: o.couleur ?? 0xD7262E }); },
+    ...Object.fromEntries([['ambulance', () => fourgonMesh('ambulance'), 5.4, 2], ['samu', () => fourgonMesh('samu'), 5.4, 2], ['vsav', () => fourgonMesh('vsav'), 5.4, 2], ['fourgon', o => fourgonMesh('fourgon', o.couleur), 5.4, 2], ['police', () => policeMesh(), 4.2, 1.8], ['gendarmerie', () => policeMesh(true), 4.2, 1.8], ['pompiers', () => pompiersMesh(), 7.2, 2.3], ['depanneuse', o => depanneuseMesh(o.charge), 6.2, 2.1]]
+      .map(([k, f, len, wid]) => [k, (o = {}) => { const g = f(o); if (o.gyro === false) delete g.userData.gyro; return actor(g, { kind: 'voiture', len, wid, ...o, heading: o.heading ?? (o.sens === -1 ? Math.PI : 0) }); }])),
     // chaque passant a son allure ; la nuit, sans gilet, il est habillé sombre (c'est tout le sujet)
     pieton(o = {}) { if (o.haut === undefined && !o.gilet) { const t = cfg.meteo === 'nuit' ? [0x2A2F3A, 0x1E222B] : TENUES[(graineP * 5 + actors.length * 3) % TENUES.length]; o = { bas: t[1], peau: t[2], cheveux: t[3], coiffure: t[4], ...o, haut: t[0] }; } if (cfg.meteo === 'nuit' && !o.coiffure) o = { ...o, coiffure: 'court' }; const g = personMesh(o); return actor(g, { kind: 'pieton', len: 0.5, wid: 0.5, ...o }); },
     enfant(o = {}) { return API.pieton({ enfant: true, haut: 0xFF5A5F, cartable: true, ...o }); },
@@ -412,13 +444,13 @@ export function buildSim(K) {
     ballon(o = {}) { const g = ballMesh(); return actor(g, { kind: 'ballon', len: 0.3, wid: 0.3, ...o }); },
     tracteur(o = {}) { const g = tractorMesh(); return actor(g, { kind: 'tracteur', len: 4, wid: 2.2, ...o }); },
     bus(o = {}) { const g = busMesh(o.couleur ?? 0x1E5BFF); return actor(g, { kind: 'bus', len: 11, wid: 2.5, ...o, heading: o.heading ?? (o.sens === -1 ? Math.PI : 0) }); },
-    camion(o = {}) { const g = busMesh(o.couleur ?? 0xE84A4A, true); return actor(g, { kind: 'camion', len: 11, wid: 2.5, ...o, heading: o.heading ?? (o.sens === -1 ? Math.PI : 0) }); },
+    camion(o = {}) { const g = busMesh(o.couleur ?? 0xE84A4A, true); if (o.convoi) convoi(g); else if (o.gyro) bleus(g, [[-0.8, 3.14, -5.5], [0.8, 3.14, -5.5]], 0.3, true); return actor(g, { kind: 'camion', len: 11, wid: 2.5, ...o, heading: o.heading ?? (o.sens === -1 ? Math.PI : 0) }); },
     trottinette(o = {}) { const g = scooterMesh(o); return actor(g, { kind: 'trottinette', len: 1.1, wid: 0.6, ...o }); },
     moto(o = {}) { const g = motoMesh(o); return actor(g, { kind: 'moto', len: 2.1, wid: 0.8, ...o }); },
     tram(o = {}) { const g = tramMesh(o.couleur ?? 0x2FA37A); return actor(g, { kind: 'tram', len: 23, wid: 2.5, ...o, heading: o.heading ?? (o.sens === -1 ? Math.PI : 0) }); },
     train(o = {}) { const g = trainMesh(o.couleur ?? 0xC9D0DA); return actor(g, { kind: 'train', len: 35, wid: 2.6, ...o, heading: o.heading ?? (o.sens === -1 ? Math.PI : 0) }); },
     triangle(o = {}) { const g = triangleMesh(); return actor(g, { kind: 'triangle', len: 0.4, wid: 0.6, ...o }); },
-    feu(o = {}) { const g = lightMesh(); const a = actor(g, { kind: 'feu', len: 0.3, wid: 0.3, x: 4.3, ...o }); a.set = st => setLight(g, st); a.set(o.etat || 'vert'); return a; },
+    feu(o = {}) { const g = lightMesh(o); const a = actor(g, { kind: 'feu', len: 0.3, wid: 0.3, x: 4.3, ...o }); a.set = st => setLight(g, st); a.set(o.etat || 'vert'); return a; },
     portiere(o = {}) {
       const g = carMesh(o.couleur ?? 0x2E3440); const door = new THREE.Group(); door.position.set(-0.92, 0.62, -0.55);
       const d = new THREE.Mesh(geo('door', () => new RoundedBoxGeometry(0.08, 0.95, 1.05, 2, 0.03).translate(0, 0.1, 0.52)), M['paint' + (o.couleur ?? 0x2E3440)]); door.add(d); g.add(door);
@@ -442,6 +474,11 @@ export function buildSim(K) {
       const haut = a.kind === 'bus' || a.kind === 'camion', x = (cote === 'g' ? -1 : 1) * ((a.wid || 1.8) / 2 - (haut ? 0.06 : 0.14)), L2 = (a.len || 4) / 2;
       for (const [y, z] of haut ? [[1.05, L2 + 0.02], [1.05, -L2 - 0.02], [2.7, L2 + 0.02]] : [[0.66, L2 - 0.02], [0.6, -L2 + 0.05]]) { const b = new THREE.Mesh(geo('cube1', () => new THREE.BoxGeometry(1, 1, 1)), m); b.scale.set(haut ? 0.3 : 0.2, haut ? 0.2 : 0.11, 0.06); b.position.set(x, y, z); a.g.add(b); }
       aideTicks.push((dt, t) => { m.emissiveIntensity = Math.sin(t * 8) > 0 ? 4.5 : 0.1; });
+    },
+    /* les phares d'un autre véhicule : « route », pleins feux qui éblouissent ; sinon un halo discret */
+    phares(a, sorte) {
+      const x = (a.wid || 1.8) / 2 - 0.3, z = -(a.len || 4) / 2 - 0.1, y = a.kind === 'camion' || a.kind === 'bus' ? 0.86 : 0.68, r = sorte === 'route';
+      for (const s of [-1, 1]) { const h = halo(r ? 0xFFF6DF : 0xFFE7B8, r ? 3.6 : 1.3, r ? 1 : 0.7); h.position.set(s * x, y, z); a.g.add(h); ownMats.push(h.material); }
     },
     /* un voyant s'allume au tableau de bord (huile, moteur) ; null : tout est éteint */
     voyant(k) { lightsCfg.voyant = k || null; },
@@ -502,6 +539,26 @@ export function buildSim(K) {
       API.ligneStop(S - 0.4, 'cedez');
       return { cz, R: (R0 + R1) / 2, S };
     },
+    /* une voiture qui tourne dans l'anneau du giratoire S : angle de départ (0 : à droite, 90 : en face, 180 : à gauche, 270 : à notre entrée) et vitesse */
+    dansAnneau(a, S, deg, kmh) {
+      const R = 10.5, cS = S + 14; let th = deg * Math.PI / 180; const v0 = kmh / 3.6; a.fixedHeading = true; a.vS = a.vx = 0; a.vAnneau = v0;
+      const pose1 = () => { a.x = R * Math.cos(th); a.S = cS + R * Math.sin(th); a.g.rotation.y = th; }; pose1();
+      a.tick = dt => { if (a.sort) { a.tick = null; a.fixedHeading = false; const v = a.vAnneau; a.vS = Math.cos(th) * v; a.vx = -Math.sin(th) * v; return; } th += a.vAnneau / R * dt; pose1(); (a.g.userData.wheels || []).forEach(w => { w.rotation.x -= a.vAnneau * dt / 0.35; }); };
+      return a;
+    },
+    /* un autre véhicule suit un chemin de points [S, x], depuis l'endroit où il est : un camion qui s'écarte avant de tourner, une voiture qui se gare */
+    trajet(a, pts, kmh = 15) {
+      const c = new THREE.CatmullRomCurve3([[a.S, a.x], ...pts].map(([S, x]) => V(x, 0, -S)), false, 'centripetal'); c.arcLengthDivisions = 300;
+      const L = c.getLength(), v = Math.abs(kmh) / 3.6, rec = kmh < 0; let u = 0, w = Math.hypot(a.vS, a.vx); a.but = null; a.vS = a.vx = 0; a.fixedHeading = true; a.brake = false;
+      a.tick = dt => {
+        w += clamp(v - w, -3 * dt, 2 * dt); u += w * dt; const k = Math.min(1, u / L), q = c.getPointAt(k), t = c.getTangentAt(k), s = rec ? -1 : 1; a.x = q.x; a.S = -q.z; a.g.rotation.y = Math.atan2(-t.x * s, -t.z * s);
+        (a.g.userData.wheels || []).forEach(r => { r.rotation.x -= s * w * dt / 0.4; });
+        if (k >= 1) { a.tick = null; if (rec || v < 0.3) return; a.fixedHeading = false; a.vS = -t.z * w; a.vx = t.x * w; }
+      };
+      return a;
+    },
+    /* un sas vélo devant le feu : première ligne (la nôtre), la case avec son vélo, puis la ligne des cyclistes */
+    sas(S) { API.ligneStop(S, 'feu'); API.ligneStop(S - 4.6, 'feu'); API.marquage(S - 2.3, LANE, 'velo'); },
     chevrons(de, a, pas = 40) {
       const white = mat('paintW', () => new THREE.MeshStandardMaterial({ color: 0xF6F6F1, roughness: 0.62 }));
       /* de grands V peints au milieu de la voie, pointe vers l'avant, comme sur l'autoroute (assez grands pour se voir de haut) */
@@ -544,6 +601,8 @@ export function buildSim(K) {
     const h = { g, mats: mats.map(m => [m, m.opacity]), k: 0, on: false, anchors: [], tick: null, act: null, step: null, born: -1 };
     g.visible = false;
     h.show = on => { if (on && !h.on) h.born = 0; h.on = !!on; };
+    /* sur une image arrêtée, le temps du simulateur ne passe plus : l'aide est posée à la main, de 0 (absente) à 1 (entière) */
+    h.pose = e => { h.on = true; h.k = e; h.born = 99 * e; g.visible = e > 0.01; h.mats.forEach(([m, b]) => { m.opacity = b * e; }); if (h.tick) h.tick(e < 1 ? 0.02 : 1, 0); };
     h.anchor = (x, y, z, texte, dy = 0) => { const an = new THREE.Object3D(); an.position.set(x, y, z); g.add(an); h.anchors.push({ obj: an, texte, dy }); return an; };
     aideTicks.push((dt, t) => {
       const tgt = h.on ? 1 : 0; h.k += (tgt - h.k) * Math.min(1, dt * 5); if (Math.abs(tgt - h.k) < 0.004) h.k = tgt;
@@ -554,6 +613,8 @@ export function buildSim(K) {
     });
     return h;
   }
+  /* un accessoire du décor (borne d'appel, table, plots, victime…) : là dès le début, toute la scène */
+  function permanent(g) { const h = handle(g, []); h.on = true; h.k = 1; g.visible = true; h.show = () => {}; return h; }
   // pousse une géométrie au sol au fur et à mesure (flèches, bandes) : 0 → 1 en « ms » millisecondes après l'apparition
   const grow = (h, ms, f) => { const prev = h.tick; h.tick = (dt, t) => { f(Math.min(1, Math.max(0, h.born * 1000 / ms))); if (prev) prev(dt, t); }; };
 
@@ -566,7 +627,7 @@ export function buildSim(K) {
     const g2 = x.createLinearGradient(0, 0, w, 0); g2.addColorStop(0, 'rgba(0,0,0,0)'); g2.addColorStop(0.22, 'rgba(0,0,0,1)'); g2.addColorStop(0.78, 'rgba(0,0,0,1)'); g2.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g2; x.fillRect(0, 0, w, h);
   });
   const stripeTex = (a, b, n = 8, key = 'str' + a + b + n) => ctex(key, 256, 32, (x, w, h) => { for (let i = 0; i < n; i++) { x.fillStyle = i % 2 ? b : a; x.fillRect(i * w / n, 0, w / n + 1, h); } });
-  const textTex = (txt, bg, fg, key = 'txt' + txt + bg + fg) => ctex(key, 256, 128, (x, w, h) => { x.fillStyle = bg; x.fillRect(0, 0, w, h); x.fillStyle = fg; x.font = 'bold 64px Arial, Helvetica, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, w / 2, h / 2 + 4); });
+  const textTex = (txt, bg, fg, key = 'txt' + txt + bg + fg) => ctex(key, 256, 128, (x, w, h) => { x.fillStyle = bg; x.fillRect(0, 0, w, h); x.fillStyle = fg; let f = 64; do x.font = `bold ${f}px Arial, Helvetica, sans-serif`; while (x.measureText(txt).width > w * 0.9 && (f -= 2) > 20); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, w / 2, h / 2 + 4); });
   function trapeze(w0, w1, L) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-w0 / 2, 0, 0, w0 / 2, 0, 0, w1 / 2, 0, -L, -w1 / 2, 0, -L], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); g.setIndex([0, 1, 2, 0, 2, 3]); return keepGeo(g); }
   // ruban au sol le long d'une courbe (x, z), avec une pointe de flèche au bout
   function ruban(pts, w, c, fleche = true) {
@@ -588,6 +649,9 @@ export function buildSim(K) {
       const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute([e.x + nx * hw, 0.046, e.z + nz * hw, e.x - nx * hw, 0.046, e.z - nz * hw, e.x + ux * hl, 0.046, e.z + uz * hl], 3)); hg.setIndex([0, 1, 2]); keepGeo(hg);
       const m2 = basic(c, 0.95, { side: THREE.DoubleSide }); const head = new THREE.Mesh(hg, m2); head.renderOrder = 5; g.add(head); mats.push(m2);
     }
+    // le mauvais trajet se reconnaît sans la couleur : une croix cerclée de blanc le barre (Julien, deutéranope)
+    if (fleche && c === 'rouge') { const e = P2[Math.round(N * 0.5)], x = new THREE.Group(), m = basic(c, 0.98, { side: THREE.DoubleSide }), b = basic('blanc', 0.98, { side: THREE.DoubleSide });
+      [[b, 0.95, 3.5, 0.05], [m, 0.5, 3.05, 0.056]].forEach(([mm, l, h, y], k) => [0.785, -0.785].forEach(r => { const q = new THREE.Mesh(keepGeo(new THREE.PlaneGeometry(l, h).rotateX(-Math.PI / 2)), mm); q.rotation.y = r; q.position.set(e.x, y, e.z); q.renderOrder = 6 + k; x.add(q); })); g.add(x); mats.push(m, b); }
     return { g, mats, band, head: g.children[1], count: idx.length, map, L, end: P2[N] };
   }
   let texList = [];
@@ -677,6 +741,15 @@ export function buildSim(K) {
       if (a.texte) h.anchor(0, a.hauteur ?? 1.9, 0, a.texte);
       return h;
     },
+    /* la sirène, pour ceux qui ne l'entendent pas : des ondes bleues qui partent du véhicule */
+    sirene(a, acts) {
+      const g = new THREE.Group(), c = a.couleur ?? 'bleu', R = a.rayon ?? 5.5, ms = [], rs = [];
+      for (let i = 0; i < 3; i++) { const m = basic(c, 0.85); m.userData.fixe = true; const r = new THREE.Mesh(geo('ondeG', () => new THREE.RingGeometry(0.93, 1, 64).rotateX(-Math.PI / 2)), m); r.position.y = 0.07; r.renderOrder = 6; g.add(r); ms.push(m); rs.push(r); }
+      const h = handle(poser(g, a, acts), ms);
+      h.tick = (dt, t) => rs.forEach((r, i) => { const u = (t * 0.7 + i / 3) % 1; r.scale.setScalar(1.6 + u * (R - 1.6)); ms[i].opacity = 0.85 * (1 - u) * h.k; });
+      if (a.texte) h.anchor(0, a.hauteur ?? 2.5, 0, a.texte);
+      return h;
+    },
     /* une étiquette posée à un endroit (sans objet) */
     repere(a, acts) { const g = new THREE.Group(); const h = handle(poser(g, a, acts), []); h.anchor(0, a.hauteur ?? 1.2, 0, a.texte || ['', '']); return h; },
     /* une règle graduée au sol, devant nous : « 25 m » ; « etapes » la font changer de longueur avec la liste */
@@ -745,18 +818,47 @@ export function buildSim(K) {
       });
       shadowAll(g); poser(g, a);
       let down = !!a.baissees, e0 = down ? 1 : 0, blink = down;
+      if (a.nues) arms.forEach(([piv]) => { piv.parent.children[0].visible = false; piv.visible = false; });   // sans barrières : la croix et les feux seulement
+      if (a.nues) lights.forEach(([lm]) => { lm.visible = !a.sansFeux; });
       arms.forEach(([piv, sd]) => { piv.rotation.z = (sd > 0 ? -1.35 : 1.35) * (1 - e0); });
       const h = handle(new THREE.Group(), []); h.g.visible = true; h.show = () => {};
       aideTicks.push((dt, t) => { const on = Math.sin(t * 6) > 0; lights.forEach(([lm, odd]) => { lm.emissiveIntensity = blink && (on ^ odd) ? 6 : 0; }); });
+      h.clignote = () => { blink = true; };
       h.act = () => { if (down) return; down = true; blink = true; K.tween(2600, e => arms.forEach(([piv, sd]) => { piv.rotation.z = (sd > 0 ? -1.35 : 1.35) * (1 - e); }), K.ease.io); };
       return h;
+    },
+    /* un pont : la route passe au-dessus d'une rivière, entre deux garde-corps */
+    pont(a) {
+      const L = a.long ?? 22, g = new THREE.Group(), l = (cfg.env === 'autoroute' ? 8.2 : 4.6);
+      const eau = new THREE.Mesh(geo('crossR', () => new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), mat('rivM', () => new THREE.MeshStandardMaterial({ color: 0x3E8FC4, roughness: 0.12, metalness: 0.35 })));
+      for (const s of [-1, 1]) { const e = new THREE.Mesh(eau.geometry, eau.material); e.scale.set(120, 1, L - 5); e.position.set(s * (60 + l + 0.35), 0.03, -L / 2); e.receiveShadow = true; g.add(e);
+        const m = [[geo('pontB', () => new RoundedBoxGeometry(0.42, 0.5, 1, 2, 0.06)), 0xD5DAE1, [s * l, 0.25, -L / 2], [0, 0, 0], [1, 1, L]], [geo('pontL', () => new RoundedBoxGeometry(0.12, 0.09, 1, 2, 0.03)), 0x6E7683, [s * l, 1.12, -L / 2], [0, 0, 0], [1, 1, L]]];
+        for (let z = 0; z <= L; z += 2) m.push([geo('pontP', () => new THREE.CylinderGeometry(0.045, 0.045, 0.66, 8)), 0x6E7683, [s * l, 0.8, -z]]);
+        const b = new THREE.Mesh(keepGeo(K3.fusion(m)), K3.vcb()); g.add(b); }
+      g.traverse(n => { if (n.isMesh) { n.castShadow = n.geometry !== eau.geometry; n.receiveShadow = true; } }); const h = permanent(poser(g, a)); if (a.texte) h.anchor(l, 1.5, -L / 2, a.texte); return h;
+    },
+    /* un parking au bord de la route : des places en épi droit, leur entrée au bord de la voie */
+    parking(a) {
+      const n = a.n ?? 6, L = n * 2.7, g = new THREE.Group(), pl = geo('crossR', () => new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), W1 = 11;
+      const sol0 = new THREE.Mesh(pl, asphalte()); sol0.scale.set(W1, 1, L + 9); sol0.position.set(W1 / 2, 0.006, -L / 2); sol0.receiveShadow = true; g.add(sol0);
+      const b = mat('paintW', () => new THREE.MeshStandardMaterial({ color: 0xF6F6F1, roughness: 0.62 })); for (let i = 0; i <= n; i++) { const m = new THREE.Mesh(pl, b); m.scale.set(5, 1, 0.13); m.position.set(W1 - 2.6, 0.016, -i * 2.7); g.add(m); }
+      const h = permanent(poser(g, a)); return h;
+    },
+    /* un feu de voiture : des flammes et de la fumée noire */
+    incendie(a, acts) {
+      const g = new THREE.Group(), F = [], S = [], n = a.petit ? 5 : 8;
+      for (let i = 0; i < (a.fumee ? 0 : n); i++) { const f = halo([0xffb32b, 0xff5a12, 0xffd75e][i % 3], 1); f.material.depthTest = false; f.renderOrder = 7; g.add(f); ownMats.push(f.material); F.push([f, i / n, (i % 3 - 1) * 0.34]); }
+      for (let i = 0; i < 9; i++) { const m = new THREE.SpriteMaterial({ map: fumeeT(), color: a.fumee ? 0xC3C9D2 : 0x2B2F36, transparent: true, opacity: 0, depthWrite: false }); ownMats.push(m); const f = new THREE.Sprite(m); g.add(f); S.push([f, i / 9, (i % 4 - 1.5) * 0.3]); }
+      const h = handle(poser(g, a, acts), []), H = a.petit ? 0.9 : 1.5;
+      h.tick = (dt, t) => { F.forEach(([f, d, x]) => { const u = (t * 1.1 + d) % 1; f.position.set(x + Math.sin(t * 5 + d * 9) * 0.08, 0.95 + u * H, 0); f.scale.setScalar((1 - u) * (a.petit ? 1 : 2.2) + 0.3); f.material.opacity = 0.9 * (1 - u) * h.k; }); S.forEach(([f, d, x]) => { const u = (t * 0.32 + d) % 1; const q = a.fumee ? 0.3 : 1; f.position.set(x * q + u * 1.1 * q, a.fumee ? 0.2 + u * 1.5 : 1.5 + u * 5.2, 0); f.scale.setScalar((0.9 + u * 3) * (a.fumee ? 0.46 : 1)); f.material.opacity = 0.62 * Math.sin(Math.PI * Math.min(1, u * 1.15)) * h.k; }); };
+      if (a.texte) h.anchor(0, 2.6, 0, a.texte); return h;
     },
     /* plots de chantier alignés */
     plots(a) {
       const g = new THREE.Group(), n = a.n ?? 6, pas = a.pas ?? 3;
       const orange = mat('plotO', () => std(0xFF6A00, { roughness: 0.6 })), white = mat('plotW', () => new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x666666, roughness: 0.4 }));
       for (let i = 0; i < n; i++) { const c = new THREE.Group(); c.position.set((a.dxPas || 0) * i, 0, -i * pas); const cone = new THREE.Mesh(geo('plotC', () => new THREE.ConeGeometry(0.2, 0.62, 14)), orange); cone.position.y = 0.33; const band = new THREE.Mesh(geo('plotB', () => new THREE.CylinderGeometry(0.115, 0.145, 0.1, 14)), white); band.position.y = 0.4; const foot = new THREE.Mesh(geo('plotF', () => new THREE.BoxGeometry(0.44, 0.04, 0.44)), mat('dark', () => std(0x222730))); foot.position.y = 0.02; c.add(cone, band, foot); g.add(c); }
-      shadowAll(g); const h = handle(poser(g, a), []); h.g.visible = true; h.show = () => {}; return h;
+      shadowAll(g); const h = permanent(poser(g, a)); return h;
     },
     /* manche à air : le vent souffle de côté */
     manche(a) {
@@ -772,10 +874,12 @@ export function buildSim(K) {
     },
     /* flaque / film d'eau sur la chaussée */
     eau(a) {
-      const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: 0x7F95AD, roughness: 0.04, metalness: 0.9, transparent: true, opacity: 0.72, depthWrite: false }); ownMats.push(m);
+      const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: 0x9DBAD6, roughness: 0.05, metalness: 0.75, transparent: true, opacity: 0.72, depthWrite: false }); ownMats.push(m);
       const w = new THREE.Mesh(keepGeo(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2)), m); w.scale.set((a.large ?? 3.4) / 2, 1, (a.long ?? 16) / 2); w.position.y = 0.03; w.renderOrder = 3; g.add(w);
+      // des ronds dans l'eau : on voit le film d'eau, même sur une route sombre
+      const RS = [0, 1, 2].map(i => { const n = basic(0xE6F2FF, 0.5); n.userData.fixe = true; const r = new THREE.Mesh(geo('eauR', () => new THREE.RingGeometry(0.955, 1, 48).rotateX(-Math.PI / 2)), n); r.position.y = 0.035; r.renderOrder = 4; g.add(r); return [r, n, i]; });
       const h = handle(poser(g, a), [m]); if (a.texte) h.anchor(0, 0.3, 0, a.texte);
-      h.tick = (dt, t) => { m.opacity = (0.62 + 0.1 * Math.sin(t * 2.2)) * h.k; }; return h;
+      h.tick = (dt, t) => { m.opacity = (0.62 + 0.1 * Math.sin(t * 2.2)) * h.k; RS.forEach(([r, n, i]) => { const u = i ? (t * 0.45 + i / 2) % 1 : 1; r.scale.set((a.large ?? 3.4) / 2 * u, 1, (a.long ?? 16) / 2 * u); n.opacity = (i ? 0.55 * (1 - u) : 0.55) * h.k; }); }; return h;
     },
     /* une victime en position latérale de sécurité, et quelqu'un à genoux à côté */
     victime(a) {
@@ -784,7 +888,12 @@ export function buildSim(K) {
       const an = v.userData.anim; an.legs[1].rotation.x = -1.25; an.legs[0].rotation.x = 0.15; an.arms[1].rotation.x = -2.2; an.arms[0].rotation.x = 0.5; g.add(v);
       if (a.casque) { const helm = new THREE.Mesh(geo('helm', () => new THREE.SphereGeometry(0.19, 16, 12)), mat('helmM', () => std(0x20242c, { roughness: 0.3, metalness: 0.3 }))); helm.position.set(0, 1.68, 0); v.children[0].add(helm); }
       if (a.aidant !== false) { const s2 = personMesh({ gilet: true }); s2.position.set(0.1, 0, -0.9); s2.scale.set(1, 0.68, 1); s2.rotation.y = Math.PI * 0.85; s2.userData.anim.arms.forEach(p => { p.rotation.x = 1.1; }); g.add(s2); }
-      shadowAll(g); const h = handle(poser(g, a), []); h.g.visible = true; h.show = () => {}; if (a.texte) h.anchor(0.4, 1.1, 0, a.texte); return h;
+      shadowAll(g); const h = permanent(poser(g, a)); if (a.texte) h.anchor(0.4, 1.1, 0, a.texte); return h;
+    },
+    /* un poteau au bord de la route : le repère pour compter deux secondes */
+    poteau(a) {
+      const g = new THREE.Group(); const p = new THREE.Mesh(geo('potP', () => new THREE.CylinderGeometry(0.11, 0.13, 5.2, 14)), mat('potM', () => { const t = stripeTex('#FF3B1F', '#FFFFFF', 8, 'pot'); t.rotation = Math.PI / 2; t.center.set(0.5, 0.5); return new THREE.MeshStandardMaterial({ map: t, roughness: 0.5 }); })); p.position.y = 2.6; g.add(p);
+      shadowAll(g); const h = permanent(poser(g, a)); return h;
     },
     /* aire de repos : table de pique-nique */
     table(a) {
@@ -792,30 +901,35 @@ export function buildSim(K) {
       const top = new THREE.Mesh(geo('tabT', () => new THREE.BoxGeometry(1.9, 0.07, 0.8)), wood); top.position.y = 0.76; g.add(top);
       for (const sz of [-0.62, 0.62]) { const b = new THREE.Mesh(geo('tabB', () => new THREE.BoxGeometry(1.9, 0.06, 0.28)), wood); b.position.set(0, 0.45, sz); g.add(b); }
       for (const sx of [-0.75, 0.75]) { const l = new THREE.Mesh(geo('tabL', () => new THREE.BoxGeometry(0.08, 0.76, 1.5)), wood); l.position.set(sx, 0.38, 0); g.add(l); }
-      shadowAll(g); const h = handle(poser(g, a), []); h.g.visible = true; h.show = () => {}; return h;
+      shadowAll(g); const h = permanent(poser(g, a)); return h;
     },
     /* borne d'appel d'urgence orange */
     sos(a) {
       const g = new THREE.Group(), o = mat('sosO', () => std(0xFF7A00, { roughness: 0.5 }));
       const body = new THREE.Mesh(geo('sosB', () => new RoundedBoxGeometry(0.42, 1.35, 0.32, 2, 0.05)), o); body.position.y = 0.68; g.add(body);
       const lab = new THREE.Mesh(geo('sosL', () => new THREE.PlaneGeometry(0.34, 0.17)), mat('sosT', () => new THREE.MeshBasicMaterial({ map: textTex('SOS', '#FFFFFF', '#E3262E'), toneMapped: false }))); lab.position.set(0, 1.12, 0.165); g.add(lab);
-      g.rotation.y = a.x > 0 ? -Math.PI / 2 : Math.PI / 2; shadowAll(g); const h = handle(poser(g, a), []); h.g.visible = true; h.show = () => {}; return h;
+      g.rotation.y = a.x > 0 ? -Math.PI / 2 : Math.PI / 2; shadowAll(g); const h = permanent(poser(g, a)); return h;
     },
     /* issue de secours lumineuse (tunnel) */
     issue(a) {
       const g = new THREE.Group(); const p = new THREE.Mesh(geo('exitP', () => new THREE.PlaneGeometry(1.1, 0.55)), mat('exitM', () => new THREE.MeshBasicMaterial({ map: textTex('ISSUE →', '#16A34A', '#FFFFFF', 'exit'), toneMapped: false })));
-      p.position.y = 2.4; p.rotation.y = a.x > 0 ? -Math.PI / 2 : Math.PI / 2; g.add(p); const h = handle(poser(g, a), []); h.g.visible = true; h.show = () => {}; return h;
+      p.position.y = 2.4; p.rotation.y = a.x > 0 ? -Math.PI / 2 : Math.PI / 2; g.add(p); const h = permanent(poser(g, a)); return h;
     },
     /* balises bleues sur la paroi d'un tunnel : repères de distance */
     balises(a) {
       const g = new THREE.Group(), n = a.n ?? 8, pas = a.pas ?? 60;
       for (let i = 0; i < n; i++) { const b = new THREE.Mesh(geo('balise', () => new THREE.BoxGeometry(0.08, 0.36, 0.7)), glow(0x2E7BFF, 2.2)); b.position.set(0, 1.0, -i * pas); g.add(b); }
-      const h = handle(poser(g, a), []); h.g.visible = true; h.show = () => {}; return h;
+      const h = permanent(poser(g, a)); return h;
     },
     /* affichette sur la lunette arrière d'une voiture (« À VENDRE ») */
     affichette(a, acts) {
-      const g = new THREE.Group(); const p = new THREE.Mesh(geo('affP', () => new THREE.PlaneGeometry(0.7, 0.35)), mat('aff' + a.texte, () => new THREE.MeshBasicMaterial({ map: textTex(a.texte || 'À VENDRE', '#FFFFFF', '#D3112E'), toneMapped: false })));
-      p.position.set(0, 1.12, 1.12); p.rotation.x = -0.5; g.add(p); const h = handle(poser(g, { ...a, y: 0 }, acts), []); h.g.visible = true; h.show = () => {}; return h;
+      const g = new THREE.Group(); const p = new THREE.Mesh(geo('affP', () => new THREE.PlaneGeometry(0.98, 0.46)), mat('aff' + a.texte, () => new THREE.MeshBasicMaterial({ map: textTex(a.texte || 'À VENDRE', '#FFFFFF', '#D3112E'), toneMapped: false })));
+      g.add(p); const h = permanent(poser(g, { ...a, y: 0 }, acts)), hote = a.ego ? egoG : acts && acts[a.acteur] && acts[a.acteur].g;
+      // collée sur la vitre : on cherche où elle est, quel que soit le modèle de voiture
+      const z = y => { if (!hote) return null; hote.updateWorldMatrix(true, true); g.visible = false; const o = hote.localToWorld(new THREE.Vector3(0, y, 4)), d = hote.localToWorld(new THREE.Vector3(0, y, 0)).sub(o).normalize(), t = new THREE.Raycaster(o, d, 0, 6).intersectObject(hote, true).find(i => i.object.isMesh && !p.parent.children.includes(i.object)); g.visible = true; return t ? 4 - t.distance : null; };
+      const y0 = 1.04, y1 = 1.24, z0 = z(y0), z1 = z(y1);
+      if (z0 != null && z1 != null) { p.rotation.x = -Math.atan2(z0 - z1, y1 - y0); p.position.set(0, (y0 + y1) / 2 + 0.02, (z0 + z1) / 2 + 0.03); } else { p.position.set(0, 1.12, 1.12); p.rotation.x = -0.5; }
+      return h;
     }
   };
   /* notre voiture : disque « A », coffre de toit, pneu dégonflé */
@@ -830,10 +944,25 @@ export function buildSim(K) {
       const b = extra.box, on = !!o.coffre;
       if (on) { b.visible = true; K.tween(500, e => { b.scale.setScalar(Math.max(0.01, e)); }, K.ease.out); } else if (b.visible) K.tween(500, e => { b.scale.setScalar(Math.max(0.01, 1 - e)); if (e >= 1) b.visible = false; });
     }
+    if ('porte' in o) {
+      if (!extra.porte && o.porte) { const d = new THREE.Group(); d.position.set(-0.9, 0.62, -0.5); const m = new THREE.Mesh(geo('egoPorte', () => new RoundedBoxGeometry(0.09, 0.62, 1.08, 2, 0.04).translate(0, 0.02, 0.54)), K3.peinture(0xF4F6FA)); d.add(m); const v = new THREE.Mesh(geo('egoVitre', () => new RoundedBoxGeometry(0.05, 0.34, 0.86, 2, 0.03).translate(0.03, 0.5, 0.56)), mat('egoVitreM', () => std(0x27313F, { roughness: 0.1, metalness: 0.4 }))); d.add(v); shadowAll(d); me.add(d); extra.porte = d; }
+      const d = extra.porte; if (d) { const de = d.rotation.y, but = o.porte ? -1.1 : 0; if (o.porte) d.visible = true; K.tween(o.porte === 'net' ? 10 : 650, e => { d.rotation.y = lerp(de, but, e); if (e >= 1 && !o.porte) d.visible = false; }, K.ease.io); }
+    }
     if ('pneu' in o) { const w = me.userData.wheels[1]; if (w) { const flat = o.pneu === 'degonfle'; w.scale.set(1, flat ? 0.78 : 1, flat ? 1.12 : 1); w.position.y = flat ? 0.29 : 0.35; } }
   }
-  function egoReset() { egoSet({ disqueA: false, pneu: 'ok' }); if (extra.box) { extra.box.visible = false; } }
+  function egoReset() { egoSet({ disqueA: false, pneu: 'ok' }); if (extra.porte) { extra.porte.visible = false; extra.porte.rotation.y = 0; } if (extra.box) { extra.box.visible = false; } }
 
+  /* les gestes d'un agent, ou d'un passant : bras levé, bras écartés, un signe de la main, le téléphone à l'oreille */
+  const GESTES = { leve: [[0, 0], [Math.PI * 0.98, 0.06]], ecartes: [[0, -1.5], [0, 1.5]], signe: [[0, 0], [2.5, 0.25]], telephone: [[0, 0], [2.35, -0.5]], bas: [[0, 0], [0, 0]] };
+  function gestes(an, nom, dt) { const G = GESTES[nom] || GESTES.bas, k = 1 - Math.exp(-6 * dt); an.arms.forEach((p, i) => { p.userData.r = (p.userData.r || 0) + (G[i][0] - (p.userData.r || 0)) * k; p.userData.z = (p.userData.z || 0) + (G[i][1] - (p.userData.z || 0)) * k; p.rotation.x = p.userData.r; p.rotation.z = p.userData.z; }); }
+
+  /* notre voiture suit un chemin (une courbe de points [S, x]) : tourner à une intersection, faire le tour d'un giratoire. Elle pointe là où elle va ;
+     au bout, elle continue tout droit. Le chemin commence là où il rejoint notre voie : elle y arrive en roulant. */
+  function virage(d) {
+    const A = P.arc; if (!A.lance) { if (P.s < A.S0) return; A.lance = true; A.u = P.s - A.S0; } else A.u += d;
+    const k = Math.min(1, A.u / A.L), reste = Math.max(0, A.u - A.L), q = A.c.getPointAt(k), t = A.c.getTangentAt(k);
+    P.s = -q.z - t.z * reste; P.x = q.x + t.x * reste; const cap = Math.atan2(-t.x, -t.z); A.cap += Math.atan2(Math.sin(cap - A.cap), Math.cos(cap - A.cap));
+  }
   function updateActors(dt, t) {
     for (const a of actors) {
       if (!a.alive) continue;
@@ -856,14 +985,14 @@ export function buildSim(K) {
       }
       a.vu = true;
       const dist = sp * dt;
-      if (a.kind === 'pieton') animWalk(g, dist, sp > 2.2);
+      if (a.kind === 'pieton') { animWalk(g, dist, sp > 2.2); if (a.geste) gestes(g.userData.anim, a.geste, dt); }
       else if (a.kind === 'velo') animBike(g, dist);
       else if (a.kind === 'biche') animDeer(g, dist);
       else if (a.kind === 'ballon') { const b = g.userData.ball; b.rotation.z -= dx / 0.12; b.rotation.x -= dS / 0.12; }
       else if (g.userData.wheels) g.userData.wheels.forEach(w => { w.rotation.x -= dS / 0.35; });
       if (g.userData.tail) g.userData.tail.emissiveIntensity = a.brake ? 3.2 : cfg.meteo === 'nuit' ? 1.2 : 0.25;
       if (g.userData.head) g.userData.head.emissiveIntensity = cfg.meteo === 'nuit' || cfg.meteo === 'brouillard' ? 2.5 : 0.25;
-      if (g.userData.gyro) { const on = Math.sin(t * 14) > 0; g.userData.gyro[0].emissiveIntensity = on ? 4 : 0.1; g.userData.gyro[1].emissiveIntensity = on ? 0.1 : 4; }
+      if (g.userData.gyro) { const on = Math.sin(t * 9) > 0; g.userData.gyro[0].emissiveIntensity = on ? 4 : 0.1; g.userData.gyro[1].emissiveIntensity = on ? 0.1 : 4; if (g.userData.halos) g.userData.halos.forEach((m, i) => { m.opacity = (i % 2 ? !on : on) ? 0.85 : 0; }); }
       if (g.userData.beacon) g.userData.beacon.emissiveIntensity = 1.5 + Math.sin(t * 9) * 1.5;
     }
   }
@@ -876,7 +1005,7 @@ export function buildSim(K) {
     // décors sous une carte de texte (la caméra vise la bande libre de l'écran) : plan large sur la route devant toi,
     // ou plan rapproché sur ce qui se passe juste devant ta voiture arrêtée (feu, carrefour, passage piéton)
     plan: () => ({ pos: V(P.x * 0.5 + 0.3, 5.0, 8), target: V(P.x * 0.4 + 0.3, 0.8, -18), fov: 34 }),
-    garee: () => ({ pos: V(P.x + 4.6, 3.6, 8.5), target: V(P.x - 0.4, 0.7, -1.5), fov: 36 }),
+    garee: () => ({ pos: V(P.x + 2.9, 3.0, 8.6), target: V(P.x - 0.4, 0.7, -1.5), fov: 36 }),   // sur le trottoir, sans entrer dans les auvents des boutiques
     derriere: () => ({ pos: V(P.x + 0.9, 2.1, 7.4), target: V(P.x - 0.15, 0.95, -3), fov: 34 }),   // l'arrière de notre voiture : disque « A », feux, coffre de toit
     proche: () => ({ pos: V(P.x * 0.5 + 0.2, 8, 8), target: V(P.x * 0.3 + 0.6, 0.6, -12), fov: 44 }),
     haut: () => ({ pos: V(0.6, 34, -4), target: V(0.4, 0, -22), fov: 46 }),
@@ -887,23 +1016,30 @@ export function buildSim(K) {
     vue: () => ({ pos: V(P.x - 0.36, 1.28, 0.25), target: V(P.x + 0.4, 0.4, -30), fov: 72 }),
     // même place, le poste rangé : on regarde un peu plus haut et plus serré, la scène remplit la fenêtre au-dessus de la question
     lecture: () => ({ pos: V(P.x - 0.36, 1.28, 0.25), target: V(P.x + 0.4, 5.0, -30), fov: 52 }),
-    arriere: () => ({ pos: V(Math.min(P.x + 2.6, 4.4), 4.2, -9), target: V(P.x - 0.4, 0.8, 9), fov: 56 })
+    arriere: () => ({ pos: V(Math.min(P.x + 2.6, 4.4), 4.2, -9), target: V(P.x - 0.4, 0.8, 9), fov: 56 }),
+    /* un plan de cinéma : la caméra est posée dans le décor (« cadre » : oeil et vise en [S, x, hauteur]) et ne suit pas la voiture, ou
+       la suit si « suit » est vrai (S compté depuis elle). « suitX » : elle la suit aussi sur le côté (une bretelle de sortie).
+       « large » : l'angle qui doit tenir dans la largeur, quel que soit l'écran */
+    fixe: () => { const c = cfg.cadre || {}, o = c.oeil || [-8, 6, 5], v = c.vise || [12, 0, 0.8], s0 = c.suit ? 0 : P.s, f = c.fov || 40, dx = c.suitX ? (P.x - (c.x0 ?? 1.75)) * c.suitX : 0;
+      const asp = K.fenetre ? K.fenetre().asp : 1, l = c.large ? 2 * Math.atan(Math.tan(c.large * Math.PI / 360) / Math.max(0.3, asp)) * 180 / Math.PI : 0;
+      return { pos: V(o[1] + dx, o[2], s0 - o[0]), target: V(v[1] + dx, v[2], s0 - v[0]), fov: Math.max(f, l) }; }
   };
   /* entrer dans la voiture ou en sortir : la caméra ne traverse pas la carrosserie (et notre voiture n'apparaît pas d'un coup).
      Fondu enchaîné court, puis elle finit son mouvement de l'autre côté. */
   const dedans = n => n === 'cockpit' || n === 'vue' || n === 'lecture';
   /* vu d'en haut ou de derrière, un panneau à sa vraie taille fait 12 points de haut : il est agrandi et se tourne vers la caméra */
-  const LOUPE = { drone: 2.7, haut: 2.5, bilan: 2, poursuite: 1.5 };
+  const LOUPE = { drone: 2.7, haut: 2.5, bilan: 2, poursuite: 1.5, plan: 1.5, proche: 1.6 };
+  const grossit = () => (camMode === 'fixe' ? (cfg.cadre && cfg.cadre.loupe) || 1.4 : LOUPE[camMode] || 1);
   let loupeK = 1;
   function panneauxLisibles(dt) {
-    const but = LOUPE[camMode] || 1; cam = K.camera(); loupeK += (but - loupeK) * (1 - Math.exp(-7 * dt));
+    const but = grossit(); cam = K.camera(); loupeK += (but - loupeK) * (1 - Math.exp(-7 * dt));
     if (Math.abs(loupeK - but) < 0.002) loupeK = but;
     for (const g of signs) { const h = g.userData.head; if (!h) continue; g.scale.setScalar(loupeK); h.rotation.x = loupeK > 1.02 ? -Math.atan2(cam.position.y - 1.8 * loupeK, Math.max(2, Math.abs(cam.position.z - (g.position.z + root.position.z)))) * 0.8 * Math.min(1, (loupeK - 1) / 0.5) : 0; }
   }
   function passe(name) {
     if (!POSES[name] || !POSES[camMode] || dedans(camMode) === dedans(name)) return;
     if (K.xfade) K.xfade(460);
-    camMode = name; loupeK = LOUPE[name] || 1; montrePoste(true);
+    camMode = name; loupeK = grossit(); montrePoste(true);
     const p = POSES[name](), d = dedans(name) ? [0, 0.1, 0.8] : [-0.2, 0.35, 1.5];
     camT.pos.copy(p.pos).add(tmpA.set(...d)); camT.target.copy(p.target); camT.fov = p.fov; camBlend = 1;
   }
@@ -923,8 +1059,15 @@ export function buildSim(K) {
     return K.tween(ms, e => { if (n === nCam) camBlend = e; }, K.ease.io);
   }
   /* caméra libre du lecteur : on tourne autour de la voiture (lacet, hauteur, distance) */
-  const orb = { yaw: 0.55, pitch: 0.42, dist: 14, fov: 50 };
-  const orbitPose = () => { const t = V(P.x, 0.9, -2), cp = Math.cos(orb.pitch); return { pos: V(P.x + Math.sin(orb.yaw) * cp * orb.dist, 0.9 + Math.sin(orb.pitch) * orb.dist, -2 + Math.cos(orb.yaw) * cp * orb.dist), target: t, fov: orb.fov }; };
+  const orb = { yaw: 0.55, pitch: 0.42, dist: 14, fov: 50, cx: 0, cz: -2 };
+  const orbitPose = () => { const x = P.x + orb.cx, t = V(x, 0.9, orb.cz), cp = Math.cos(orb.pitch); return { pos: V(x + Math.sin(orb.yaw) * cp * orb.dist, 0.9 + Math.sin(orb.pitch) * orb.dist, orb.cz + Math.cos(orb.yaw) * cp * orb.dist), target: t, fov: orb.fov }; };
+  /* le point de départ (et « Recentrer ») : de derrière, un peu de côté, assez loin pour voir notre voiture et l'usager dont on parle */
+  const orbNeuf = (acts = []) => {
+    const pr = acts.filter(a => a && a.g && a.alive !== false && !a.hidden && a.kind !== 'feu').map(a => ({ d: a.S - P.s, x: a.x - P.x })).filter(o => Math.abs(o.d) > 1.5 && Math.abs(o.d) < 46 && Math.abs(o.x) < 14).sort((a, b) => Math.abs(a.d) - Math.abs(b.d))[0];
+    // assez loin pour que notre voiture entière et l'usager tiennent dans la largeur, même sur un écran étroit (Enzo : « ma voiture était coupée »)
+    const d = pr ? pr.d : 0, x = pr ? pr.x : 0, yaw = 0.5, demi = Math.abs(x / 2 * Math.cos(yaw) - d / 2 * Math.sin(yaw)) + 3.1, asp = K.fenetre ? K.fenetre().asp : 1;
+    Object.assign(orb, { yaw, pitch: 0.46, cz: -0.4 - d / 2, cx: x / 2, dist: Math.min(48, Math.max(13 + Math.abs(d) * 0.72, demi / (Math.tan(orb.fov * Math.PI / 360) * asp) + Math.abs(d) / 2 * Math.cos(yaw) * 0.6)) });
+  };
 
   /* ======================= Feux du véhicule ======================= */
   function lights(c) {
@@ -979,17 +1122,29 @@ export function buildSim(K) {
     pedals(gas, brake) { P.gas = gas; P.brake = brake; },
     emergency() { P.mode = 'code'; },
     kmh: () => P.v * 3.6,
+    /* reculer de « m » mètres, en « ms » : la voiture qui laisse le passage */
+    recule(m, ms = 3000) { const s0 = P.s; let u0 = 0; P.v = 0; P.mode = 'auto'; P.target = 0; return K.tween(ms, e => { P.s = s0 - m * e; const d = m * (e - u0); u0 = e; me.userData.wheels.forEach(w => { w.rotation.x += d / 0.35; }); }, K.ease.io); },
     lane(x, ms = 1600) { const x0 = P.x, n = ++nVoie; return K.tween(ms, e => { if (n === nVoie) P.x = lerp(x0, x, e); }, K.ease.io); },
     shake(k = 1) { shakeK = Math.max(shakeK, k); },
+    /* tourner à droite ou à gauche à l'intersection S : on commence le quart de tour juste assez tôt pour finir dans la bonne voie */
+    tourne(sens, S, o = {}) {
+      const sd = sens === 'g' ? -1 : 1, R = o.rayon || (sd > 0 ? 5 : 7.4), S0 = S - sd * 1.75 - R, L = [];
+      for (let i = 0; i <= 8; i++) { const th = i / 8 * Math.PI / 2; L.push([S0 + R * Math.sin(th), P.x + sd * R * (1 - Math.cos(th))]); } L.push([S - sd * 1.75, P.x + sd * (R + 6)]); W.suivre(L);
+    },
+    /* suivre un chemin : points [S, x], le premier sur notre voie, devant nous */
+    suivre(pts) { const c = new THREE.CatmullRomCurve3(pts.map(([S, x]) => V(x, 0, -S)), false, 'centripetal'); c.arcLengthDivisions = 400; P.arc = { c, L: c.getLength(), S0: pts[0][0], u: 0, cap: 0, lance: false }; },
+    cadre(c) { cfg.cadre = c; },
     showMe(v) { me.visible = v; },
-    orbit(ms = 900) { const p = pose(orbitPose, ms); camMode = 'libre'; return p; },
+    orbit(ms = 900, acts = null) { if (acts) orbNeuf(acts); const p = pose(orbitPose, ms); camMode = 'libre'; return p; },
     orbitBy(dyaw, dpitch, kz = 1) { orb.yaw += dyaw; orb.pitch = Math.max(0.06, Math.min(1.45, orb.pitch + dpitch)); orb.dist = Math.max(4, Math.min(70, orb.dist * kz)); },
     get camMode() { return camMode; },
     get signs() { return signs; },
     setPick(list) { pick = list; },
     pickables: () => pick,
     setAnchors(list) { anchorList = list; },
-    anchors() { return anchorList.map(a => { const o = a.obj; const p = new THREE.Vector3(); (o.isObject3D ? o : o.g).getWorldPosition(p); p.y += a.dy ?? 1.9; return { id: a.id, p }; }); },
+    /* ce qui occupe l'image : usagers, panneaux, notre voiture. Les étiquettes se posent autour, jamais dessus. */
+    occupe() { const L = []; actors.forEach(a => { if (a.alive && !a.hidden && a.g.visible) L.push({ g: a.g, b: boiteDe(a.g), k: a.kind }); }); signs.forEach(g => L.push({ g, b: boiteDe(g), k: 'panneau' })); if (me.visible) L.push({ g: me, b: boiteDe(me), k: 'nous' }); return L; },
+    anchors() { return anchorList.map(a => { const o = a.obj; const p = new THREE.Vector3(); (o.isObject3D ? o : o.g).getWorldPosition(p); p.y += a.dy ?? 1.9; return { id: a.id, p, precis: !!a.precis }; }); },
     /* bandes colorées sur la chaussée : réaction (orange) + freinage (rouge) */
     bandes(S0, dReac, dFrein) {
       const mk = (from, len, color) => { if (len <= 0.05) return; const m = new THREE.Mesh(geo('band', () => new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0, depthWrite: false })); ownMats.push(m.material); m.scale.set(2.6, 1, len); m.position.set(P.x, 0.02, local(from + len / 2)); run.add(m); K.tween(500, e => { m.material.opacity = 0.62 * e; }); return m; };
@@ -1003,6 +1158,21 @@ export function buildSim(K) {
       for (let S = de; S < a; S += 13 + r() * 6) for (const sd of [-1, 1]) { if (r() < 0.2) continue; const x = sd * (11.2 + r() * 3), rot = (sd > 0 ? Math.PI : 0) + (r() - 0.5) * 0.14; H[(r() * 3) | 0].push([x, 0, local(S), 1, 1, 1, rot]); for (const dz of [-6.2, 6.2]) if (r() < 0.6) hai.push([x - sd * 2.4, 0.5, local(S) + dz, 0.8, 0.9, 1.8, Math.PI / 2, 0x6FB05E]); }
       H.forEach((L, k) => inst('maison' + k, () => K3.maisonG(k), K3.maisonM(), L, true));
       inst('haie', K3.haieG, K3.feuillageM(), hai.map(h => [h[0], h[1], h[2], 1.6, 1.0, 1.0, 0, h[7]]), true);
+    },
+    /* Vue de haut qui contient TOUT ce dont on parle : notre voiture et ceux qui arrivent. La caméra se pose au-dessus du lieu
+       (elle ne suit pas la voiture) et recule juste assez pour que chacun tienne dans la fenêtre laissée libre par la carte.
+       pts : [S, x] sur la route, ou des usagers ; sens : 1 on regarde vers l'avant, -1 vers l'arrière */
+    ensemble(pts, ms = 1200, { pente = 54, marge = 0.1, min = 20, max = 74, fov = 40, sens = 1 } = {}) {
+      const L = pts.map(p => (Array.isArray(p) ? { S: p[0], x: p[1] } : p)).filter(Boolean), s0 = P.s;
+      if (!L.length) return Promise.resolve();
+      const { asp, biais } = K.fenetre(), xs = L.map(p => p.x), Ss = L.map(p => p.S), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cS = (Math.min(...Ss) + Math.max(...Ss)) / 2;
+      const a = pente * Math.PI / 180, ty = Math.tan(fov * Math.PI / 360), tx = ty * asp, haut = 1 - 2 * biais - marge, bas = 1 + 2 * biais - marge;
+      const vers = V(0, -Math.sin(a), -sens * Math.cos(a)), droite = V(sens, 0, 0), dessus = V(0, Math.cos(a), -sens * Math.sin(a));
+      let d = min; const c0 = V(cx, 0, -cS);
+      for (; d < max; d += 1) { const o = c0.clone().addScaledVector(vers, -d); if (L.every(p => { const q = V(p.x, 0.8, -p.S).sub(o), z = q.dot(vers); return z > 1 && Math.abs(q.dot(droite) / (z * tx)) < 1 - marge && q.dot(dessus) / (z * ty) < haut && q.dot(dessus) / (z * ty) > -bas; })) break; }
+      const pos = c0.clone().addScaledVector(vers, -d), vise = c0.clone();
+      if (ms) passe('drone'); camMode = 'drone';
+      return pose(() => ({ pos: V(pos.x, pos.y, pos.z + P.s), target: V(vise.x, 0, vise.z + P.s), fov }), ms).then(() => s0);
     },
     /* zoom de la caméra sur un objet (panneau, acteur) sans la déplacer : k = part du regard tournée vers l'objet */
     // marge : écart maximal (radians, à l'horizontale) entre le centre de l'image et l'objet ; k augmente tant qu'il est trop près du bord
@@ -1033,6 +1203,7 @@ export function buildSim(K) {
       if (stopAtEnd && P.s > envLen - 60) P.v = Math.max(0, P.v - 8 * dt);
       P.lastA = (P.v - v0) / Math.max(dt, 1e-4);
       P.s += P.v * dt;
+      if (P.arc) virage(P.v * dt);
       root.position.z = P.s; defile.value = P.s % 48; vent.value = t;
       // la caisse suit la conduite : cap vers la trajectoire, nez qui plonge au freinage, léger roulis en changeant de voie
       if (dt > 1e-4) {
@@ -1058,10 +1229,10 @@ export function buildSim(K) {
       sun.target.position.set(0, 0, -24).addScaledVector(OX, (P.s * OX.z) % TX).addScaledVector(OY, (P.s * OY.z) % TY); sun.position.copy(sun.target.position).add(SUN_D);
       // nous
       hood.position.set(P.x - 0.02, 0.3, -2.0); hood.visible = false;
-      me.position.set(P.x, 0, 0.1); me.rotation.set(corps.tang, corps.cap, corps.roul); me.visible = !dedans(camMode);
+      me.position.set(P.x, 0, 0.1); me.rotation.set(corps.tang, P.arc && P.arc.lance ? P.arc.cap : corps.cap, corps.roul); egoG.rotation.y = P.arc && P.arc.lance ? P.arc.cap : 0; me.visible = !dedans(camMode);
       me.userData.wheels.forEach(w => { w.rotation.x -= P.v * dt / 0.35; });
       const lit = lightsCfg.croisement || lightsCfg.route || lightsCfg.position;
-      me.userData.tail.emissiveIntensity = (P.lastA < -1.5 || P.brake > 0) ? 3.2 : lit ? 1.4 : 0.25;
+      me.userData.tail.emissiveIntensity = (P.lastA < -1.5 || P.brake > 0 || lightsCfg.stop) ? 3.2 : lit ? 1.4 : 0.25;
       me.userData.head.emissiveIntensity = lightsCfg.route || lightsCfg.croisement ? 3 : lightsCfg.position ? 1.2 : 0.25;
       const blink = Math.sin(t * 8) > 0;
       amber.emissiveIntensity = (lightsCfg.detresse || lightsCfg.clignotant === 'g') && blink ? 4 : 0.1;

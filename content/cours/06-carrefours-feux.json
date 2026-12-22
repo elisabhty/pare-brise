@@ -4,7 +4,7 @@
  "theme": "circulation",
  "titre": "Carrefours, giratoires et feux",
  "accroche": "qui commande à l’intersection",
- "resume": "L’ordre de priorité entre agent, feux et panneaux, le feu orange, le feu clignotant, les ronds-points et les sas vélo.",
+ "resume": "L’ordre de priorité entre agent, feux et panneaux, le feu orange, le feu clignotant, les giratoires et les sas vélo.",
  "affiche": [
   "A17",
   "AB25",
@@ -22,32 +22,52 @@
  ],
  "memo": [
   {
-   "texte": "Agent > feux > panneaux > priorité à droite",
-   "tag": "Ordre"
+   "texte": "L’agent",
+   "tag": "Il commande avant tout le monde",
+   "n": 1
+  },
+  {
+   "texte": "Les feux",
+   "tag": "Ils passent avant les panneaux",
+   "n": 2
+  },
+  {
+   "texte": "Les panneaux",
+   "tag": "Stop, cédez-le-passage, priorité",
+   "n": 3
+  },
+  {
+   "texte": "La priorité à droite",
+   "tag": "Quand il n’y a rien d’autre",
+   "n": 4
   },
   {
    "texte": "Feu orange fixe",
-   "tag": "Arrêt, sauf si c’est dangereux",
+   "tag": "Tu t’arrêtes, sauf si c’est dangereux",
    "panneau": "A17"
   },
   {
-   "texte": "Rond-point + cédez le passage",
-   "tag": "Ceux du rond-point passent",
+   "texte": "Feu orange clignotant",
+   "tag": "Pas de priorité : suis le panneau, sinon priorité à droite"
+  },
+  {
+   "texte": "Giratoire avec cédez-le-passage",
+   "tag": "Ceux qui y tournent passent d’abord",
    "panneau": "AB25"
   },
   {
-   "texte": "Sas vélo : arrêt à la première ligne",
-   "tag": "Interdit aux voitures"
+   "texte": "Sas vélo",
+   "tag": "La voiture s’arrête à la première ligne"
   }
  ],
  "scenes": [
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 6 · Circulation",
-   "titre": "Carrefours et feux",
+   "eyebrow": "Cours 6 · La circulation routière",
+   "titre": "Carrefours, giratoires et feux",
    "sous": "qui commande à l’intersection",
-   "dire": "Tu arrives dans un quartier animé : voitures, vélos et piétons se croisent. Cours numéro 6 : les carrefours. Qui commande, comment lire un feu, et comment entrer dans un rond-point sans hésiter.",
+   "dire": "Tu arrives dans un quartier animé : voitures, vélos et piétons se croisent. Cours numéro 6 : les carrefours. Qui commande, comment lire un feu, et comment entrer dans un giratoire, le rond-point, sans hésiter.",
    "vitesse": 45,
    "decor": {
     "env": "ville",
@@ -115,83 +135,115 @@
      "Sans rien : priorité à droite"
     ]
    ],
-   "dire": "Au carrefour, qui commande ? Retiens cet ordre, du plus fort au plus faible. D’abord l’agent de circulation : il commande en premier, même s’il contredit un feu. Bras levé : tous les usagers s’arrêtent, quelle que soit leur direction. Tu es déjà engagé dans le carrefour ? Dégage-le prudemment, sans freiner brutalement. De face ou de dos : tu t’arrêtes. De profil : tu passes. Ensuite viennent les feux, puis les panneaux et le marquage au sol. Et sans rien du tout, c’est la règle générale : la priorité à droite.",
+   "dire": "Au carrefour, qui commande ? Retiens cet ordre, du plus fort au plus faible. D’abord l’agent de circulation : il commande en premier, même s’il contredit un feu. Bras levé : tous les usagers s’arrêtent, quelle que soit leur direction. Tu es déjà dans le carrefour ? Dégage-le prudemment, sans freiner brutalement. De face ou de dos : tu t’arrêtes. De profil : tu passes. Ensuite viennent les feux, puis les panneaux et le marquage au sol. Et sans rien du tout, c’est la règle générale : la priorité à droite.",
    "decor": {
     "env": "ville",
-    "kmh": 25,
-    "camera": "proche",
+    "camera": "fixe",
+    "kmh": 26,
+    "cadre": {
+     "oeil": [
+      25,
+      4.2,
+      9.5
+     ],
+     "vise": [
+      46.5,
+      1.4,
+      0.6
+     ],
+     "fov": 42,
+     "large": 48
+    },
+    "depart": 14,
+    "libre": [
+     28,
+     36
+    ],
     "carrefour": {
-     "S": 46
+     "S": 46,
+     "ligne": "feu"
     },
     "signaux": [
      [
       "AB3a",
-      41.2,
-      7.0
+      40.6,
+      7.2,
+      1.3
      ]
     ],
     "acteurs": [
      {
       "type": "feu",
-      "S": 41.5,
-      "x": 5.2,
-      "etat": "rouge"
+      "S": 41.4,
+      "x": 5.3,
+      "etat": "vert"
      },
      {
       "type": "pieton",
-      "S": 46,
-      "x": 0.6,
+      "S": 45.2,
+      "x": 0.4,
       "gilet": true,
-      "cap": 180
+      "cap": 180,
+      "geste": "ecartes"
      },
      {
       "type": "voiture",
       "S": 44.25,
-      "x": -48,
-      "vx": 7,
-      "couleur": 3829232
+      "x": -13,
+      "couleur": 3829232,
+      "cap": -90
      },
      {
       "type": "voiture",
       "S": 47.75,
-      "x": 16,
-      "kmh": 0,
-      "cap": 90,
-      "couleur": 10134447
+      "x": 13,
+      "couleur": 10134447,
+      "cap": 90
      }
     ],
     "script": [
      [
-      0.3,
+      0.2,
       "arret",
-      39.5
+      40.6
+     ],
+     [
+      "p3",
+      "geste",
+      1,
+      "leve"
      ]
+    ],
+    "loupes": [
+     {
+      "p": 2,
+      "feu": "vert",
+      "texte": "Vert, et pourtant",
+      "fin": 4
+     }
     ],
     "aides": [
      {
       "type": "cible",
+      "rayon": 1.1,
       "acteur": 1,
-      "rayon": 1.0,
-      "item": 0
+      "p": 2,
+      "fin": 3,
+      "texte": [
+       "L’agent commande",
+       "il dit : arrêt"
+      ]
      },
      {
       "type": "cible",
-      "acteur": 0,
-      "rayon": 0.8,
-      "item": 1
-     },
-     {
-      "type": "cible",
-      "S": 41.2,
-      "x": 7.0,
-      "rayon": 0.9,
-      "item": 2
-     },
-     {
-      "type": "cible",
-      "acteur": 3,
-      "rayon": 1.6,
-      "item": 3
+      "rayon": 1.1,
+      "acteur": 1,
+      "p": 3,
+      "fin": 4,
+      "texte": [
+       "Bras levé",
+       "tout le monde s’arrête"
+      ]
      }
     ]
    },
@@ -200,6 +252,315 @@
     8.28,
     8.73,
     9.42
+   ],
+   "plans": [
+    {
+     "p": 4,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 13,
+      "cadre": {
+       "oeil": [
+        32,
+        5.5,
+        9
+       ],
+       "vise": [
+        48,
+        0.8,
+        0.4
+       ],
+       "fov": 42,
+       "large": 48
+      },
+      "depart": 43.5,
+      "libre": [
+       28,
+       36,
+       56,
+       64
+      ],
+      "carrefour": {
+       "S": 46,
+       "ligne": "feu"
+      },
+      "acteurs": [
+       {
+        "type": "feu",
+        "S": 41.4,
+        "x": 5.3,
+        "etat": "vert"
+       },
+       {
+        "type": "pieton",
+        "S": 46.4,
+        "x": -1.2,
+        "gilet": true,
+        "cap": 180,
+        "geste": "leve"
+       },
+       {
+        "type": "voiture",
+        "S": 44.25,
+        "x": -13,
+        "couleur": 3829232,
+        "cap": -90
+       },
+       {
+        "type": "voiture",
+        "S": 47.75,
+        "x": 13,
+        "couleur": 10134447,
+        "cap": 90
+       }
+      ],
+      "script": [
+       [
+        "p5",
+        "vitesse",
+        20
+       ]
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "ego": true,
+        "hauteur": 2.0,
+        "p": 4,
+        "texte": [
+         "Déjà engagé",
+         "tu dégages, prudemment"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "p": 6,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        30,
+        3.4,
+        5.6
+       ],
+       "vise": [
+        45.4,
+        0.7,
+        0.9
+       ],
+       "fov": 40,
+       "large": 44
+      },
+      "depart": 39,
+      "libre": [
+       28,
+       36
+      ],
+      "carrefour": {
+       "S": 46,
+       "ligne": "feu"
+      },
+      "acteurs": [
+       {
+        "type": "feu",
+        "S": 41.4,
+        "x": 5.3,
+        "etat": "eteint"
+       },
+       {
+        "type": "pieton",
+        "S": 45.2,
+        "x": 0.4,
+        "gilet": true,
+        "cap": 180,
+        "geste": "ecartes"
+       },
+       {
+        "type": "voiture",
+        "S": 44.25,
+        "x": -30,
+        "couleur": 3829232,
+        "vx": 0
+       },
+       {
+        "type": "voiture",
+        "S": 47.75,
+        "x": 13,
+        "couleur": 10134447,
+        "cap": 90
+       }
+      ],
+      "script": [
+       [
+        "p7",
+        "cap",
+        1,
+        90
+       ],
+       [
+        "p7+0.9",
+        "vitesse",
+        20
+       ]
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.1,
+        "acteur": 1,
+        "p": 6,
+        "fin": 7,
+        "texte": [
+         "De face ou de dos",
+         "tu t’arrêtes"
+        ]
+       },
+       {
+        "type": "cible",
+        "rayon": 1.1,
+        "acteur": 1,
+        "p": 7,
+        "couleur": "vert",
+        "texte": [
+         "De profil",
+         "tu passes"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "p": 8,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        28,
+        1.4,
+        6.5
+       ],
+       "vise": [
+        44.5,
+        3.6,
+        1.6
+       ],
+       "fov": 40,
+       "large": 44
+      },
+      "depart": 38.8,
+      "libre": [
+       28,
+       36
+      ],
+      "carrefour": {
+       "S": 46,
+       "ligne": "feu"
+      },
+      "signaux": [
+       [
+        "AB3a",
+        40.4,
+        7.0,
+        1.5
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "feu",
+        "S": 41.4,
+        "x": 5.3,
+        "etat": "vert"
+       }
+      ],
+      "loupes": [
+       {
+        "p": 8,
+        "feu": "vert",
+        "gauche": true
+       }
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 0.8,
+        "acteur": 0,
+        "item": 1
+       },
+       {
+        "type": "cible",
+        "rayon": 0.9,
+        "S": 40.4,
+        "x": 7.0,
+        "item": 2
+       }
+      ]
+     }
+    },
+    {
+     "p": 9,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 24,
+      "cadre": {
+       "oeil": [
+        22,
+        4.5,
+        13
+       ],
+       "vise": [
+        46.5,
+        3.0,
+        0
+       ],
+       "fov": 42,
+       "large": 50
+      },
+      "depart": 22,
+      "carrefour": {
+       "S": 46
+      },
+      "libre": [
+       30,
+       38
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 47.75,
+        "x": 27,
+        "couleur": 15223370,
+        "vx": -6
+       }
+      ],
+      "script": [
+       [
+        0.1,
+        "arret",
+        40.8
+       ]
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.6,
+        "acteur": 0,
+        "p": 9,
+        "texte": [
+         "À ta droite",
+         "il passe en premier"
+        ]
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -210,42 +571,217 @@
    "dire": "Ce triangle avec trois feux t’annonce des feux, souvent là où tu ne les attends pas. Regarde : le feu passe à l’orange, le rouge arrive. L’orange fixe impose l’arrêt : tu lâches l’accélérateur et tu freines. La seule exception : tu es si près qu’il faudrait freiner très fort. Dans ce cas, tu continues, prudemment.",
    "env": "ville",
    "kmh": 22,
-   "camera": "cockpit",
-   "carrefour": 60,
-   "ligneStop": "feu",
+   "camera": "poursuite",
+   "carrefour": {
+    "S": 70,
+    "ligne": "feu"
+   },
    "acteurs": [
     {
      "type": "feu",
-     "S": 55,
-     "x": 6.0,
+     "S": 65.4,
+     "x": 5.4,
      "etat": "vert"
     }
-   ],
-   "script": [
-    [
-     "p1",
-     "feu",
-     0,
-     "orange"
-    ],
-    [
-     "p1+0.2",
-     "arret",
-     51
-    ],
-    [
-     "p1+2.8",
-     "feu",
-     0,
-     "rouge"
-    ]
    ],
    "signaux": [
     [
      "A17",
-     40,
-     5.2
+     36,
+     6.0,
+     1.7
     ]
+   ],
+   "libre": [
+    30,
+    40,
+    48,
+    56
+   ],
+   "loupes": [
+    {
+     "p": 0,
+     "signe": "A17"
+    }
+   ],
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 25,
+      "cadre": {
+       "oeil": [
+        47,
+        -1.2,
+        4.0
+       ],
+       "vise": [
+        62.5,
+        3.3,
+        1.5
+       ],
+       "fov": 44,
+       "large": 44
+      },
+      "depart": 40,
+      "carrefour": {
+       "S": 66,
+       "ligne": "feu"
+      },
+      "libre": [
+       40,
+       48,
+       56
+      ],
+      "acteurs": [
+       {
+        "type": "feu",
+        "S": 61.4,
+        "x": 5.2,
+        "etat": "vert"
+       }
+      ],
+      "script": [
+       [
+        0.3,
+        "feu",
+        0,
+        "orange"
+       ],
+       [
+        0.6,
+        "arret",
+        60.2
+       ],
+       [
+        5.4,
+        "feu",
+        0,
+        "rouge"
+       ]
+      ],
+      "loupes": [
+       {
+        "p": 1,
+        "feu": "orange",
+        "fin": 2
+       },
+       {
+        "p": 2,
+        "feu": "rouge"
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Tu freines",
+         "le rouge arrive"
+        ],
+        "ego": true,
+        "p": 2
+       }
+      ]
+     }
+    },
+    {
+     "p": 3,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 30,
+      "cadre": {
+       "oeil": [
+        47,
+        -1.2,
+        4.0
+       ],
+       "vise": [
+        62.5,
+        3.3,
+        1.5
+       ],
+       "fov": 44,
+       "large": 44
+      },
+      "depart": 47,
+      "carrefour": {
+       "S": 66,
+       "ligne": "feu"
+      },
+      "libre": [
+       40,
+       48,
+       56
+      ],
+      "acteurs": [
+       {
+        "type": "feu",
+        "S": 61.4,
+        "x": 5.2,
+        "etat": "vert"
+       }
+      ],
+      "script": [
+       [
+        0.7,
+        "feu",
+        0,
+        "orange"
+       ],
+       [
+        0.8,
+        "vitesse",
+        6,
+        5
+       ],
+       [
+        "p4",
+        "vitesse",
+        26,
+        3
+       ],
+       [
+        "p4+2.4",
+        "feu",
+        0,
+        "rouge"
+       ]
+      ],
+      "loupes": [
+       {
+        "p": 3,
+        "feu": "orange"
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Tout près du feu",
+         "freiner fort : dangereux"
+        ],
+        "ego": true,
+        "p": 3,
+        "fin": 4
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Tu continues",
+         "prudemment"
+        ],
+        "ego": true,
+        "p": 4
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -274,8 +810,27 @@
    "vitesse": 0,
    "decor": {
     "env": "ville",
-    "kmh": 30,
-    "camera": "proche",
+    "camera": "fixe",
+    "kmh": 28,
+    "cadre": {
+     "oeil": [
+      24,
+      0.4,
+      7.6
+     ],
+     "vise": [
+      45,
+      2.8,
+      0.9
+     ],
+     "fov": 42,
+     "large": 48
+    },
+    "depart": 12,
+    "libre": [
+     28,
+     36
+    ],
     "carrefour": {
      "S": 46,
      "ligne": "feu"
@@ -283,40 +838,77 @@
     "acteurs": [
      {
       "type": "feu",
-      "S": 41.5,
-      "x": 5.2,
+      "S": 41.4,
+      "x": 5.3,
       "etat": "rouge"
      },
      {
       "type": "voiture",
       "S": 47.75,
       "x": 40,
-      "vx": -7.5,
       "couleur": 15223370
      },
      {
       "type": "voiture",
       "S": 44.25,
-      "x": -60,
-      "vx": 8,
+      "x": -46,
       "couleur": 3829232
+     },
+     {
+      "type": "voiture",
+      "S": 47.75,
+      "x": 58,
+      "couleur": 10134447
      }
     ],
     "script": [
      [
       0.2,
       "arret",
-      40.5
+      40.6
+     ],
+     [
+      "p4",
+      "acteur",
+      1,
+      0,
+      -14
+     ],
+     [
+      "p4",
+      "acteur",
+      2,
+      0,
+      15
+     ],
+     [
+      "p4",
+      "acteur",
+      3,
+      0,
+      -14
      ]
+    ],
+    "loupes": [
+     {
+      "p": 0,
+      "feu": "rouge",
+      "fin": 1
+     },
+     {
+      "p": 4,
+      "feu": "rouge",
+      "texte": "Rouge pour toi"
+     }
     ],
     "aides": [
      {
       "type": "zone",
-      "S": 41.9,
-      "x": 1.75,
       "long": 0.7,
       "large": 3.4,
       "couleur": "rouge",
+      "S": 41.9,
+      "x": 1.75,
       "opacite": 0.9,
       "contour": false,
       "item": 0
@@ -346,7 +938,9 @@
       "amende": "135 €"
      }
     ],
-    "suit": true
+    "suit": true,
+    "p": 1,
+    "fin": 4
    }
   },
   {
@@ -372,71 +966,77 @@
      "Tu t’arrêtes à la première ligne"
     ]
    ],
-   "dire": "Un feu orange qui clignote ne donne aucune priorité : suis le panneau placé sous le feu. Sans panneau, c’est la priorité à droite. Une flèche verte t’autorise à aller dans la direction de la flèche. Feu rouge, et sous le feu, un petit panneau avec un vélo et une flèche ? Les cyclistes peuvent passer au rouge dans le sens de la flèche. Toi, tu restes arrêté. Devant certains feux, une case avec un vélo peint au sol est réservée aux cyclistes : le sas vélo. Toi, tu t’arrêtes à la première ligne, avant cette case. Et au vert, un piéton déjà sur le passage finit de traverser avant toi.",
+   "dire": "Un feu orange qui clignote ne donne aucune priorité : suis le panneau placé sous le feu. Sans panneau, c’est la priorité à droite. Une flèche verte t’autorise à aller dans la direction de la flèche. Feu rouge, et sous le feu, un petit panneau avec un vélo et une flèche ? Les cyclistes peuvent passer au rouge dans le sens de la flèche. Toi, tu ne bouges pas. Devant certains feux, une case avec un vélo peint au sol est réservée aux cyclistes : le sas vélo. Toi, tu t’arrêtes à la première ligne, avant cette case. Et au vert, un piéton déjà sur le passage finit de traverser avant toi.",
    "decor": {
     "env": "ville",
-    "kmh": 25,
-    "camera": "proche",
+    "camera": "fixe",
+    "kmh": 22,
+    "cadre": {
+     "oeil": [
+      26,
+      1.0,
+      7.5
+     ],
+     "vise": [
+      45,
+      3.2,
+      1.0
+     ],
+     "fov": 42,
+     "large": 48
+    },
+    "depart": 16,
+    "libre": [
+     28,
+     36
+    ],
     "carrefour": {
      "S": 46
     },
+    "signaux": [
+     [
+      "AB3a",
+      41.2,
+      6.7,
+      1.3
+     ]
+    ],
     "acteurs": [
      {
       "type": "feu",
-      "S": 41.5,
-      "x": 5.2,
+      "S": 41.4,
+      "x": 5.3,
       "etat": "clignotant"
      },
      {
       "type": "voiture",
-      "S": 47.75,
-      "x": 36,
-      "vx": -6,
-      "couleur": 15223370
-     },
-     {
-      "type": "velo",
-      "S": 40.4,
-      "x": 3.3
+      "S": 44.25,
+      "x": -40,
+      "couleur": 3829232,
+      "vx": 8
      }
     ],
     "script": [
      [
-      0.3,
+      0.2,
       "arret",
-      40
-     ],
-     [
-      "p3",
-      "feu",
-      0,
-      "rouge"
-     ],
-     [
-      "p3+1",
-      "acteur",
-      2,
-      14
+      40.4
      ]
+    ],
+    "loupes": [
+     {
+      "p": 0,
+      "feu": "clignotant",
+      "signe": "AB3a",
+      "texte": "Orange clignotant"
+     }
     ],
     "aides": [
      {
       "type": "cible",
-      "acteur": 0,
-      "rayon": 0.8,
-      "item": 0
-     },
-     {
-      "type": "cible",
+      "rayon": 1.5,
       "acteur": 1,
-      "rayon": 1.4,
-      "item": 0
-     },
-     {
-      "type": "cible",
-      "acteur": 2,
-      "rayon": 1.0,
-      "item": 2
+      "p": 0
      }
     ]
    },
@@ -445,22 +1045,435 @@
     2.13,
     3.69,
     7.15
+   ],
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 22,
+      "cadre": {
+       "oeil": [
+        22,
+        4.5,
+        13
+       ],
+       "vise": [
+        46.5,
+        3.0,
+        0
+       ],
+       "fov": 42,
+       "large": 50
+      },
+      "depart": 26,
+      "libre": [
+       30,
+       38
+      ],
+      "carrefour": {
+       "S": 46
+      },
+      "acteurs": [
+       {
+        "type": "feu",
+        "S": 41.4,
+        "x": 5.3,
+        "etat": "clignotant"
+       },
+       {
+        "type": "voiture",
+        "S": 47.75,
+        "x": 20,
+        "couleur": 15223370,
+        "vx": -6
+       }
+      ],
+      "script": [
+       [
+        0.1,
+        "arret",
+        40.6
+       ]
+      ],
+      "loupes": [
+       {
+        "p": 1,
+        "feu": "clignotant",
+        "gauche": true
+       }
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.6,
+        "acteur": 1,
+        "p": 1,
+        "texte": [
+         "À ta droite",
+         "il passe"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "p": 2,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 18,
+      "cadre": {
+       "oeil": [
+        28,
+        -0.6,
+        8.5
+       ],
+       "vise": [
+        46,
+        4.2,
+        0.8
+       ],
+       "fov": 42,
+       "large": 48
+      },
+      "depart": 30,
+      "libre": [
+       28,
+       36
+      ],
+      "carrefour": {
+       "S": 46,
+       "ligne": "feu"
+      },
+      "acteurs": [
+       {
+        "type": "feu",
+        "S": 41.4,
+        "x": 5.3,
+        "etat": "rouge",
+        "fleche": "d"
+       }
+      ],
+      "script": [
+       [
+        0,
+        "clignotant",
+        "d"
+       ],
+       [
+        0.1,
+        "tourne",
+        "d",
+        46
+       ]
+      ],
+      "loupes": [
+       {
+        "p": 2,
+        "feu": "rouge",
+        "fleche": "d",
+        "texte": "Flèche verte"
+       }
+      ],
+      "aides": [
+       {
+        "type": "fleche",
+        "points": [
+         [
+          41,
+          1.8
+         ],
+         [
+          43.4,
+          2.6
+         ],
+         [
+          44.3,
+          5.4
+         ],
+         [
+          44.3,
+          12
+         ]
+        ],
+        "couleur": "vert",
+        "p": 2
+       }
+      ]
+     }
+    },
+    {
+     "p": 3,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        28,
+        -0.6,
+        8.0
+       ],
+       "vise": [
+        45,
+        4.4,
+        0.8
+       ],
+       "fov": 42,
+       "large": 48
+      },
+      "depart": 38.8,
+      "libre": [
+       28,
+       36
+      ],
+      "carrefour": {
+       "S": 46,
+       "ligne": "feu"
+      },
+      "acteurs": [
+       {
+        "type": "feu",
+        "S": 41.4,
+        "x": 5.3,
+        "etat": "rouge",
+        "velo": true
+       },
+       {
+        "type": "velo",
+        "S": 33,
+        "x": 3.9
+       }
+      ],
+      "script": [
+       [
+        "p3+1",
+        "acteur",
+        1,
+        9,
+        0
+       ],
+       [
+        "p4+1.2",
+        "vers",
+        1,
+        0,
+        3.4,
+        5
+       ]
+      ],
+      "loupes": [
+       {
+        "p": 3,
+        "feu": "rouge",
+        "velo": true,
+        "texte": "Vélos : à droite"
+       }
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.1,
+        "acteur": 1,
+        "p": 4,
+        "fin": 5,
+        "texte": [
+         "Le vélo passe",
+         "il tourne à droite"
+        ]
+       },
+       {
+        "type": "repere",
+        "ego": true,
+        "hauteur": 2.0,
+        "p": 5,
+        "texte": [
+         "Toi",
+         "tu attends le vert"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "p": 6,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 14,
+      "cadre": {
+       "oeil": [
+        25,
+        5.4,
+        8.5
+       ],
+       "vise": [
+        40.6,
+        1.5,
+        0
+       ],
+       "fov": 40,
+       "large": 44
+      },
+      "depart": 24,
+      "libre": [
+       28,
+       36
+      ],
+      "carrefour": {
+       "S": 46
+      },
+      "sas": 41.8,
+      "acteurs": [
+       {
+        "type": "feu",
+        "S": 41.4,
+        "x": 5.3,
+        "etat": "rouge"
+       },
+       {
+        "type": "velo",
+        "S": 38.8,
+        "x": 1.0
+       },
+       {
+        "type": "velo",
+        "S": 39.6,
+        "x": 2.6,
+        "cadre": 3829232
+       }
+      ],
+      "script": [
+       [
+        0.2,
+        "arret",
+        36.4
+       ]
+      ],
+      "loupes": [
+       {
+        "p": 6,
+        "feu": "rouge"
+       }
+      ],
+      "aides": [
+       {
+        "type": "zone",
+        "long": 4.2,
+        "large": 3.4,
+        "couleur": "vert",
+        "S": 39.5,
+        "x": 1.75,
+        "opacite": 0.3,
+        "p": 6,
+        "fin": 7,
+        "texte": [
+         "Sas vélo",
+         "réservé aux cyclistes"
+        ],
+        "etiquette": 0
+       },
+       {
+        "type": "zone",
+        "long": 0.7,
+        "large": 3.4,
+        "couleur": "jaune",
+        "S": 37.2,
+        "x": 1.75,
+        "opacite": 0.85,
+        "contour": false,
+        "p": 7,
+        "texte": [
+         "Première ligne",
+         "tu t’arrêtes ici"
+        ],
+        "etiquette": 0
+       }
+      ]
+     }
+    },
+    {
+     "p": 8,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        26,
+        0.8,
+        7.0
+       ],
+       "vise": [
+        43,
+        2.0,
+        0.8
+       ],
+       "fov": 42,
+       "large": 46
+      },
+      "depart": 35.4,
+      "libre": [
+       28,
+       36
+      ],
+      "carrefour": {
+       "S": 48
+      },
+      "passage": 41,
+      "acteurs": [
+       {
+        "type": "feu",
+        "S": 38.6,
+        "x": 5.3,
+        "etat": "vert"
+       },
+       {
+        "type": "pieton",
+        "S": 41,
+        "x": 4.6,
+        "vx": -1.1,
+        "haut": 16743050
+       }
+      ],
+      "loupes": [
+       {
+        "p": 8,
+        "feu": "vert"
+       }
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 0.9,
+        "acteur": 1,
+        "p": 8,
+        "texte": [
+         "Il finit de traverser",
+         "ensuite, toi"
+        ]
+       }
+      ]
+     }
+    }
    ]
   },
   {
    "type": "panneaux",
    "ch": 2,
-   "eyebrow": "Le rond-point",
-   "titre": "Ceux du rond-point passent",
+   "eyebrow": "Le giratoire",
+   "titre": "Ceux qui tournent passent d’abord",
    "panneaux": [
     "AB25",
     "AB3a"
    ],
-   "dire": "Rappel du cours 3 : ce triangle avec trois flèches en cercle annonce un carrefour giratoire, un rond-point. À l’entrée, tu trouves un cédez le passage. Tu laisses passer ceux qui sont déjà dans le rond-point : ils arrivent de ta gauche. Ton réflexe à l’entrée ? Un regard à gauche.",
+   "dire": "Rappel du cours 3 : ce triangle avec trois flèches en cercle annonce un carrefour giratoire, un rond-point. À l’entrée, tu trouves un cédez le passage. Tu laisses passer ceux qui y tournent déjà : ils arrivent de ta gauche. Ton réflexe à l’entrée ? Un regard à gauche.",
    "etiquettes": [
     [
      "AB25",
-     "Rond-point"
+     "Giratoire"
     ],
     [
      "AB3a",
@@ -471,12 +1484,125 @@
    "sync": [
     0.56,
     1.57
+   ],
+   "decor": {
+    "env": "route",
+    "camera": "plan",
+    "kmh": 26,
+    "signaux": [
+     [
+      "AB25",
+      48,
+      4.4,
+      1.7
+     ]
+    ],
+    "giratoire": 88
+   },
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 24,
+      "cadre": {
+       "oeil": [
+        20,
+        5.5,
+        25
+       ],
+       "vise": [
+        56,
+        1.2,
+        0
+       ],
+       "fov": 44,
+       "large": 54
+      },
+      "depart": 24,
+      "giratoire": 46,
+      "signaux": [
+       [
+        "AB3a",
+        44,
+        4.9,
+        1.6
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 60,
+        "x": -10,
+        "couleur": 15223370,
+        "anneau": [
+         66,
+         16
+        ]
+       },
+       {
+        "type": "voiture",
+        "S": 60,
+        "x": 10,
+        "couleur": 10134447,
+        "anneau": [
+         216,
+         16
+        ]
+       }
+      ],
+      "script": [
+       [
+        0.2,
+        "arret",
+        44.4
+       ]
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.7,
+        "acteur": 0,
+        "p": 2,
+        "fin": 4,
+        "texte": [
+         "À ta gauche",
+         "il passe avant toi"
+        ]
+       },
+       {
+        "type": "fleche",
+        "points": [
+         [
+          62,
+          -10.5
+         ],
+         [
+          54,
+          -9
+         ],
+         [
+          50,
+          -4.5
+         ],
+         [
+          49.4,
+          0.5
+         ]
+        ],
+        "couleur": "rouge",
+        "p": 2
+       }
+      ]
+     }
+    }
    ]
   },
   {
    "type": "liste",
    "ch": 2,
-   "eyebrow": "Dans le rond-point",
+   "eyebrow": "Dans le giratoire",
    "titre": "Bien se placer",
    "items": [
     [
@@ -495,38 +1621,111 @@
    "dire": "Pour une sortie proche, la première ou tout droit, reste sur la voie de droite. Pour une sortie plus lointaine, tu peux prendre la voie de gauche, puis te rapprocher de la droite. Dans tous les cas, mets ton clignotant à droite juste après la sortie qui précède la tienne. Pourquoi ? Ceux qui attendent à ta sortie savent alors que tu sors, et peuvent entrer.",
    "decor": {
     "env": "route",
-    "kmh": 30,
-    "camera": "plan",
-    "giratoire": 64,
-    "signaux": [
-     [
-      "AB25",
-      22
+    "camera": "fixe",
+    "kmh": 20,
+    "cadre": {
+     "oeil": [
+      41,
+      2.5,
+      38
      ],
-     [
-      "AB3a",
-      56
-     ]
-    ],
+     "vise": [
+      60,
+      0.6,
+      0
+     ],
+     "fov": 48,
+     "large": 56
+    },
+    "depart": 30,
+    "giratoire": 46,
     "acteurs": [
      {
       "type": "voiture",
-      "S": 66,
-      "x": 9,
-      "vx": -6,
-      "couleur": 15223370
+      "S": 58.25,
+      "x": -17,
+      "couleur": 15223370,
+      "cap": -90
      }
     ],
     "script": [
      [
-      0.3,
+      0.2,
       "arret",
-      36
+      45.0
      ],
      [
-      "p2",
+      "p1+0.6",
+      "vitesse",
+      16.5,
+      3
+     ],
+     [
+      "p1+0.6",
+      "suivre",
+      [
+       [
+        43,
+        1.75
+       ],
+       [
+        46.5,
+        2.6
+       ],
+       [
+        49.6,
+        5.6
+       ],
+       [
+        54.2,
+        8.6
+       ],
+       [
+        60,
+        10.4
+       ],
+       [
+        66,
+        8.6
+       ],
+       [
+        70.3,
+        1.6
+       ],
+       [
+        69.4,
+        -5.4
+       ],
+       [
+        65.4,
+        -9.2
+       ],
+       [
+        62.6,
+        -13
+       ],
+       [
+        61.75,
+        -20
+       ],
+       [
+        61.75,
+        -40
+       ]
+      ]
+     ],
+     [
+      "p2+0.6",
       "clignotant",
       "d"
+     ],
+     [
+      "p4+0.6",
+      "vers",
+      0,
+      0,
+      5,
+      2
      ]
     ],
     "aides": [
@@ -534,40 +1733,29 @@
       "type": "fleche",
       "points": [
        [
-        37,
-        1.75
+        46.5,
+        2.6
        ],
        [
-        57,
-        1.75
+        49.6,
+        6
        ],
        [
-        64.5,
-        3.0
+        54,
+        10
        ],
        [
-        68.5,
-        7.8
+        58.4,
+        13
        ],
        [
-        74.5,
-        11.4
-       ],
-       [
-        78,
-        12.4
-       ],
-       [
-        77,
-        20
-       ],
-       [
-        76.5,
-        30
+        58.25,
+        24
        ]
       ],
       "couleur": "vert",
-      "item": 0,
+      "p": 0,
+      "fin": 1,
       "texte": [
        "Sortie proche",
        "voie de droite"
@@ -577,67 +1765,73 @@
       "type": "fleche",
       "points": [
        [
-        37,
-        1.5
-       ],
-       [
-        57,
-        1.3
-       ],
-       [
-        63.5,
+        46.5,
         2.6
        ],
        [
-        67.5,
-        6.2
+        49.6,
+        5.6
        ],
        [
-        73,
-        8.9
+        54.2,
+        8.6
        ],
        [
-        78,
-        9.4
+        60,
+        10.4
        ],
        [
-        83.5,
-        8.4
+        66,
+        8.6
        ],
        [
-        87.4,
-        4.5
+        70.3,
+        1.6
        ],
        [
-        88.6,
-        0
+        69.4,
+        -5.4
        ],
        [
-        87.2,
-        -5.2
+        65.4,
+        -9.2
        ],
        [
-        83,
-        -9.8
+        62.6,
+        -13
        ],
        [
-        78.5,
-        -12.2
-       ],
-       [
-        77.5,
+        61.75,
         -20
-       ],
-       [
-        77,
-        -30
        ]
       ],
       "couleur": "bleu",
-      "item": 1,
+      "p": 1,
+      "fin": 2,
       "texte": [
        "Sortie lointaine",
-       "à gauche, puis à droite"
+       "gauche, puis droite"
+      ]
+     },
+     {
+      "type": "repere",
+      "ego": true,
+      "hauteur": 2.2,
+      "p": 2,
+      "fin": 4,
+      "texte": [
+       "Clignotant à droite",
+       "tu vas sortir"
+      ]
+     },
+     {
+      "type": "cible",
+      "rayon": 1.6,
+      "acteur": 0,
+      "p": 4,
+      "texte": [
+       "Il a compris",
+       "il peut entrer"
       ]
      }
     ]
@@ -664,43 +1858,90 @@
     ],
     [
      "3",
-     "règles au rond-point"
+     "règles au giratoire"
     ]
    ],
    "dire": "Cours terminé. Le piège de l’examen : les gestes de l’agent passent avant les feux. Passe à la pratique.",
    "decor": {
     "env": "ville",
-    "kmh": 30,
-    "camera": "plan",
+    "camera": "fixe",
+    "kmh": 26,
+    "cadre": {
+     "oeil": [
+      25,
+      4.2,
+      9.5
+     ],
+     "vise": [
+      46.5,
+      1.4,
+      0.6
+     ],
+     "fov": 42,
+     "large": 48
+    },
+    "depart": 14,
+    "libre": [
+     28,
+     36
+    ],
     "carrefour": {
-     "S": 80
+     "S": 46,
+     "ligne": "feu"
     },
     "acteurs": [
      {
       "type": "feu",
-      "S": 75.5,
-      "x": 5.2,
+      "S": 41.4,
+      "x": 5.3,
       "etat": "vert"
      },
      {
-      "type": "voiture",
-      "S": 200,
-      "x": -1.75,
-      "kmh": -30,
-      "couleur": 3829232
+      "type": "pieton",
+      "S": 45.2,
+      "x": 0.4,
+      "gilet": true,
+      "cap": 180,
+      "geste": "ecartes"
      },
      {
-      "type": "pieton",
-      "S": 40,
-      "x": 6.6,
-      "kmh": 3.4
+      "type": "voiture",
+      "S": 44.25,
+      "x": -40,
+      "couleur": 3829232,
+      "vx": 8
+     }
+    ],
+    "script": [
+     [
+      0.2,
+      "arret",
+      40.6
+     ]
+    ],
+    "loupes": [
+     {
+      "p": 1,
+      "feu": "vert"
+     }
+    ],
+    "aides": [
+     {
+      "type": "cible",
+      "rayon": 1.1,
+      "acteur": 1,
+      "p": 1,
+      "texte": [
+       "L’agent commande",
+       "même au feu vert"
+      ]
      }
     ]
    }
   }
  ],
  "piege": [
-  "Ton feu est vert, mais l’agent te demande de t’arrêter.",
-  "Les gestes de l’agent passent avant les feux."
+  "Mon feu est vert : je passe, même si l’agent m’arrête.",
+  "Tu t’arrêtes : les gestes de l’agent passent avant les feux."
  ]
 }

@@ -18,26 +18,30 @@
  "memo": [
   {
    "texte": "Limiteur",
-   "tag": "Empêche d’accélérer au-delà de la vitesse choisie, mais ne freine pas en descente"
+   "tag": "T’empêche de dépasser la vitesse choisie, mais ne freine pas en descente"
   },
   {
    "texte": "Régulateur",
-   "tag": "Maintient la vitesse que tu as choisie"
+   "tag": "Garde la vitesse choisie"
   },
   {
-   "texte": "Freinage d’urgence automatique",
+   "texte": "Régulateur adaptatif",
+   "tag": "Garde la vitesse et la distance"
+  },
+  {
+   "texte": "Freinage d’urgence",
    "tag": "Peut freiner si tu ne réagis pas, sans garantie"
   },
   {
    "texte": "Toujours",
-   "tag": "Mains sur le volant, yeux sur la route : tu restes responsable"
+   "tag": "Mains sur le volant, yeux sur la route"
   }
  ],
  "scenes": [
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 24 · Mécanique",
+   "eyebrow": "Cours 24 · La mécanique et les équipements",
    "titre": "Les aides à la conduite",
    "sous": "utiles, mais tu restes le pilote",
    "dire": "Regarde ces ondes bleues devant ta voiture : son radar surveille la route. Cours numéro 24 : les aides à la conduite. Les voitures récentes en sont pleines. Elles t’aident, mais c’est toi qui conduis.",
@@ -99,97 +103,57 @@
    "vitesse": 80,
    "decor": {
     "env": "autoroute",
-    "kmh": 110,
-    "camera": "plan",
+    "camera": "fixe",
+    "kmh": 104,
+    "cadre": {
+     "oeil": [
+      -12,
+      -1.4,
+      7.0
+     ],
+     "vise": [
+      20,
+      1.0,
+      0.3
+     ],
+     "fov": 46,
+     "suit": true,
+     "large": 46
+    },
     "acteurs": [
      {
       "type": "voiture",
-      "S": 34,
+      "S": 76,
       "x": 1.75,
-      "kmh": 110,
-      "couleur": 10134447
+      "couleur": 10134447,
+      "kmh": 104
+     },
+     {
+      "type": "voiture",
+      "S": -30,
+      "x": -1.75,
+      "couleur": 15223370,
+      "kmh": 124
      }
     ],
-    "script": [
+    "signaux": [
      [
-      "p2",
-      "freiner",
-      0,
-      90,
-      1.5
-     ],
-     [
-      "p2+0.6",
-      "vitesse",
-      90,
-      1.5
-     ],
-     [
-      "p3",
-      "freiner",
-      0,
-      50,
-      5
-     ],
-     [
-      "p3+0.3",
-      "vitesse",
-      50,
-      6
-     ],
-     [
-      "p3",
-      "aide",
-      0,
-      "act",
-      "rouge"
-     ],
-     [
-      "p4",
-      "voie",
-      1.0,
-      2600
-     ],
-     [
-      "p4+2.8",
-      "voie",
-      1.75,
-      1100
+      "B14:110",
+      96,
+      7.4,
+      1.8
      ]
     ],
     "aides": [
      {
-      "type": "radar",
-      "portee": 32,
-      "item": 2,
+      "type": "repere",
+      "hauteur": 2.0,
       "texte": [
-       "Radar",
-       "il garde la distance"
-      ]
-     },
-     {
-      "type": "zone",
+       "Limiteur : 110",
+       "pas plus, même en appuyant"
+      ],
       "ego": true,
-      "dx": -1.75,
-      "dz": 16,
-      "long": 28,
-      "large": 0.3,
-      "couleur": "vert",
-      "opacite": 0.85,
-      "contour": false,
-      "item": 4
-     },
-     {
-      "type": "zone",
-      "ego": true,
-      "dx": 1.75,
-      "dz": 16,
-      "long": 28,
-      "large": 0.3,
-      "couleur": "vert",
-      "opacite": 0.85,
-      "contour": false,
-      "item": 4
+      "p": 0
      }
     ]
    },
@@ -200,6 +164,292 @@
     3.12,
     4.36,
     5.14
+   ],
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "autoroute",
+      "camera": "fixe",
+      "kmh": 110,
+      "cadre": {
+       "oeil": [
+        -12,
+        -1.4,
+        7.0
+       ],
+       "vise": [
+        20,
+        1.0,
+        0.3
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 46
+      },
+      "cote": -1.0,
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 90,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 112
+       }
+      ],
+      "script": [
+       [
+        "p1+0.4",
+        "vitesse",
+        122,
+        1.4
+       ]
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "En descente",
+         "il ne freine pas : tu prends de la vitesse"
+        ],
+        "ego": true,
+        "p": 1
+       }
+      ]
+     }
+    },
+    {
+     "p": 2,
+     "decor": {
+      "env": "autoroute",
+      "camera": "fixe",
+      "kmh": 110,
+      "cadre": {
+       "oeil": [
+        -12,
+        -1.4,
+        7.0
+       ],
+       "vise": [
+        20,
+        1.0,
+        0.3
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 46
+      },
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 36,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 110
+       }
+      ],
+      "script": [
+       [
+        "p2+3",
+        "freiner",
+        0,
+        88,
+        1.8
+       ],
+       [
+        "p2+3.4",
+        "vitesse",
+        88,
+        1.8
+       ],
+       [
+        "p3",
+        "freiner",
+        0,
+        30,
+        6
+       ],
+       [
+        "p3+0.5",
+        "vitesse",
+        28,
+        7.5
+       ]
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Régulateur",
+         "il garde ta vitesse"
+        ],
+        "ego": true,
+        "p": 2,
+        "fin": 2.45
+       },
+       {
+        "type": "radar",
+        "portee": 32,
+        "p": 2.45,
+        "texte": [
+         "Adaptatif",
+         "il garde aussi la distance"
+        ]
+       },
+       {
+        "type": "cible",
+        "rayon": 1.8,
+        "acteur": 0,
+        "p": 3,
+        "couleur": "rouge",
+        "texte": [
+         "Elle freine fort",
+         "ta voiture peut freiner seule"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "p": 4,
+     "decor": {
+      "env": "autoroute",
+      "camera": "fixe",
+      "kmh": 104,
+      "cadre": {
+       "oeil": [
+        -10,
+        -0.6,
+        5.4
+       ],
+       "vise": [
+        14,
+        1.4,
+        0.2
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 44
+      },
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 90,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 104
+       }
+      ],
+      "script": [
+       [
+        "p4+0.6",
+        "voie",
+        3.0,
+        2600
+       ],
+       [
+        "p4+3.6",
+        "voie",
+        1.75,
+        1100
+       ]
+      ],
+      "aides": [
+       {
+        "type": "zone",
+        "ego": false,
+        "S": 140,
+        "x": 3.62,
+        "long": 300,
+        "large": 0.4,
+        "couleur": "rouge",
+        "opacite": 0.7,
+        "contour": false,
+        "p": 4.3
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Tu dévies",
+         "elle te prévient"
+        ],
+        "ego": true,
+        "p": 4.3
+       }
+      ]
+     }
+    },
+    {
+     "p": 5,
+     "decor": {
+      "env": "autoroute",
+      "camera": "fixe",
+      "kmh": 104,
+      "cadre": {
+       "oeil": [
+        -15,
+        -3.6,
+        8
+       ],
+       "vise": [
+        6,
+        0.2,
+        0.4
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 46
+      },
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": -6.4,
+        "x": -1.75,
+        "couleur": 15223370,
+        "kmh": 104.6
+       },
+       {
+        "type": "voiture",
+        "S": 80,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 104
+       }
+      ],
+      "loupes": [
+       {
+        "p": 5,
+        "dessin": "anglemort",
+        "texte": "Dans ton rétro"
+       }
+      ],
+      "aides": [
+       {
+        "type": "zone",
+        "long": 5.2,
+        "large": 2.4,
+        "couleur": "rouge",
+        "ego": true,
+        "dx": -3.4,
+        "dz": -3.4,
+        "p": 5
+       },
+       {
+        "type": "cible",
+        "rayon": 1.8,
+        "acteur": 0,
+        "p": 5,
+        "texte": [
+         "Cachée",
+         "à côté de toi"
+        ]
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -232,6 +482,197 @@
       "gênés par la pluie"
      ]
     }
+   ],
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 44,
+      "meteo": "brouillard",
+      "feux": {
+       "croisement": true,
+       "brouillardAv": true
+      },
+      "cadre": {
+       "oeil": [
+        9.5,
+        -1.6,
+        2.2
+       ],
+       "vise": [
+        -0.5,
+        2.2,
+        0.7
+       ],
+       "fov": 40,
+       "suit": true,
+       "large": 40
+      },
+      "aides": [
+       {
+        "type": "repere",
+        "ego": true,
+        "dz": 2.2,
+        "hauteur": 0.9,
+        "p": 1,
+        "texte": [
+         "Caméra, radar",
+         "sales ou gênés : ils voient mal"
+        ]
+       }
+      ]
+     },
+     "titre": "Ils voient mal",
+     "eyebrow": "Leurs limites"
+    },
+    {
+     "p": 2,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 26,
+      "cadre": {
+       "oeil": [
+        -9,
+        -2.0,
+        5.8
+       ],
+       "vise": [
+        17,
+        1.6,
+        0.4
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 48
+      },
+      "libre": [
+       24,
+       32,
+       40,
+       48,
+       56
+      ],
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 40,
+        "x": 5.2,
+        "vx": -0.9,
+        "haut": 3028032
+       },
+       {
+        "type": "velo",
+        "S": 24,
+        "x": 3.6,
+        "kmh": 20
+       },
+       {
+        "type": "ballon",
+        "S": 34,
+        "x": 1.4
+       }
+      ],
+      "script": [
+       [
+        "p2+3",
+        "arret",
+        36
+       ]
+      ],
+      "aides": [
+       {
+        "type": "radar",
+        "portee": 16,
+        "couleur": "orange",
+        "p": 2
+       },
+       {
+        "type": "cible",
+        "rayon": 1.0,
+        "acteur": 0,
+        "p": 2,
+        "texte": [
+         "Piéton, vélo, animal",
+         "l’aide peut les rater"
+        ]
+       }
+      ]
+     },
+     "titre": "Ils peuvent rater",
+     "eyebrow": "Leurs limites"
+    },
+    {
+     "p": 3,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 62,
+      "cadre": {
+       "oeil": [
+        -10,
+        -1.0,
+        5.4
+       ],
+       "vise": [
+        18,
+        1.4,
+        0.3
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 46
+      },
+      "ligne": "discontinue",
+      "script": [
+       [
+        "p3+3.6",
+        "vitesse",
+        70,
+        1.2
+       ]
+      ],
+      "aides": [
+       {
+        "type": "eau",
+        "ego": true,
+        "dz": 1.5,
+        "long": 14,
+        "large": 3.2,
+        "p": 3.4
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Régulateur coupé",
+         "route mouillée ou enneigée"
+        ],
+        "ego": true,
+        "p": 3,
+        "fin": 3.4
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Il accélérerait encore",
+         "alors que tu flottes"
+        ],
+        "ego": true,
+        "p": 3.4
+       }
+      ],
+      "meteo": "pluie",
+      "feux": {
+       "croisement": true
+      }
+     },
+     "titre": "Coupe le régulateur",
+     "eyebrow": "Leurs limites"
+    }
    ]
   },
   {
@@ -253,18 +694,44 @@
      "C’est toi qui réponds"
     ]
    ],
-   "dire": "Tu actives le régulateur adaptatif sur une longue ligne droite. Avec n’importe quelle aide : mains sur le volant, yeux sur la route. Et en cas d’infraction ou d’accident, c’est toi, le conducteur, qui réponds.",
+   "dire": "Tu actives le régulateur adaptatif sur une longue ligne droite. Avec n’importe quelle aide : mains sur le volant, yeux sur la route. Et en cas d’infraction ou d’accident, c’est toi qui réponds, pas la voiture.",
    "decor": {
     "env": "autoroute",
-    "kmh": 110,
-    "camera": "plan",
+    "camera": "fixe",
+    "kmh": 108,
+    "cadre": {
+     "oeil": [
+      -12,
+      -1.4,
+      7.0
+     ],
+     "vise": [
+      20,
+      1.0,
+      0.3
+     ],
+     "fov": 46,
+     "suit": true,
+     "large": 46
+    },
     "acteurs": [
      {
       "type": "voiture",
-      "S": 38,
+      "S": 40,
       "x": 1.75,
-      "kmh": 110,
-      "couleur": 10134447
+      "couleur": 10134447,
+      "kmh": 108
+     }
+    ],
+    "aides": [
+     {
+      "type": "radar",
+      "portee": 36,
+      "p": 0,
+      "texte": [
+       "Régulateur adaptatif",
+       "activé"
+      ]
      }
     ]
    },
@@ -276,7 +743,7 @@
    "illu": {
     "type": "icones",
     "suit": true,
-    "cols": 3,
+    "p": 1,
     "items": [
      {
       "i": "✋",
@@ -336,7 +803,7 @@
   }
  ],
  "piege": [
-  "Quitter la route des yeux parce qu’une aide est activée.",
+  "Une aide est activée : je peux quitter la route des yeux.",
   "Mains sur le volant, yeux sur la route : tu restes responsable."
  ]
 }

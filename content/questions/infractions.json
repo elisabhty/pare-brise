@@ -12,13 +12,13 @@
   "bonnes": [
    1
   ],
-  "explication": "135 € pour une amende de 4e classe. Elle baisse à 90 € si tu paies dans les 15 jours, et monte à 375 € après 45 jours."
+  "explication": "135 € pour une amende de 4e classe. Elle baisse à 90 € si tu paies dans les 15 jours, et monte à 375 € après 45 jours. En ligne, tu as 15 jours de plus chaque fois."
  },
  {
   "id": "i27-2",
   "cours": "infractions",
   "type": "qcm",
-  "q": "Tu commets trois infractions en même temps. Tu perds au maximum :",
+  "q": "Je commets trois infractions en même temps. Je perds au maximum :",
   "choix": [
    "6 points",
    "8 points",
@@ -27,7 +27,7 @@
   "bonnes": [
    1
   ],
-  "explication": "8 points au maximum, même si tu commets plusieurs infractions en même temps."
+  "explication": "8 points au maximum, même si tu commets plusieurs infractions en même temps. Une exception : alcool et drogue ensemble, 9 points."
  },
  {
   "id": "i27-3",
@@ -51,11 +51,72 @@
   "q": "Ne pas boucler sa ceinture retire :",
   "choix": [
    "1 point",
-   "3 points"
+   "3 points",
+   "2 points"
   ],
   "bonnes": [
    1
   ],
   "explication": "3 points, et 135 € d’amende. Boucle ta ceinture avant de démarrer, à chaque trajet."
+ },
+ {
+  "id": "i27-5",
+  "cours": "infractions",
+  "type": "qcm",
+  "q": "En permis probatoire, le contrôle montre 0,3 g/L d’alcool dans mon sang. Je risque :",
+  "choix": [
+   "135 € et 6 points",
+   "rien : c’est moins de 0,5",
+   "135 € et 3 points"
+  ],
+  "bonnes": [
+   0
+  ],
+  "explication": "135 € et 6 points : en permis probatoire, la limite est de 0,2 g/L. La sanction est la même qu’à 0,5 pour les autres."
+ },
+ {
+  "id": "i27-6",
+  "cours": "infractions",
+  "type": "qcm",
+  "q": "L’alcool au volant devient un délit à partir de :",
+  "choix": [
+   "0,8 g/L",
+   "0,5 g/L",
+   "1,2 g/L"
+  ],
+  "bonnes": [
+   0
+  ],
+  "explication": "0,8 g/L de sang, soit 0,4 mg/L d’air expiré : tribunal, 6 points, et ton permis peut être suspendu ou annulé."
+ },
+ {
+  "id": "i27-7",
+  "cours": "infractions",
+  "type": "qcm",
+  "q": "Mon permis est suspendu. Cela veut dire :",
+  "choix": [
+   "que je le retrouve après un certain temps",
+   "que je dois repasser le code et la conduite",
+   "que je peux conduire pour aller travailler"
+  ],
+  "bonnes": [
+   0
+  ],
+  "explication": "Que tu le retrouves après un certain temps : la suspension est temporaire. L’annulation, elle, t’oblige à repasser le permis."
+ },
+ {
+  "id": "i27-8",
+  "cours": "infractions",
+  "type": "qcm",
+  "q": "Rouler à 50 km/h ou plus au-dessus de la limite, c’est :",
+  "choix": [
+   "un délit, jugé au tribunal",
+   "une amende de 135 €",
+   "une perte de 4 points"
+  ],
+  "bonnes": [
+   0
+  ],
+  "explication": "Un délit, depuis fin 2025 : 6 points, et jusqu’à 3 mois de prison et 3 750 € d’amende."
  }
 ]

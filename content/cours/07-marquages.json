@@ -20,11 +20,23 @@
  "memo": [
   {
    "texte": "Ligne continue",
-   "tag": "Jamais dessus · sauf roues de gauche pour dépasser un vélo, une trottinette ou un cyclomobile léger"
+   "tag": "Tu ne passes pas dessus · exception : tes roues de gauche, pour dépasser un vélo"
   },
   {
-   "texte": "Ligne d’annonce",
+   "texte": "Ligne discontinue",
+   "tag": "Tu peux la franchir, si c’est sans danger"
+  },
+  {
+   "texte": "Traits longs et rapprochés",
    "tag": "Une ligne continue arrive"
+  },
+  {
+   "texte": "Ligne mixte",
+   "tag": "Tu regardes la ligne de ton côté"
+  },
+  {
+   "texte": "Flèches de rabattement",
+   "tag": "Reviens à droite"
   },
   {
    "texte": "Ligne jaune continue",
@@ -32,32 +44,20 @@
    "panneau": "B6d"
   },
   {
-   "texte": "Ligne jaune discontinue",
-   "tag": "Stationnement interdit",
+   "texte": "Ligne jaune en pointillés",
+   "tag": "Stationnement interdit, arrêt permis",
    "panneau": "B6a1"
-  },
-  {
-   "texte": "Ligne mixte",
-   "tag": "On lit la ligne de son côté"
   },
   {
    "texte": "Zébras",
    "tag": "Ni rouler, ni se garer dessus"
-  },
-  {
-   "texte": "Ligne discontinue",
-   "tag": "Tu peux la franchir, si c’est sans danger"
-  },
-  {
-   "texte": "Flèches de rabattement",
-   "tag": "Reviens à droite"
   }
  ],
  "scenes": [
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 7 · Circulation",
+   "eyebrow": "Cours 7 · La circulation routière",
    "titre": "Les marquages au sol",
    "sous": "les lignes parlent",
    "dire": "Devant toi, des lignes peintes sur la route. Regarde cette ligne blanche : pas une décoration, une règle. Cours numéro 7 : les marquages au sol.",
@@ -125,7 +125,7 @@
    "titre": "On ne la franchit pas",
    "dire": "Une ligne continue : tu ne passes pas dessus, ni avec toute la voiture, ni avec une seule roue. Elle est souvent là où tu vois mal devant : un virage, le haut d’une montée. Une voiture peut arriver en face, cachée par le virage. Une exception : un vélo, une trottinette ou un cyclomobile léger devant toi. Pour les dépasser, tu peux rouler dessus avec les roues de gauche, si c’est sans danger.",
    "env": "route",
-   "kmh": 50,
+   "kmh": 46,
    "camera": "poursuite",
    "ligne": "continue",
    "aides": [
@@ -141,6 +141,95 @@
      ],
      "p": 0
     }
+   ],
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "route",
+      "camera": "poursuite",
+      "kmh": 40,
+      "ligne": "continue",
+      "virage": 1.35,
+      "maisons": true,
+      "signaux": [
+       [
+        "A1a",
+        40,
+        4.4,
+        1.7
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 246,
+        "x": -1.75,
+        "couleur": 15223370,
+        "kmh": -46
+       }
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.6,
+        "acteur": 0,
+        "p": 2,
+        "texte": [
+         "Cachée par le virage",
+         "elle arrive en face"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "p": 3,
+     "decor": {
+      "env": "route",
+      "camera": "poursuite",
+      "kmh": 20,
+      "ligne": "continue",
+      "acteurs": [
+       {
+        "type": "velo",
+        "S": 13,
+        "x": 2.8,
+        "kmh": 19
+       }
+      ],
+      "script": [
+       [
+        "p4+0.4",
+        "depasser",
+        0,
+        {
+         "x": 0.15,
+         "kmh": 42,
+         "marge": 5
+        }
+       ]
+      ],
+      "aides": [
+       {
+        "type": "zone",
+        "long": 2.2,
+        "large": 1.5,
+        "couleur": "orange",
+        "acteur": 0,
+        "dx": -1.15,
+        "p": 4,
+        "texte": [
+         "1,50 m",
+         "de côté"
+        ],
+        "etiquette": 0
+       }
+      ]
+     },
+     "titre": "L’exception du vélo",
+     "eyebrow": "Ligne continue"
+    }
    ]
   },
   {
@@ -150,7 +239,7 @@
    "titre": "On peut la franchir",
    "dire": "Regarde : cette ligne discontinue a des traits courts et de grands espaces. Tu peux la franchir pour dépasser ou tourner à gauche, si c’est sans danger. Parfois, une continue et une discontinue sont collées : c’est une ligne mixte. Regarde celle de ton côté, la plus proche de toi. Discontinue : tu peux passer. Continue : c’est interdit. Retiens : c’est ton côté qui décide.",
    "env": "route",
-   "kmh": 50,
+   "kmh": 30,
    "camera": "poursuite",
    "ligne": "discontinue",
    "aides": [
@@ -158,13 +247,178 @@
      "type": "repere",
      "ego": true,
      "dx": -1.75,
-     "dz": 14,
+     "dz": 12,
      "hauteur": 0.6,
      "texte": [
       "Ligne discontinue",
       "tu peux la franchir"
      ],
-     "p": 0
+     "p": 0,
+     "fin": 1
+    }
+   ],
+   "acteurs": [
+    {
+     "type": "tracteur",
+     "S": 24,
+     "x": 1.75,
+     "kmh": 28
+    }
+   ],
+   "script": [
+    [
+     "p1",
+     "depasser",
+     0,
+     {
+      "kmh": 66,
+      "marge": 6
+     }
+    ]
+   ],
+   "plans": [
+    {
+     "p": 2,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 12,
+      "cadre": {
+       "oeil": [
+        -6,
+        0.8,
+        5.6
+       ],
+       "vise": [
+        13,
+        0.6,
+        0
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 44
+      },
+      "ligne": "mixte",
+      "aides": [
+       {
+        "type": "zone",
+        "ego": true,
+        "dx": -1.59,
+        "dz": 16,
+        "long": 26,
+        "large": 0.34,
+        "couleur": "jaune",
+        "opacite": 0.75,
+        "contour": false,
+        "p": 3,
+        "texte": [
+         "Ton côté",
+         "la plus proche de toi"
+        ],
+        "etiquette": 0
+       }
+      ]
+     },
+     "titre": "Regarde ton côté",
+     "eyebrow": "Ligne mixte"
+    },
+    {
+     "p": 4,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 22,
+      "cadre": {
+       "oeil": [
+        -6,
+        0.8,
+        5.6
+       ],
+       "vise": [
+        13,
+        0.6,
+        0
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 44
+      },
+      "ligne": "mixte-libre",
+      "script": [
+       [
+        "p4+0.6",
+        "clignotant",
+        "g"
+       ],
+       [
+        "p4+1",
+        "voie",
+        -1.75,
+        1500
+       ]
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 1.0,
+        "texte": [
+         "De ton côté : discontinue",
+         "tu peux passer"
+        ],
+        "ego": true,
+        "dz": 10,
+        "dx": -1.6,
+        "p": 4
+       }
+      ]
+     },
+     "titre": "Regarde ton côté",
+     "eyebrow": "Ligne mixte"
+    },
+    {
+     "p": 5,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 22,
+      "cadre": {
+       "oeil": [
+        -6,
+        0.8,
+        5.6
+       ],
+       "vise": [
+        13,
+        0.6,
+        0
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 44
+      },
+      "ligne": "mixte",
+      "aides": [
+       {
+        "type": "zone",
+        "ego": true,
+        "dx": -1.59,
+        "dz": 16,
+        "long": 26,
+        "large": 0.34,
+        "couleur": "rouge",
+        "opacite": 0.8,
+        "contour": false,
+        "p": 5,
+        "texte": [
+         "De ton côté : continue",
+         "interdit"
+        ],
+        "etiquette": 0
+       }
+      ]
+     },
+     "titre": "Regarde ton côté",
+     "eyebrow": "Ligne mixte"
     }
    ]
   },
@@ -175,21 +429,161 @@
    "titre": "Attention, ça va changer",
    "dire": "Regarde : les traits s’allongent et les espaces raccourcissent, c’est une ligne d’annonce. Elle te prévient : une ligne continue arrive. Pas de nouveau dépassement : tu restes derrière. Tu as déjà commencé à dépasser ? Termine vite si tu as la place, sinon reviens derrière.",
    "env": "route",
-   "kmh": 50,
-   "camera": "haut",
-   "ligne": "annonce",
+   "kmh": 30,
+   "camera": "fixe",
+   "ligne": [
+    {
+     "de": -200,
+     "a": 14,
+     "type": "discontinue"
+    },
+    {
+     "de": 14,
+     "a": 92,
+     "type": "annonce"
+    },
+    {
+     "de": 92,
+     "a": 900,
+     "type": "continue"
+    }
+   ],
    "aides": [
     {
      "type": "repere",
      "ego": true,
      "dx": -1.75,
-     "dz": 16,
-     "hauteur": 0.6,
+     "dz": 9,
+     "hauteur": 0.5,
      "texte": [
       "Ligne d’annonce",
       "traits longs, petits espaces"
      ],
-     "p": 0
+     "p": 0,
+     "fin": 1
+    },
+    {
+     "type": "repere",
+     "hauteur": 0.5,
+     "texte": [
+      "Ligne continue",
+      "elle commence ici"
+     ],
+     "p": 1,
+     "fin": 2,
+     "S": 94,
+     "x": 0
+    },
+    {
+     "type": "repere",
+     "ego": true,
+     "hauteur": 2.1,
+     "texte": [
+      "Tu restes derrière",
+      "pas de dépassement"
+     ],
+     "p": 2
+    }
+   ],
+   "cadre": {
+    "oeil": [
+     -8,
+     2.2,
+     8.5
+    ],
+    "vise": [
+     18,
+     0.5,
+     0
+    ],
+    "fov": 46,
+    "suit": true,
+    "large": 46
+   },
+   "acteurs": [
+    {
+     "type": "tracteur",
+     "S": 30,
+     "x": 1.75,
+     "kmh": 28
+    }
+   ],
+   "plans": [
+    {
+     "p": 3,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 52,
+      "cadre": {
+       "oeil": [
+        -11,
+        1.2,
+        12
+       ],
+       "vise": [
+        17,
+        0.4,
+        0
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 46
+      },
+      "voie": -1.75,
+      "ligne": [
+       {
+        "de": -200,
+        "a": 118,
+        "type": "annonce"
+       },
+       {
+        "de": 118,
+        "a": 900,
+        "type": "continue"
+       }
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 6,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 46
+       }
+      ],
+      "script": [
+       [
+        "p4",
+        "vitesse",
+        78,
+        4
+       ],
+       [
+        "p4+1.5",
+        "clignotant",
+        "d"
+       ],
+       [
+        "p4+2",
+        "voie",
+        1.75,
+        1700
+       ]
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "ego": true,
+        "hauteur": 2.0,
+        "texte": [
+         "Tu as la place ?",
+         "termine vite"
+        ],
+        "p": 4
+       }
+      ]
+     }
     }
    ]
   },
@@ -219,102 +613,92 @@
    "dire": "Devant toi, des flèches penchées au sol ? Ce sont des flèches de rabattement : reviens à droite. Une ligne continue arrive, ou la voie où tu roules va s’arrêter. Les zébras, ces hachures blanches, protègent une zone : interdit d’y rouler et de s’y garer. Ligne jaune continue au bord du trottoir : ni arrêt, ni stationnement. Ligne jaune discontinue, en pointillés : tu peux t’arrêter un instant, mais pas te garer.",
    "decor": {
     "env": "route",
-    "kmh": 20,
-    "camera": "plan",
+    "camera": "fixe",
+    "kmh": 26,
+    "cadre": {
+     "oeil": [
+      -9,
+      -0.5,
+      9
+     ],
+     "vise": [
+      17,
+      -0.3,
+      0
+     ],
+     "fov": 46,
+     "suit": true,
+     "large": 46
+    },
+    "voie": -1.75,
     "ligne": [
      {
       "de": -200,
-      "a": 30,
-      "type": "discontinue"
-     },
-     {
-      "de": 30,
-      "a": 60,
+      "a": 78,
       "type": "annonce"
      },
      {
-      "de": 60,
+      "de": 78,
       "a": 900,
       "type": "continue"
      }
     ],
     "marquages": [
      [
-      20,
+      12,
       -1.75,
       "rabat-droite"
      ],
      [
-      32,
+      24,
       -1.75,
       "rabat-droite"
      ],
      [
-      44,
+      36,
       -1.75,
       "rabat-droite"
      ],
      [
-      56,
-      3.0,
-      "zebras"
+      48,
+      -1.75,
+      "rabat-droite"
      ],
      [
-      60.5,
-      3.0,
-      "zebras"
+      60,
+      -1.75,
+      "rabat-droite"
+     ]
+    ],
+    "script": [
+     [
+      "p1+0.6",
+      "clignotant",
+      "d"
+     ],
+     [
+      "p1+1.6",
+      "voie",
+      1.75,
+      2200
+     ],
+     [
+      "p2+1",
+      "clignotant",
+      null
      ]
     ],
     "aides": [
      {
-      "type": "cible",
-      "S": 32,
-      "x": -1.75,
-      "rayon": 1.4,
-      "item": 0
-     },
-     {
-      "type": "cible",
-      "S": 58,
-      "x": 3.0,
-      "rayon": 1.6,
-      "item": 1
-     },
-     {
-      "type": "zone",
-      "S": 105,
-      "x": 3.3,
-      "long": 50,
-      "large": 0.16,
-      "couleur": "jaune",
-      "opacite": 0.95,
-      "contour": false
-     },
-     {
-      "type": "zone",
-      "S": 155,
-      "x": 3.3,
-      "long": 50,
-      "large": 0.16,
-      "couleur": "jaune",
-      "tirets": [
-       1.5,
-       1.5
-      ]
-     },
-     {
-      "type": "cible",
-      "S": 95,
-      "x": 3.3,
-      "rayon": 1.2,
-      "item": 2
-     },
-     {
-      "type": "cible",
-      "S": 150,
-      "x": 3.3,
-      "rayon": 1.2,
-      "item": 3
+      "type": "repere",
+      "hauteur": 0.5,
+      "texte": [
+       "Ligne continue",
+       "elle commence ici"
+      ],
+      "p": 2,
+      "S": 82,
+      "x": 0
      }
     ]
    },
@@ -323,6 +707,255 @@
     3.01,
     4.14,
     5.1
+   ],
+   "plans": [
+    {
+     "p": 3,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 26,
+      "cadre": {
+       "oeil": [
+        -8,
+        3.6,
+        10
+       ],
+       "vise": [
+        18,
+        0.6,
+        0
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 46
+      },
+      "voie": 2.5,
+      "ligne": [
+       {
+        "de": -200,
+        "a": 14,
+        "type": "continue"
+       },
+       {
+        "de": 58,
+        "a": 900,
+        "type": "continue"
+       }
+      ],
+      "marquages": [
+       [
+        17,
+        0,
+        "zebras"
+       ],
+       [
+        21.5,
+        0,
+        "zebras"
+       ],
+       [
+        26,
+        0,
+        "zebras"
+       ],
+       [
+        30.5,
+        0,
+        "zebras"
+       ],
+       [
+        35,
+        0,
+        "zebras"
+       ],
+       [
+        39.5,
+        0,
+        "zebras"
+       ],
+       [
+        44,
+        0,
+        "zebras"
+       ],
+       [
+        48.5,
+        0,
+        "zebras"
+       ],
+       [
+        53,
+        0,
+        "zebras"
+       ]
+      ],
+      "aides": [
+       {
+        "type": "zone",
+        "long": 40,
+        "large": 2.5,
+        "couleur": "rouge",
+        "S": 35,
+        "x": 0,
+        "opacite": 0.16,
+        "p": 3,
+        "texte": [
+         "Zébras",
+         "ni rouler, ni se garer"
+        ],
+        "etiquette": 0
+       }
+      ]
+     }
+    },
+    {
+     "p": 4,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 12,
+      "cadre": {
+       "oeil": [
+        4,
+        -1.4,
+        5.4
+       ],
+       "vise": [
+        25,
+        4.6,
+        0.4
+       ],
+       "fov": 42,
+       "large": 44
+      },
+      "voie": 2.2,
+      "sansGarees": true,
+      "jaune": [
+       -20,
+       120
+      ],
+      "signaux": [
+       [
+        "B6d",
+        27,
+        6.3,
+        1.4
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 31,
+        "x": 7.2,
+        "kmh": -2.6
+       }
+      ],
+      "loupes": [
+       {
+        "p": 4,
+        "signe": "B6d"
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 0.6,
+        "texte": [
+         "Jaune continue",
+         "ni arrêt, ni stationnement"
+        ],
+        "p": 4,
+        "S": 17,
+        "x": 5.7
+       }
+      ]
+     }
+    },
+    {
+     "p": 5,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 16,
+      "cadre": {
+       "oeil": [
+        4,
+        -1.4,
+        5.4
+       ],
+       "vise": [
+        25,
+        4.6,
+        0.4
+       ],
+       "fov": 42,
+       "large": 44
+      },
+      "depart": 2,
+      "voie": 2.2,
+      "sansGarees": true,
+      "jaune": [
+       -20,
+       120,
+       true
+      ],
+      "signaux": [
+       [
+        "B6a1",
+        32,
+        6.3,
+        1.4
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 23.4,
+        "x": 6.9,
+        "cap": 90,
+        "geste": "signe"
+       }
+      ],
+      "script": [
+       [
+        0.1,
+        "clignotant",
+        "d"
+       ],
+       [
+        0.3,
+        "voie",
+        4.4,
+        1900
+       ],
+       [
+        0.5,
+        "arret",
+        23.6
+       ]
+      ],
+      "loupes": [
+       {
+        "p": 5,
+        "signe": "B6a1"
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 0.6,
+        "texte": [
+         "Jaune pointillée",
+         "arrêt bref seulement"
+        ],
+        "p": 5,
+        "S": 14,
+        "x": 5.7
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -347,30 +980,48 @@
    "dire": "Cours terminé. Le piège de l’examen : sur une ligne mixte, lis ton côté. Les lignes préparent les dépassements. Passe à la pratique, puis au cours suivant.",
    "decor": {
     "env": "route",
-    "kmh": 50,
-    "camera": "plan",
-    "ligne": "discontinue",
-    "acteurs": [
+    "camera": "fixe",
+    "kmh": 26,
+    "cadre": {
+     "oeil": [
+      -6,
+      0.8,
+      5.6
+     ],
+     "vise": [
+      13,
+      0.6,
+      0
+     ],
+     "fov": 44,
+     "suit": true,
+     "large": 44
+    },
+    "ligne": "mixte",
+    "aides": [
      {
-      "type": "voiture",
-      "S": 90,
-      "x": 1.75,
-      "kmh": 50,
-      "couleur": 10134447
-     },
-     {
-      "type": "voiture",
-      "S": 260,
-      "x": -1.75,
-      "kmh": -50,
-      "couleur": 3829232
+      "type": "zone",
+      "ego": true,
+      "dx": -1.59,
+      "dz": 16,
+      "long": 26,
+      "large": 0.34,
+      "couleur": "jaune",
+      "opacite": 0.75,
+      "contour": false,
+      "p": 1,
+      "texte": [
+       "Ton côté",
+       "c’est lui qui décide"
+      ],
+      "etiquette": 0
      }
     ]
    }
   }
  ],
  "piege": [
-  "Ligne mixte : regarder la mauvaise ligne.",
+  "Ligne mixte : une des deux est discontinue, je peux passer.",
   "C’est la ligne de ton côté qui décide."
  ]
 }

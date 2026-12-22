@@ -1,32 +1,33 @@
 /* Plot, ton moniteur, dans toute l'app : le conseil du moment à l'accueil, un mot sur les onglets quand il a quelque chose
    d'utile à dire, la fête aux étapes clés, et un petit rappel de cours quand on le touche.
    Ce qu'il dit vient de coach-core.js (testé) ; ici, on lit l'état de l'élève et on l'affiche. */
-import { $, $$, esc, fr, haptic, store } from './util.js';
+import { $, $$, esc, fr, haptic, store, discret, but } from './util.js';
 import { Sound } from './sound.js';
 import { plot, react } from './mascot.js';
 import { sign } from './signs.js';
 import { COURSES, courseNumber } from './content.js';
-import { courseState, doneCount, toReview, nextCourse } from './progress.js';
-import { streak, best as record, activeToday, lastActive } from './streak.js';
-import { todayInfo, openSheet, openAdapt } from './planning.js';
+import { courseState, doneCount, toReview, coursActuel } from './progress.js';
+import { streak, best as record, activeToday, lastActive, jourPrevu, prochaine } from './streak.js';
+import { todayInfo, openAdapt } from './planning.js';
 import { lastDay } from './planning-core.js';
-import { getJJ, niveauActuel } from './jourj.js';
+import { getJJ, niveauActuel, points, coursDuPoint } from './jourj.js';
 import { etape, joursAvant, attenteNeph } from './jourj-core.js';
-import { practiceOf, best as exoBest } from './exos.js';
+import { practiceOf, best as exoBest, pratiqueEnRoute } from './exos.js';
 import { Serie } from './serie.js';
-import { currentScreen } from './nav.js';
+import { currentScreen, bandeau, messageEnCours } from './nav.js';
 import { today, iso, fromIso, diffD } from './dates.js';
 import { getProfil } from './profil.js';
 import { conseil, conseilEcran, aFeter, atteints } from './coach-core.js';
 import { has3D } from './world.js';
 import { MONDE } from './parcours3d.js';
 import { serieDuJour, amorceSerie } from './fete.js';
+import { picto } from './memo.js';
 
 let cfg = { minutes: () => 5 };
 
 /* ---------- l'état de l'élève, tel que Plot le voit ---------- */
 export function etat() {
-  const t = today(), p = getProfil() || {}, e = getJJ(), n = niveauActuel(), c = nextCourse(), st = courseState(c.id);
+  const t = today(), p = getProfil() || {}, e = getJJ(), n = niveauActuel(), c = coursActuel(), st = courseState(c.id);
   const i = todayInfo(), fin = i && lastDay(i.plan);
   const blancs = store.get('blancs', []) || [], der = blancs.length ? blancs[blancs.length - 1] : null;
   const vus = COURSES.filter(x => courseState(x.id).done);
@@ -34,7 +35,13 @@ export function etat() {
   const der0 = lastActive(), actif = activeToday();
   const nSc = c.scenes.length, enCours = st.scene > 0 && !st.done;
   const a = e.neph === 'attente' ? attenteNeph(e.nephLe, t) : null;
+  // une pratique quittée en route ces dix derniers jours (la plus récente)
+  const er = pratiqueEnRoute(), erC = er && COURSES.find(x => 'p-' + x.id === er.id), rdv = prochaine();
+  const pts = points(), dp = pts[pts.length - 1], cp = coursDuPoint();
   return {
+    but: but(), point: dp ? { n: dp.lignes.filter(x => x.ok).length, total: dp.lignes.length, cours: cp ? { id: cp.id, num: courseNumber(cp), titre: cp.titre } : null } : null,
+    date: iso(t), enRoute: er && erC ? { kind: 'pratique', id: er.id, num: courseNumber(erC), q: Math.min(er.fait + 1, er.n), n: er.n } : null,
+    jourPrevu: jourPrevu(), rdv: rdv === 'demain' ? 'Reviens demain pour continuer.' : `Prochaine séance ${rdv}.`,
     prenom: p.prenom || '',
     heure: typeof window !== 'undefined' && window.__hour !== undefined ? window.__hour : new Date().getHours(),
     jour: Math.floor(t.getTime() / 86400000),
@@ -72,14 +79,14 @@ export const bulleHTML = (c, { petit = false, invite = false, nu = false } = {})
 /* ---------- toucher Plot : un rappel tiré des fiches mémo des cours déjà vus ---------- */
 let rang = null;
 function rappels() {
-  const vus = COURSES.filter(c => courseState(c.id).done), base = vus.length ? vus : [nextCourse()];
+  const vus = COURSES.filter(c => courseState(c.id).done), base = vus.length ? vus : [coursActuel()];
   return base.flatMap(c => (c.memo || []).map(m => ({ c, m })));
 }
 function rappel(host) {
   const l = rappels(); if (!l.length) return;
   if (rang === null) rang = Math.floor(today().getTime() / 86400000) * 7;
   const { c, m } = l[rang++ % l.length], b = $('.coach-b', host);
-  b.innerHTML = `<span class="coach-k">Petit rappel · Cours ${courseNumber(c)}</span><div class="coach-r">${m.panneau ? `<span class="coach-sg">${sign(m.panneau)}</span>` : ''}<p><b>${fr(m.texte)}</b>${m.tag ? `<span>${fr(m.tag)}</span>` : ''}</p></div><span class="coach-h">Touche Plot pour un autre rappel</span>`;
+  b.innerHTML = `<span class="coach-k">Petit rappel · Cours ${courseNumber(c)}</span><div class="coach-r">${m.panneau ? `<span class="coach-sg">${sign(m.panneau)}</span>` : ''}${m.picto ? `<span class="coach-sg">${picto(m.picto)}</span>` : ''}<p><b>${fr(m.texte)}</b>${m.tag ? `<span>${fr(m.tag)}</span>` : ''}</p></div><span class="coach-h">Touche Plot pour un autre rappel</span>`;
   host.classList.add('rappel');
   const inv = $('.bubble', host); if (inv) inv.remove();
   if (!store.get('plotTouche', false)) store.set('plotTouche', true);
@@ -117,26 +124,20 @@ export function renderCoachEcran(ecran, hostSel, apres) {
   if (c) lier(host, apres);
 }
 
-/* ---------- la fête aux étapes clés ---------- */
+/* ---------- un mot aux étapes clés : un bandeau en haut de l'écran, jamais par-dessus ce qu'on fait ---------- */
 const ONGLETS = ['salle', 'parcours', 'entrainer', 'planning', 'jourj'];
-const CONFETTIS = ['#0A66FF', '#FF7A1A', '#1A9E54', '#FFD400', '#E5484D', '#7C5CFF'];
 export function feter() {
+  if (messageEnCours()) { clearTimeout(feter.t); feter.t = setTimeout(feter, 1200); return; }   // un seul message à la fois
   const ov = $('#sheetOv');
   if (!ONGLETS.includes(currentScreen()) || !ov || !ov.hidden || ov.classList.contains('on')) return;   // jamais par-dessus une autre feuille
   const s = etat(), deja = store.get('plotFetes', []) || [], j = aFeter(s, deja);
   if (!j) { serieDuJour(); return; }
   if (/^serie-/.test(j.id)) serieDuJour(true);   // l'étape fête déjà la série : pas deux fêtes d'affilée
   store.set('plotFetes', deja.concat(j.id));
-  const conf = Array.from({ length: 18 }, (_, k) => `<i style="--x:${(k * 37) % 100}%;--d:${(k % 6) * 0.12}s;--c:${CONFETTIS[k % CONFETTIS.length]};--r:${(k * 47) % 360}deg"></i>`).join('');
-  const a = j.action;
-  openSheet(`<div class="fete"><div class="fete-conf" aria-hidden="true">${conf}</div>
-      <div class="fete-p">${plot({ size: 128, mood: 'loop', pose: j.id === 'code' || j.id === 'cours-tous' || j.id === 'serie-30' ? 'trophee' : 'joie' })}</div>
-      <h2>${fr(j.titre)}</h2><p>${fr(j.texte(s.prenom))}</p>
-      <div class="bs-btns">${a ? `<button class="btn" data-close ${a.go ? `data-go="${esc(a.go)}"` : `data-exo="${esc(a.exo)}"`}>${esc(a.label)}</button>` : ''}<button class="btn${a ? ' ghost' : ''}" data-close>${a ? 'Plus tard' : 'Merci Plot !'}</button></div>
-    </div>`, sh => {
-    haptic('ok'); Sound.ui('ok');
-    setTimeout(() => react(sh, true), 380);
-  });
+  if (discret()) return;
+  const a = j.action, pose = j.id === 'code' || j.id === 'cours-tous' || j.id === 'serie-30' ? 'trophee' : 'joie';
+  haptic('ok'); Sound.ui('ok');
+  bandeau({ titre: j.titre, texte: j.texte(s.prenom, s), image: plot({ size: 64, pose }), action: a ? { label: a.label, fn: () => { const b = document.createElement('button'); b.hidden = true; if (a.go) b.dataset.go = a.go; else b.dataset.exo = a.exo; $('#app').append(b); b.click(); b.remove(); } } : null });
 }
 const plusTard = () => setTimeout(feter, 650);
 

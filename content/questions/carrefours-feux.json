@@ -3,16 +3,16 @@
   "id": "cf06-1",
   "cours": "carrefours-feux",
   "type": "qcm",
-  "q": "Le feu passe à l’orange, tu es très près de la ligne. Tu…",
+  "q": "Le feu passe à l’orange. Je suis tout près de la ligne, il faudrait freiner très fort. Je :",
   "choix": [
-   "t’arrêtes brutalement",
-   "continues prudemment",
-   "accélères fort"
+   "freine très fort quand même",
+   "continue, avec prudence",
+   "accélère fort pour passer"
   ],
   "bonnes": [
    1
   ],
-  "explication": "Tu continues prudemment : tu es si près qu’il faudrait freiner très fort. C’est la seule exception à l’arrêt à l’orange.",
+  "explication": "Tu continues, avec prudence : tu es si près qu’il faudrait freiner très fort. C’est la seule exception à l’arrêt à l’orange.",
   "panneaux": [
    "A17"
   ]
@@ -21,10 +21,10 @@
   "id": "cf06-2",
   "cours": "carrefours-feux",
   "type": "qcm",
-  "q": "Un feu orange clignote. Tu as la priorité ?",
+  "q": "Un feu orange clignote. J’ai la priorité :",
   "choix": [
-   "Oui, toujours",
-   "Non, les règles habituelles s’appliquent"
+   "oui, c’est comme un feu vert",
+   "non, je regarde les panneaux"
   ],
   "bonnes": [
    1
@@ -35,10 +35,11 @@
   "id": "cf06-3",
   "cours": "carrefours-feux",
   "type": "qcm",
-  "q": "Tu prends la première sortie du rond-point. Tu te places :",
+  "q": "Je prends la première sortie du giratoire. Je me place :",
   "choix": [
    "sur la voie de droite",
-   "sur la voie de gauche"
+   "sur la voie de gauche",
+   "sur la voie que je veux"
   ],
   "bonnes": [
    0
@@ -67,7 +68,7 @@
   "id": "cf06-5",
   "cours": "carrefours-feux",
   "type": "qcm",
-  "q": "Le sas vélo devant un feu rouge est accessible aux voitures.",
+  "q": "Au feu rouge, je peux m’arrêter dans le sas vélo, s’il est vide.",
   "choix": [
    "Oui",
    "Non"
@@ -75,17 +76,17 @@
   "bonnes": [
    1
   ],
-  "explication": "Le sas vélo est réservé aux cyclistes : une voiture s’arrête à la première ligne, avant la case avec le vélo peint."
+  "explication": "Non : le sas vélo est réservé aux cyclistes. Une voiture s’arrête à la première ligne, avant la case avec le vélo peint."
  },
  {
   "id": "cf06-6",
   "cours": "carrefours-feux",
   "type": "qcm",
-  "q": "Tu franchis un feu rouge. Combien de points perds-tu ?",
+  "q": "Je franchis un feu rouge. Je perds :",
   "choix": [
-   "2",
-   "4",
-   "6"
+   "2 points",
+   "4 points",
+   "6 points"
   ],
   "bonnes": [
    1

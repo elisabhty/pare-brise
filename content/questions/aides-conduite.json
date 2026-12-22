@@ -5,8 +5,9 @@
   "type": "qcm",
   "q": "Le limiteur de vitesse :",
   "choix": [
-   "empêche d’accélérer au-delà de la vitesse choisie",
-   "maintient une vitesse constante"
+   "m’empêche de dépasser la vitesse choisie",
+   "garde une vitesse constante",
+   "freine si la voiture de devant ralentit"
   ],
   "bonnes": [
    0
@@ -20,7 +21,8 @@
   "q": "Le régulateur adaptatif gère :",
   "choix": [
    "la vitesse et la distance",
-   "seulement le volant"
+   "la vitesse seulement",
+   "la vitesse et les changements de voie"
   ],
   "bonnes": [
    0
@@ -33,8 +35,9 @@
   "type": "qcm",
   "q": "Par fort brouillard, les aides à la conduite :",
   "choix": [
-   "fonctionnent parfaitement",
-   "peuvent être moins fiables"
+   "fonctionnent aussi bien",
+   "peuvent être moins fiables",
+   "voient mieux que moi"
   ],
   "bonnes": [
    1
@@ -48,7 +51,8 @@
   "q": "Pour le code de la route, qui répond d’un accident avec une aide activée ?",
   "choix": [
    "le constructeur",
-   "le conducteur"
+   "le conducteur",
+   "personne"
   ],
   "bonnes": [
    1

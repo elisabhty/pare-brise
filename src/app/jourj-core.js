@@ -7,7 +7,7 @@
    Le numéro NEPH lui-même n'est jamais demandé ni enregistré : l'app n'en a pas besoin, seul son site de réservation le demande. */
 import { iso, fromIso, diffD } from './dates.js';
 
-export const VIDE = () => ({ neph: 'non', nephLe: null, age: null, docs: {}, cp: '', resa: null, sac: {}, resultat: null, fautes: null, dernierEchec: null, echecs: 0 });
+export const VIDE = () => ({ neph: 'non', nephLe: null, age: null, docs: {}, cp: '', resa: null, sac: {}, resultat: null, fautes: null, dernierEchec: null, echecs: 0, annule: false, avant: {}, etranger: false, examen: false });
 /* après un examen raté : le nombre de fautes annoncé (6 à 11, 11 = « 11 ou plus »), la date du dernier passage raté
    (les examens blancs d'avant ne comptent plus pour « prêt ») et le nombre de passages ratés */
 export const FAUTES = [6, 7, 8, 9, 10, 11];
@@ -17,7 +17,18 @@ export function depuisEchec(e) {
   const d = e.resultat === 'ko' && e.resa ? e.resa.d : e.dernierEchec;
   return d && dateOk(d) ? fromIso(d).getTime() + 86400000 : 0;
 }
-export const lire = brut => Object.assign(VIDE(), brut || {}, { sac: Object.assign({}, (brut && brut.sac) || {}), docs: Object.assign({}, (brut && brut.docs) || {}) });
+export const lire = brut => Object.assign(VIDE(), brut || {}, { sac: Object.assign({}, (brut && brut.sac) || {}), docs: Object.assign({}, (brut && brut.docs) || {}), avant: Object.assign({}, (brut && brut.avant) || {}) });
+
+/* ---------- repasser son permis (annulé par un juge, ou invalidé faute de points) ---------- */
+/* service-public.gouv.fr, fiches F1704 (invalidation) et F21774 (annulation judiciaire), vérifiées en 2026 : 6 mois d'interdiction après la
+   remise du permis (1 an si c'est la deuxième fois en 5 ans), ou la durée fixée par le juge ; test psychotechnique, puis contrôle médical
+   chez un médecin agréé (possible sans attendre la fin de l'interdiction). Le code seul suffit à trois conditions. */
+export const AVANT = {
+  delai: ['Connaître la fin de mon interdiction', 'Plus de points : 6 mois après avoir rendu ton permis, 1 an si c’est la deuxième fois en 5 ans. Annulé par un juge : la durée qu’il a fixée.'],
+  tests: ['Passer les tests psychotechniques', 'Dans un centre agréé. Garde le résultat : le médecin te le demandera.'],
+  visite: ['Passer la visite médicale', 'Chez un médecin agréé par la préfecture. Tu peux la passer sans attendre la fin de l’interdiction.']
+};
+export const avantOk = e => Object.keys(AVANT).every(k => e.avant && e.avant[k]);
 
 /* ---------- les centres agréés par l'État (même épreuve, même prix partout) ---------- */
 /* adresses officielles, celles que les préfectures publient dans leurs listes de centres */
@@ -50,13 +61,17 @@ export const DOCS = {
   photo: ['Une photo d’identité, ou une photo-signature numérique', 'La photo-signature se fait en cabine ou chez un photographe agréé : tu repars avec un code à recopier.'],
   assr: ['Ton ASSR2, ou ton ASR', 'L’attestation de sécurité routière. Perdue ? Une déclaration sur l’honneur la remplace.'],
   jdc: ['Ton justificatif de JDC, si tu as la nationalité française', 'Certificat de participation à la journée défense et citoyenneté, ou attestation d’exemption ou de report.'],
-  parent: ['La pièce d’identité d’un parent', 'Ou de ton représentant légal : elle est demandée avant tes 18 ans.']
+  parent: ['La pièce d’identité d’un parent', 'Ou de ton représentant légal : elle est demandée avant tes 18 ans.'],
+  medecin: ['L’avis du médecin agréé', 'Il se fait après tes tests psychotechniques et ta visite médicale.'],
+  decision: ['La lettre ou le jugement', 'Le papier qui dit que ton permis n’est plus valable. Le site officiel te dit lequel joindre.']
 };
 const BASE = ['identite', 'domicile', 'photo'];
 export const ageOk = a => AGES.some(x => x.id === a);
 /* la liste à préparer : les trois documents de tous, puis ceux de la tranche d'âge (aucune tranche : seulement la base) */
 export const docsNeph = age => BASE.concat((AGES.find(x => x.id === age) || { docs: [] }).docs);
-export const docsPrets = e => docsNeph(e.age).filter(k => e.docs && e.docs[k]).length;
+/* permis annulé ou sans points : pas de liste par âge, mais ce qui prouve la situation */
+export const docsDe = e => (e.annule ? BASE.concat('medecin', 'decision') : docsNeph(e.age));
+export const docsPrets = e => docsDe(e).filter(k => e.docs && e.docs[k]).length;
 
 /* ---------- l'attente du NEPH ---------- */
 /* Aucun délai n'est garanti. Les repères publiés vont d'environ deux semaines à six (La Poste écrit « 6 semaines environ ») :
@@ -99,7 +114,7 @@ export const joursAvant = (e, t) => (e.resa && dateOk(e.resa.d) ? diffD(t, fromI
 export const dernierJourPourReserver = d => { const x = fromIso(d); x.setDate(x.getDate() - 1); return x; };
 
 /* ---------- où en est l'élève ---------- */
-/* 'neph' : il lui manque son numéro · 'niveau' : il révise encore · 'reserver' : il peut réserver ·
+/* 'avant' : permis annulé, tests et visite à passer · 'echange' : permis étranger, il s'échange peut-être sans examen · 'neph' : il lui manque son numéro · 'niveau' : il révise encore · 'reserver' : il peut réserver ·
    'attente' : session notée, à venir · 'jourj' : c'est aujourd'hui · 'resultat' : session passée, résultat attendu ·
    'reussi' / 'rate' : résultat connu */
 export function etape(e, t, pret) {
@@ -107,7 +122,7 @@ export function etape(e, t, pret) {
   const j = joursAvant(e, t);
   if (j !== null) return j > 0 ? 'attente' : j === 0 ? 'jourj' : e.resultat === 'ko' ? 'rate' : 'resultat';
   if (e.resultat === 'ko') return 'rate';
-  if (e.neph !== 'oui') return 'neph';
+  if (e.neph !== 'oui') return e.annule && !avantOk(e) ? 'avant' : e.etranger && !e.examen && e.neph === 'non' ? 'echange' : 'neph';
   return pret ? 'reserver' : 'niveau';
 }
 
@@ -135,7 +150,7 @@ export function niveau({ examens = [], coursVus = 0, coursTotal = 0 }) {
   else if (reste > 0) conseil = `Il te reste ${reste} cours à voir. Ensuite, vise 37 sur 40 à ${N_PRET} examens blancs de suite.`;
   else if (!bl.length) conseil = 'Tous les cours sont vus. Fais un examen blanc pour te situer.';
   else if (reussis) conseil = `Encore ${N_PRET - reussis} examen${N_PRET - reussis > 1 ? 's' : ''} blanc${N_PRET - reussis > 1 ? 's' : ''} à 37 ou plus, de suite, et tu peux réserver.`;
-  else conseil = dernier >= 35 ? `${dernier} sur 40 : ça passerait de justesse. Vise 37 pour garder de la marge le jour J.` : `Vise 37 sur 40 à ${N_PRET} examens blancs de suite avant de réserver : un passage raté se repaie.`;
+  else conseil = dernier >= 35 ? `${dernier} sur 40 : ça passerait de justesse. Vise 37 pour garder de la marge à l’examen.` : `Vise 37 sur 40 à ${N_PRET} examens blancs de suite avant de réserver : un passage raté se repaie.`;
   return { pret, reussis, faits: bl.length, moyenne, dernier, presque: !pret && dernier !== null && dernier >= 35, conseil };
 }
 

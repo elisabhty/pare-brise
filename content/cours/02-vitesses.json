@@ -4,7 +4,7 @@
  "theme": "circulation",
  "titre": "Les limitations de vitesse",
  "accroche": "le bon chiffre au bon endroit",
- "resume": "Ville, route, chaussées séparées, autoroute, pluie, brouillard et jeune conducteur : toutes les vitesses maximales à connaître.",
+ "resume": "Ville, route, chaussées séparées, autoroute, pluie, brouillard et permis probatoire : toutes les vitesses maximales à connaître.",
  "affiche": [
   "B14:50",
   "B14:80",
@@ -15,7 +15,7 @@
  "chapitres": [
   "Les quatre vitesses",
   "Météo",
-  "Jeune conducteur"
+  "Permis probatoire"
  ],
  "series": [
   "serie-vitesses"
@@ -42,27 +42,27 @@
    "panneau": "B14:130"
   },
   {
-   "texte": "Visibilité de moins de 50 m",
+   "texte": "Sous la pluie",
+   "tag": "110 sur autoroute · 100 sur chaussées séparées · 80 sur les routes à 90"
+  },
+  {
+   "texte": "Permis probatoire",
+   "tag": "110 · 100 · 80, même par temps sec"
+  },
+  {
+   "texte": "Tu vois à moins de 50 m",
    "tag": "50 km/h partout, même sans panneau"
-  },
-  {
-   "texte": "Pluie : 110 · 100 · 80",
-   "tag": "Autoroute · chaussées séparées · double sens"
-  },
-  {
-   "texte": "Permis probatoire : 110 · 100 · 80",
-   "tag": "3 ans, 2 après la conduite accompagnée"
   }
  ],
  "scenes": [
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 2 · Circulation",
+   "eyebrow": "Cours 2 · La circulation routière",
    "titre": "Les limitations de vitesse",
    "sous": "le bon chiffre au bon endroit",
    "vitesse": 80,
-   "dire": "Tu quittes un parking et tu entres dans la circulation, en ville. Ici, c’est 50 au maximum, mais la vitesse change selon la route. Cours numéro 2 : les limitations de vitesse. Quatre vitesses de base, puis la météo, puis le jeune conducteur.",
+   "dire": "Tu quittes un parking et tu entres dans la circulation, en ville. Ici, c’est 50 au maximum, mais la vitesse change selon la route. Cours numéro 2 : les limitations de vitesse. Quatre vitesses de base, puis la météo, puis le permis probatoire.",
    "decor": {
     "env": "ville",
     "kmh": 0,
@@ -183,6 +183,166 @@
     2.09,
     3.12,
     4.02
+   ],
+   "decor": {
+    "env": "ville",
+    "camera": "plan",
+    "kmh": 42,
+    "signaux": [
+     [
+      "B14:50",
+      82,
+      6.2,
+      1.8
+     ]
+    ],
+    "acteurs": [
+     {
+      "type": "voiture",
+      "S": 150,
+      "x": -1.75,
+      "couleur": 3829232,
+      "kmh": -36
+     },
+     {
+      "type": "pieton",
+      "S": 60,
+      "x": 7.2,
+      "kmh": 3.4
+     }
+    ]
+   },
+   "plans": [
+    {
+     "p": 2,
+     "decor": {
+      "env": "route",
+      "camera": "plan",
+      "kmh": 72,
+      "ligne": "discontinue",
+      "signaux": [
+       [
+        "B14:80",
+        104,
+        4.4,
+        1.8
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 190,
+        "x": -1.75,
+        "couleur": 10134447,
+        "kmh": -70
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 0.4,
+        "texte": [
+         "Rien au milieu",
+         "une voie par sens"
+        ],
+        "p": 2,
+        "S": 40,
+        "x": 0
+       }
+      ]
+     }
+    },
+    {
+     "p": 3,
+     "decor": {
+      "env": "autoroute",
+      "camera": "plan",
+      "kmh": 88,
+      "signaux": [
+       [
+        "B14:110",
+        158,
+        7.4,
+        1.8
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 60,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 88
+       },
+       {
+        "type": "voiture",
+        "S": 170,
+        "x": -7.0,
+        "couleur": 3829232,
+        "kmh": -95
+       },
+       {
+        "type": "voiture",
+        "S": 320,
+        "x": -10.5,
+        "couleur": 15223370,
+        "kmh": -95
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "ego": true,
+        "dx": -6.2,
+        "dz": 26,
+        "hauteur": 1.1,
+        "p": 3,
+        "texte": [
+         "Un muret",
+         "sépare les deux sens"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "p": 4,
+     "decor": {
+      "env": "autoroute",
+      "camera": "plan",
+      "kmh": 104,
+      "signaux": [
+       [
+        "C107",
+        88,
+        7.4,
+        1.9
+       ],
+       [
+        "B14:130",
+        176,
+        7.4,
+        1.8
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 50,
+        "x": 1.75,
+        "couleur": 15223370,
+        "kmh": 104
+       },
+       {
+        "type": "voiture",
+        "S": -14,
+        "x": -1.75,
+        "couleur": 10134447,
+        "kmh": 122
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -215,6 +375,192 @@
     0.35,
     5.04,
     7.44
+   ],
+   "decor": {
+    "env": "route",
+    "camera": "plan",
+    "kmh": 26,
+    "signaux": [
+     [
+      "EB10",
+      74,
+      4.6,
+      1.8
+     ]
+    ],
+    "acteurs": [
+     {
+      "type": "voiture",
+      "S": 170,
+      "x": -1.75,
+      "couleur": 3829232,
+      "kmh": -30
+     }
+    ],
+    "script": [
+     [
+      "p1+2",
+      "vitesse",
+      12,
+      1.2
+     ]
+    ],
+    "maisons": true,
+    "ligne": "discontinue"
+   },
+   "plans": [
+    {
+     "p": 3,
+     "decor": {
+      "env": "route",
+      "camera": "plan",
+      "kmh": 48,
+      "depart": 24,
+      "signaux": [
+       [
+        "EB10",
+        52,
+        4.6,
+        1.8
+       ],
+       [
+        "B14:30",
+        118,
+        4.6,
+        1.8
+       ]
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "ego": true,
+        "dz": 3,
+        "hauteur": 2.0,
+        "p": 3,
+        "texte": [
+         "50 km/h",
+         "au maximum"
+        ]
+       }
+      ],
+      "maisons": true,
+      "ligne": "discontinue"
+     }
+    },
+    {
+     "p": 4,
+     "decor": {
+      "env": "route",
+      "camera": "plan",
+      "kmh": 78,
+      "signaux": [
+       [
+        "EB10",
+        96,
+        4.6,
+        1.8
+       ]
+      ],
+      "script": [
+       [
+        "p4+0.5",
+        "vitesse",
+        48,
+        2.4
+       ]
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "ego": true,
+        "dz": 3,
+        "hauteur": 2.0,
+        "p": 4,
+        "texte": [
+         "Freine avant",
+         "déjà à 50 au panneau"
+        ]
+       }
+      ],
+      "maisons": true,
+      "ligne": "discontinue"
+     }
+    },
+    {
+     "p": 5,
+     "decor": {
+      "env": "route",
+      "camera": "plan",
+      "kmh": 38,
+      "signaux": [
+       [
+        "EB20",
+        60,
+        4.6,
+        1.8
+       ]
+      ],
+      "script": [
+       [
+        "p6",
+        "vitesse",
+        78,
+        2.6
+       ]
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "ego": true,
+        "dz": 3,
+        "hauteur": 2.0,
+        "p": 6,
+        "texte": [
+         "80 km/h",
+         "la vitesse de la route"
+        ]
+       }
+      ],
+      "maisons": true,
+      "ligne": "discontinue"
+     }
+    },
+    {
+     "p": 7,
+     "decor": {
+      "env": "ville",
+      "camera": "plan",
+      "kmh": 26,
+      "signaux": [
+       [
+        "B30",
+        32,
+        6.2,
+        1.8
+       ],
+       [
+        "B51",
+        62,
+        6.2,
+        1.8
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 30,
+        "x": 7.2,
+        "kmh": 3.2
+       },
+       {
+        "type": "enfant",
+        "S": 52,
+        "x": 7.0,
+        "kmh": -3
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -238,67 +584,48 @@
    "dire": "Tu roules sur une route à double sens, rien au milieu : depuis 2018, c’est 80. Mais certains départements en ont remonté une partie à 90. Dans ce cas, un panneau 90 te le dit toujours. Sans panneau 90, c’est 80.",
    "decor": {
     "env": "route",
-    "kmh": 80,
     "camera": "plan",
+    "kmh": 80,
     "ligne": "discontinue",
     "signaux": [
      [
       "B14:80",
-      55
+      132,
+      4.4,
+      1.8
      ],
      [
       "B14:90",
-      190
-     ],
-     [
-      "B14:80",
-      420
-     ],
-     [
-      "B14:90",
-      600
+      316,
+      4.4,
+      1.8
      ]
+    ],
+    "loupes": [
+     {
+      "p": 0,
+      "signe": "B14:80",
+      "fin": 2
+     },
+     {
+      "p": 2,
+      "signe": "B14:90"
+     }
     ],
     "acteurs": [
      {
       "type": "voiture",
-      "S": 230,
+      "S": 330,
       "x": -1.75,
-      "kmh": -80,
-      "couleur": 10134447
+      "couleur": 10134447,
+      "kmh": -80
      },
      {
       "type": "voiture",
       "S": 110,
       "x": 1.75,
-      "kmh": 80,
-      "couleur": 3829232
-     }
-    ],
-    "aides": [
-     {
-      "type": "cible",
-      "S": 55,
-      "x": 4.4,
-      "rayon": 1.1,
-      "item": 0,
-      "texte": [
-       "80",
-       "par défaut"
-      ],
-      "hauteur": 3.4
-     },
-     {
-      "type": "cible",
-      "S": 190,
-      "x": 4.4,
-      "rayon": 1.1,
-      "item": 1,
-      "texte": [
-       "90",
-       "seulement si un panneau le dit"
-      ],
-      "hauteur": 3.4
+      "couleur": 3829232,
+      "kmh": 80
      }
     ]
    },
@@ -333,50 +660,48 @@
    "dire": "La pluie tombe sur ton pare-brise : il te faut plus de mètres pour t’arrêter. Sur autoroute : 110 au lieu de 130. Sur route à chaussées séparées : 100 au lieu de 110. Sur les routes à 80, tu restes à 80. Et les routes à 90 descendent à 80.",
    "decor": {
     "env": "autoroute",
-    "kmh": 110,
     "camera": "plan",
+    "kmh": 104,
     "meteo": "pluie",
     "feux": {
      "croisement": true
     },
     "signaux": [
      [
-      "B14:110",
-      60
-     ],
-     [
-      "B14:110",
-      420
+      "B14:130",
+      262,
+      7.4,
+      1.8
      ]
     ],
     "acteurs": [
      {
       "type": "voiture",
-      "S": 70,
+      "S": 66,
       "x": 1.75,
-      "kmh": 110,
-      "couleur": 10134447
+      "couleur": 10134447,
+      "kmh": 104
      },
      {
       "type": "voiture",
       "S": -10,
       "x": -1.75,
-      "kmh": 118,
-      "couleur": 15223370
+      "couleur": 15223370,
+      "kmh": 112
      }
     ],
     "aides": [
      {
       "type": "cible",
-      "S": 60,
-      "x": 7.4,
       "rayon": 1.1,
-      "item": 0,
+      "S": 262,
+      "x": 7.4,
+      "hauteur": 4.2,
+      "p": 1,
       "texte": [
-       "Pluie",
-       "110 au lieu de 130"
-      ],
-      "hauteur": 3.4
+       "130 par temps sec",
+       "sous la pluie : 110"
+      ]
      }
     ]
    },
@@ -384,6 +709,121 @@
     1.43,
     2.6,
     4.88
+   ],
+   "plans": [
+    {
+     "p": 2,
+     "decor": {
+      "env": "autoroute",
+      "camera": "plan",
+      "kmh": 92,
+      "meteo": "pluie",
+      "feux": {
+       "croisement": true
+      },
+      "signaux": [
+       [
+        "B14:110",
+        112,
+        7.4,
+        1.8
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 60,
+        "x": 1.75,
+        "couleur": 3829232,
+        "kmh": 92
+       },
+       {
+        "type": "voiture",
+        "S": 180,
+        "x": -7.0,
+        "couleur": 10134447,
+        "kmh": -90
+       }
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.1,
+        "S": 112,
+        "x": 7.4,
+        "hauteur": 4.2,
+        "p": 2,
+        "texte": [
+         "110 par temps sec",
+         "sous la pluie : 100"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "p": 3,
+     "decor": {
+      "env": "route",
+      "camera": "plan",
+      "kmh": 68,
+      "meteo": "pluie",
+      "feux": {
+       "croisement": true
+      },
+      "ligne": "discontinue",
+      "signaux": [
+       [
+        "B14:80",
+        70,
+        4.4,
+        1.8
+       ],
+       [
+        "B14:90",
+        142,
+        4.4,
+        1.8
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 210,
+        "x": -1.75,
+        "couleur": 10134447,
+        "kmh": -66
+       }
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.1,
+        "S": 70,
+        "x": 4.4,
+        "hauteur": 4.2,
+        "p": 3,
+        "fin": 4,
+        "texte": [
+         "80",
+         "reste 80"
+        ]
+       },
+       {
+        "type": "cible",
+        "rayon": 1.1,
+        "S": 142,
+        "x": 4.4,
+        "hauteur": 4.2,
+        "p": 4,
+        "texte": [
+         "90 par temps sec",
+         "sous la pluie : 80"
+        ]
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -434,13 +874,173 @@
    },
    "sync": [
     1.28
+   ],
+   "plans": [
+    {
+     "p": 3,
+     "decor": {
+      "env": "autoroute",
+      "camera": "fixe",
+      "kmh": 0,
+      "meteo": "brouillard",
+      "feux": {
+       "croisement": true,
+       "brouillardAv": true
+      },
+      "depart": 52,
+      "cadre": {
+       "oeil": [
+        44,
+        7.5,
+        9
+       ],
+       "vise": [
+        80,
+        3.0,
+        0
+       ],
+       "fov": 44,
+       "large": 50
+      },
+      "aides": [
+       {
+        "type": "zone",
+        "S": 71,
+        "x": 3.62,
+        "long": 38,
+        "large": 0.7,
+        "couleur": "jaune",
+        "opacite": 0.55,
+        "p": 3,
+        "texte": [
+         "Un trait",
+         "38 m"
+        ],
+        "etiquette": 0
+       },
+       {
+        "type": "zone",
+        "S": 97,
+        "x": 3.62,
+        "long": 14,
+        "large": 0.7,
+        "couleur": "orange",
+        "opacite": 0.5,
+        "p": 4,
+        "texte": [
+         "+ un espace",
+         "en tout : 50 m environ"
+        ],
+        "etiquette": 0
+       }
+      ]
+     }
+    },
+    {
+     "p": 5,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 0,
+      "meteo": "brouillard",
+      "feux": {
+       "croisement": true,
+       "brouillardAv": true
+      },
+      "ligne": "discontinue",
+      "depart": 8,
+      "cadre": {
+       "oeil": [
+        2,
+        -4.5,
+        8.5
+       ],
+       "vise": [
+        32,
+        0.6,
+        0
+       ],
+       "fov": 46,
+       "large": 50
+      },
+      "aides": [
+       {
+        "type": "zone",
+        "S": 12.5,
+        "x": 0,
+        "long": 13,
+        "large": 0.7,
+        "couleur": "jaune",
+        "opacite": 0.55,
+        "p": 5,
+        "fin": 6,
+        "texte": [
+         "13 m",
+         "un trait + un espace"
+        ],
+        "etiquette": 0
+       },
+       {
+        "type": "zone",
+        "S": 32,
+        "x": 0,
+        "long": 52,
+        "large": 0.7,
+        "couleur": "jaune",
+        "opacite": 0.55,
+        "p": 6,
+        "texte": [
+         "50 m environ",
+         "4 traits, 4 espaces"
+        ],
+        "etiquette": 0
+       }
+      ]
+     }
+    },
+    {
+     "p": 7,
+     "decor": {
+      "env": "route",
+      "camera": "poursuite",
+      "kmh": 44,
+      "meteo": "brouillard",
+      "feux": {
+       "croisement": true,
+       "brouillardAv": true
+      },
+      "ligne": "discontinue",
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 130,
+        "x": -1.75,
+        "couleur": 10134447,
+        "kmh": -40
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "ego": true,
+        "dz": 0,
+        "hauteur": 2.1,
+        "p": 8,
+        "texte": [
+         "50 km/h",
+         "au maximum"
+        ]
+       }
+      ]
+     }
+    }
    ]
   },
   {
    "type": "chiffres",
    "ch": 2,
    "eyebrow": "Permis probatoire",
-   "titre": "Jeune conducteur",
+   "titre": "Permis probatoire",
    "vitesse": 90,
    "items": [
     [
@@ -462,29 +1062,19 @@
    "dire": "Tu viens d’avoir ton permis : il est probatoire, c’est-à-dire à l’essai, même si tu as 40 ans. Il dure trois ans, ou deux ans après la conduite accompagnée. Regarde : tu poses le disque « A » à l’arrière de ta voiture, pour prévenir les autres. Tes vitesses maximales : 110 sur autoroute, 100 sur chaussées séparées. Et 80 sur les routes à double sens, même celles remontées à 90. Facile à retenir : ce sont les chiffres de la pluie.",
    "decor": {
     "env": "route",
-    "kmh": 80,
     "camera": "derriere",
+    "kmh": 70,
     "ligne": "discontinue",
     "ego": {
      "disqueA": true
     },
-    "signaux": [
-     [
-      "B14:90",
-      70
-     ],
-     [
-      "B14:90",
-      400
-     ]
-    ],
     "acteurs": [
      {
       "type": "voiture",
       "S": 240,
       "x": -1.75,
-      "kmh": -80,
-      "couleur": 10134447
+      "couleur": 10134447,
+      "kmh": -80
      }
     ],
     "aides": [
@@ -496,21 +1086,9 @@
       "hauteur": 1.25,
       "texte": [
        "Disque « A »",
-       "jeune conducteur"
+       "à l’arrière"
       ],
       "p": 2
-     },
-     {
-      "type": "cible",
-      "S": 70,
-      "x": 4.4,
-      "rayon": 1.1,
-      "item": 2,
-      "texte": [
-       "Panneau 90",
-       "pour toi : 80"
-      ],
-      "hauteur": 3.4
      }
     ]
    },
@@ -518,6 +1096,100 @@
     3.32,
     3.59,
     4.02
+   ],
+   "plans": [
+    {
+     "p": 3,
+     "decor": {
+      "env": "autoroute",
+      "camera": "plan",
+      "kmh": 100,
+      "ego": {
+       "disqueA": true
+      },
+      "signaux": [
+       [
+        "B14:130",
+        98,
+        7.4,
+        1.8
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 70,
+        "x": 1.75,
+        "couleur": 3829232,
+        "kmh": 100
+       },
+       {
+        "type": "voiture",
+        "S": -16,
+        "x": -1.75,
+        "couleur": 10134447,
+        "kmh": 124
+       }
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.1,
+        "S": 98,
+        "x": 7.4,
+        "hauteur": 4.2,
+        "p": 3,
+        "texte": [
+         "130 pour les autres",
+         "pour toi : 110"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "p": 4,
+     "decor": {
+      "env": "route",
+      "camera": "plan",
+      "kmh": 74,
+      "ligne": "discontinue",
+      "ego": {
+       "disqueA": true
+      },
+      "signaux": [
+       [
+        "B14:90",
+        96,
+        4.4,
+        1.8
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 230,
+        "x": -1.75,
+        "couleur": 10134447,
+        "kmh": -74
+       }
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.1,
+        "S": 96,
+        "x": 4.4,
+        "hauteur": 4.2,
+        "p": 4,
+        "texte": [
+         "90 pour les autres",
+         "pour toi : 80"
+        ]
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -536,42 +1208,53 @@
     ],
     [
      "3",
-     "vitesses jeune conducteur"
+     "vitesses en permis probatoire"
     ]
    ],
-   "dire": "Cours terminé. Le piège de l’examen : jeune conducteur, 110 sur autoroute, même par temps sec. Passe à la pratique.",
+   "dire": "Cours terminé. Le piège de l’examen : en permis probatoire, 110 sur autoroute, même par temps sec. Passe à la pratique.",
    "decor": {
-    "env": "route",
-    "kmh": 80,
+    "env": "autoroute",
     "camera": "plan",
-    "ligne": "discontinue",
+    "kmh": 104,
+    "ego": {
+     "disqueA": true
+    },
+    "signaux": [
+     [
+      "B14:130",
+      198,
+      7.4,
+      1.9
+     ]
+    ],
     "acteurs": [
      {
       "type": "voiture",
-      "S": 90,
+      "S": 70,
       "x": 1.75,
-      "kmh": 80,
-      "couleur": 10134447
-     },
-     {
-      "type": "voiture",
-      "S": 260,
-      "x": -1.75,
-      "kmh": -80,
-      "couleur": 3829232
+      "couleur": 10134447,
+      "kmh": 104
      }
     ],
-    "signaux": [
-     [
-      "B14:80",
-      90
-     ]
+    "aides": [
+     {
+      "type": "cible",
+      "rayon": 1.1,
+      "S": 198,
+      "x": 7.4,
+      "hauteur": 4.2,
+      "p": 1,
+      "texte": [
+       "Permis probatoire",
+       "110, même par temps sec"
+      ]
+     }
     ]
    }
   }
  ],
  "piege": [
-  "Jeune conducteur sur autoroute, par temps sec : répondre 130.",
-  "C’est 110, pendant tout le permis probatoire."
+  "Permis probatoire, autoroute, temps sec : 130.",
+  "110, pendant tout le permis probatoire."
  ]
 }

@@ -23,8 +23,8 @@ test('chaque illustration utilisée existe et se dessine en SVG', async () => {
   const src = readFileSync('src/app/illu.js', 'utf8');
   let n = 0;
   for (const c of data.cours) c.scenes.forEach((s, i) => {
-    if (!s.illu) return; n++;
-    assert.ok(ILLU_TYPES.includes(s.illu.type), `${c.id} scène ${i} : illustration « ${s.illu.type} » inconnue`);
+    // une scène peut enchaîner plusieurs planches, chacune à la phrase qui en parle
+    [].concat(s.illu || []).forEach(il => { n++; assert.ok(ILLU_TYPES.includes(il.type), `${c.id} scène ${i} : illustration « ${il.type} » inconnue`); });
   });
   assert.ok(n >= 40, `${n} illustrations seulement`);
   assert.match(src, /export const ILLU_TYPES/);
