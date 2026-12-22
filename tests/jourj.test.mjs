@@ -16,7 +16,7 @@ test('quatre onglets pensés pour réussir : Accueil, Cours, S’entraîner, Mon
   // le planning devient une page de l'accueil : ouverte depuis « Ma semaine », avec un retour, et l'onglet Accueil allumé
   assert.ok(html.includes('id="weekGo"') && /data-go="planning"[^>]*id="weekGo"/.test(html));
   assert.ok(/id="s-planning"[\s\S]*?class="pg-back" data-go="salle"/.test(html));
-  assert.ok(src.includes("register('planning', { world: 'salle', amb: 'salle', still: true, tab: 'salle'"));
+  assert.ok(src.includes("register('planning', { world: 'monde', amb: 'salle', still: true, tab: 'salle'"));
   // le compteur d'activités du jour passe sur l'onglet Accueil
   assert.ok(/<button data-go="salle">[\s\S]*?id="plBadge"/.test(html.match(/<nav class="tabbar"[\s\S]*?<\/nav>/)[0]));
 });

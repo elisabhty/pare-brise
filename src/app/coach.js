@@ -18,6 +18,9 @@ import { currentScreen } from './nav.js';
 import { today, iso, fromIso, diffD } from './dates.js';
 import { getProfil } from './profil.js';
 import { conseil, conseilEcran, aFeter, atteints } from './coach-core.js';
+import { has3D } from './world.js';
+import { MONDE } from './parcours3d.js';
+import { serieDuJour, amorceSerie } from './fete.js';
 
 let cfg = { minutes: () => 5 };
 
@@ -61,8 +64,8 @@ const POSES = {
   'neph-tard': 'inquiet', blanc: 'pouce', pratique: 'pensif', planning: 'pensif', cours: 'coucou', repere: 'pensif', rien: 'coucou'
 };
 export const poseDe = id => POSES[id] || '';
-export const bulleHTML = (c, { petit = false, invite = false } = {}) => `<div class="coach${petit ? ' petit' : ''}" data-id="${esc(c.id)}">
-    <button class="coach-p" aria-label="Plot, ton moniteur : toucher pour un petit rappel de cours">${plot({ size: petit ? 50 : 70, mood: c.humeur, pose: poseDe(c.id), bubble: invite ? 'Touche-moi' : '' })}</button>
+export const bulleHTML = (c, { petit = false, invite = false, nu = false } = {}) => `<div class="coach${petit ? ' petit' : ''}${nu ? ' nu' : ''}" data-id="${esc(c.id)}">
+    ${nu ? '' : `<button class="coach-p" aria-label="Plot, ton moniteur : toucher pour un petit rappel de cours">${plot({ size: petit ? 50 : 70, mood: c.humeur, pose: poseDe(c.id), bubble: invite ? 'Touche-moi' : '' })}</button>`}
     <div class="coach-b" aria-live="polite"><span class="coach-k">${petit ? 'Plot' : 'Plot, ton moniteur'}</span><p class="coach-t">${fr(c.texte)}</p>${actionHTML(c.action)}</div>
   </div>`;
 
@@ -85,7 +88,7 @@ function rappel(host) {
 
 function lier(root, apres) {
   $$('.coach', root).forEach(h => {
-    $('.coach-p', h).addEventListener('click', () => rappel(h));
+    const p = $('.coach-p', h); if (p) p.addEventListener('click', () => rappel(h));
     $$('[data-coach]', h).forEach(b => b.addEventListener('click', () => {
       haptic(); Sound.ui('tap');
       if (b.dataset.coach === 'revoir') { const ids = toReview().slice(0, 15); if (ids.length) Serie.start({ titre: 'À revoir', ids, mode: 'entrainement', retour: currentScreen() === 'entrainer' ? 'examen' : (currentScreen() || 'salle') }); }
@@ -97,9 +100,15 @@ function lier(root, apres) {
 /* l'accueil : Plot parle toujours, une phrase à la fois */
 export function renderCoachAccueil(apres) {
   const host = $('#homeCoach'); if (!host) return;
-  host.innerHTML = bulleHTML(conseil(etat()), { invite: !store.get('plotTouche', false) });
+  const vu = store.get('plotTouche', false), c = conseil(etat()), t = $('#acTouche');
+  host.innerHTML = bulleHTML(c, { nu: has3D, invite: !vu && !has3D });
+  if (t) t.hidden = vu || !has3D;
+  // son humeur se lit sur son visage
+  if (MONDE) MONDE.plot.humeur({ retour: 'content', reussi: 'joie', rate: 'triste', serie: 'pense', rythme: 'pense', retard: 'pense' }[c.id] || 'neutre');
   lier(host, apres);
 }
+/* on a touché Plot dans la 3D : il donne un petit rappel de cours dans sa bulle */
+export function rappelAccueil() { const h = $('#homeCoach .coach'); if (h) rappel(h); const t = $('#acTouche'); if (t) t.hidden = true; }
 /* un onglet : Plot ne parle que s'il a quelque chose d'utile à ajouter */
 export function renderCoachEcran(ecran, hostSel, apres) {
   const host = $(hostSel); if (!host) return;
@@ -115,7 +124,8 @@ export function feter() {
   const ov = $('#sheetOv');
   if (!ONGLETS.includes(currentScreen()) || !ov || !ov.hidden || ov.classList.contains('on')) return;   // jamais par-dessus une autre feuille
   const s = etat(), deja = store.get('plotFetes', []) || [], j = aFeter(s, deja);
-  if (!j) return;
+  if (!j) { serieDuJour(); return; }
+  if (/^serie-/.test(j.id)) serieDuJour(true);   // l'étape fête déjà la série : pas deux fêtes d'affilée
   store.set('plotFetes', deja.concat(j.id));
   const conf = Array.from({ length: 18 }, (_, k) => `<i style="--x:${(k * 37) % 100}%;--d:${(k % 6) * 0.12}s;--c:${CONFETTIS[k % CONFETTIS.length]};--r:${(k * 47) % 360}deg"></i>`).join('');
   const a = j.action;
@@ -134,6 +144,7 @@ export function setupCoach(o = {}) {
   cfg = Object.assign(cfg, o);
   // à la première version qui connaît les fêtes, ce qui est déjà acquis ne se fête pas une seconde fois
   if (store.get('plotFetes', null) === null) store.set('plotFetes', atteints(etat()));
+  amorceSerie();
   document.addEventListener('pb:ecran', plusTard);
   document.addEventListener('pb:jj', plusTard);
   // le planning se redessine seul (Replacer, Adapter) : le mot de Plot suit

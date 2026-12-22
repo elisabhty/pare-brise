@@ -2,7 +2,8 @@
    Premier lancement : une courte arrivée (bienvenue → prénom → pseudo → personnage → rythme → prêt). Ensuite, le profil se
    modifie d'un appui sur l'avatar de l'accueil. */
 import { $, $$, esc, store, haptic } from './util.js';
-import { register, show } from './nav.js';
+import { register, show, syncRegion } from './nav.js';
+import { MONDE, majMonde } from './parcours3d.js';
 import { Sound } from './sound.js';
 import { plot } from './mascot.js';
 import { streak, best, activeCount, FLAME } from './streak.js';
@@ -102,13 +103,18 @@ function footer(label, fn, { off = false, second = null } = {}) {
   if (second) $('#obSkip').addEventListener('click', () => { haptic(); second[1](); });
 }
 const goto = k => { step = k; paint(); };
+/* la fenêtre 3D change de hauteur d'une étape à l'autre : Plot reste cadré pendant tout le mouvement */
+let suivi = null;
+function suisCadre() { if (suivi || !('ResizeObserver' in window)) return; suivi = new ResizeObserver(syncRegion); suivi.observe($('#v-bienv')); }
 function dots() { return `<div class="ob-dots" aria-hidden="true">${STEPS.slice(1, 5).map((_, k) => `<i class="${k < step ? 'on' : ''}${k === step - 1 ? ' cur' : ''}"></i>`).join('')}</div>`; }
 function paint() {
   const c = $('#obCard'), k = STEPS[step];
   c.classList.remove('in'); void c.offsetWidth; c.classList.add('in');
-  c.dataset.step = k; $('#s-bienvenue').dataset.step = k; $('#s-bienvenue').scrollTop = 0;
+  c.dataset.step = k; $('#s-bienvenue').dataset.step = k; $('#s-bienvenue').scrollTop = 0; suisCadre();
+  if (MONDE && step === 1) MONDE.vue('face', 520);
+  if (MONDE && step) MONDE.plot.joue({ prenom: 'pouce', pseudo: 'montre', perso: 'joie', rythme: 'montre', pret: 'joie' }[k]);
   if (k === 'bienvenue') {
-    c.innerHTML = `<div class="ob-hero">${plot({ size: 112, pose: 'coucou', bubble: 'Salut !' })}</div><h1 class="ob-t">Bienvenue dans ta <em>salle de code</em></h1><p class="ob-p">Je suis Plot, ton moniteur. Faisons connaissance : une minute, et ton planning est prêt.</p>`;
+    c.innerHTML = `${MONDE ? '' : `<div class="ob-hero">${plot({ size: 112, pose: 'coucou', bubble: 'Salut !' })}</div>`}<h1 class="ob-t">Salut, moi c’est <em>Plot</em></h1><p class="ob-p">Je suis ton moniteur. 35 étapes, une route, et le code au bout. Faisons connaissance&nbsp;: une minute, et ton planning est prêt.</p>`;
     footer('C’est parti', () => goto(1));
   } else if (k === 'prenom') {
     c.innerHTML = `${dots()}<h1 class="ob-t">Comment tu t’appelles&nbsp;?</h1><p class="ob-p">Je l’utiliserai pour te saluer.</p>
@@ -144,7 +150,7 @@ function paint() {
     const i = todayInfo(), nx = i && (i.s ? i.s : i.next), nd = nx ? fromIso(nx.d) : null;
     c.innerHTML = `<div class="ob-hero">${avatarHTML(draft.perso, 'xxl pop')}</div><h1 class="ob-t">Ta place t’attend, <em>${esc(draft.prenom)}</em></h1>
       <p class="ob-p">${nd ? `Première séance ${relJour(nd).toLowerCase()} : ${nx.items.length} activité${nx.items.length > 1 ? 's' : ''}. Tout t’attend à l’accueil.` : 'Tu pourras créer ton planning quand tu veux, depuis l’accueil.'}</p>`;
-    footer('Entrer dans la salle', () => { onDone(); });
+    footer('Prendre la route', () => { onDone(); });
     Sound.ui('ok'); haptic('ok');
   }
 }
@@ -184,7 +190,7 @@ export function openProfil(openSheet, after) {
 
 export function setupProfil({ done, enter }) {
   onDone = done;
-  register('bienvenue', { world: 'salle', amb: 'salle', noTab: true, region: () => $('#v-bienv'),
-    enter() { if (enter) enter(); draft = Object.assign({ prenom: '', pseudo: '', perso: PERSOS[0].id }, getProfil() || {}); rDraft = draftFrom(null); step = 0; paint(); } });
+  register('bienvenue', { world: MONDE ? 'monde' : 'salle', amb: 'salle', noTab: true, region: () => $('#v-bienv'),
+    enter() { if (enter) enter(); draft = Object.assign({ prenom: '', pseudo: '', perso: PERSOS[0].id }, getProfil() || {}); rDraft = draftFrom(null); step = 0; if (MONDE) { majMonde(); MONDE.arriver(); } paint(); } });
 }
 export const needsOnboarding = () => { const p = getProfil(); return !p || !p.prenom; };

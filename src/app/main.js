@@ -1,5 +1,5 @@
 /* Point d'entrée : moteur 3D, contenu, écrans. */
-import { $ } from './util.js';
+import { $, texteSysteme } from './util.js';
 import { has3D, Engine } from './world.js';
 import { Sound } from './sound.js';
 import { setupScreens, drawPoster } from './screens.js';
@@ -19,6 +19,7 @@ function paintSound() {
 }
 
 try { const P = window.Capacitor && window.Capacitor.Plugins; if (P && P.StatusBar) P.StatusBar.setStyle({ style: 'LIGHT' }); } catch (e) {}
+texteSysteme();
 paintSound();
 $('#soundBtn').addEventListener('click', () => { Sound.init(); Sound.setOn(!Sound.on); paintSound(); });
 setupScreens();
@@ -30,4 +31,4 @@ show(needsOnboarding() ? 'bienvenue' : ['salle', 'planning', 'parcours', 'entrai
 // l'écran de chargement s'efface quand le premier écran est dessiné (la 3D comprise)
 frames(2).then(() => { const sp = $('#splash'); if (!sp) return; sp.classList.add('out'); setTimeout(() => sp.remove(), 700); });
 // pendant qu'on lit l'accueil, la 3D du prochain cours se prépare (compilation des shaders) : la séance démarrera sans attente
-if (has3D) setTimeout(() => prewarm(nextCourse()), 1800);
+if (has3D) setTimeout(() => { prewarm(nextCourse()); Engine.prepare(); }, 1800);

@@ -2020,12 +2020,7 @@
       "etat": "orange"
      }
     ],
-    "signaux": [
-     [
-      "A17",
-      24
-     ]
-    ],
+    "signaux": [],
     "graine": 67,
     "mode": "video",
     "apres": {
@@ -2327,7 +2322,20 @@
     "mode": "image",
     "apres": {
      "action": "continuer"
-    }
+    },
+    "jaune": [
+     -40,
+     160
+    ],
+    "libre": [
+     -12,
+     0,
+     12,
+     24,
+     36,
+     48,
+     60
+    ]
    },
    {
     "q": "Des flèches inclinées au milieu de la voie indiquent :",
@@ -2343,12 +2351,50 @@
     "env": "route",
     "kmh": 60,
     "camera": "haut",
-    "ligne": "discontinue",
+    "ligne": [
+     {
+      "de": -200,
+      "a": -10,
+      "type": "discontinue"
+     },
+     {
+      "de": -10,
+      "a": 60,
+      "type": "annonce"
+     },
+     {
+      "de": 60,
+      "a": 900,
+      "type": "continue"
+     }
+    ],
     "graine": 60,
     "mode": "image",
     "apres": {
      "action": "continuer"
-    }
+    },
+    "marquages": [
+     [
+      8,
+      -1.75,
+      "rabat-droite"
+     ],
+     [
+      20,
+      -1.75,
+      "rabat-droite"
+     ],
+     [
+      32,
+      -1.75,
+      "rabat-droite"
+     ],
+     [
+      44,
+      -1.75,
+      "rabat-droite"
+     ]
+    ]
    },
    {
     "q": "Sur une ligne mixte, quelle ligne compte pour toi ?",
@@ -2364,7 +2410,7 @@
     "env": "route",
     "kmh": 60,
     "camera": "poursuite",
-    "ligne": "continue",
+    "ligne": "mixte",
     "acteurs": [
      {
       "type": "voiture",
@@ -2869,7 +2915,27 @@
      "kmh": 15
     },
     "graine": 12,
-    "mode": "video"
+    "mode": "video",
+    "marquages": [
+     [
+      25,
+      4.5,
+      "handicape"
+     ]
+    ],
+    "libre": [
+     12,
+     20,
+     25,
+     32
+    ],
+    "signaux": [
+     [
+      "B6d",
+      30,
+      6.2
+     ]
+    ]
    },
    {
     "titre": "Arrêt interdit",
@@ -3177,7 +3243,7 @@
     "acteurs": [
      {
       "type": "ambulance",
-      "S": 70,
+      "S": 40,
       "x": 4.9
      }
     ],
@@ -3414,7 +3480,7 @@
     "acteurs": [
      {
       "type": "ambulance",
-      "S": 48,
+      "S": 40,
       "x": 4.9
      }
     ],
@@ -4420,7 +4486,8 @@
      {
       "type": "bus",
       "S": 34,
-      "x": 4.4
+      "x": 4.4,
+      "clignotant": "g"
      }
     ],
     "mode": "image",
@@ -4539,7 +4606,7 @@
     "acteurs": [
      {
       "type": "moto",
-      "S": 60,
+      "S": 34,
       "x": -1.75,
       "kmh": -70
      }
@@ -4921,7 +4988,7 @@
     "acteurs": [
      {
       "type": "pieton",
-      "S": 70,
+      "S": 52,
       "x": 4.4,
       "haut": 3028032
      }
@@ -5460,10 +5527,9 @@
     "rails": 48,
     "acteurs": [
      {
-      "type": "feu",
-      "S": 43.5,
-      "x": 4.6,
-      "etat": "rouge"
+      "type": "pieton",
+      "S": -60,
+      "x": -14
      },
      {
       "type": "train",
@@ -5477,7 +5543,8 @@
      "S": 43.4
     },
     "graine": 5,
-    "mode": "video"
+    "mode": "video",
+    "pn": 48
    },
    {
     "q": "Quel réflexe de sécurité ?",
@@ -5580,7 +5647,8 @@
     "mode": "image",
     "apres": {
      "action": "aucune"
-    }
+    },
+    "relief": "montagne"
    },
    {
     "q": "Dans ce tunnel, ni panneau ni ligne continue n’interdit de dépasser. Tu peux doubler ?",
@@ -5614,7 +5682,8 @@
      "action": "ralentir",
      "kmh": 36,
      "acc": 0.8
-    }
+    },
+    "relief": "montagne"
    },
    {
     "q": "Incendie dans un tunnel. Tu :",
@@ -6317,7 +6386,8 @@
      "duree": 7
     },
     "graine": 5,
-    "mode": "video"
+    "mode": "video",
+    "voyant": "huile"
    },
    {
     "q": "Que fais-tu ?",
@@ -6474,7 +6544,7 @@
     "acteurs": [
      {
       "type": "voiture",
-      "S": 4,
+      "S": -4.2,
       "x": -1.75,
       "kmh": 110
      }
@@ -6672,7 +6742,7 @@
     "qid": "ps25-2",
     "env": "route",
     "kmh": 0,
-    "camera": "drone",
+    "camera": "arriere",
     "voie": 3.9,
     "feux": {
      "detresse": true
@@ -7049,20 +7119,20 @@
     "kmh": 50,
     "compteur": true,
     "carrefour": {
-     "S": 84,
+     "S": 62,
      "ligne": "feu"
     },
     "acteurs": [
      {
       "type": "feu",
-      "S": 79.5,
+      "S": 57.5,
       "x": 5.2,
       "etat": "rouge"
      }
     ],
     "apres": {
      "action": "arret",
-     "S": 79.6,
+     "S": 57.6,
      "duree": 12
     },
     "graine": 5,
@@ -7488,7 +7558,7 @@
     "acteurs": [
      {
       "type": "voiture",
-      "S": 3,
+      "S": -3.6,
       "x": -1.75,
       "kmh": 100
      }
@@ -7525,7 +7595,7 @@
     "qid": "cdv30-4",
     "env": "autoroute",
     "kmh": 100,
-    "camera": "haut",
+    "camera": "drone",
     "voie": 0.2,
     "feux": {
      "clignotant": "g"
@@ -8389,7 +8459,7 @@
     "qid": "ic32-7",
     "env": "ville",
     "kmh": 10,
-    "camera": "haut",
+    "camera": "drone",
     "carrefour": {
      "S": 20
     },
@@ -8663,7 +8733,7 @@
     "acteurs": [
      {
       "type": "voiture",
-      "S": 12,
+      "S": 4.5,
       "x": -1.75,
       "kmh": 110
      }
@@ -8872,7 +8942,8 @@
       "detresse": true
      },
      "duree": 8
-    }
+    },
+    "voyant": "huile"
    },
    {
     "q": "Mes essuie-glaces laissent des traces sur le pare-brise. Je :",

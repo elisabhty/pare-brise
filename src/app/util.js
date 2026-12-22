@@ -20,6 +20,16 @@ export const store = (() => {
   return { get: (k, def) => (k in d ? d[k] : def), set: (k, v) => { d[k] = v; save(); } };
 })();
 
+/* l'élève a demandé moins d'animations (réglages de l'iPhone) */
+export const calme = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+
+/* Taille du texte choisie dans les réglages de l'iPhone (Dynamic Type) : 17 px par défaut. Toute l'app suit, jusqu'à 130 %,
+   là où les écrans restent entiers. Relue au retour dans l'app. */
+export function texteSysteme() {
+  const lire = () => { try { const s = document.createElement('span'); s.style.cssText = 'font:-apple-system-body;position:absolute;visibility:hidden'; document.body.appendChild(s); const px = parseFloat(getComputedStyle(s).fontSize), ios = CSS.supports('font', '-apple-system-body'); s.remove(); const k = ios && px ? Math.min(1.3, Math.max(0.94, px / 17)) : 1; document.documentElement.style.webkitTextSizeAdjust = Math.round(k * 100) + '%'; document.documentElement.classList.toggle('grand', k > 1.12); } catch (e) {} };
+  lire(); document.addEventListener('visibilitychange', () => { if (!document.hidden) lire(); });
+}
+
 export function haptic(kind) {
   try {
     const H = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;

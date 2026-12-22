@@ -7,6 +7,10 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { buildSim } from './sim.js';
+import { buildMonde } from './monde.js';
+import { buildPlateau } from './plateau.js';
+import { creerPlot } from './plot3d.js';
+import { campagne } from './campagne.js';
 
 const E = { ok: false };
 window.Engine = E;
@@ -98,14 +102,14 @@ function makeSign(id, size = 1, pole = 1, glow = 0.32) {
   const back = new THREE.Mesh(signGeo, new THREE.MeshStandardMaterial({ color: 0x6d747e, transparent: true, premultipliedAlpha: true, alphaTest: 0.01, depthWrite: true, roughness: 0.55, metalness: 0.5 }));
   front.scale.setScalar(size); back.scale.setScalar(size);
   back.rotation.y = Math.PI; back.position.z = -0.014;
-  front.visible = back.visible = false;
+  front.visible = back.visible = false; back.castShadow = true;
   const halo = new THREE.Mesh(signGeo, new THREE.MeshBasicMaterial({ map: RADIAL, color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
   halo.scale.setScalar(size * 2.1); halo.position.z = -0.03;
   head.add(halo, front, back);
   if (pole > 0) {
     const p = new THREE.Mesh(poleGeo, poleMat);
     const ph = pole + size * 0.45;
-    p.scale.set(1, ph, 1); p.position.set(0, ph / 2, -0.04); g.add(p);
+    p.scale.set(1, ph, 1); p.position.set(0, ph / 2, -0.04); p.castShadow = true; g.add(p);
   }
   front.userData.sign = g;
   g.userData.front = front; g.userData.head = head; g.userData.halo = halo; g.userData.size = size; g.userData.pole = pole;
@@ -273,11 +277,14 @@ function buildSalle() {
   const day = new THREE.DirectionalLight(0xFFF6EA, 1.9); day.position.set(-7, 12, 6); day.target.position.set(0, 0, -1); day.castShadow = true;
   day.shadow.mapSize.set(1024, 1024); day.shadow.bias = -0.0005; day.shadow.normalBias = 0.02; Object.assign(day.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 40 }); s.add(day, day.target);
   // plafond lumineux
-  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(16, 24), new THREE.MeshStandardMaterial({ color: 0xF4F6FA, roughness: 1 })); ceil.rotation.x = Math.PI / 2; ceil.position.set(0, 7.2, -1); s.add(ceil);
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(16, 24), new THREE.MeshStandardMaterial({ color: 0xFBFAF7, roughness: 1, emissive: 0xFFF8EE, emissiveIntensity: 0.38 })); ceil.rotation.x = Math.PI / 2; ceil.position.set(0, 7.2, -1); s.add(ceil);
   const panelMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffffff).multiplyScalar(1.15), toneMapped: false });
   for (let i = 0; i < 4; i++) for (const sx of [-3.2, 3.2]) { const pnl = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.1), panelMat); pnl.rotation.x = Math.PI / 2; pnl.position.set(sx, 7.18, -6 + i * 3.4); s.add(pnl); }
   const scrL = new THREE.PointLight(0xBCD3FF, 14, 20, 1.5); scrL.position.set(0, 3, SZ + 1.5); s.add(scrL);
 
+  // Plot, le moniteur, à côté de l'écran
+  const plot = creerPlot(); plot.g.scale.setScalar(1.55); plot.g.position.set(3.35, 0.5, SZ + 2.3); plot.g.rotation.y = -0.4; s.add(plot.g);
+  { const e = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.2, 0.5, 48), new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.6 })); e.position.set(3.35, 0.25, SZ + 2.3); e.receiveShadow = e.castShadow = true; s.add(e); } let dit = 2;
   // caméra
   const IDLE = { pos: V(0, 4.4, 10.4), target: V(0, 2.5, SZ), fov: 52 };
   const rig = { pos: IDLE.pos.clone(), target: IDLE.target.clone(), fov: IDLE.fov };
@@ -286,9 +293,10 @@ function buildSalle() {
   const seatEye = V(me.x, me.y + 1.2, me.z + 0.05);
 
   const W1 = {
-    scene: s,
-    enter() { mode = 'idle'; },
+    scene: s, plot,
+    enter() { mode = 'idle'; dit = 0.5; },
     update(dt, t) {
+      plot.update(dt, t); dit -= dt; if (dit < 0) { dit = 5 + Math.random() * 4; plot.joue(Math.random() < 0.7 ? 'montre' : 'coucou'); }
       beamMat.uniforms.uTime.value = t;
       for (let i = 0; i < N; i++) {
         const d = seeds[i]; const a = d.a + t * d.sp;
@@ -308,22 +316,23 @@ function buildSalle() {
     look(dx, dy) { look.yaw = Math.max(-0.55, Math.min(0.55, look.yaw - dx * 0.0035)); look.pitch = Math.max(-0.18, Math.min(0.22, look.pitch - dy * 0.002)); },
     setDrag(v) { look.drag = v; },
     setPoster(draw) { draw(posterC.getContext('2d'), posterC.width, posterC.height); posterT.needsUpdate = true; },
-    async takeSeat() {
-      mode = 'seat';
+    /* s'asseoir : l'allée, le siège, puis l'écran ; durée totale d'environ deux secondes */
+    async takeSeat(rapide = 1) {
+      mode = 'seat'; plot.joue('montre');
       const p0 = rig.pos.clone(), tg0 = rig.target.clone();
       const aisle1 = V(0, rowY(5) + 1.65, rowZ(5) + 0.4), aisle2 = V(0.05, rowY(2) + 1.55, rowZ(2) + 0.75);
       const curve = new THREE.CatmullRomCurve3([p0, aisle1, aisle2, seatEye], false, 'centripetal');
       const tgs = [tg0, V(0, 2.1, SZ), V(me.x + 0.2, me.y + 0.7, me.z - 0.4), V(0, SY, SZ)];
-      await tween(3400, e => {
+      await tween(1700 * rapide, e => {
         rig.pos.copy(curve.getPoint(e));
         const f = e * 3, i = Math.min(2, Math.floor(f)), k = ease.io(Math.min(1, f - i));
         rig.target.copy(tgs[i]).lerp(tgs[i + 1], k);
         rig.pos.y -= Math.sin(Math.PI * Math.max(0, (e - 0.82) / 0.18)) * 0.06;
       }, ease.io);
       emit('sit');
-      await sleep(350);
+      await sleep(120);
       const pA = rig.pos.clone();
-      await tween(1200, e => { rig.pos.copy(pA).lerp(V(0, SY - 0.1, SZ + 3.2), e); rig.fov = lerp(52, 40, e); }, ease.io);
+      await tween(700 * rapide, e => { rig.pos.copy(pA).lerp(V(0, SY - 0.1, SZ + 3.2), e); rig.fov = lerp(52, 40, e); }, ease.io);
     },
     async reset(ms = 1400) {
       mode = 'idle';
@@ -343,89 +352,11 @@ function buildSalle() {
 }
 
 /* =========================================================
-   MONDE 2 — LA ROUTE AU CRÉPUSCULE
+   MONDE 2 — LA ROUTE DES PANNEAUX (décor : campagne.js)
    ========================================================= */
 function buildRoute() {
   const s = new THREE.Scene();
-  s.fog = new THREE.Fog(0xD6E6F8, 45, 240);
-  // ciel
-  const sunDir = V(-0.35, 0.45, -1).normalize();
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(320, 32, 16), new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { top: { value: new THREE.Color(0x2F7BEA) }, mid: { value: new THREE.Color(0x7DB6F5) }, hor: { value: new THREE.Color(0xE4F1FF) }, sunDir: { value: sunDir } },
-    vertexShader: `varying vec3 vP; void main(){ vP=normalize(position); vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.0); gl_Position=p.xyww; }`,
-    fragmentShader: `uniform vec3 top; uniform vec3 mid; uniform vec3 hor; uniform vec3 sunDir; varying vec3 vP;
-      void main(){ float h=vP.y; vec3 c=mix(hor,mid,smoothstep(-0.01,0.2,h)); c=mix(c,top,smoothstep(0.2,0.75,h));
-      float sd=max(dot(normalize(vP),sunDir),0.0); c+=vec3(1.0,0.97,0.9)*pow(sd,40.0)*0.35+vec3(1.0,0.98,0.92)*pow(sd,1600.0)*2.5;
-      if(h<0.0) c=mix(hor,vec3(0.55,0.68,0.5),smoothstep(0.0,-0.06,h));
-      gl_FragColor=vec4(c,1.0); }`
-  }));
-  sky.renderOrder = -1; s.add(sky);
-  // sol
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), new THREE.MeshStandardMaterial({ color: 0x7FB062, roughness: 1 }));
-  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.01; s.add(ground);
-  // route (texture qui défile)
-  const rc = document.createElement('canvas'); rc.width = 256; rc.height = 1024;
-  const rx = rc.getContext('2d');
-  rx.fillStyle = '#5E636B'; rx.fillRect(0, 0, 256, 1024);
-  for (let i = 0; i < 9000; i++) { const v = 70 + Math.random() * 50; rx.fillStyle = `rgba(${v},${v + 2},${v + 6},${0.35 + Math.random() * 0.4})`; rx.fillRect(Math.random() * 256, Math.random() * 1024, 1.4, 1.4); }
-  rx.fillStyle = '#e9e9e4'; rx.fillRect(9, 0, 5, 1024); rx.fillRect(242, 0, 5, 1024);
-  rx.fillRect(126, 0, 4, 256); rx.fillRect(126, 512, 4, 256);
-  const roadT = canvasTex(rc); roadT.wrapT = THREE.RepeatWrapping; roadT.repeat.set(1, 400 / 24);
-  const road = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 400), new THREE.MeshStandardMaterial({ map: roadT, roughness: 0.78, metalness: 0.05 }));
-  road.rotation.x = -Math.PI / 2; road.position.set(0, 0, -190); s.add(road);
-  for (const sx of [-4.4, 4.4]) { const sh = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 400), new THREE.MeshStandardMaterial({ color: 0xA9B39C, roughness: 1 })); sh.rotation.x = -Math.PI / 2; sh.position.set(sx, 0.003, -190); s.add(sh); }
-  // collines + lumières lointaines (fixes)
-  const hillMat = new THREE.MeshStandardMaterial({ color: 0x6E9CC8, roughness: 1, flatShading: true });
-  for (let i = 0; i < 26; i++) {
-    const a = -Math.PI * 0.95 + i / 25 * Math.PI * 0.9 - Math.PI * 0.05, r = 210 + (i * 53 % 40);
-    const hgt = 14 + (i * 31 % 22), hill = new THREE.Mesh(new THREE.ConeGeometry(40 + (i * 17 % 30), hgt, 5), hillMat);
-    hill.position.set(Math.cos(a) * r, hgt / 2 - 2, Math.sin(a) * r); s.add(hill);
-  }
-  const cityN = 260, cp = new Float32Array(cityN * 3);
-  for (let i = 0; i < cityN; i++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.2; const r = 170 + Math.random() * 30; cp[i * 3] = Math.cos(a) * r + 30; cp[i * 3 + 1] = 0.4 + Math.random() * 2.2; cp[i * 3 + 2] = Math.sin(a) * r; }
-  const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.BufferAttribute(cp, 3));
-  void cg;
-  // décor qui défile
-  const tread = [];
-  const lampMat = new THREE.MeshStandardMaterial({ color: 0x9AA4B2, roughness: 0.5, metalness: 0.5 });
-  const lampHead = new THREE.MeshStandardMaterial({ color: 0xE9EEF5, roughness: 0.4 });
-  const poolMat = new THREE.MeshBasicMaterial({ map: RADIAL, color: 0xffffff, transparent: true, opacity: 0, depthWrite: false });
-  const LSP = 34, LN = 10;
-  for (let i = 0; i < LN; i++) for (const side of [1, -1]) {
-    const g = new THREE.Group();
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 7.5, 8), lampMat); pole.position.y = 3.75; g.add(pole);
-    const armM = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.08, 0.08), lampMat); armM.position.set(-side * 0.8, 7.45, 0); g.add(armM);
-    const hd = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.1, 0.25), lampHead); hd.position.set(-side * 1.5, 7.38, 0); g.add(hd);
-    const pool = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), poolMat); pool.rotation.x = -Math.PI / 2; pool.position.set(-side * 2.6, 0.02, 0); g.add(pool);
-    g.position.set(side * 5.3, 0, -i * LSP - (side < 0 ? LSP / 2 : 0));
-    s.add(g); tread.push({ o: g, span: LN * LSP });
-  }
-  const postMat = new THREE.MeshStandardMaterial({ color: 0xd9dbe0, roughness: 0.6 });
-  const refl = new THREE.MeshBasicMaterial({ color: 0xFF8A1E });
-  const postG = new THREE.BoxGeometry(0.1, 0.95, 0.1), reflG = new THREE.BoxGeometry(0.11, 0.14, 0.02);
-  const DSP = 14, DN = 18;
-  for (let i = 0; i < DN; i++) for (const side of [1, -1]) {
-    const g = new THREE.Group(); const p = new THREE.Mesh(postG, postMat); p.position.y = 0.48; g.add(p);
-    const r = new THREE.Mesh(reflG, refl); r.position.set(0, 0.78, 0.055); g.add(r);
-    g.position.set(side * 4.05, 0, -i * DSP - 3); s.add(g); tread.push({ o: g, span: DN * DSP });
-  }
-  const treeMat = new THREE.MeshStandardMaterial({ color: 0x3E8A4C, roughness: 1, flatShading: true });
-  for (let i = 0; i < 70; i++) {
-    const side = i % 2 ? 1 : -1, x = side * (9 + ((i * 37) % 22)), z = -((i * 61) % 300);
-    const h = 4 + (i % 5) * 1.3, tr = new THREE.Mesh(new THREE.ConeGeometry(1.4 + (i % 3) * 0.5, h, 6), treeMat);
-    tr.position.set(x, h / 2, z); s.add(tr); tread.push({ o: tr, span: 300 });
-  }
-  // capot (mode réflexe)
-  const hood = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xE8EEF7, roughness: 0.32, metalness: 0.15, envMapIntensity: 0.5 }));
-  hood.scale.set(1.9, 0.28, 1.5); hood.position.set(1.7, 0.6, 2.45); hood.visible = false; s.add(hood);
-  // lumières
-  s.add(new THREE.HemisphereLight(0xD8E9FF, 0x6B8455, 1.7));
-  const sun = new THREE.DirectionalLight(0xFFFAF0, 2.4); sun.position.set(-40, 80, -60); s.add(sun);
-  const head = new THREE.SpotLight(0xfff0d8, 0, 75, 0.42, 0.65, 1.3); head.position.set(1.7, 0.75, 0.6); head.target.position.set(1.8, 0, -30); s.add(head, head.target);
-  // environnement pour les reflets du capot
-  try { const pm = new THREE.PMREMGenerator(renderer); const envScene = new THREE.Scene(); envScene.add(sky.clone()); s.environment = pm.fromScene(envScene, 0.04).texture; s.environmentIntensity = 0.6; pm.dispose(); } catch (e) {}
-
+  const decor = campagne(s, { canvasTex });
   const CAM = V(1.7, 1.25, 4);
   const POSES = {
     drive: { pos: CAM.clone(), target: V(1.5, 1.15, -40), fov: 54 },
@@ -464,7 +395,7 @@ function buildRoute() {
     get speed() { return speed; },
     get kmh() { return Math.round(speed * 3.6); },
     setSpeed(kmh, ac = 6) { speedTarget = kmh / 3.6; accel = ac; },
-    setHood(v) { hood.visible = v; },
+    setHood() {},
     pose: poseTo,
     look(dx, dy) { lk.yaw = Math.max(-1.25, Math.min(1.25, lk.yaw - dx * 0.004)); lk.pitch = Math.max(-0.4, Math.min(0.5, lk.pitch - dy * 0.003)); },
     zoomBy(k) { lk.zoom = Math.max(0.45, Math.min(1.35, lk.zoom * k)); },
@@ -472,9 +403,7 @@ function buildRoute() {
     setDrag(v) { lk.drag = !!v; },
     update(dt, t) {
       const d = speedTarget - speed; speed += Math.sign(d) * Math.min(Math.abs(d), accel * dt);
-      roadT.offset.y = (roadT.offset.y + speed * dt / 24) % 1;
-      const dz = speed * dt;
-      for (const it of tread) { it.o.position.z += dz; if (it.o.position.z > 10) it.o.position.z -= it.span; }
+      const dz = speed * dt; decor.avance(dz, t);
       for (let i = moving.length - 1; i >= 0; i--) {
         const g = moving[i]; g.position.z += dz;
         g.lookAt(camera.position.x, g.position.y, camera.position.z); g.rotation.x = 0; g.rotation.z = 0;
@@ -592,7 +521,7 @@ function buildRoute() {
     dim(except) { showcase.forEach((g, i) => { if (i !== except) tween(500, e => { g.position.y = -e * 0.5; }); }); },
     pickables: () => showcase.map(g => g.userData.front),
     anchors() { if (markers.length) return markers.map(m => ({ id: m.label, p: m.g.position.clone().add(V(-1.85, 0.05, 0)) })); return showcase.map(g => ({ id: g.userData.id, p: g.position.clone().add(V(0, 0.85 - 0.08, 0)) })); },
-    reset() { ++gen; clearMarkers(); this.setSpeed(0, 60); speed = 0; removeList(moving); removeList(examSigns); showcase.forEach(g => { s.remove(g); disposeObj(g); }); showcase = []; if (neon) { s.remove(neon); disposeObj(neon); neon = null; } hood.visible = false; rig.pos.copy(POSES.drive.pos); rig.target.copy(POSES.drive.target); rig.fov = POSES.drive.fov; }
+    reset() { ++gen; clearMarkers(); this.setSpeed(0, 60); speed = 0; removeList(moving); removeList(examSigns); showcase.forEach(g => { s.remove(g); disposeObj(g); }); showcase = []; if (neon) { s.remove(neon); disposeObj(neon); neon = null; } rig.pos.copy(POSES.drive.pos); rig.target.copy(POSES.drive.target); rig.fov = POSES.drive.fov; }
   };
   return W2;
 }
@@ -646,14 +575,14 @@ function buildStudio() {
 /* =========================================================
    Moteur
    ========================================================= */
-function setFov(fovRegion) {
+function setFov(fovRegion, brut) {
   // écran très haut (portrait) : sur la route des leçons, on garde assez de champ en largeur pour voir les panneaux des deux côtés
   if (worldName === 'route' && region.height > 0) { const asp = W / Math.max(1, region.height * H); if (asp < 0.92) fovRegion = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(fovRegion) / 2) * 0.92 / asp)); }
   // la « fenêtre » utile est une bande de l'écran (region) : on décale le centre optique
   const rTop = region.top * H, rH = Math.max(1, region.height * H);
   // simulateur en portrait : le centre optique remonte (comme un objectif décentrable), l'horizon passe vers le tiers haut
   // (progressivement : quand la carte d'une question réduit la fenêtre, le passage de l'un à l'autre ne doit pas se voir)
-  const bk = worldName === 'sim' ? Math.max(0, Math.min(1, (0.95 - W / rH) / 0.23)) : 0, bias = 0.13 * bk * bk * (3 - 2 * bk);
+  const bk = worldName === 'sim' && !brut ? Math.max(0, Math.min(1, (0.95 - W / rH) / 0.23)) : 0, bias = lerp(0.13, 0.055, worldName === 'sim' && worlds.sim.posteK || 0) * bk * bk * (3 - 2 * bk);   // au volant, le poste occupe le bas : l'horizon redescend
   const yc = rTop + rH * (0.5 - bias);
   const pxPerTan = rH / (2 * Math.tan(THREE.MathUtils.degToRad(fovRegion) / 2));
   let Hf, y0;
@@ -675,6 +604,17 @@ function resize() {
 }
 function loop(now) {
   requestAnimationFrame(loop);
+  image(now);
+}
+/* une image complète : le monde, puis ce qui se dessine par-dessus (le poste de conduite) */
+let plateau = null, scenePlot = false;
+function peint(w, dt) {
+  if (scenePlot && plateau) { plateau.dessine(renderer, dt, performance.now() / 1000, W, H, region); return; }
+  if (bloomOn) composer.render(); else renderer.render(w.scene, camera);
+  if (w.apres) w.apres(dt, renderer, W, H, region);
+}
+function image(now) {
+  if (!paused && worldName === 'monde' && !worlds.monde.vif && last && now - last < 28) return;   // au repos, 30 images par seconde suffisent
   const raw = (now - (last || now)) / 1000; last = now;
   if (paused) return;
   // une image en retard (téléphone occupé) ne fait pas bondir la voiture : le pas de temps suit la cadence moyenne
@@ -684,12 +624,12 @@ function loop(now) {
   const w = worlds[worldName]; if (!w) return;
   w.update(dt, now / 1000);
   frameHooks.forEach(f => { try { f(dt); } catch (e) {} });
-  if (hidden) return;                       // un écran opaque couvre la 3D (question de cours) : on ne dessine pas
-  if (bloomOn) composer.render(); else renderer.render(w.scene, camera);
+  if (hidden && !scenePlot) return;         // un écran opaque couvre la 3D : on ne dessine pas
+  peint(w, dt);
   xfDraw(now);
   frameCount++;
   // qualité adaptative : si l'appareil peine, on baisse la résolution (jusqu'à 1×) puis on coupe le bloom
-  if (!window.__noAutoPerf && frameCount > 20 && raw < 0.25) {
+  if (!window.__noAutoPerf && frameCount > 20 && raw < 0.25 && !(worldName === 'monde' && !worlds.monde.vif)) {
     perfAcc += raw; perfN++;
     if (perfN >= 60 && !hiRes) { const avg = perfAcc / perfN; perfAcc = 0; perfN = 0; const floor = avg > 0.045 ? 1.25 : 1.5; if (avg > 0.024 && maxDpr > floor) { maxDpr = Math.max(floor, maxDpr - 0.25); resize(); bloomOn = wantBloom(); } }
   }
@@ -701,7 +641,7 @@ E.init = cv => {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: false });
   } catch (e) { return false; }
   if (!renderer.getContext()) return false;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+  renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;   // couleurs franches, blancs propres : le rendu d'un beau jouet, pas d'un film
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   camera = new THREE.PerspectiveCamera(50, 1, 0.1, 900);
@@ -719,8 +659,11 @@ E.init = cv => {
   worlds.studio = buildStudio();
   worlds.sim = buildSim({
     renderer: () => renderer, camera: () => camera, tween, ease, sleep, emit, makeSign, signTex, canvasTex, disposeObj, setFov, flashSign,
-    xfade: ms => { if (worldName === 'sim') E.xfade(ms); }, radial: () => RADIAL, busy: () => worldName !== 'salle', setBloom: v => { if (worldName === 'sim') { bloom.strength = v; bloomOn = wantBloom(); } worlds.sim && (worlds.sim.bloom = v); }
+    xfade: ms => { if (worldName === 'sim') E.xfade(ms); }, radial: () => RADIAL, busy: () => worldName !== 'salle' && worldName !== 'monde', setBloom: v => { if (worldName === 'sim') { bloom.strength = v; bloomOn = wantBloom(); } worlds.sim && (worlds.sim.bloom = v); }
   });
+  plateau = buildPlateau({ camera: () => camera, setFov });
+  worlds.monde = buildMonde({ camera: () => camera, setFov, tween, ease });
+  { const rf = worlds.sim.reflets('jour'); worlds.monde.reflets(rf); plateau.scene.environment = rf; plateau.scene.environmentIntensity = 0.55; worlds.route.scene.environment = rf; worlds.route.scene.environmentIntensity = 0.6; worlds.salle.scene.environment = rf; worlds.salle.scene.environmentIntensity = 0.35; }
   resize();
   if ('ResizeObserver' in window) new ResizeObserver(resize).observe(canvas); else window.addEventListener('resize', resize);
   E.ok = true;
@@ -735,18 +678,24 @@ E.world = n => {
   bloom.strength = worlds[n].bloom ?? (n === 'studio' ? 0.2 : n === 'salle' ? 0.3 : 0.35);
   bloomOn = wantBloom();
   // ombres : recalculées à chaque image seulement dans le simulateur ; une seule fois ailleurs (décor fixe)
-  renderer.shadowMap.autoUpdate = n === 'sim'; renderer.shadowMap.needsUpdate = true;
+  renderer.shadowMap.autoUpdate = n !== 'salle' && n !== 'studio'; renderer.shadowMap.needsUpdate = true;
 };
 E.get = n => worlds[n];
 /* Prépare un monde sans l'afficher : ses programmes (shaders) sont compilés maintenant, ceux de la lueur (bloom) aussi si ce
    monde s'en sert. Les ordres de compilation partent vers le GPU sans attendre le résultat : quand le monde s'affiche,
    rien n'est à recompiler et la première image arrive tout de suite (sinon, plusieurs secondes d'écran figé sur iPhone). */
+/* les textures partent aussi vers la carte graphique avant qu'on en ait besoin (sinon la première image d'un décor attend) */
+const envoyees = new WeakSet();
+function textures(sc) { sc.traverse(o => { const L = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of L) for (const k of ['map', 'roughnessMap', 'metalnessMap', 'alphaMap']) { const t = m[k]; if (t && t.image && !t.isRenderTargetTexture && !envoyees.has(t)) { envoyees.add(t); try { renderer.initTexture(t); } catch (e) {} } } }); }
+/* tout ce qu'on pourra voir ensuite se prépare au repos, un décor à la fois : aucun écran n'attend sa 3D */
+E.prepare = (d = 900) => { ['plateau', 'salle', 'route', 'monde', 'poste', 'studio'].forEach((n, i) => setTimeout(() => { if (n === worldName) return; const p = n === 'plateau' ? plateau : n === 'poste' ? worlds.sim.cockpit : null; if (p) { try { renderer.compile(p.scene, p.camera || camera); textures(p.scene); } catch (e) {} } else E.warm(n); }, d * (i + 1))); };
 let bloomWarm = false, emptyScene = null;
 E.warm = n => {
   const w = worlds[n]; if (!w || !renderer) return;
   try {
     const caches = []; w.scene.traverse(o => { if (o.userData && o.userData.warm && !o.visible) { o.visible = true; caches.push(o); } });
     try { renderer.compile(w.scene, camera); } finally { caches.forEach(o => { o.visible = false; }); }
+    textures(w.scene);
     if ((w.bloom ?? 0.35) >= 0.45 && maxDpr > 1.1) {
       // avec la lueur, la scène est dessinée dans une texture du compositeur : d'autres variantes de shaders
       const prev = renderer.getRenderTarget(); renderer.setRenderTarget(composer.readBuffer); renderer.compile(w.scene, camera); renderer.setRenderTarget(prev);
@@ -781,8 +730,9 @@ function xfDraw(now) {
   renderer.render(xf.scene, xf.cam); renderer.autoClear = ac;
 }
 E.xfade = (ms = 560) => {
-  if (!renderer || !canvas || paused || hidden || !frameCount) return;
+  if (!renderer || !canvas || (hidden && !scenePlot) || !frameCount) return;
   const w = worlds[worldName]; if (!w) return;
+  if (xf && xf.on && xf.hold === 3) { xf.ms = Math.max(xf.ms, ms); return; }   // déjà demandé pour cette image
   try {
     const x = xfSetup(); renderer.getDrawingBufferSize(x.size);
     if (!x.tex || x.tex.image.width !== x.size.x || x.tex.image.height !== x.size.y) {
@@ -790,7 +740,7 @@ E.xfade = (ms = 560) => {
       // le tampon de l'écran n'a pas de couche alpha : la texture doit être RVB elle aussi, sinon la copie est refusée
       x.tex = new THREE.FramebufferTexture(x.size.x, x.size.y); x.tex.format = THREE.RGBFormat; x.tex.internalFormat = 'RGB8'; x.mat.uniforms.map.value = x.tex;
     }
-    if (bloomOn) composer.render(); else renderer.render(w.scene, camera);      // l'image actuelle, puis sa copie
+    peint(w, 0);      // l'image actuelle, puis sa copie
     if (x.on) xfDraw(performance.now());
     renderer.setRenderTarget(null); renderer.copyFramebufferToTexture(x.tex);
     x.on = true; x.hold = 3; x.ms = ms; x.mat.uniforms.opacity.value = 1;                       // tenue 3 images : la scène suivante a le temps d'être dessinée
@@ -818,12 +768,19 @@ E.panneaux = () => {
 };
 const scene_maj = s => { s.updateMatrixWorld(); camera.updateMatrixWorld(); };
 E.muet = v => { if (!renderer._r) renderer._r = renderer.render.bind(renderer); renderer.render = v ? () => {} : renderer._r; if (!composer._r) composer._r = composer.render.bind(composer); composer.render = v ? () => {} : composer._r; };
+/* pour les tests : dessiner n images à la demande (la boucle est en pause), sans attendre l'écran */
+E.dessine = (n = 1, dt = 0.033) => { const p = paused; paused = false; for (let i = 0; i < n; i++) { last = performance.now() - dt * 1000; cadence = dt; image(performance.now()); } paused = p; };
 E.xfInfo = () => xf && { on: xf.on, hold: xf.hold, op: xf.mat.uniforms.opacity.value, w: xf.size.x, h: xf.size.y };
 E.xfadeStop = () => { if (xf) xf.on = false; };
 /* Pause du rendu quand l'écran couvre entièrement la 3D (listes, catalogue…) : batterie et fluidité */
-E.pause = v => { paused = !!v; if (!v) last = 0; };
+E.pause = v => { paused = !!v; if (!v) last = 0; else if (xf) xf.on = false; };
 /* la 3D continue de vivre (minuteurs, usagers) mais n'est plus dessinée : batterie */
 E.hidden = v => { hidden = !!v; };
+/* Plot prend la place du décor (question de cours, résultat, fête) : la scène en dessous vit toujours, mais n'est plus dessinée */
+E.surPlateau = () => scenePlot;
+E.scenePlot = on => { scenePlot = !!on; }; Object.defineProperty(E, 'plateau', { get: () => plateau });
+/* un point du monde, à l'écran */
+E.projette = p => { const r = canvas.getBoundingClientRect(), v = p.clone().project(camera); return v.z < 1 ? { x: (v.x + 1) / 2 * r.width + r.left, y: (1 - v.y) / 2 * r.height + r.top } : null; };
 E.info = () => ({ frames: renderer.info.render.frame, hidden, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, programs: (renderer.info.programs || []).length, dpr: renderer.getPixelRatio(), bloom: bloomOn, paused });
 Object.defineProperty(E, 'current', { get: () => worldName });
 E.region = (top, height) => { regTw = null; region = { top, height }; };

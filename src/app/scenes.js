@@ -9,7 +9,7 @@ import { Sound } from './sound.js';
 import { Illu } from './illu.js';
 
 export const ov = {
-  clear() { $('#ovt').innerHTML = ''; $('#lower3').innerHTML = ''; Illu.clear(); $('#verdictBox').innerHTML = ''; $('#tapHint').hidden = true; const d = $('#v-cours .dash'); if (d) d.hidden = true; },
+  clear() { $('#ovt').innerHTML = ''; $('#lower3').innerHTML = ''; Illu.clear(); $('#verdictBox').innerHTML = ''; $('#tapHint').hidden = true; if (SIM && SIM.poste) SIM.poste(false); },
   title(html) { $('#ovt').innerHTML = html; },
   lower(html) { $('#lower3').innerHTML = html; }
 };
@@ -60,7 +60,9 @@ const useWorld = n => { if (has3D && Engine.current !== n) { Engine.world(n); if
 export const View = { cam: null };
 export const Live = { sc: null, actors: [], aides: [], shown: null, k: 0 };
 export const camOf = sc => View.cam || (sc && sc.camera) || 'poursuite';
-export const paintDash = cam => { const d = $('#v-cours .dash'); if (d) d.hidden = cam !== 'cockpit'; };
+/* le poste de conduite ; le rétroviseur ne se montre que si la carte du titre lui laisse sa place, en haut à droite */
+const retroLibre = () => { const t = $('#s-cours #lower3'), o = $('#s-cours #ovt'), app = $('#app'); if (!t || !app) return; const b = app.getBoundingClientRect(), r = [...t.children, ...o.children].reduce((m, e) => { const q = e.getBoundingClientRect(); return q.width ? Math.max(m, q.right - b.left) : m; }, 0); SIM.retro(r + 16 < b.width - 176); };
+export const paintDash = cam => { if (!SIM || !SIM.poste) return; const on = cam === 'cockpit' || cam === 'vue'; SIM.poste(on); if (on) { SIM.retro(false); setTimeout(retroLibre, 60); } };
 const ACT = { trottinette: 'trottinette', moto: 'moto', tram: 'tram', train: 'train', voiture: 'voiture', velo: 'velo', pieton: 'pieton', enfant: 'enfant', bus: 'bus', camion: 'camion', tracteur: 'tracteur', biche: 'biche', ambulance: 'ambulance', police: 'police', pompiers: 'pompiers', triangle: 'triangle', portiere: 'portiere', feu: 'feu', ballon: 'ballon' };
 
 /* Monte une mise en scène dans le simulateur : celle d'une mise en situation, ou le décor d'un écran (liste, chiffres,

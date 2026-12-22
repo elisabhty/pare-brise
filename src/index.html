@@ -25,21 +25,14 @@
   <canvas id="gl" aria-hidden="true"></canvas>
 
   <!-- ================= SALLE (accueil) ================= -->
-  <section class="screen" id="s-salle" aria-label="Salle de code">
-    <div class="topline">
-      <div class="logo"><i></i>Pare-Brise</div>
-      <div class="tl-r"><button class="ibtn glass" id="soundBtn" aria-label="Couper le son"></button><span class="pill glass">Code 2027</span></div>
-    </div>
-    <div class="view3d" id="v-salle">
-      <div class="fb" id="fb-salle"></div>
-      <div class="drag-hint small" id="sallHint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12 h16 M7 9 l-3 3 3 3 M17 9 l3 3 -3 3"/></svg>Glisse pour regarder la salle</div>
-    </div>
+  <section class="screen ac" id="s-salle" aria-label="Accueil">
+    <div class="view3d" id="v-salle"><div class="fb" id="fb-salle"></div><span class="ac-touche" id="acTouche" hidden>Touche Plot</span></div>
+    <header class="ac-top">
+      <button class="ac-moi" id="meBtn" aria-label="Mon profil"><span id="meAv"></span><span class="ac-n"><span class="ac-h" role="heading" aria-level="1" id="helloT">Bonjour</span><small id="helloP"></small></span></button>
+      <button class="ac-rond" id="soundBtn" aria-label="Couper le son"></button>
+      <button class="stk-pill" id="stkPill" data-serie></button>
+    </header>
     <div class="hero">
-      <div class="hello">
-        <button class="me" id="meBtn" aria-label="Mon profil"><span id="meAv"></span></button>
-        <div class="hello-t"><h1 class="d" id="helloT">Bonjour</h1><span id="helloP"></span></div>
-        <button class="stk-pill" id="stkPill" data-go="planning"></button>
-      </div>
       <div id="homeCoach"></div>
       <div id="homeToday"></div>
       <div class="next-c" id="nextC">
@@ -51,6 +44,7 @@
           <button class="btn" id="takeSeat">Lancer le cours</button>
         </div>
       </div>
+      <button class="ac-route" data-go="parcours" id="acRoute"><span class="ac-r-t"><b class="num" id="acRn">0</b> étapes franchies sur <span class="num" id="acRt">35</span></span><span class="ac-r-b" aria-hidden="true"><i id="acRb"></i></span></button>
     </div>
     <div class="below">
       <div class="h-row"><h2 class="h-sec">Ma semaine</h2><button class="h-more" data-go="planning" id="weekGo">Mon planning</button></div>
@@ -66,11 +60,15 @@
   </section>
 
   <!-- ================= PARCOURS (catalogue) ================= -->
-  <section class="screen dimbg" id="s-parcours" aria-label="Parcours">
-    <div class="page-head"><div class="eyebrow">Programme officiel · 10 thèmes</div><h1 class="d">Cours</h1></div>
-    <div class="pstats" id="pStats"></div>
-    <div class="chips scroll" id="pChips" role="group" aria-label="Thèmes"></div>
-    <div id="pList" style="display:grid;gap:22px"></div>
+  <section class="screen pv" id="s-parcours" aria-label="Parcours">
+    <div class="view3d" id="v-parcours"><div class="fb" id="fb-parcours"></div></div>
+    <header class="pv-top"><h1 class="d">Cours</h1><button class="pv-ici" id="pvIci" hidden>Revenir à Plot</button></header>
+    <button class="pv-carte" id="pvCarte" aria-live="polite"><span class="pv-n num" id="pvN">1</span><span class="pv-t"><small id="pvK"></small><b id="pvT"></b></span><span class="pv-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    <div class="pv-bas">
+      <div class="pstats" id="pStats"></div>
+      <div class="chips scroll" id="pChips" role="group" aria-label="Thèmes"></div>
+      <div id="pList" style="display:grid;gap:22px"></div>
+    </div>
   </section>
 
   <!-- ================= PLANNING ================= -->
@@ -114,7 +112,7 @@
   <section class="screen" id="s-cours" aria-label="Cours vidéo">
     <div class="view3d" id="v-cours">
       <div class="fb" id="fb-cours"></div>
-      <div class="dash" aria-hidden="true" hidden><svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="dashG2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B3344"/><stop offset=".35" stop-color="#1A202C"/><stop offset="1" stop-color="#0C0F15"/></linearGradient><linearGradient id="wheelG2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A303C"/><stop offset="1" stop-color="#11151C"/></linearGradient></defs><path d="M-20 62 C80 40 140 34 200 34 C260 34 320 40 420 62 L420 150 L-20 150 Z" fill="url(#dashG2)"/><path d="M-20 62 C80 40 140 34 200 34 C260 34 320 40 420 62" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="1.5"/><rect x="150" y="62" width="100" height="30" rx="12" fill="#0A0D13"/><path d="M162 84 a38 38 0 0 1 76 0" fill="none" stroke="rgba(120,170,255,.35)" stroke-width="2"/><circle cx="200" cy="205" r="118" fill="none" stroke="url(#wheelG2)" stroke-width="20"/><circle cx="200" cy="205" r="127" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="1.5"/></svg></div>
+      
       <div class="scimg" id="scImg" aria-hidden="true"></div>
       <div class="ovt" id="ovt"></div>
       <div class="illu" id="illu" hidden aria-hidden="true"></div>
@@ -263,9 +261,9 @@
 
   <!-- ================= EXERCICE (simulateur) ================= -->
   <section class="screen exo" id="s-exo" aria-label="Exercice de conduite">
-    <div class="view3d" id="v-exo"><div class="dash" aria-hidden="true" hidden><svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="dashG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B3344"/><stop offset=".35" stop-color="#1A202C"/><stop offset="1" stop-color="#0C0F15"/></linearGradient><linearGradient id="wheelG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A303C"/><stop offset="1" stop-color="#11151C"/></linearGradient></defs><path d="M-20 62 C80 40 140 34 200 34 C260 34 320 40 420 62 L420 150 L-20 150 Z" fill="url(#dashG)"/><path d="M-20 62 C80 40 140 34 200 34 C260 34 320 40 420 62" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="1.5"/><rect x="150" y="62" width="100" height="30" rx="12" fill="#0A0D13"/><path d="M162 84 a38 38 0 0 1 76 0" fill="none" stroke="rgba(120,170,255,.35)" stroke-width="2"/><circle cx="200" cy="205" r="118" fill="none" stroke="url(#wheelG)" stroke-width="20"/><circle cx="200" cy="205" r="127" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="1.5"/></svg></div></div>
+    <div class="view3d" id="v-exo"></div>
     <div class="xvignette" aria-hidden="true"></div>
-    <div class="xwet" id="xWet" hidden aria-hidden="true"><i class="wiper"></i></div>
+    <div class="xwet" id="xWet" hidden aria-hidden="true"><i class="xw-g"></i><i class="wiper"></i></div>
     <header class="xtop">
       <button class="xbtn" id="xQuit" aria-label="Quitter l’exercice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <div class="xtitle"><b id="xTitle"></b><span id="xStep"></span><span class="xt-obs" aria-live="polite">Observe la situation</span><i class="xt-bar" aria-hidden="true"><b id="xObsBar"></b></i></div>
@@ -279,9 +277,9 @@
     <div class="xsub" id="xSub" hidden aria-live="polite"></div>
     <div class="xcard" id="xCard" hidden></div>
     <div class="xctl" id="xCtl"></div>
-    <div class="xflash" id="xFlash" aria-hidden="true"></div>
+    <div class="xcombo" id="xCombo" aria-hidden="true"></div>
     <div class="xzoom" id="xZoom" hidden aria-hidden="true"></div>
-    <div class="xfade" id="xFade" aria-hidden="true"><div class="xfi"><span id="xFiK"></span><b id="xFiN" class="num"></b></div></div>
+    
   </section>
   <div class="labels" id="labels"></div>
 
@@ -292,6 +290,7 @@
     <button data-go="jourj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h11A2.5 2.5 0 0 1 20 8.5v1.2a2.3 2.3 0 0 0 0 4.6v1.2a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 15.5v-1.2a2.3 2.3 0 0 0 0-4.6V8.5Z"/><path d="m9.3 12.2 1.9 1.9 3.6-3.9"/></svg><span id="jjTab">Mon examen</span></button>
   </nav>
 
+  <div class="sr" id="serieOv" hidden role="dialog" aria-modal="true" aria-label="Ta série"></div>
   <div class="sheet-ov" id="sheetOv" hidden><div class="bsheet" id="bsheet" role="dialog" aria-modal="true" aria-label="Réglages"></div></div>
   <div class="curtain" id="curtain"><span id="curtainTxt"></span><div class="ct-slate" aria-hidden="true"><span id="curtainK"></span><b id="curtainT"></b><i class="ct-bar"><i></i></i></div></div>
 </div>

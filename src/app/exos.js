@@ -1,16 +1,18 @@
 /* Exercices immersifs en 3D : on conduit, on réagit, on décide.
    Chaque exercice est décrit en JSON (content/exercices.json) et joué par une « mécanique » :
    freinage · vitesse · distance · feu · priorite · depassement · danger · eclairage. */
-import { $, $$, esc, fr, wait, store, haptic } from './util.js';
+import { $, $$, esc, fr, wait, store, haptic, calme } from './util.js';
 import { has3D, Engine, SIM } from './world.js';
 import { sign } from './signs.js';
+import { voyantSvg } from './illu.js';
 import { EXOS, COURSES, course, courseNumber } from './content.js';
 import { Sound } from './sound.js';
 import { Labels } from './labels.js';
 import { register, show, syncRegion, glideRegion, currentScreen } from './nav.js';
 import { markActive } from './streak.js';
 import { answer, courseState } from './progress.js';
-import { plot, react } from './mascot.js';
+import { plot } from './mascot.js';
+import { compte, etoiles } from './fete.js';
 import { diagHTML } from './diagnostic.js';
 import { bindPieges } from './piege.js';
 
@@ -100,9 +102,10 @@ function makeX(ex) {
     mark(i, etat) { const e = $('#xProg') && $('#xProg').children[i]; if (e) { e.classList.remove('cur'); e.classList.add(etat); } },
     speedo(on, limit) { $('#xSpeed').hidden = !on; X.limit(limit); },
     limit(v) { const el = $('#xLimit'); if (!v) { el.innerHTML = ''; el.hidden = true; return; } el.hidden = false; el.innerHTML = sign('B14:' + v); el.dataset.v = v; },
-    flash(kind = 'ko') { const f = $('#xFlash'); f.className = 'xflash ' + kind; void f.offsetWidth; f.classList.add('on'); },
-    card(html, cls = '') { const c = $('#xCard'); c.className = 'xcard ' + cls; c.innerHTML = html; c.hidden = false; requestAnimationFrame(() => c.classList.add('on')); return c; },
-    hideCard() { const c = $('#xCard'); c.classList.remove('on'); setTimeout(() => { if (!c.classList.contains('on')) c.hidden = true; }, 260); },
+    /* des bonnes réponses d'affilée : une pastille qui grandit, sans rien interrompre */
+    combo(n) { const e = $('#xCombo'); if (!e || n < 3) return; e.innerHTML = `<b class="num">${n}</b> d’affilée`; e.className = 'xcombo ' + (n >= 8 ? 'top' : n >= 5 ? 'fort' : ''); void e.offsetWidth; e.classList.add('on'); Sound.note(n - 1); clearTimeout(X._co); X._co = setTimeout(() => e.classList.remove('on'), 1700); },
+    card(html, cls = '') { const c = $('#xCard'); c.className = 'xcard ' + cls; c.innerHTML = html; montreCarte(c); return c; },
+    hideCard: cacheCarte,
     /* question à boutons, renvoie l'index choisi */
     ask(q, choices, sub = '') {
       return new Promise((res, rej) => {
@@ -119,8 +122,7 @@ function makeX(ex) {
         const off = W.onTick(() => { if (!alive) { off(); rej(new Abort()); } }); unsubs.push(off);
       });
     },
-    wet(on) { $('#xWet').hidden = !on; },
-    async fade(on) { const f = $('#xFade'); f.classList.toggle('on', on); await wait(on ? 300 : 0); },
+    wet(on) { mouille(on); },
     gap(on) { $('#xGap').hidden = !on; },
     /* bandeau « Observe la situation » avec sa barre de progression (durée T en secondes) */
     obs(on, T = 3) {
@@ -134,7 +136,7 @@ function makeX(ex) {
     loupe(ids, petite = false) {
       const el = $('#xZoom'); if (!el) return;
       if (!ids || !ids.length) { el.classList.remove('on'); return; }
-      el.innerHTML = ids.slice(0, 3).map(id => `<span>${sign(id)}</span>`).join('') + '<em>Zoom</em>'; el.classList.toggle('petite', petite); el.classList.toggle('n3', ids.length > 2); el.classList.toggle('multi', ids.length > 1); el.style.setProperty('--n', Math.min(3, ids.length));
+      el.innerHTML = ids.slice(0, 3).map(id => `<span>${id[0] === '@' ? voyantSvg(id.slice(1)) : sign(id)}</span>`).join('') + '<em>Zoom</em>'; el.classList.toggle('petite', petite); el.classList.toggle('n3', ids.length > 2); el.classList.toggle('multi', ids.length > 1); el.style.setProperty('--n', Math.min(3, ids.length));
       el.hidden = false;
       // cadrage serré sur le panneau (un panneau d'agglomération n'occupe que le milieu de son carré)
       $$('svg', el).forEach(sv => { try { const b = sv.getBBox(); if (b.width > 4 && b.height > 4) sv.setAttribute('viewBox', `${(b.x - 2).toFixed(1)} ${(b.y - 2).toFixed(1)} ${(b.width + 4).toFixed(1)} ${(b.height + 4).toFixed(1)}`); } catch (e) {} });
@@ -250,11 +252,14 @@ function stageScene(W, sc, T = 0) {
   if (sc.tunnel) W.tunnel(sc.tunnel, 900);
   if (sc.maisons) W.maisons(-160, 300);
   if (sc.rails) W.rails(sc.rails);
+  if (sc.pn) { const b = W.aide({ type: 'pn', S: sc.pn, ecart: 3.2, baissees: !T }); if (T) { let t = 0, fait = false; W.auTick(dt => { t += dt; if (!fait && t > T * 0.3) { fait = true; b.act(); } }); } }
   (sc.marquages || []).forEach(([S, x, k]) => W.marquage(S, x, k));
+  if (sc.jaune) W.bordJaune(sc.jaune[0], sc.jaune[1], !!sc.jaune[2]);
+  W.voyant(sc.voyant || null);
   const sx = env === 'ville' ? 5.9 : env === 'autoroute' ? 7.2 : 4.4;
   const signs = (sc.signaux || []).map(([id, S, x, t]) => W.panneau(id, S, x ?? sx, { taille: t || 1.2 }));
   // vue du conducteur : le tableau de bord en bas de l'image, comme dans les vidéos de l'examen
-  dash(dedans(sc.camera || 'vue'));
+  dash(dedans(sc.camera || 'vue') && T > 0, true);
   const actors = (sc.acteurs || []).map(o => {
     const t = TYPES3D.includes(o.type) ? o.type : 'voiture';
     // positions de la fiche = départ d'un court roulage (tR) : on en déduit la place à l'arrêt sur image, puis le départ de la vidéo
@@ -271,6 +276,7 @@ function stageScene(W, sc, T = 0) {
     }
     if (o.cap !== undefined) { a.g.rotation.y = o.cap * Math.PI / 180; a.fixedHeading = true; }
     if (o.freine) a.brake = true;
+    if (o.clignotant) W.clignote(a, o.clignotant);
     if (o.cache) a.hidden = true;   // il n'arrive qu'après la réponse
     if (t === 'portiere' && o.ouverte) a.open(10);
     if (t === 'feu' && o.etat === 'clignotant') { let on = true; a.tick = (dt, tt) => { const k = Math.sin(tt * 6) > 0; if (k !== on) { on = k; a.set(k ? 'clignotant' : 'eteint'); } }; }
@@ -278,96 +284,106 @@ function stageScene(W, sc, T = 0) {
   });
   return { actors, signs };
 }
+/* La carte (consigne, question, résultat) se range avec un léger délai ; si une autre arrive entre-temps, on ne la cache pas. */
+let tCarteX = 0;
+function montreCarte(c) { clearTimeout(tCarteX); c.hidden = false; requestAnimationFrame(() => c.classList.add('on')); }
+/* la 3D occupe la place laissée libre au-dessus de la carte : le sujet n'est jamais caché derrière */
+function auDessus(c, ms = 0) { const v3 = $('#v-exo'), t = $('#s-exo .xtop'); v3.style.bottom = Math.round(Math.min(c.offsetHeight + 16, $('#app').offsetHeight - (c.classList.contains('xresult') ? 190 : 260))) + 'px'; if (t) v3.style.top = Math.round(t.offsetTop + t.offsetHeight + 4) + 'px'; if (ms) glideRegion(ms); else syncRegion(); }
+function cacheCarte() { const c = $('#xCard'); c.classList.remove('on'); clearTimeout(tCarteX); tCarteX = setTimeout(() => { c.hidden = true; }, 260); }
+/* la pluie sur le pare-brise : des gouttes de toutes tailles, dessinées une fois ; on ne les voit que de la place du conducteur */
+let gouttes = false;
+function mouille(on) {
+  const w = $('#xWet'); if (!w) return; w.hidden = !on; if (!on || gouttes) return; gouttes = true;
+  const c = document.createElement('canvas'), k = 2, W0 = 393, H0 = 560; c.width = W0 * k; c.height = H0 * k; const x = c.getContext('2d'); x.scale(k, k);
+  for (let i = 0; i < 150; i++) {
+    const r = 0.8 + Math.pow(Math.random(), 3) * 4.2, X = Math.random() * W0, Y = Math.random() * H0, l = r * (1 + Math.random() * 0.5), g = x.createRadialGradient(X - r * 0.3, Y + r * 0.35, 0, X, Y, l);
+    g.addColorStop(0, 'rgba(255,255,255,.5)'); g.addColorStop(0.6, 'rgba(210,224,240,.2)'); g.addColorStop(1, 'rgba(30,42,60,.26)'); x.fillStyle = g; x.beginPath(); x.ellipse(X, Y, r, l, 0, 0, 7); x.fill();
+    if (r > 2) { x.fillStyle = 'rgba(255,255,255,.75)'; x.beginPath(); x.arc(X - r * 0.35, Y - r * 0.4, r * 0.2, 0, 7); x.fill(); }
+  }
+  $('.xw-g', w).style.backgroundImage = `url(${c.toDataURL('image/png')})`;
+}
 /* Trois façons de poser une situation (champ « mode », posé par gen/pratique.py) :
    video : la scène se joue quelques secondes puis se fige (il faut observer) ; image : l'image figée au moment de décider,
    sans vidéo (un panneau à lire, une scène à l'arrêt) ; qcm : une question de cours, posée directement, sans décor. */
 const modeOf = sc => sc.mode || 'video';
-const dedans = cam => cam === 'vue' || cam === 'cockpit';
+const dedans = cam => cam === 'vue' || cam === 'cockpit' || cam === 'lecture';
 /* le tableau de bord apparaît et s'efface en fondu, avec la vue du conducteur */
-const dash = on => { const d = $('#v-exo .dash'); if (d) { d.hidden = false; d.classList.toggle('off', !on); } };
+const dash = (on, net) => { $('#s-exo').classList.toggle('poste', !!on); if (SIM && SIM.poste) { SIM.poste(on, net); SIM.retro(true); } };
 /* la mise en situation, en sous-titre pendant la vidéo (« Un ami propose un café après plusieurs verres. ») */
-function sub(text) { const el = $('#xSub'); if (!el) return; if (!text) { el.classList.remove('on'); return; } el.textContent = text; el.hidden = false; requestAnimationFrame(() => el.classList.add('on')); }
-/* Ouvre le décor d'une situation. D'une situation 3D à la suivante : fondu enchaîné, la nouvelle scène vit déjà dessous.
-   Au départ, ou après une question sur fond uni : un voile très court avec le numéro. */
-async function ouvre(X, head, monter) {
-  const f = $('#xFade'), uni = $('#s-exo').classList.contains('qcm'), doux = X.en3D && !uni && Engine && Engine.xfade;
-  if (doux) Engine.xfade(620);
-  else {
-    if (head) { $('#xFiK').textContent = head[0]; $('#xFiN').textContent = head[1]; }
-    f.classList.toggle('txt', !!head); await X.fade(true);
-  }
+function sub(text) { const el = $('#xSub'); if (!el) return; if (!text) { el.classList.remove('on'); return; } el.textContent = text; el.hidden = false; el.classList.toggle('haut', $('#s-exo').classList.contains('poste')); requestAnimationFrame(() => el.classList.add('on')); }
+/* Ouvre le décor d'une situation : toujours en fondu enchaîné, la nouvelle scène vit déjà dessous. Ni écran blanc, ni numéro
+   plein écran : le compte est dans la barre du haut. */
+function ouvre(X, monter) {
+  if (Engine.xfade) Engine.xfade(620);
   $('#s-exo').classList.remove('qcm');
+  if (Engine.scenePlot) Engine.scenePlot(false);
   if (Engine.hidden) Engine.hidden(false);
   if (Engine.hiRes) Engine.hiRes(false);
-  $('#v-exo').style.bottom = ''; syncRegion();
-  const st = monter(); X.en3D = true;
-  if (!doux) { await X.sleep(head ? 380 : 120); f.classList.remove('txt'); X.fade(false); }
-  return st;
+  $('#v-exo').style.bottom = $('#v-exo').style.top = ''; syncRegion();
+  return monter();
 }
 /* Image figée : la caméra se cadre, en un seul mouvement, sur ce qu'il faut lire (le panneau, sinon l'usager à observer) */
 function cadre(X, sc, st, ms) {
-  const W = X.W, cam = sc.puis || sc.camera || 'vue', proche = a => { const e = a.S - W.player.s; return !a.hidden && a.kind !== 'feu' && e > 6 && e < 90; };
-  const sign = st.signs[sc.cle ?? 0], key = sign || (sc.focus !== undefined ? st.actors[sc.focus] : st.actors.find(proche));
+  const W = X.W, cam = sc.puis || sc.camera || 'vue', ecart = a => a.S - W.player.s, proche = a => !a.hidden && a.kind !== 'feu' && ecart(a) > 6 && ecart(a) < 90, feu = a => a.kind === 'feu' && ecart(a) > 4;
+  const sign = st.signs[sc.cle ?? 0], key = sign || (sc.focus !== undefined ? st.actors[sc.focus] : st.actors.find(proche) || st.actors.find(feu));
   // un panneau seul se regarde de plus près ; avec d'autres usagers, le cadre reste large. Il finit toujours loin du bord.
   const seul = sign && !(sc.acteurs || []).length, fov = seul ? 27 : 34;
-  if (key && dedans(cam)) { if (sign) { W.regarde(sign, fov, ms, 0.55, 0, cam, seul ? 0.12 : 0.15); W.eclaire(sign, 0xffc629, 1300); } else W.regarde(key, 36, ms, 0.55, 0.9, cam); }
+  if (key && dedans(cam)) { if (sign) { W.regarde(sign, fov, ms, 0.55, 0, cam, seul ? 0.12 : 0.15, seul ? 2.5 : 4.5); W.eclaire(sign, 0xffc629, 1300); } else if (key.kind === 'feu') W.regarde(key, 34, ms, 0.6, 2.3, cam, 0.13, 0.5); else W.regarde(key, 32, ms, 0.6, 0, cam, 0.13, 5.5); }
+  else if (dedans(cam)) W.pose('lecture', ms);
   else if (sc.puis) W.pose(sc.puis, ms);
-  if (sc.puis) dash(dedans(sc.puis));
+  dash(false);   // le poste s'efface, la question arrive : la route garde toute la place
   // l'image passe en pleine résolution une fois la caméra posée (pas pendant qu'elle bouge)
   const tok = X.demo; setTimeout(() => { if (X.live() && X.demo === tok && W.timeScale === 0 && Engine.hiRes) Engine.hiRes(true); }, ms + 520);
 }
 /* loupe et étiquettes, une fois la scène arrêtée */
 function reperes(X, sc) {
-  if (sc.signaux && sc.signaux.length) X.loupe(sc.signaux.map(g => g[0]), !dedans(X.W.camMode));   // vus d'en haut, les panneaux sont déjà agrandis dans la scène
+  if (sc.voyant) X.loupe(['@' + sc.voyant]);
+  else if (sc.signaux && sc.signaux.length) X.loupe(sc.signaux.map(g => g[0]), !dedans(X.W.camMode));   // vus d'en haut, les panneaux sont déjà agrandis dans la scène
   if (sc.etiquettes) Labels.set(sc.etiquettes.map(([k]) => 'q' + k), sc.etiquettes.map(e => [e[1], e[2]]), 'exo');
 }
 const poseReperes = (X, sc, st) => X.W.setAnchors(sc.etiquettes ? sc.etiquettes.map(([k]) => ({ id: 'q' + k, obj: st.actors[k], dy: 2.3 })) : []);
-/* Joue la situation comme une courte vidéo, puis fige l'image.
-   head : [libellé, numéro] affichés pendant le voile du départ ; null pour « Revoir la scène ». */
-async function playScene(X, sc, head) {
+/* Joue la situation comme une courte vidéo, puis fige l'image. */
+async function playScene(X, sc) {
   const W = X.W;
   X.demo = (X.demo || 0) + 1;   // une démonstration en cours s'arrête là
   X.loupe(null); sub(null); Labels.clear();
-  const st = await ouvre(X, head, () => {
-    const o = stageScene(W, sc, OBS); W.slow(X.en3D ? 1 : 0, 0);
+  const st = ouvre(X, () => {
+    const o = stageScene(W, sc, OBS); W.slow(1, 0);
     X.wet(sc.meteo === 'pluie'); X.speedo(!!sc.compteur, sc.limite || null); poseReperes(X, sc, o); return o;
   });
   // la vidéo : quelques secondes à vitesse réelle, avec une barre de progression
   const { v, d } = rollOf(sc);
   X.obs(true, OBS); sub(sc.contexte);
-  W.slow(1, 0);
   if (v > 0) await X.tick(() => W.player.s >= d - v * 0.3); else await X.sleep((OBS - 0.3) * 1000);
   await W.slow(0, 600);
-  X.obs(false);
-  cadre(X, sc, st, 1000);
-  await X.sleep(420);   // la question arrive pendant que la caméra finit son mouvement
-  sub(null); reperes(X, sc);
+  X.obs(false); sub(null);
+  // le cadrage part avec la carte de la question : un seul mouvement, au lieu d'un zoom puis d'un recul
+  st.cadrer = ms => { cadre(X, sc, st, ms); reperes(X, sc); };
   return st;
 }
 /* Image figée : la scène est posée directement au moment de décider, cadrée sur ce qu'il faut lire. Pas de vidéo. */
-async function showStill(X, sc, head) {
+async function showStill(X, sc) {
   const W = X.W;
   X.demo = (X.demo || 0) + 1;
   X.loupe(null); sub(null); Labels.clear();
-  const st = await ouvre(X, head, () => {
+  const st = ouvre(X, () => {
     const o = stageScene(W, Object.assign({}, sc, sc.puis ? { camera: sc.puis } : {}), 0); W.slow(0, 0);
     X.wet(sc.meteo === 'pluie'); X.speedo(!!sc.compteur, sc.limite || null); poseReperes(X, sc, o); return o;
   });
   await X.sleep(260);    // la scène entière d'abord, puis le cadrage
-  cadre(X, Object.assign({}, sc, { puis: undefined, camera: sc.puis || sc.camera }), st, 900);
-  await X.sleep(420);
-  reperes(X, sc);
+  st.cadrer = ms => { cadre(X, Object.assign({}, sc, { puis: undefined, camera: sc.puis || sc.camera }), st, ms); reperes(X, sc); };
   return st;
 }
-/* Question de cours : un fond uni, la question s'affiche tout de suite (la 3D n'est plus dessinée derrière) */
-async function showSheet(X, head) {
-  const f = $('#xFade');
+/* Question de cours : rien à montrer sur la route. Plot la pose, sur son plateau, et réagit à la réponse. */
+async function showSheet(X) {
   X.demo = (X.demo || 0) + 1;
-  X.loupe(null); sub(null); Labels.clear(); X.W.setAnchors([]); X.speedo(false, null); X.wet(false);
-  if (!f.classList.contains('on')) { $('#xFiK').textContent = head[0]; $('#xFiN').textContent = head[1]; f.classList.add('txt'); await X.fade(true); await X.sleep(260); }
-  dash(false);
-  f.classList.remove('txt'); $('#s-exo').classList.add('qcm');
+  const deja = $('#s-exo').classList.contains('qcm');
+  if (!deja && Engine.xfade) Engine.xfade(520);
+  X.loupe(null); sub(null); Labels.clear(); X.W.setAnchors([]); X.speedo(false, null); X.wet(false); dash(false, true);
+  $('#s-exo').classList.add('qcm');
   if (Engine.hidden) Engine.hidden(true);
+  if (Engine.plateau) { const P = Engine.plateau; Engine.scenePlot(true); P.ton('calme'); P.cadre(1); P.plot.humeur('neutre'); P.plot.regarde(0, -0.7); P.plot.joue(deja ? 'pense' : 'coucou'); }
+  if (deja) await X.sleep(120);
   return null;
 }
 /* Après la réponse : la scène reprend et la voiture fait ce qu'il fallait faire, pendant que la correction s'affiche.
@@ -383,9 +399,9 @@ function demonstre(X, sc, st) {
   // les gestes sont minutés sur le temps du simulateur : un téléphone lent ne les décale pas par rapport aux usagers
   let t = 0; const prevus = [], off = W.onTick(dt => { if (!live()) { off(); return; } t += dt; for (const p of prevus) if (!p.fait && t >= p.s) { p.fait = true; p.fn(); } });
   const at = (s, fn) => { if (s <= 0) fn(); else prevus.push({ s, fn }); };
-  const cam = a.camera || sc.puis || sc.camera || 'vue';
+  const cam0 = a.camera || sc.puis || sc.camera || 'vue', cam = dedans(cam0) ? 'lecture' : cam0;
   if (Engine.hiRes) Engine.hiRes(false);   // la loupe reste : la correction parle du panneau, même une fois dépassé
-  W.pose(cam, 1100); dash(dedans(cam));
+  W.pose(cam, 1100);   // le poste de conduite reste rangé : la correction occupe le bas de l'écran
   if (k === 'aucune') { off(); return; }
   W.slow(1, 600);
   // la limite à côté du compteur, sauf si la loupe montre déjà ce panneau
@@ -429,14 +445,14 @@ function demonstre(X, sc, st) {
   at(a.duree || 6, () => W.slow(0, 900));
 }
 MECA.examen = async (ex, X) => {
+  let suite = 0, maxi = 0;
   const W = X.W, res = [], L = 'ABCD', blanc = ex.mode === 'blanc', n = ex.situations.length, v3 = $('#v-exo');
   // une étiquette ne passe jamais sur la carte de la question (elle grandit avec l'explication)
   const offL = W.onTick(() => { const c = document.querySelector('#s-exo .xcard.on:not([hidden]):not(.xqcm)'); Labels.frame(c || undefined); });
   try {
     for (let i = 0; i < n; i++) {
       const sc = ex.situations[i], mode = modeOf(sc), qcm = mode === 'qcm'; X.step(i + 1, n);
-      const head = [blanc || qcm ? 'Question' : 'Situation', `${i + 1} sur ${n}`];
-      let st = qcm ? await showSheet(X, head) : mode === 'image' ? await showStill(X, sc, head) : await playScene(X, sc, head);
+      let st = qcm ? await showSheet(X) : mode === 'image' ? await showStill(X, sc) : await playScene(X, sc);
       // question façon examen : une ou plusieurs bonnes réponses ; « Lequel de ces panneaux » : les panneaux sont les réponses
       const chosen = new Set(), pc = sc.panneauxChoix;
       const answers = pc
@@ -454,16 +470,17 @@ MECA.examen = async (ex, X) => {
         $$('.xan', c).forEach(x => x.setAttribute('aria-pressed', chosen.has(+x.dataset.k)));
         $('#xOk', c).disabled = !chosen.size; haptic(); Sound.ui('tick');
       }));
-      const frame = () => { if (qcm || c.hidden || !c.classList.contains('on')) return; const h = Math.round(c.offsetHeight + 20) + 'px'; v3.style.setProperty('--carte', h); v3.style.bottom = h; glideRegion(680); };
-      requestAnimationFrame(() => requestAnimationFrame(frame));
+      const frame = (ms = 0) => { if (c.hidden || !c.classList.contains('on')) return; const h = Math.round(c.offsetHeight + 20) + 'px'; v3.style.setProperty('--carte', h); v3.style.bottom = h; if (qcm) v3.style.top = `${Math.round(($('#s-exo .xtop') || c).getBoundingClientRect().bottom - $('#app').getBoundingClientRect().top)}px`; glideRegion(ms || (qcm ? 420 : 680)); };
+      const pose = () => { frame(820); if (st && st.cadrer) st.cadrer(820); };
+      requestAnimationFrame(() => requestAnimationFrame(qcm ? () => frame() : pose));
       // « Revoir la scène » : la carte s'efface, la vidéo est rejouée, puis la carte revient telle quelle
       let busy = false;
       const replay = async () => {
         if (busy) return; busy = true; haptic(); Sound.ui('tap');
         c.classList.remove('on'); X.loupe(null); Labels.clear();
         setTimeout(() => { if (busy) c.hidden = true; }, 260);
-        try { st = await playScene(X, sc, null); } catch (e) { busy = false; return; }
-        busy = false; c.hidden = false; requestAnimationFrame(() => { c.classList.add('on'); requestAnimationFrame(frame); });
+        try { st = await playScene(X, sc); } catch (e) { busy = false; return; }
+        busy = false; c.hidden = false; requestAnimationFrame(() => { c.classList.add('on'); requestAnimationFrame(pose); });
       };
       const rb = $('#xReplay', c); if (rb) rb.addEventListener('click', () => { replay(); });
       const tQ = performance.now(), limit = 20000;
@@ -480,23 +497,25 @@ MECA.examen = async (ex, X) => {
       }
       $$('.xan', c).forEach(b => { const k = +b.dataset.k; b.classList.add(good.has(k) ? 'good' : chosen.has(k) ? 'bad' : 'dim'); b.disabled = true; });
       $('#xOk', c).remove();
-      if (ok) { Sound.ui('ok'); haptic('ok'); } else { Sound.ui('ko'); haptic('ko'); }
+      suite = ok ? suite + 1 : 0; maxi = Math.max(maxi, suite);
+      if (ok) { if (suite < 3) Sound.ui('ok'); haptic('ok'); X.combo(suite); } else { Sound.ui('ko'); haptic('ko'); }
+      if (qcm && Engine.plateau) { const P = Engine.plateau; P.ton(ok ? 'juste' : 'faux'); P.plot.regarde(0, 0); P.plot.joue(ok ? (suite >= 3 ? 'joie' : 'pouce') : 'decu'); P.plot.humeur(ok ? 'content' : 'neutre'); }
       c.classList.add('fini');   // les réponses ni choisies ni justes s'effacent : la scène garde sa place
       const montre = st && sc.apres && !['aucune', 'continuer', 'attendre'].includes(sc.apres.action);
       $('.xbtns', c).insertAdjacentHTML('beforebegin', `<div class="xexp ${ok ? 'ok' : 'ko'}"><b>${ok ? fr(sc.bien || 'Bonne réponse') : `Réponse\u00a0: ${attendu}${montre ? ' · regarde la scène' : ''}`}</b><p>${fr(sc.explication)}</p></div>`);
       if (st && sc.apres) demonstre(X, sc, st);
       $('.xbtns', c).insertAdjacentHTML('beforeend', `<button class="btn" id="xNext">${i + 1 < n ? (modeOf(ex.situations[i + 1]) === 'qcm' ? 'Question suivante' : 'Situation suivante') : 'Voir le résultat'}</button>`);
-      requestAnimationFrame(frame);
+      requestAnimationFrame(() => frame());
       res.push({ nom: sc.titre || sc.q, ok, score: ok ? 100 : 0, txt: ok ? 'Bonne réponse' : `Réponse attendue : ${[...good].sort().map(k => L[k]).join(', ')}` });
       X.mark(i, ok ? 'ok' : 'ko');
       await Promise.race([new Promise(r => $('#xNext', c).addEventListener('click', () => { if (busy) return; haptic(); Sound.ui('tap'); r(); })), X.tick(() => false)]);
       X.hideCard(); X.loupe(null); Labels.clear(); W.setAnchors([]);
     }
-  } finally { offL(); sub(null); v3.style.bottom = ''; glideRegion(420); if (Engine.hidden) Engine.hidden(false); $('#s-exo').classList.remove('qcm'); { const f = $('#xFade'); if (f) f.classList.remove('on', 'txt'); } }
+  } finally { offL(); sub(null); v3.style.bottom = ''; v3.style.top = ''; if (X.live()) glideRegion(420); if (!X.live()) { if (Engine.scenePlot) Engine.scenePlot(false); if (Engine.hidden) Engine.hidden(false); $('#s-exo').classList.remove('qcm'); } }
   const nOk = res.filter(r => r.ok).length, score = Math.round(nOk / res.length * 100);
   if (blanc) vusBlanc(ex.situations);
   if (blanc) { const pass = nOk >= Math.ceil(res.length * 0.875); return { score, total: `${nOk} / ${res.length}`, lignes: res, conseil: pass ? `Reçu : ${nOk} bonnes réponses sur ${res.length}. Il en faut 35 sur 40 le jour J.` : `Pas encore : ${nOk} sur ${res.length}. Il faut 35 bonnes réponses sur 40. Relis les corrections ci-dessus.` }; }
-  return { score, lignes: res, conseil: score >= 90 ? 'Niveau examen : 35 bonnes réponses sur 40 suffisent le jour J.' : 'Relis chaque explication, puis rejoue : à l’examen, il faut 35 bonnes réponses sur 40.' };
+  return { score, lignes: res, suite: maxi, conseil: score >= 90 ? 'Niveau examen : 35 bonnes réponses sur 40 suffisent le jour J.' : 'Relis chaque explication, puis rejoue : à l’examen, il faut 35 bonnes réponses sur 40.' };
 };
 
 /* ---------- 1. Freinage d'urgence ---------- */
@@ -504,6 +523,7 @@ MECA.feu = async (ex, X) => {
   const W = X.W, meteo = ex.meteo || 'jour', v0 = ms(ex.kmh);
   const pas = 175, Ss = ex.distances.map((d, i) => 120 + i * pas);
   W.load({ env: 'ville', meteo, kmh: ex.kmh, longueur: Ss[Ss.length - 1] + 220, carrefours: Ss, reserve: Ss, graine: 21 });
+  dash(true, true);
   W.lights({ croisement: meteo !== 'jour', position: false, route: false, brouillardAv: false, brouillardAr: false });
   X.wet(meteo === 'pluie');
   const feux = Ss.map(S => { W.carrefour(S, { ligne: 'feu' }); return W.feu({ S: S - 4.6, x: 6.0, etat: 'vert' }); });
@@ -535,7 +555,7 @@ MECA.feu = async (ex, X) => {
     let ok, title, body;
     if (stopped && front <= line + 0.3) { ok = true; title = should ? 'Arrêt correct' : 'Arrêté, de justesse'; body = should ? `Le feu est passé à l’orange à ${m0(D)}. Il te fallait environ ${m0(need)} pour t’arrêter : l’arrêt s’imposait.` : `Le feu est passé à l’orange à ${m0(D)} seulement. Tu as réussi à t’arrêter, mais un freinage aussi brusque peut surprendre la voiture qui te suit.`; }
     else if (stopped) { ok = false; title = 'Arrêté dans le carrefour'; body = `Freiner trop tard t’a immobilisé au milieu du carrefour. À ${m0(D)} de la ligne, il fallait ${should ? 'freiner tout de suite' : 'continuer'}.`; }
-    else if (crossState === 'rouge') { ok = false; title = 'Feu rouge franchi'; body = `Le feu était déjà rouge quand tu as passé la ligne. À ${m0(D)}, tu avais la place pour t’arrêter (${m0(need)} nécessaires).`; Sound.ui('horn'); X.flash('ko'); }
+    else if (crossState === 'rouge') { ok = false; title = 'Feu rouge franchi'; body = `Le feu était déjà rouge quand tu as passé la ligne. À ${m0(D)}, tu avais la place pour t’arrêter (${m0(need)} nécessaires).`; Sound.ui('horn'); }
     else if (should) { ok = false; title = 'Tu pouvais t’arrêter'; body = `Orange à ${m0(D)} : il te fallait environ ${m0(need)}. Le feu orange impose l’arrêt quand c’est possible sans danger.`; }
     else { ok = true; title = 'Bonne décision'; body = `Orange à ${m0(D)} : trop près pour t’arrêter sans danger (${m0(need)} nécessaires). Continuer était la bonne réponse.`; }
     if (ok) { Sound.ui('ok'); haptic('ok'); } else { Sound.ui('ko'); haptic('ko'); }
@@ -572,6 +592,7 @@ function stagePriorite(sc, X) {
   // on démarre juste assez loin pour lire le panneau d'annonce, s'il y en a un : pas de rue vide à parcourir
   const depart = gir || sc.ctrl === 'prioritaire' || sc.annonce || (sc.panneaux || []).length ? 34 : 50;
   W.load({ env, meteo: sc.meteo || 'jour', kmh: sc.kmh || 30, longueur: 300, depart, carrefours: gir ? [] : [Sc], zones: gir ? [{ de: Sc - 4, a: Sc + 34 }] : [], reserve: [Sc - 8, Sc + 8], graine: 31, camera: 'cockpit' });
+  if (dedans(W.camMode)) dash(true, true);
   W.lights({ croisement: sc.meteo === 'nuit', position: false, route: false, brouillardAv: false, brouillardAr: false });
   const sx = env === 'ville' ? 6.3 : 4.5;
   let ring = null;
@@ -642,7 +663,7 @@ async function playPriorite(st, sc, choice, X) {
     }
     return performance.now() - t0 > 5200 || (crossed && performance.now() - t0 > 2600);
   });
-  if (nearMiss) { Sound.ui('horn'); W.shake(0.9); X.flash('ko'); haptic('ko'); }
+  if (nearMiss) { Sound.ui('horn'); W.shake(0.9); haptic('ko'); }
   return nearMiss;
 }
 
@@ -670,7 +691,7 @@ async function playDepassement(st, sc, choice, X) {
     if (st.opp && st.opp.S - W.player.s < 60 && !abort) { abort = true; return true; }
     return W.player.s > st.veh.S + (straddle ? 5 : 9);
   });
-  if (abort) { Sound.ui('horn'); X.flash('ko'); W.shake(0.8); haptic('ko'); W.auto(kmh(st.vS) - 5, 5); await W.lane(LANE, 900); await X.sleep(1600); return true; }
+  if (abort) { Sound.ui('horn'); W.shake(0.8); haptic('ko'); W.auto(kmh(st.vS) - 5, 5); await W.lane(LANE, 900); await X.sleep(1600); return true; }
   await lc; await W.lane(LANE, 1500); W.auto(kmh(st.vS) + 15); await X.sleep(1400); return false;
 }
 
@@ -714,7 +735,7 @@ const PERC = {
   ballon(W, S) { const b = W.ballon({ S, x: 3.9 }); const k = W.enfant({ S: S + 1.6, x: 5.3 }); k.g.rotation.y = Math.PI / 2; W.voiture({ S: S + 2.4, x: 4.6, couleur: 0x9AA3AF }); return { obj: b, hit: W.hitbox(b, 1.6, 1.4, 1.6), nom: 'Ballon sur la chaussée', exp: 'Un ballon annonce souvent un enfant qui court derrière.', danger: true }; },
   portiere(W, S) { const p = W.portiere({ S, x: 4.6 }); p.brake = true; return { obj: p, hit: W.hitbox(p, 2.2, 1.8, 4.4), nom: 'Conducteur dans une voiture garée', exp: 'Quelqu’un est assis au volant : la portière peut s’ouvrir.', danger: true }; },
   bus(W, S) { const b = W.bus({ S, x: 4.4 }); const p = W.pieton({ S: S - 6.2, x: 4.0, haut: 0xFF7A1A }); p.g.rotation.y = Math.PI / 2; return { obj: b, hit: W.hitbox(b, 3, 3.2, 11.5), nom: 'Bus à l’arrêt', exp: 'Des piétons peuvent surgir devant le bus.', danger: true }; },
-  telephone(W, S) { const p = W.pieton({ S, x: 6.0, haut: 0x8E5CF6 }); p.g.rotation.y = Math.PI / 2; p.g.userData.anim.arms[1].rotation.x = -1.6; return { obj: p, hit: W.hitbox(p, 1.4, 2.1, 1.4), nom: 'Piéton distrait au bord du trottoir', exp: 'Les yeux sur son téléphone, il peut traverser sans regarder.', danger: true }; },
+  telephone(W, S) { const p = W.pieton({ S, x: 6.0, haut: 0x8E5CF6 }); p.g.rotation.y = Math.PI / 2; p.g.userData.anim.arms[1].rotation.x = 1.9; return { obj: p, hit: W.hitbox(p, 1.4, 2.1, 1.4), nom: 'Piéton distrait au bord du trottoir', exp: 'Les yeux sur son téléphone, il peut traverser sans regarder.', danger: true }; },
   velo(W, S) { const v = W.velo({ S, x: 3.0, haut: 0x12A150 }); W.voiture({ S: S + 6, x: 4.6, couleur: 0xE84A4A }); return { obj: v, hit: W.hitbox(v, 1.5, 2, 2.2), nom: 'Cycliste près des voitures garées', exp: 'Il peut s’écarter pour éviter une portière ou un obstacle.', danger: true }; },
   recul(W, S) { const c = W.voiture({ S, x: 6.8, couleur: 0x2FA37A }); c.g.rotation.y = Math.PI / 2 + 0.3; c.fixedHeading = true; c.g.userData.tail.color.set(0xffffff); c.g.userData.tail.emissive.set(0xffffff); c.brake = true; return { obj: c, hit: W.hitbox(c, 2.4, 1.8, 4.6), nom: 'Feux de recul allumés', exp: 'Feux blancs à l’arrière : la voiture va reculer vers la chaussée.', danger: true }; },
   camion(W, S) { const c = W.camion({ S, x: 4.5, couleur: 0xFF7A1A }); W.passage(S - 8); return { obj: c, hit: W.hitbox(c, 3, 3.2, 12), nom: 'Camion qui masque un passage piéton', exp: 'Un piéton peut sortir de derrière le camion, invisible pour toi.', danger: true }; },
@@ -853,27 +874,29 @@ function intro(ex) {
   stopRun();
   const W = SIM;
   if (W) { W.load({ env: ex.env || (ex.scenes ? ex.scenes[0].env : null) || (ex.situations && ex.situations[0].env) || 'route', meteo: ex.meteo || 'jour', kmh: 22, longueur: 1600, graine: 3 }); W.pose('poursuite', 0); W.lights({ croisement: ex.meteo === 'nuit', position: false, route: false, brouillardAv: false, brouillardAr: false }); }
-  $('#xTitle').textContent = ex.titre; $('#xStep').textContent = ''; X && X.ctl('');
-  $('#xCtl').innerHTML = ''; $('#xSpeed').hidden = true; $('#xGap').hidden = true; $('#xWet').hidden = ex.meteo !== 'pluie'; $('#xMsg').classList.remove('on');
+  $('#xTitle').textContent = ex.titre; $('#xTitle').classList.toggle('long', ex.titre.length > 27); $('#xStep').textContent = ''; X && X.ctl('');
+  $('#xCtl').innerHTML = ''; $('#xSpeed').hidden = true; $('#xGap').hidden = true; mouille(ex.meteo === 'pluie'); $('#xMsg').classList.remove('on');
   const b = best(ex.id);
-  const c = $('#xCard'); c.className = 'xcard xintro'; c.hidden = false;
+  const c = $('#xCard'); c.className = 'xcard xintro';
   c.innerHTML = `<div class="xi-top"><span class="xi-ic">${icon(ex.meca)}</span><div><span class="xi-k">${esc(ex.famille || '')}</span><h2>${esc(ex.titre)}</h2></div></div>
     <p class="xi-p">${fr(ex.consigne || ex.sous || '')}</p>
     ${ex.astuce ? `<div class="xi-tip">${plot({ size: 54, pose: 'pensif' })}<p>${fr(ex.astuce)}</p></div>` : ''}
     <div class="xi-meta"><span>${esc(ex.duree || '2 min')}</span><span>${'●'.repeat(ex.niveau || 1)}${'○'.repeat(3 - (ex.niveau || 1))} niveau</span>${b ? `<span>Record ${b.score}</span>` : ''}</div>
     <button class="btn" id="xGo">Démarrer</button>`;
-  requestAnimationFrame(() => c.classList.add('on'));
+  montreCarte(c); requestAnimationFrame(() => { if ($('#xGo')) auDessus(c); });
   $('#xGo').addEventListener('click', () => start(ex), { once: true });
 }
 async function start(ex) {
   haptic(); Sound.init(); Sound.ui('tap');
-  const c = $('#xCard'); c.classList.remove('on'); setTimeout(() => { c.hidden = true; }, 250);
+  cacheCarte();
   stopRun();
   X = makeX(ex);
-  // compte à rebours
-  const cd = $('#xCount'); cd.hidden = false;
-  for (const n of ['3', '2', '1']) { cd.textContent = n; cd.classList.remove('pop'); void cd.offsetWidth; cd.classList.add('pop'); Sound.ui('tick'); await wait(650); if (!X.live()) return; }
+  // compte à rebours : seulement pour les défis où l'on agit au volant ; une pratique commence tout de suite
+  const cd = $('#xCount'); cd.hidden = ex.meca === 'examen';
+  if (ex.meca !== 'examen') for (const n of ['3', '2', '1']) { cd.textContent = n; cd.classList.remove('pop'); void cd.offsetWidth; cd.classList.add('pop'); Sound.ui('tick'); await wait(650); if (!X.live()) return; }
   cd.hidden = true;
+  // les défis où l'on conduit : le volant et le compteur sont là, la limite reste affichée à gauche
+  const conduite = ['feu', 'priorite'].includes(ex.meca); $('#s-exo').classList.toggle('conduite', conduite);
   Sound.ambience('route');
   let sndT = 0, lastK = -1; const kEl = $('#xKmh');
   const stopSnd = SIM.onTick(dt => { sndT += dt; if (sndT > 0.12) { sndT = 0; Sound.speed(SIM.player.v * 3.6); } });
@@ -888,25 +911,32 @@ async function start(ex) {
   results(ex, out);
 }
 function results(ex, out) {
-  $('#xCtl').innerHTML = ''; $('#xSpeed').hidden = true; $('#xGap').hidden = true; Labels.clear();
-  SIM.pose('poursuite', 1400); SIM.auto(0, 2);
-  const cr = ex.cours && course(ex.cours);
-  const nextL = ex.id.startsWith('p-') && cr && out.score >= 70 ? COURSES[COURSES.indexOf(cr) + 1] : null;
-  const c = $('#xCard'); c.className = 'xcard xresult'; c.hidden = false;
-  c.innerHTML = `<div class="xr-head">${plot({ size: 64, mood: out.score >= 70 ? 'cheer' : 'oops', pose: out.score >= 70 ? 'joie' : 'decu' })}<div><span class="xi-k">${esc(ex.titre)}</span><div class="xr-score">${out.total ? `<b class="num">${out.total.split(' / ')[0]}</b><span>/ ${out.total.split(' / ')[1]}</span>` : `<b class="num">${out.score}</b><span>/ 100</span>`}</div>${starsHtml(out.score)}</div></div>
+  $('#xCtl').innerHTML = ''; $('#xSpeed').hidden = true; $('#xGap').hidden = true; Labels.clear(); X0cache();
+  SIM.auto(0, 2);
+  const cr = ex.cours && course(ex.cours), bien = out.score >= 70, n = stars(out.score), se = $('#s-exo');
+  const nextL = ex.id.startsWith('p-') && cr && bien ? COURSES[COURSES.indexOf(cr) + 1] : null;
+  // Plot accueille le résultat sur son plateau : le score monte, les étoiles se posent une à une
+  if (Engine.xfade) Engine.xfade(620);
+  dash(false, true); se.classList.remove('qcm', 'conduite'); se.classList.add('fin');
+  if (Engine.plateau) { const P = Engine.plateau; Engine.hidden(true); Engine.scenePlot(true); P.ton(bien ? 'fete' : 'calme'); P.cadre(1); P.plot.regarde(0, 0); P.plot.humeur(bien ? 'content' : 'neutre'); setTimeout(() => { P.plot.joue(bien ? 'joie' : 'decu'); if (n >= 2 && !calme()) P.confettis(); }, 420); setTimeout(() => { if (se.classList.contains('fin')) P.plot.joue(bien ? 'pouce' : 'coucou'); }, 3200); }
+  const c = $('#xCard'); c.className = 'xcard xresult'; clearTimeout(tCarteX); c.hidden = false; c.scrollTop = 0;
+  const juste = out.lignes.filter(l => l.ok).length, sur = out.lignes.length;
+  c.innerHTML = `<div class="xr-tete"><span class="xi-k">${esc(ex.titre)}</span><div class="xr-score">${out.total ? `<b class="num" id="xrN">0</b><span>/ ${out.total.split(' / ')[1]}</span>` : `<b class="num" id="xrN">0</b><span>/ 100</span>`}</div><div class="xr-et" id="xrE">${starsHtml(out.score)}</div>
+      <p class="xr-mot">${n === 3 ? 'Sans faute, ou presque.' : bien ? 'Bien joué, c’est acquis.' : 'On la refait ensemble ?'}</p></div>
+    <div class="xr-3"><div><b class="num">${juste}/${sur}</b><span>bonnes réponses</span></div>${out.suite ? `<div><b class="num">${out.suite}</b><span>d’affilée</span></div>` : ''}<div><b class="num">${(best(ex.id) || {}).score || out.score}</b><span>record</span></div></div>
     ${ex.mode === 'blanc' ? diagHTML(out.lignes) : ''}
-    <ul class="xr-list">${out.lignes.map(l => `<li class="${l.ok === null ? 'n' : l.ok ? 'ok' : 'ko'}"><i></i><div><b>${esc(l.nom)}</b><span>${esc(l.txt)}</span></div></li>`).join('')}</ul>
+    <div class="xr-btns"><button class="btn ghost" id="xAgain">Rejouer</button><button class="btn" id="xDone">Continuer</button></div>
+    <details class="xr-det"${bien ? '' : ' open'}><summary>Mes réponses</summary><ul class="xr-list">${out.lignes.map(l => `<li class="${l.ok === null ? 'n' : l.ok ? 'ok' : 'ko'}"><i></i><div><b>${esc(l.nom)}</b><span>${esc(l.txt)}</span></div></li>`).join('')}</ul></details>
     <p class="xr-tip">${esc(out.conseil || '')}</p>
-    <div class="xr-btns"><button class="btn ghost" id="xAgain">Rejouer</button><button class="btn" id="xDone">Terminer</button></div>
-    ${cr ? `<button class="more" data-go="fiche" data-arg="${cr.id}">Revoir le cours « ${esc(cr.titre)} » →</button>` : ''}${nextL ? `<button class="more" data-go="fiche" data-arg="${nextL.id}">Leçon suivante : « ${esc(nextL.titre)} » →</button>` : ''}`;
-  requestAnimationFrame(() => c.classList.add('on'));
+    ${cr ? `<button class="more" data-go="fiche" data-arg="${cr.id}">Revoir le cours « ${esc(cr.titre)} »</button>` : ''}${nextL ? `<button class="more" data-go="fiche" data-arg="${nextL.id}">Leçon suivante : « ${esc(nextL.titre)} »</button>` : ''}`;
+  requestAnimationFrame(() => { c.classList.add('on'); auDessus(c); compte($('#xrN'), out.total ? +out.total.split(' / ')[0] : out.score, 950); etoiles($('#xrE'), n); });
   bindPieges(c);
-  react(c, out.score >= 70);
-  $('#xAgain').addEventListener('click', () => intro(ex), { once: true });
-  $('#xDone').addEventListener('click', () => show(retourX), { once: true });
-  Sound.ui(out.score >= 70 ? 'ok' : 'ko');
+  $('#xAgain').addEventListener('click', () => { haptic(); if (Engine.xfade) Engine.xfade(480); intro(ex); }, { once: true });
+  $('#xDone').addEventListener('click', () => { haptic(); show(retourX); }, { once: true });
+  Sound.ui(bien ? 'ok' : 'ko');
 }
-function stopRun() { sub(null); if (Engine && Engine.hidden) Engine.hidden(false); { const se = $('#s-exo'); if (se) se.classList.remove('qcm'); } { const pg = $('#xProg'); if (pg) { pg.hidden = true; pg.innerHTML = ''; } } if (Engine && Engine.hiRes) Engine.hiRes(false); { const d = $('#v-exo .dash'); if (d) d.hidden = true; } const v3 = $('#v-exo'); if (v3 && v3.style.bottom) { v3.style.bottom = ''; syncRegion(); } { const z = $('#xZoom'); if (z) z.classList.remove('on'); const t = $('#s-exo .xtitle'); if (t) t.classList.remove('obs'); } { const f = $('#xFade'); if (f) f.classList.remove('on', 'txt'); } if (X) X.stop(); X = null; if (SIM) { SIM.slow(1, 0); SIM.guide(0); SIM.setPick([]); SIM.setAnchors([]); } Labels.clear(); }
+const X0cache = () => { const pg = $('#xProg'); if (pg) pg.hidden = true; const e = $('#xCombo'); if (e) e.classList.remove('on'); };
+function stopRun() { sub(null); if (Engine && Engine.hidden) Engine.hidden(false); if (Engine && Engine.scenePlot) Engine.scenePlot(false); { const se = $('#s-exo'); if (se) se.classList.remove('qcm', 'fin', 'conduite'); } { const e = $('#xCombo'); if (e) e.classList.remove('on'); } { const pg = $('#xProg'); if (pg) { pg.hidden = true; pg.innerHTML = ''; } } if (Engine && Engine.hiRes) Engine.hiRes(false); dash(false, true); const v3 = $('#v-exo'); if (v3 && (v3.style.bottom || v3.style.top)) { v3.style.bottom = v3.style.top = ''; syncRegion(); } { const z = $('#xZoom'); if (z) z.classList.remove('on'); const t = $('#s-exo .xtitle'); if (t) t.classList.remove('obs'); } if (X) X.stop(); X = null; if (SIM) { SIM.slow(1, 0); SIM.guide(0); SIM.setPick([]); SIM.setAnchors([]); } Labels.clear(); }
 
 /* ======================= Hub « Exercices » ======================= */
 let lotsOuverts = null;
@@ -947,4 +977,4 @@ export function setupExos() {
 export const Exos = { run: runExo, list: () => EXOS };
 
 /* pour les tests automatisés de fluidité */
-if (typeof window !== 'undefined' && window.__expose) window.__exo = { Engine, SIM, run: runExo, ex: id => EXOS.find(e => e.id === id) };
+if (typeof window !== 'undefined' && window.__expose) window.__exo = { Engine, SIM, run: runExo, ex: id => EXOS.find(e => e.id === id), stage: (sc, T = 0) => stageScene(SIM, sc, T) };

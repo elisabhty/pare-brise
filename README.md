@@ -24,7 +24,23 @@ Règles vérifiées pour ces corrections (textes en vigueur en novembre 2026) : 
 
 **Contrôle général de l'interface.** Un audit automatique rejoue les 35 cours en accéléré et mesure la page quatre fois par seconde (textes coupés ou hors écran, étiquettes qui se recouvrent, carte, illustration et sous-titre qui se chevauchent), puis passe les 327 situations de la pratique et les écrans de l'app. Ce qu'il a fait corriger : le titre du cours tient toujours en entier dans la barre du lecteur (il rétrécit au lieu de finir par « … »), deux étiquettes 3D voisines ne se recouvrent plus (la seconde passe sur un autre rang, dans `app/labels.js`) et celle dont la voix ne parle pas reste lisible, un sous-titre long réduit son texte pour rester sur trois lignes, et la fiche mémo affiche la règle puis ce qu'il faut retenir en dessous (les anciens tags de 10 px étaient devenus des phrases). Le lecteur gagne un sous-titre « karaoké » : le texte se remplit au rythme de la voix, et se fige avec la pause. Chaque cours a son **piège de l'examen** (champ `piege` : l'erreur classique, puis le bon réflexe, avec les mots du cours ; `PIEGES` dans `gen/retours.py`), en carte à retourner sur la fiche du cours, à la fin du cours et, chaque jour, dans la salle (« Le piège du jour », parmi les cours déjà vus ; `app/piege.js`). Micro-animations : réponse choisie, bonne ou mauvaise réponse, explication, onglet actif, bouton lecture, toutes coupées si l'appareil demande moins d'animations. L'audit a aussi révélé une course entre deux navigations (double toucher, téléphone lent) : la première reprenait la main après la seconde et ramenait sur le mauvais écran ; seule la dernière aboutit désormais, et le rideau se relève toujours (`show`, dans `app/nav.js`).
 
-**Scènes 3D.** Les voitures ont une vraie silhouette : un profil de citadine (capot, pare-brise incliné, pavillon, hayon) extrudé sur la largeur, avec montants, rétroviseurs, calandre et plaques, pour les voitures qui roulent comme pour les voitures garées (`carBody`, `carGlass`, dans `engine/sim.js`). La campagne n'est plus un aplat vert : parcelles (blé, colza, prairie, labour), haies, buissons, poteaux, bottes de paille ; le ciel a des nuages (bruit procédural dans le shader) ; les façades de la ville ont des fenêtres encadrées, des volets et des vitrines. Un décor de montagne (`relief: 'montagne'` : paroi rocheuse, glissière, vallée, sommets enneigés) sert aux écrans qui parlent de montagne, et une caméra `enfilade` montre enfin les deux chevrons et la voiture de devant. Surtout, l'action suit de nouveau la voix : depuis la reformulation, la voix durait plus longtemps que l'action dans une quinzaine de scènes (le cycliste était dépassé au bout d'une seconde, le véhicule du corridor de sécurité au bout de deux, les piétons de nuit avant que la voix parle du gilet). Chaque geste part maintenant sur la phrase qui en parle (bloc « L'action au rythme de la voix » de `gen/retours.py`). Au cours 30, les textes des étapes 2 et 3 étaient arrivés sur le mauvais écran (les experts avaient numéroté les écrans dans l'ordre final, après l'échange) : chaque étape a retrouvé son titre, sa voix et sa scène, et un test le vérifie.
+**Scènes 3D.** Les voitures ont une vraie silhouette : un profil de citadine (capot, pare-brise incliné, pavillon, hayon) extrudé sur la largeur, avec montants, rétroviseurs, calandre et plaques, pour les voitures qui roulent comme pour les voitures garées (aujourd'hui dans `engine/modeles.js`). La campagne n'est plus un aplat vert : parcelles (blé, colza, prairie, labour), haies, buissons, poteaux, bottes de paille ; le ciel a des nuages (bruit procédural dans le shader) ; les façades de la ville ont des fenêtres encadrées, des volets et des vitrines. Un décor de montagne (`relief: 'montagne'` : paroi rocheuse, glissière, vallée, sommets enneigés) sert aux écrans qui parlent de montagne, et une caméra `enfilade` montre enfin les deux chevrons et la voiture de devant. Surtout, l'action suit de nouveau la voix : depuis la reformulation, la voix durait plus longtemps que l'action dans une quinzaine de scènes (le cycliste était dépassé au bout d'une seconde, le véhicule du corridor de sécurité au bout de deux, les piétons de nuit avant que la voix parle du gilet). Chaque geste part maintenant sur la phrase qui en parle (bloc « L'action au rythme de la voix » de `gen/retours.py`). Au cours 30, les textes des étapes 2 et 3 étaient arrivés sur le mauvais écran (les experts avaient numéroté les écrans dans l'ordre final, après l'échange) : chaque étape a retrouvé son titre, sa voix et sa scène, et un test le vérifie.
+
+**Refonte 3D (décembre 2026).** Toute la 3D a été reprise, dans un seul style : celui de Plot, un jouet bien fini (formes rondes, matières simples, un soleil chaud dans le dos, une ombre sous chaque chose). Rien n'est téléchargé : tout est modélisé par le code.
+
+- `engine/modeles.js` : les modèles (voitures, bus, camions, vélos dont les jambes pédalent, passants, animaux, arbres, immeubles, ciel, sols). Une pièce = une seule géométrie, couleurs dans les sommets : peu d'appels de dessin.
+- `engine/cockpit.js` : le poste de conduite. Le volant tourne, le compteur, les clignotants, les feux et les voyants vivent, et le rétroviseur montre vraiment ce qui se passe derrière (petite image, une fois sur trois).
+- `engine/plot3d.js` : Plot en 3D, avec 7 gestes (`coucou joie pouce decu pense montre surprise`) et des humeurs.
+- `engine/plateau.js` : la scène de Plot pour les questions de cours, les résultats et la série.
+- `engine/monde.js` et `app/parcours3d.js` : la route des 35 étapes. L'accueil montre Plot dans son cabriolet, là où en est l'élève ; quand un cours est terminé, il roule jusqu'à la borne suivante. L'onglet Cours survole la même route : on la glisse, on touche une borne.
+- `engine/campagne.js` : la départementale des leçons de panneaux.
+- `app/fete.js` : la page de la série (semaine, prochain palier, calendrier), et sa fête, une fois par jour.
+
+**Aucun flash.** D'un écran, d'un décor ou d'une question à l'autre, la dernière image est gardée puis fondue dans la suivante (`Engine.xfade`) ; elle est prise avant que l'écran quitté ne range ses affaires (`app/nav.js`). Plus d'écran blanc numéroté, plus de flash rouge, plus de compte à rebours avant une pratique. Un mouvement chassé par un autre s'arrête (`nVoie`, `nTemps`, `nCam` dans `sim.js`) : avant, une voiture qui changeait de voie pouvait continuer de se décaler dans la situation suivante. Tous les décors se compilent au repos (`Engine.prepare`).
+
+**L'image montre ce dont parle la question.** Les 180 situations 3D ont été relues une par une, à l'image. `gen/reperes.py`, à lancer en dernier (après `pratique.py` et `demonstrations.py`), pose ce qui manquait : bordure jaune (`jaune`), ligne mixte, flèches de rabattement, place réservée, barrières du passage à niveau (`pn`), voyant d'huile (`voyant`), clignotant du bus, route de montagne, voitures vraiment dans l'angle mort.
+
+**Texte et mouvement.** L'app suit la taille de texte de l'iPhone jusqu'à 130 % (`texteSysteme`), le réglage « Réduire les animations » et « Augmenter le contraste ».
 
 L'interface suit les codes d'iOS : police système (SF Pro sur iPhone, Inter en repli ailleurs), grands titres, listes groupées, boutons capsule et barre d'onglets flottante façon Liquid Glass.
 
@@ -38,7 +54,13 @@ content/
   series.json            les séries d'exercices (des listes de questions)
   exercices.json         les exercices de conduite en 3D
 src/
-  engine/engine.js       moteur 3D : salle, route, studio (Three.js + bloom + ombres)
+  engine/engine.js       moteur 3D : les mondes, les fondus, la fenêtre utile (Three.js + bloom + ombres)
+  engine/modeles.js      bibliothèque de modèles 3D (véhicules, passants, végétation, immeubles, ciel, sols)
+  engine/monde.js        la route des 35 étapes (accueil, onglet Cours)
+  engine/campagne.js     la route des leçons de panneaux
+  engine/cockpit.js      le poste de conduite, avec son vrai rétroviseur
+  engine/plot3d.js       Plot en 3D : gestes et humeurs
+  engine/plateau.js      la scène de Plot (questions de cours, résultats, série)
   engine/sim.js          simulateur de conduite : ville, campagne, autoroute, météo, usagers, pédales
   app/exos.js            les exercices : 8 mécaniques, volet Conduite 3D de l'onglet S'entraîner, résultats
   app/jourj.js           onglet Réserver : NEPH, niveau, réservation à La Poste, session, affaires du jour J
@@ -51,6 +73,8 @@ src/
   app/planning.js        onglet Planning : séance du jour, semaine, avancement, « Adapter mon rythme »
   app/planning-core.js   répartition des activités dans les jours choisis, retards, série (sans DOM, testé)
   app/streak.js          série de jours actifs et semaine en flammes
+  app/fete.js            page « Ma série », fête du jour, étoiles et compteur du résultat
+  app/parcours3d.js      l'état des 35 étapes et les gestes sur la route 3D
   app/profil.js          prénom, pseudo, personnage (8 avatars SVG) et arrivée au premier lancement
   app/roadmap.js         la carte du parcours en route sinueuse
   app/mascot.js          Plot, le moniteur (sprite animé)

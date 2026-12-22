@@ -34,6 +34,8 @@ export const Sound = {
     const a = c.createGain(); a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(g, t + dur * 0.3); a.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     s.connect(bp).connect(a).connect(this.master); s.start(t); s.stop(t + dur + 0.05);
   },
+  /* une gamme qui monte : étoiles, bonnes réponses d'affilée */
+  note(i) { if (!this.ctx) return; const f = [523, 659, 784, 988, 1175, 1319][Math.min(5, Math.max(0, i))]; this.tone(f, 0.22, 'triangle', 0.07); this.tone(f * 2, 0.16, 'sine', 0.03, 0, 0.03); },
   ui(k) {
     if (!this.ctx) return;
     switch (k) {

@@ -31,6 +31,8 @@ const SYM = {
   laveglace: c => `<path d="M-13 6 Q0 -8 13 6 Z" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/><g stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="1.5 2.5"><line x1="0" y1="2" x2="-6" y2="-10"/><line x1="0" y1="2" x2="0" y2="-12"/><line x1="0" y1="2" x2="6" y2="-10"/></g>`,
   manuel: c => `<path d="M-12 -9 q6 -3 12 0 v18 q-6 -3 -12 0 Z M12 -9 q-6 -3 -12 0 v18 q6 -3 12 0 Z" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="-6" cy="-1" r="1.5" fill="${c}"/>`
 };
+/* un voyant seul, pour la loupe des pratiques */
+export const voyantSvg = k => `<svg viewBox="-20 -20 40 40" aria-label="Voyant ${k === 'huile' ? 'rouge de pression d’huile' : 'moteur'}"><circle r="19" fill="#10151E"/><g transform="scale(.9)">${SYM[k](k === 'moteur' ? C.orange : C.rouge)}</g></svg>`;
 const sym = (k, x, y, c, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">${SYM[k](c)}</g>`;
 const tile = (x, y, w, h, i, t, s, barre, e) => E(e, `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="${C.fond}"/><text x="${x + w / 2}" y="${y + h * 0.46}" font-size="${Math.min(w, h) * 0.34}" text-anchor="middle" dominant-baseline="middle">${i}</text>${barre ? `<line x1="${x + w * 0.24}" y1="${y + h * 0.66}" x2="${x + w * 0.76}" y2="${y + h * 0.18}" stroke="${C.rouge}" stroke-width="4" stroke-linecap="round"/>` : ''}${T(x + w / 2, y + h * 0.8, t, 10.5, 700)}${s ? T(x + w / 2, y + h * 0.93, s, 8.5, 500, C.label2) : ''}`);
 

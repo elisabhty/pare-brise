@@ -1,5 +1,5 @@
 /* Écrans : salle (accueil), parcours (catalogue), fiche cours, s'entraîner (questions et conduite 3D), réserver (jourj.js). */
-import { $, $$, esc, wait, haptic, store, shuffle } from './util.js';
+import { $, $$, esc, wait, haptic, store, shuffle, calme } from './util.js';
 import { has3D, R, SALLE, STUDIO, Engine } from './world.js';
 import { sign } from './signs.js';
 import { THEMES, COURSES, SERIES, QUESTIONS, questionTheme, course, theme, coursesOf, courseNumber, etapes, seriesOfCourse, signsOfCourse, allQuestionIds } from './content.js';
@@ -21,7 +21,9 @@ import { setupPlanning, renderPlanning, todayCardHTML, bindToday, getPlan, plann
 import { getProfil, salut, avatarHTML, openProfil } from './profil.js';
 import { weekHTML, streak, activeToday, FLAME } from './streak.js';
 import { currentScreen } from './nav.js';
-import { setupCoach, renderCoachAccueil, renderCoachEcran } from './coach.js';
+import { setupCoach, renderCoachAccueil, renderCoachEcran, rappelAccueil } from './coach.js';
+import { MONDE, majMonde, lierAccueil, lierSurvol, rangActuel } from './parcours3d.js';
+import { ouvrirSerie } from './fete.js';
 
 /* ---------- utilitaires d'affichage ---------- */
 export const courseMinutes = c => Math.max(1, Math.round(c.scenes.reduce((a, s) => a + splitSentences(s.dire || '').reduce((b, t) => b + estimate(t) + 180, 0) + 450, 0) / 60000));
@@ -60,11 +62,12 @@ export function drawPoster(c = nextCourse()) {
 /* ---------- SALLE (accueil) ---------- */
 function renderHello() {
   const p = getProfil() || {}, n = streak();
-  $('#helloT').textContent = p.prenom ? `${salut()}, ${p.prenom}` : salut();
+  $('#helloT').innerHTML = p.prenom ? `<span class="ac-b">${salut()}, </span>${esc(p.prenom)}` : salut();
   $('#helloP').textContent = p.pseudo ? '@' + p.pseudo : '';
   $('#meAv').innerHTML = avatarHTML(p.perso || 'lea');
   const sp = $('#stkPill'); sp.innerHTML = `${FLAME}<b class="num">${n}</b>`; sp.className = 'stk-pill' + (n ? ' hot' : '') + (activeToday() ? ' done' : '');
-  sp.setAttribute('aria-label', `${n} jour${n > 1 ? 's' : ''} d’affilée, voir le planning`);
+  sp.setAttribute('aria-label', `${n} jour${n > 1 ? 's' : ''} d’affilée, voir ma série`);
+  const f = doneCount(), t = COURSES.length; $('#acRn').textContent = f; $('#acRt').textContent = t; $('#acRb').style.transform = `scaleX(${Math.max(f / t, 0.012)})`; $('#acRoute').setAttribute('aria-label', `${f} étapes franchies sur ${t}, voir la route`);
 }
 function renderHome() {
   const c = nextCourse(), st = courseState(c.id);
@@ -104,13 +107,17 @@ let seating = false, warmT = 0;
 async function seatAndPlay(id) {
   if (seating) return; seating = true;
   Voice.unlock(); Sound.init(); haptic('heavy');
-  $('#s-salle').scrollTo({ top: 0, behavior: 'smooth' });
-  $('.hero').style.transition = 'opacity .5s'; $('.hero').style.opacity = '0';
-  $('#tabbar').style.transition = 'opacity .4s'; $('#tabbar').style.opacity = '0';
+  /* le départ : Plot démarre, la caméra passe derrière lui, puis on s'assoit dans la salle. Toucher l'écran passe tout de suite au cours. */
+  const ec = $('#s-salle'); ec.scrollTo({ top: 0, behavior: 'smooth' }); ec.classList.add('depart'); $('#tabbar').classList.add('depart');
+  let passe = null; const saut = new Promise(r => { passe = () => r(); setTimeout(() => ec.addEventListener('pointerdown', passe, { once: true }), 500); });
   Sound.ui('whoosh');
-  await SALLE.takeSeat();
+  if (!calme() && MONDE && Engine.current === 'monde') {
+    Engine.glisse(ec, 700);
+    await Promise.race([saut, (async () => { await MONDE.partir(1250); Engine.xfade(460); Engine.world('salle'); SALLE.snapIdle(); await SALLE.takeSeat(); })()]);
+  }
+  ec.removeEventListener('pointerdown', passe);
   await curtain('Les lumières s’éteignent', async () => {
-    $('.hero').style.opacity = ''; $('#tabbar').style.opacity = ''; seating = false;
+    ec.classList.remove('depart'); $('#tabbar').classList.remove('depart'); seating = false; if (MONDE) MONDE.net('face');
     await show('cours', { noCurtain: true, course: id, play: true });
   }, slateOf(id));
 }
@@ -206,8 +213,8 @@ function renderThemes() {
 export function setupScreens() {
   // le choix du volet est collé en haut : un fond plein apparaît derrière lui seulement à ce moment-là
   { const e = $('#s-entrainer'), seg = $('#entSeg'); let seuil = 0; e.addEventListener('scroll', () => { if (!seg.classList.contains('colle')) seuil = seg.offsetTop - parseFloat(getComputedStyle(e).paddingTop); seg.classList.toggle('colle', e.scrollTop > Math.max(4, seuil - 1)); }, { passive: true }); }
-  register('salle', { world: 'salle', amb: 'salle', enter(prev) { renderHome(); drawPoster(nextCourse()); if (prev && prev !== 'bienvenue') SALLE.reset(1200); } });
-  register('planning', { world: 'salle', amb: 'salle', still: true, tab: 'salle', region: () => $('#s-planning'), enter() { renderPlanning(); SALLE.reset(900); } });
+  register('salle', { world: 'monde', amb: 'salle', tab: 'salle', enter(prev) { renderHome(); drawPoster(nextCourse()); majMonde({ roule: true }); if (MONDE) { if (prev === 'parcours') MONDE.vue('face', 900); else MONDE.net('face'); if (prev !== 'salle') setTimeout(() => { if (currentScreen() === 'salle' && !MONDE.enRoute) MONDE.plot.joue('coucou'); }, 700); } } });
+  register('planning', { world: 'monde', amb: 'salle', still: true, tab: 'salle', region: () => $('#s-planning'), enter() { renderPlanning(); } });
   document.addEventListener('pb:replanifie', () => renderPlanning());
   setupCoach({ minutes: courseMinutes });
   // une activité du planning s'ouvre là où elle vit, et revient à l'écran d'où on l'a lancée
@@ -219,7 +226,13 @@ export function setupScreens() {
   } });
   $('#meBtn').addEventListener('click', () => { haptic(); Sound.ui('tap'); openProfil(openSheet, renderHome); });
   document.addEventListener('pb:profil', () => { if (currentScreen() === 'salle') renderHello(); });
-  register('parcours', { world: 'salle', amb: 'salle', still: true, region: () => $('#s-parcours'), enter() { renderParcours(); SALLE.reset(900); } });
+  register('parcours', { world: 'monde', amb: 'salle', enter(prev) { renderParcours(); majMonde(); if (MONDE) { surv && surv.oublie(); if (prev === 'salle') MONDE.vue('survol', 900); else MONDE.net('survol'); } } });
+  const carte = i => { const c = COURSES[i]; if (!c) return; const [st, tag] = status(c), k = $('#pvCarte'); k.className = 'pv-carte st-' + st; $('#pvN').textContent = st === 'done' ? '✓' : i + 1; $('#pvK').textContent = [`Étape ${i + 1} sur ${COURSES.length}`, tag].filter(Boolean).join(' · '); $('#pvT').textContent = c.titre; k.dataset.id = c.id; $('#pvIci').hidden = i === rangActuel(); };
+  const surv = lierSurvol({ choisir: carte, ouvrir: i => show('fiche', { arg: COURSES[i].id }) }); if (!MONDE) carte(rangActuel());
+  $('#pvCarte').addEventListener('click', e => { haptic(); Sound.ui('tap'); show('fiche', { arg: e.currentTarget.dataset.id }); });
+  $('#pvIci').addEventListener('click', () => { haptic(); Sound.ui('tap'); if (MONDE) MONDE.versBorne(rangActuel()); });
+  lierAccueil(() => rappelAccueil());
+  $('#stkPill').addEventListener('click', () => { haptic(); Sound.ui('tap'); ouvrirSerie(); });
   register('fiche', { world: 'salle', amb: 'salle', tab: 'parcours', enter(prev, o) {
     renderFiche(o.arg || ficheId || (Player.c && Player.c.id)); SALLE.focusScreen(1100);
     // la séance a de grandes chances de démarrer d'ici : sa première scène se prépare une fois la caméra posée
@@ -229,12 +242,12 @@ export function setupScreens() {
     enter(prev, o) { if (o.course) { ficheId = o.course; R.reset(); Player.load(o.course, o.at > 0 ? o.at : (o.at === undefined ? courseState(o.course).scene || 0 : 0), !!o.play); if (o.play) Player.start(o.at, o.k); } },
     leave() { if (Engine.xfadeStop) Engine.xfadeStop(); Player.clearImg(); if (Player.mode === 'explore') Player.explore(false, false); Player.closeInfo(false); Player.pause(); Labels.clear(); if (Player.closeChapters) Player.closeChapters(); if (Player.closeText) Player.closeText(); $('#s-cours').classList.remove('immersif', 'explore', 'ralenti'); } });
   register('serie', { world: 'route', amb: null, noTab: true, tab: 'entrainer', enter() { R.reset(); }, leave() { Serie.stop(); } });
-  register('entrainer', { world: 'salle', amb: 'salle', still: true, region: () => $('#s-entrainer'), enter(prev, o) { renderEntrainer(o && o.volet); SALLE.reset(900); } });
+  register('entrainer', { world: 'monde', amb: 'salle', still: true, region: () => $('#s-entrainer'), enter(prev, o) { renderEntrainer(o && o.volet); } });
   $$('#entSeg [data-volet]').forEach(b => b.addEventListener('click', () => { if (b.dataset.volet === volet) return; haptic(); Sound.ui('tick'); renderEntrainer(b.dataset.volet); $('#s-entrainer').scrollTop = 0; }));
-  register('pieges', { world: 'salle', amb: 'salle', still: true, tab: 'entrainer', region: () => $('#s-pieges'), enter() { renderPieges(); SALLE.reset(900); } });
-  register('lexique', { world: 'salle', amb: 'salle', still: true, tab: 'entrainer', region: () => $('#s-lexique'), enter() { const f = $('#lxFiltre'); renderLexique(f ? f.value : ''); SALLE.reset(900); } });
+  register('pieges', { world: 'monde', amb: 'salle', still: true, tab: 'entrainer', region: () => $('#s-pieges'), enter() { renderPieges(); } });
+  register('lexique', { world: 'monde', amb: 'salle', still: true, tab: 'entrainer', region: () => $('#s-lexique'), enter() { const f = $('#lxFiltre'); renderLexique(f ? f.value : ''); } });
   setupLire({ startSerie: cfg => Serie.start(cfg) });
-  register('jourj', { world: 'salle', amb: 'salle', still: true, region: () => $('#s-jourj'), enter() { renderJourJ(true); SALLE.reset(900); } });
+  register('jourj', { world: 'monde', amb: 'salle', still: true, region: () => $('#s-jourj'), enter() { renderJourJ(true); } });
   setupJourJ();
   register('decodeur', { world: 'studio', amb: null, enter() { Decoder.paint(true); } });
 
@@ -247,15 +260,12 @@ export function setupScreens() {
   $('#fPlay').addEventListener('click', () => { Voice.unlock(); Sound.init(); const st = courseState(ficheId); show('cours', { course: ficheId, at: st.done ? 0 : undefined, play: true, slate: slateOf(ficheId) }); });
   $('#reviewCard').addEventListener('click', () => Serie.start({ titre: 'À revoir', ids: toReview().slice(0, 15), mode: 'entrainement', retour: 'salle' }));
   $('#hubSeriesMore').addEventListener('click', () => { haptic(); renderHub.open = true; renderHub(); });
-  // la salle : le conseil « glisse » disparaît dès qu'on a regardé autour
-  if (store.get('salleVue', false)) $('#sallHint') && $('#sallHint').remove();
-  else $('#v-salle').addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') { store.set('salleVue', true); const h = $('#sallHint'); if (h) h.remove(); } });
   $('#hubExam').addEventListener('click', () => Serie.start({ titre: 'Examen rapide', ids: drawExam(20), mode: 'examen', examen: true, retour: 'examen' }));
   $('#hubReview').addEventListener('click', () => Serie.start({ titre: 'À revoir', ids: toReview().slice(0, 15), mode: 'entrainement', retour: 'examen' }));
   $('#sQuit').addEventListener('click', () => { Serie.stop(); show(Serie.cfg && Serie.cfg.retour ? Serie.cfg.retour : 'examen', Serie.cfg && Serie.cfg.retourArg ? { arg: Serie.cfg.retourArg } : {}); });
 
-  // regarder autour de soi dans la salle
-  const v = $('#v-salle'); let px = 0, py = 0, down = false;
+  // regarder autour de soi dans la salle de code (fiche d'un cours)
+  const v = $('#v-fiche'); let px = 0, py = 0, down = false;
   v.addEventListener('pointerdown', e => { down = true; px = e.clientX; py = e.clientY; SALLE.setDrag(true); });
   v.addEventListener('pointermove', e => { if (!down) return; SALLE.look(e.clientX - px, e.clientY - py); px = e.clientX; py = e.clientY; });
   const up = () => { down = false; SALLE.setDrag(false); };

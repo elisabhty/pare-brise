@@ -20,7 +20,7 @@ test('changer de météo ou de décor ne recompile aucun shader', () => {
 
 test('les reflets de chaque météo se préparent dans les menus, jamais pendant une scène', () => {
   assert.match(sim, /if \(K\.busy && K\.busy\(\)\) \{ setTimeout\(step, 1500\); return; \}/);
-  assert.match(eng, /busy: \(\) => worldName !== 'salle'/);
+  assert.match(eng, /busy: \(\) => worldName !== 'salle' && worldName !== 'monde'/);
   assert.ok(!/requestIdleCallback[^\n]*timeout/.test(sim), 'un calcul forcé par délai tomberait en pleine scène');
 });
 
@@ -51,7 +51,10 @@ test('dans les pratiques, la fenêtre 3D glisse et les situations s’enchaînen
   const ex = fs.readFileSync('src/app/exos.js', 'utf8'), sim = fs.readFileSync('src/engine/sim.js', 'utf8');
   const jeu = ex.slice(ex.indexOf('MECA.examen'), ex.indexOf('MECA.feu'));
   assert.match(jeu, /glideRegion\(/); assert.ok(!/[^e]syncRegion\(\)/.test(jeu), 'syncRegion() pendant une pratique fait sauter l’image');
-  assert.match(ex, /if \(doux\) Engine\.xfade\(/);
+  // toutes les situations s'ouvrent en fondu, la première comprise : ni écran blanc, ni numéro plein écran, ni flash rouge
+  const ouvre = ex.slice(ex.indexOf('function ouvre('), ex.indexOf('/* Image figée'));
+  assert.match(ouvre, /Engine\.xfade\(\d+\)/); assert.ok(!/setTimeout|wait\(/.test(ouvre));
+  const page = fs.readFileSync('src/index.html', 'utf8'); for (const id of ['xFade', 'xFlash']) assert.ok(!page.includes(id) && !ex.includes(id), id);
   assert.match(ex, /const live = \(\) => X\.live\(\) && X\.demo === tok/);   // quitter l'exercice arrête la démonstration
   assert.match(sim, /if \(dedans\(camMode\) === dedans\(name\)\) return|dedans\(camMode\) === dedans\(name\)\) return/);
 });
