@@ -93,7 +93,7 @@ export const Frame = {
   apply() {
     if (!has3D || !Engine.regionPx) return;
     // la leçon est finie : Plot, sur son plateau, au-dessus de la feuille
-    if ($('#s-cours').classList.contains('finie')) { const v = $('#v-cours').getBoundingClientRect(), b = $('#endcard').getBoundingClientRect(); Engine.regionPx(v.top + 60, b.height > 60 ? b.top : v.bottom * 0.62); return; }
+    if ($('#s-cours').classList.contains('finie')) { const v = $('#v-cours').getBoundingClientRect(), b = $('#endcard').getBoundingClientRect(); Engine.regionPx(v.top + 60, (b.height > 60 ? b.top : v.bottom * 0.62) - 30); return; }
     const s = $('#s-cours'), o = $('#ovt').innerHTML ? $('#ovt') : $('#lower3'), v = $('#v-cours'), dock = $('#s-cours .dock');
     if (!this.on || !o || !o.innerHTML || !s || s.classList.contains('explore') || s.classList.contains('immersif')) {
       this.cur = null; cancelAnimationFrame(this.raf); const libre = s && (s.classList.contains('explore') || s.classList.contains('immersif'));

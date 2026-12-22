@@ -4505,10 +4505,10 @@
     "bonnes": [
      0
     ],
-    "explication": "Attendre de voir assez loin : pour doubler, il te faut voir la route libre jusqu’au bout de la manœuvre. Ici, le virage te la cache.",
+    "explication": "Attendre de voir assez loin : le virage te cache la route. Et ici, la ligne est continue : tu ne la franchis pas.",
     "bien": "Bien vu !",
     "immersif": "ex-08-01",
-    "contexte": "Je veux dépasser un tracteur, mais je ne vois pas assez loin.",
+    "contexte": "Je veux dépasser ce tracteur.",
     "env": "route",
     "kmh": 40,
     "ligne": "continue",
@@ -4533,6 +4533,7 @@
     },
     "graine": 5,
     "mode": "video",
+    "virage": 1.8,
     "fin": {
      "camera": "fixe",
      "cadre": {
@@ -16245,6 +16246,7 @@
     },
     "graine": 12,
     "mode": "video",
+    "virage": 2.2,
     "fin": {
      "aides": [
       {
@@ -16654,7 +16656,7 @@
     "bonnes": [
      1
     ],
-    "explication": "Il y a peut-être un danger que tu ne vois pas encore : un piéton, un obstacle, un animal. Ralentis aussi, et cherche la cause.",
+    "explication": "Ralentis aussi, et cherche la cause : un piéton, un animal ou un obstacle peut être caché.",
     "qid": "ad33-7",
     "env": "ville",
     "kmh": 30,

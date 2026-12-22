@@ -120,6 +120,7 @@ function paint() {
   c.dataset.step = k; $('#s-bienvenue').dataset.step = k; $('#s-bienvenue').scrollTop = 0; suisCadre(); taire();
   if (MONDE && step === 1) MONDE.vue('face', 520);
   if (MONDE && step) MONDE.plot.joue({ but: 'montre', qui: 'pouce' }[k]);
+  $('#obRetour').hidden = !step;
   const btn = (mot, fn) => { c.insertAdjacentHTML('beforeend', `<button class="btn" id="obGo">${mot}</button>`); $('#obGo').addEventListener('click', () => { haptic(); Sound.ui('tap'); fn(); }); };
   if (k === 'bienvenue') {
     c.innerHTML = `${MONDE ? '' : `<div class="ob-hero">${plot({ size: 160, pose: 'coucou' })}</div>`}<h1 class="titre">Salut, moi c’est Plot</h1>`;
@@ -129,7 +130,7 @@ function paint() {
     // toucher suffit : la ligne se coche, et la page suivante arrive
     let vu = false; bindButs(c, id => { draft.but = id; if (vu) return; vu = true; setTimeout(() => goto(2), 260); });
   } else {
-    c.innerHTML = `<h1 class="titre">Comment tu t’appelles&nbsp;?</h1><input class="champ" id="obPrenom" type="text" maxlength="24" autocomplete="given-name" autocapitalize="words" enterkeyhint="go" placeholder="Ton prénom" aria-label="Ton prénom" value="${esc(draft.prenom || '')}">`;
+    c.innerHTML = `<h1 class="titre">Comment tu t’appelles&nbsp;?</h1><input class="champ" id="obPrenom" type="text" maxlength="24" autocomplete="given-name" autocapitalize="words" enterkeyhint="go" placeholder="Ton prénom (facultatif)" aria-label="Ton prénom" value="${esc(draft.prenom || '')}">`;
     const inp = $('#obPrenom'); btn('Commencer', finish);
     inp.addEventListener('input', () => { draft.prenom = inp.value.trim().replace(/\s+/g, ' '); });
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#obGo').click(); } });
@@ -138,7 +139,6 @@ function paint() {
   // chaque page peut s'écouter ; avec la lecture facile, elle se lit toute seule
   if (step && store.get('lf', false)) setTimeout(() => { if (c.dataset.step === k) lireEtape(c); }, 420);
 }
-const HP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h3.6L12.5 5v14l-4.9-4H4Z"/><path d="M16 9a4.4 4.4 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/></svg>';
 const lireEtape = c => { const t = $$('.titre, .rang>b', c).map(x => x.textContent.trim()).filter(Boolean).map(x => (/[.!?:;,…]$/.test(x) ? x : x + '.')).join(' '); lire(t, true); };
 function finish() {
   taire(); const p = getProfil() || {};
@@ -191,6 +191,7 @@ export function setupProfil({ done, enter }) {
   onDone = done;
   register('bienvenue', { world: MONDE ? 'monde' : 'salle', amb: 'salle', noTab: true, region: () => $('#v-bienv'),
     enter() { if (enter) enter(); draft = Object.assign({ prenom: '', pseudo: '', but: null }, getProfil() || {}); step = 0; if (MONDE) { majMonde(); MONDE.arriver(); } paint(); } });
-  $('#obEcoute').innerHTML = HP; $('#obEcoute').addEventListener('click', () => { haptic(); lireEtape($('#obCard')); });
+  $('#obRetour').addEventListener('click', () => { haptic(); Sound.ui('tap'); if (step) goto(step - 1); });
+  $('#obEcoute').addEventListener('click', () => { haptic(); lireEtape($('#obCard')); });
 }
 export const needsOnboarding = () => { const p = getProfil(); return !p || !(p.prenom || p.cree); };

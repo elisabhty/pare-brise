@@ -1,0 +1,157 @@
+{
+ "nom": "Claire",
+ "specialite": "UX writing",
+ "note": "[n] = nombre de mots, à ne pas coder. Totaux hors onglets.",
+ "diagnostic": "Chaque bouton est expliqué avant qu'on le touche, et chaque explication a son cadre. Tout est répété : l'accueil dit trois fois la série, deux fois les 8 erreurs.",
+ "regles": [
+  "30 mots au plus par écran, hors cours et réglages.",
+  "Un seul bouton plein, trois mots au plus ; aucun sous-titre sous une ligne.",
+  "Une info ne paraît qu'une fois par écran.",
+  "Un mot par chose : « erreurs » (jamais « à revoir »), « série » pour la flamme seulement ; Commencer, Reprendre, Refaire, Continuer.",
+  "La consigne s'affiche au départ de l'exercice ; la phrase complète reste dans la voix (data-dire)."
+ ],
+ "ecrans": {
+  "accueil": {
+   "mots": {
+    "avant": 136,
+    "apres": 22
+   },
+   "garder": [
+    "3D",
+    "avatar",
+    "son",
+    "flamme"
+   ],
+   "enlever": [
+    "Bonsoir, @pseudo",
+    "« Plot, ton moniteur »",
+    "résumé du cours",
+    "« Chapitre 1 sur 2 » (la barre suffit)"
+   ],
+   "deplacer": [
+    "semaine → flamme",
+    "6 cours sur 35 → Cours",
+    "7 % et NEPH → Mon examen",
+    "texte du piège → sa page"
+   ],
+   "forme": "La 3D prend la moitié haute, avec une bulle de 10 mots au plus ; sans rien d'utile à dire, Plot se tait. Dessous, une carte (cours, barre, bouton), puis trois lignes sans cadre.",
+   "textes": {
+    "(inchangés, sans sous-titre)": "Les marquages au sol [4]",
+    "Ta série de 5 jours…": "Garde ta série : une activité suffit. [6]",
+    "Tu en es là · Cours 7…": "Cours 7 [2]",
+    "Reprendre le cours": "Reprendre [1]",
+    "Questions à revoir": "Mes 8 erreurs [3]",
+    "Créer mon planning": "Mon planning [2]",
+    "Le piège du jour": "Piège du jour [3]",
+    "Pense à demander… (bulle)": "Demande ton NEPH : 2 à 6 semaines d'attente. [8]",
+    "C'est aujourd'hui… (bulle)": "Pièce d'identité, convocation, 15 minutes d'avance. [6]"
+   }
+  },
+  "fiche": {
+   "mots": {
+    "avant": 190,
+    "apres": 18
+   },
+   "garder": [
+    "salle 3D",
+    "mémo mot pour mot"
+   ],
+   "enlever": [
+    "résumé",
+    "cases de chiffres",
+    "texte du tableau 3D (y laisser les panneaux)"
+   ],
+   "deplacer": [
+    "règle du test → départ du test",
+    "défi 3D → Pratique",
+    "piège, passages retenus → À retenir"
+   ],
+   "forme": "Salle 3D, titre, bouton, puis « Me tester d'abord » en lien. Dessous, trois lignes repliées sans cadre ; cours déjà vu : « À retenir » s'ouvre seul.",
+   "textes": {
+    "(inchangés, sans sous-titre)": "Titre du cours [3] · Refaire la pratique [3] · Revoir le cours [3], en lien",
+    "Cours 8 · La circulation…": "Cours 8 [2]",
+    "3 minutes, 3 chapitres…": "3 min [2]",
+    "Lancer le cours": "Commencer [1]",
+    "Tu connais déjà ?…": "Me tester d'abord [3]",
+    "Chapitres": "3 chapitres [2]",
+    "Pratique : Dépasser…": "Pratique : 11 questions [3]",
+    "Fiche mémo": "À retenir [2]",
+    "Doubler ou pas ?…": "Défi : doubler ou pas ? [4]",
+    "C'est faux. Touche…": "Faux [1], règle affichée dessous"
+   }
+  },
+  "entrainer": {
+   "mots": {
+    "avant": 822,
+    "apres": 26
+   },
+   "garder": [
+    "prochaine pratique, en 3D"
+   ],
+   "enlever": [
+    "onglets Questions / Conduite 3D",
+    "bulle de Plot",
+    "cases de chiffres"
+   ],
+   "deplacer": [
+    "pratiques, défis, questions → Par cours",
+    "examen rapide → choix dans Examen blanc",
+    "pièges, lexique, nouveautés, décodeur → Aide-mémoire",
+    "lecture facile → profil"
+   ],
+   "forme": "Une grande image 3D : la prochaine pratique et son bouton. Puis sept lignes sans cadre : icône, mots, flèche.",
+   "textes": {
+    "(inchangés, sans sous-titre)": "S'entraîner [1] · Pratique · Cours 6 [3] · Carrefours, giratoires et feux [4] · Commencer [1] · Examen blanc [2] · Défier un ami [3]",
+    "5 questions aujourd'hui": "5 questions du jour [4]",
+    "Questions à revoir": "Mes 8 erreurs [3]",
+    "Séries par cours": "Par cours [2]",
+    "Mes thèmes…": "Par thème [2]",
+    "Bien lire les questions": "Aide-mémoire [1]",
+    "40 questions… (au départ)": "Complet : 40 questions, 20 secondes chacune, 35 pour réussir [9]",
+    "Examen rapide… (au départ)": "Rapide : 20 questions, temps limité, 18 pour réussir [8]",
+    "Décodeur": "Lire un panneau [3]"
+   }
+  },
+  "arrivee": {
+   "mots": {
+    "avant": 192,
+    "apres": 80
+   },
+   "garder": [
+    "3D",
+    "Écouter"
+   ],
+   "enlever": [
+    "sous-titres",
+    "Continuer sur « Pour quoi » (toucher suffit)",
+    "bouton grisé",
+    "page finale « Ta place t'attend »"
+   ],
+   "deplacer": [
+    "pseudo (déjà créé avec le prénom) → profil",
+    "séances, activités → planning"
+   ],
+   "forme": "Cinq pages : la 3D en haut, une question, les réponses. Pages de 13, 4, 27, 4 et 32 mots.",
+   "textes": {
+    "(inchangés, sans sous-titre)": "Salut, moi c'est Plot [4] · Lecture facile [2] · Comment tu t'appelles ? [3] · Pour quoi tu es là ? [5] · Je prépare le code [4] · J'ai déjà le permis [4] · J'ai un permis étranger [4] · Choisis ton personnage [3] · Continuer [1] · Ton rythme [2] · Créer mon planning [3] · Plus tard [2]",
+    "35 cours courts…": "Je t'apprends le code en 3D. [6]",
+    "C'est parti": "Commencer [1]",
+    "Écris ton prénom…": "Écris ton prénom [3], si vide",
+    "J'ai déjà raté…": "J'ai raté le code [4]",
+    "Je repasse mon permis…": "Permis annulé ou plus de points [6]",
+    "Quels jours…": "Quels jours ? [2]",
+    "Combien de temps…": "Combien de temps ? [3]",
+    "Ta date d'examen…": "Ajouter ma date d'examen [4]",
+    "22 séances…": "Fini le 28 janvier [4]"
+   }
+  }
+ },
+ "surtout_pas": [
+  "Raccourcir une règle : chiffres, « sauf », « hors agglomération » restent entiers.",
+  "Rendre la voix muette : Écouter lit le texte affiché ; remplir data-dire avant de couper.",
+  "Taire une échéance : NEPH, papiers, veille d'examen.",
+  "Montrer un piège sans le mot « Faux ».",
+  "Laisser une icône sans nom lu, un onglet sans mot.",
+  "Garder le titre seulement au tableau 3D : il ne grandit pas."
+ ]
+}

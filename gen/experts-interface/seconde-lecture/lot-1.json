@@ -1,0 +1,127 @@
+[
+ {
+  "expert": "01 Inès",
+  "note_avant": 3,
+  "note_apres": 7,
+  "points": [
+   {
+    "ecran": "02-cours",
+    "gravite": "genant",
+    "constat": "L'onglet Cours montre le même titre et le même bouton « Reprendre » que l'accueil. Les 35 cours ne s'ouvrent que par une icône ronde sans nom, en haut à droite ; sur la route, les bornes 8, 9 et 10 n'ont qu'un numéro. Qui cherche « Alcool et conduite » ne voit pas où aller.",
+    "correction": "Sous « Reprendre », ajouter une ligne identique à celles de l'accueil : « Tous les cours », « 35 » à droite, chevron, hauteur 61 px, qui ouvre la même liste que l'icône. Retirer l'icône ronde. Réduire la scène d'environ 32 px pour que la ligne tienne au-dessus de la barre."
+   },
+   {
+    "ecran": "01-accueil",
+    "gravite": "genant",
+    "constat": "Le numéro de candidat demande 2 à 6 semaines, mais rien ne le signale tant qu'on n'ouvre pas Mon examen : aucune ligne sur l'accueil, aucun repère sur l'onglet. On peut finir ses cours et découvrir l'attente à la fin.",
+    "correction": "Poser un point plein de 8 px en haut à droite de l'icône de l'onglet « Mon examen », avec aria-label « Mon examen, 1 démarche à faire ». Le retirer dès que « C'est envoyé » ou « J'ai déjà mon numéro » est touché."
+   },
+   {
+    "ecran": "04-planning-fait",
+    "gravite": "genant",
+    "constat": "Trois lignes disent « À refaire », puis un seul bouton dit « Refaire » : on ne sait pas laquelle il lance. Les lignes n'ont pas de chevron, alors que toutes les autres listes de l'appli en ont : rien ne dit qu'on peut les toucher.",
+    "correction": "Titre : « Aujourd'hui · 3 à refaire ». Sur chaque ligne, remplacer « À refaire » par le chevron habituel (garder l'état dans l'aria-label). Bouton : « Refaire la première »."
+   }
+  ]
+ },
+ {
+  "expert": "02 Marco",
+  "note_avant": 3,
+  "note_apres": 7,
+  "points": [
+   {
+    "ecran": "07-examen-neph",
+    "gravite": "genant",
+    "constat": "C'est la feuille la plus chargée : 13 zones à toucher sur un seul écran. Sous les documents, cinq sorties se suivent (Faire ma demande, C'est envoyé, J'ai déjà mon numéro, Je suis en auto-école, Numéro perdu), dont « C'est envoyé » avant même d'être allé sur le site.",
+    "correction": "Garder le bouton et un seul lien dessous, « J'ai déjà mon numéro ». Replier « Je suis en auto-école » et « Numéro perdu » sous une seule ligne « Autre situation ». N'afficher « C'est envoyé » qu'une fois « Faire ma demande » touché, à la place de « J'ai déjà mon numéro »."
+   },
+   {
+    "ecran": "14-pratique-resultat",
+    "gravite": "genant",
+    "constat": "Plot reste figé en haut sur 324 px pendant qu'on fait défiler : les 7 erreurs se lisent dans les 62 % restants, et les phrases sont coupées net au bord arrondi de la feuille (3e image, « décalée pour tourner à gauche »).",
+    "correction": "Faire défiler toute la page : la scène en position absolute dans le conteneur qui défile (plus fixed), la feuille avec margin-top 324px, overflow visible et sans hauteur maximale. Seule la croix reste fixe."
+   },
+   {
+    "ecran": "01-accueil",
+    "gravite": "detail",
+    "constat": "Un trait gris très fin traverse l'écran juste sous le fondu de la 3D : le dégradé s'arrête un pixel trop tôt. On le voit aussi sur 00-arrivee-1, 02-cours et 03-fiche-a-faire (en morceaux sur ces deux-là). On croit à un cadre mal effacé.",
+    "correction": "Descendre le dégradé blanc d'un pixel sous le canvas (bottom: -1px sur le calque du fondu), ou margin-bottom: -2px sur la scène avec le bloc de texte en fond blanc et z-index supérieur."
+   }
+  ]
+ },
+ {
+  "expert": "03 Claire",
+  "note_avant": 2,
+  "note_apres": 7,
+  "points": [
+   {
+    "ecran": "07-examen",
+    "gravite": "genant",
+    "constat": "« Gratuit · 2 à 6 semaines » a perdu le mot « attente », qui y était avant : on peut lire que c'est gratuit pendant 2 à 6 semaines, comme un essai. Or c'est le délai le plus important de l'appli.",
+    "correction": "Écrire « Gratuit · 2 à 6 semaines d'attente ». La place suffit sur une ligne."
+   },
+   {
+    "ecran": "07-examen-niveau",
+    "gravite": "genant",
+    "constat": "Les phrases ont été coupées jusqu'à ne plus rien dire : « La moitié. 100 % : 37 sur 40 de moyenne », « Un quart », « Un quart. Réussies plusieurs fois ». Quelqu'un qui lit mal ne peut pas comprendre d'où vient le 7 %.",
+    "correction": "Titre : « Ton niveau : 7 % ». Sous Examens blancs : « Compte pour la moitié ». Sous Cours terminés et sous Questions réussies : « Compte pour un quart ». Supprimer « 100 % : 37 sur 40 de moyenne » (le 37 est déjà dit en haut) et « Réussies plusieurs fois »."
+   },
+   {
+    "ecran": "06-entrainer-questions",
+    "gravite": "genant",
+    "constat": "« Examen blanc 40 » et « Examen rapide 20 » : un nombre seul, juste sous « Mes erreurs 8 » qui, lui, compte des erreurs. On peut lire une note, ou 40 examens. Même défaut sur 03-fiche-a-faire avec « Pratique 3D 11 ».",
+    "correction": "Écrire « 40 questions », « 20 questions » et « 11 questions » dans le texte gris de droite. Garder « 8 » seul : « Mes erreurs » dit déjà ce qu'on compte."
+   }
+  ]
+ },
+ {
+  "expert": "04 Yannick",
+  "note_avant": 3,
+  "note_apres": 7,
+  "points": [
+   {
+    "ecran": "13-lecon",
+    "gravite": "genant",
+    "constat": "Le sous-titre blanc est posé à nu sur la voiture blanche : contraste mesuré de 1,1 sur la carrosserie, et « dépasser » traverse le feu rouge. Seule l'ombre le sauve. Son coupé, c'est pourtant la seule façon de suivre la leçon. Sur 13-lecon-2, sur la route grise, le contraste n'est que de 3,8.",
+    "correction": "Donner un fond au sous-titre : background rgba(11,18,32,.78), border-radius 12px, padding 8px 14px, largeur ajustée au texte. Ou reprendre la bulle blanche à texte foncé de 14-pratique-debut, déjà dessinée pour ça."
+   },
+   {
+    "ecran": "14-pratique-reponse-route",
+    "gravite": "genant",
+    "constat": "La bulle « Tu restes derrière, le virage cache la route » donne la vraie raison de la réponse, et c'est le plus petit texte de l'écran : 11 à 12 px, contre 17 px environ pour l'explication du bas, qui ne parle pas du virage. Même taille pour « Véhicule lent devant toi » dans 13-lecon.",
+    "correction": "Bulles de la scène : 15px/20px, graisse 600, une seule couleur #0B1220, max-width 200px, padding 10px 14px."
+   },
+   {
+    "ecran": "03-fiche-a-faire",
+    "gravite": "genant",
+    "constat": "« Dépasser et croiser », « Cours 8 » et « 3 min » sont écrits deux fois, au tableau 3D puis juste dessous. Au tableau, les deux petites lignes font environ 8 px : illisibles, et elles ne grandissent pas en Lecture facile. Les panneaux, seule information neuve, font 23 px de large. Même chose sur 03-fiche-vue.",
+    "correction": "Dans l'image du tableau, supprimer les trois textes et dessiner seulement les panneaux, centrés, environ trois fois plus grands (deux rangées de trois quand il y en a six)."
+   }
+  ]
+ },
+ {
+  "expert": "05 Sofiane",
+  "note_avant": 4,
+  "note_apres": 6,
+  "points": [
+   {
+    "ecran": "12-ma-serie",
+    "gravite": "genant",
+    "constat": "L'écran donne trois ordres contraires : « Lance ta série », « Repos aujourd'hui : ta série t'attend » et un gros bouton « Faire 5 questions ». En plus, 04-planning-fait met trois activités ce même mercredi 23, alors que 04-planning-rythme ne coche pas le mercredi. On ne sait pas s'il faut jouer ou se reposer.",
+    "correction": "Un état, un message. Jour de repos : titre « Repos aujourd'hui », phrase grise supprimée, « Faire 5 questions » en simple lien bleu, et un tiret dans le rond du jour. Jour à faire : « Lance ta série » et le bouton plein, sans parler de repos. Lire les jours cochés du planning aux deux endroits, et ne rien poser sur un jour non coché."
+   },
+   {
+    "ecran": "01-accueil",
+    "gravite": "genant",
+    "constat": "La flamme a disparu de l'accueil : on ne voit que l'avatar et le son. Série perdue, plus aucun chemin visible vers Ma série, au moment où il faut donner envie de repartir.",
+    "correction": "Garder toujours le bouton rond de 48 px à gauche du son. Rien fait aujourd'hui : flamme en contour, sans chiffre si la série est à zéro. Fait : flamme pleine, chiffre et coche. aria-label : « Ma série, à lancer » ou « Ma série, 5 jours »."
+   },
+   {
+    "ecran": "13-lecon-fin",
+    "gravite": "genant",
+    "constat": "Finir un cours ne rapporte plus rien à voir : le « Bravo ! » d'avant est parti, il reste « Terminé ✓ » en petit gris. Plot a les bras le long du corps et la feuille lui coupe le bout des pieds. « Sans félicitations » est pourtant éteint dans le profil.",
+    "correction": "Titre : « Bravo ! ». Au-dessus, en gris : « Cours 8 terminé ✓ » (le nom du cours reste dans la voix). Reprendre la pose bras levé de 12-ma-serie et remonter Plot d'environ 24 px pour dégager ses pieds. Avec « Sans félicitations » allumé, garder l'écran actuel."
+   }
+  ]
+ }
+]

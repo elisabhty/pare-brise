@@ -15,7 +15,7 @@ import { markActive } from './streak.js';
 import { answer, saveCourse, NIVEAU } from './progress.js';
 import { plot } from './mascot.js';
 import { compte, etoiles } from './fete.js';
-import { tete } from './nu.js';
+import { CHEV, HP, tete } from './nu.js';
 import { souligne } from './lexique.js';
 import { lire, taire, questionLue, Voice } from './voice.js';
 import { meta } from './signs.js';
@@ -104,7 +104,7 @@ function makeX(ex) {
     step(i, n) {
       $('#xStep').textContent = n > 1 ? `${i} sur ${n}` : '';
       // barre de progression en segments : une case par situation, colorée après la réponse
-      const pg = $('#xProg'); if (!pg) return;
+      const pg = $('#xProg'), pas = $('#xPas'); if (!pg) return; pas.hidden = n < 2; pas.innerHTML = `<span class="vo">Question </span>${i} sur ${n}`;
       if (n < 2) { pg.hidden = true; pg.innerHTML = ''; return; }
       if (pg.childElementCount !== n) pg.innerHTML = Array.from({ length: n }, () => '<i></i>').join('');
       pg.hidden = false; [...pg.children].forEach((e, k) => e.classList.toggle('cur', k === i - 1));
@@ -114,7 +114,7 @@ function makeX(ex) {
     limit(v) { const el = $('#xLimit'); if (!v) { el.innerHTML = ''; el.hidden = true; return; } el.hidden = false; el.innerHTML = sign('B14:' + v); el.dataset.v = v; },
     /* des bonnes réponses d'affilée : une pastille qui grandit, sans rien interrompre */
     combo(n) { const e = $('#xCombo'); if (!e || n < 3 || discret()) return; e.innerHTML = `<b class="num">${n}</b> de suite`; e.className = 'xcombo ' + (n >= 8 ? 'top' : n >= 5 ? 'fort' : ''); void e.offsetWidth; e.classList.add('on'); Sound.note(n - 1); clearTimeout(X._co); X._co = setTimeout(() => e.classList.remove('on'), 1700); },
-    card(html, cls = '') { const c = $('#xCard'); c.className = 'xcard ' + cls; c.innerHTML = html; montreCarte(c); return c; },
+    card(html, cls = '') { const c = $('#xCard'); c.onscroll = null; c.className = 'xcard ' + cls; c.innerHTML = html; montreCarte(c); return c; },
     hideCard: cacheCarte,
     /* question à boutons, renvoie l'index choisi (d'origine : l'affichage est mélangé, data-i garde l'index du contenu) */
     ask(q, choices, sub = '') {
@@ -512,9 +512,7 @@ function demonstre(X, sc, st, fini) {
 }
 /* juste ou faux se lit à la forme (coche, croix) et en toutes lettres, jamais à la seule couleur */
 export const marque = (juste, choisie, plusieurs = false) => (juste || choisie ? `<em class="xan-e${juste && !choisie && plusieurs ? ' oubli' : ''}">${juste && plusieurs && !choisie ? '<small>Oubliée</small>' : ''}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${juste ? 'Juste' : 'Faux'}"><path d="${juste ? 'm5 12.5 4.6 4.6L19 7.5' : 'M6.5 6.5l11 11M17.5 6.5l-11 11'}"/></svg></em>` : '');
-const BULLE = '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.2c0 4.2-3.8 7.4-8.5 7.4-1 0-2-.2-2.9-.4L4.6 20l1-3.7a6.9 6.9 0 0 1-2.1-5.1C3.5 7 7.3 3.8 12 3.8s8.5 3.2 8.5 7.4Z"/><path d="M10.4 8.7v5l4-2.5Z" fill="currentColor"/></svg>';
 const MUET = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h3.6L12.5 5v14l-4.9-4H4Z"/><path d="m16.5 9.5 5 5M21.5 9.5l-5 5"/></svg>';
-const HP = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h3.6L12.5 5v14l-4.9-4H4Z"/><path d="M16 9a4.4 4.4 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/></svg>';
 /* une réponse, telle qu'on la relit à la fin : la question, ce qu'on a répondu, ce qu'il fallait, et pourquoi */
 /* une phrase suffit ; le reste vient d'un toucher */
 export function decoupe(t, court = true) { const m = /^(.{25,}?[.!?])\s+(\S.*)$/.exec(String(t)); return court && m && t.length > 70 ? [m[1], m[2]] : [t, '']; }
@@ -549,7 +547,7 @@ MECA.examen = async (ex, X) => {
       const c = X.card(`<div class="xq">${sc.contexte ? `<p class="xq-ctx">${fr(sc.contexte)}</p>` : ''}<b>${fr(sc.q)}</b>${muet || sc.bonnes.length > 1 ? `<span class="xq-multi">${sc.bonnes.length > 1 ? 'Plusieurs réponses' : '1 réponse'}</span>` : ''}</div>
         ${answers}
         ${blanc ? '<div class="xtimer"><i id="xQbar"></i></div>' : ''}
-        <div class="xbtns">${blanc ? '' : `<button class="btn ghost ic" id="xLire" aria-label="Écouter la question">${BULLE}<small aria-hidden="true">Écouter</small></button>`}<button class="btn" id="xOk" disabled>Valider</button></div>`, 'xask' + (qcm ? ' xqcm' : ''));
+        <div class="xbtns">${blanc ? '' : `<button class="btn ghost ic" id="xLire" aria-label="Écouter la question">${HP}<small aria-hidden="true">Écouter</small></button>`}<button class="btn" id="xOk" disabled>Valider</button></div>`, 'xask' + (qcm ? ' xqcm' : ''));
       if (!muet) $$('.xq b, .xq-ctx', c).forEach(souligne);
       // lue à voix haute, comme au casque le jour J ; à l'examen blanc, les 20 secondes ne partent qu'une fois la question lue
       const aLire = questionLue(sc.q, pc ? [] : ordre.map(k => sc.choix[k]), mode === 'video' ? '' : sc.contexte); let lue = false;
@@ -1001,7 +999,7 @@ async function runExo(id, retour, { test = false, direct = false } = {}) {
 }
 const titre = ex => { $('#xTitle').textContent = ex.titre; $('#xTitle').classList.toggle('long', ex.titre.length > 27); $('#xStep').textContent = ''; };
 function intro(ex) {
-  stopRun();
+  stopRun(); X0cache();
   const W = SIM;
   if (W) { W.load({ env: ex.env || (ex.scenes ? ex.scenes[0].env : null) || (ex.situations && ex.situations[0].env) || 'route', meteo: ex.meteo || 'jour', kmh: 22, longueur: 1600, graine: 3 }); W.pose('poursuite', 0); W.lights({ croisement: ex.meteo === 'nuit', position: false, route: false, brouillardAv: false, brouillardAr: false }); }
   titre(ex); X && X.ctl('');
@@ -1044,9 +1042,9 @@ function mesErreurs(ex, lignes) {
   const l = ex[k].filter((_, i) => lignes[i].ok === false); return l.length && l.length < ex[k].length ? Object.assign({}, ex, { [k]: l, extrait: true, mode: undefined, titre: ex.extrait ? ex.titre : ex.titre }) : null;
 }
 /* le résultat, le même partout : un score, une phrase, un bouton ; puis une ligne par erreur, qui s'ouvre */
-const CHEV = '<svg class="rg-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 /* l : { q, ctx, ok, donne, attendu (HTML), exp, cours } */
-const ligneRes = l => `<details class="pli"><summary class="rang"><i class="${l.ok ? 'rg-ok' : 'rg-x'}" aria-hidden="true">${l.ok ? '✓' : '✕'}</i><b>${l.q}</b>${CHEV}</summary><div class="pli-c rep">${l.ctx ? `<p class="note">${l.ctx}</p>` : ''}${l.ok || !l.donne ? '' : `<p class="ko"><span class="vo">Ta réponse : </span>✕ ${l.donne}</p>`}${l.attendu ? `<p class="ok"><span class="vo">Bonne réponse : </span>✓ ${l.attendu}</p>` : ''}${l.exp ? `<p>${l.exp}</p>` : ''}${l.cours ? `<button class="lien" data-go="fiche" data-arg="${esc(l.cours)}">Voir le cours</button>` : ''}</div></details>`;
+/* « Que dois-je faire ? » ne dit pas de quoi on parle : c'est la situation qui sert de nom */
+const ligneRes = l0 => { const vague = l0.ctx && /^Que dois-je faire/.test(l0.q), l = vague ? Object.assign({}, l0, { q: l0.ctx, ctx: l0.q }) : l0; return `<details class="pli"><summary class="rang"><i class="${l.ok ? 'rg-ok' : 'rg-x'}" aria-hidden="true">${l.ok ? '✓' : '✕'}</i><b>${l.q}</b>${CHEV}</summary><div class="pli-c rep">${l.ctx ? `<p class="note">${l.ctx}</p>` : ''}${l.ok || !l.donne ? '' : `<p class="ko"><span class="vo">Ta réponse : </span>✕ ${l.donne}</p>`}${l.attendu ? `<p class="ok"><span class="vo">Bonne réponse : </span>✓ ${l.attendu}</p>` : ''}${l.exp ? `<p>${l.exp}</p>` : ''}${l.cours ? `<button class="lien" data-go="fiche" data-arg="${esc(l.cours)}">Voir le cours</button>` : ''}</div></details>`; };
 export function correctionHTML(L) {
   const ko = L.filter(l => !l.ok), ok = L.filter(l => l.ok);
   return (ko.length ? `<h2 class="an">Mes erreurs</h2><div class="rangs">${ko.map(ligneRes).join('')}</div>` : '') + (ok.length ? `<div class="rangs bonnes"><details class="pli"><summary class="rang"><b>Mes bonnes réponses</b><span>${ok.length}</span>${CHEV}</summary><div class="pli-c rangs">${ok.map(ligneRes).join('')}</div></details></div>` : '');
@@ -1076,6 +1074,8 @@ function results(ex, out) {
     ${test || plein[0] === 'xDone' && !err ? '' : `<button class="lien" id="xTout">Tout refaire</button>`}`;
   if ($('#xVoir')) $('#xVoir').addEventListener('click', () => show('fiche', { arg: cr.id }), { once: true });
   if ($('#xSuiv')) $('#xSuiv').addEventListener('click', () => { haptic(); show('fiche', { arg: nextL.id }); }, { once: true });
+  // dès qu'on lit ses erreurs, la feuille prend toute la place : Plot a fini de saluer
+  const haut = () => { if (c.classList.contains('xresult')) c.classList.add('haut'); }; c.onscroll = () => { if (c.scrollTop > 6) haut(); }; $$('details', c).forEach(d => d.addEventListener('toggle', haut));
   requestAnimationFrame(() => { c.classList.add('on'); auDessus(c); compte($('#xrN'), juste, sobre ? 0 : 950); if ($('#xrE')) etoiles($('#xrE'), n); });
   const entier = ex.extrait ? EXOS.find(e => e.id === ex.id) || ex : ex;
   if ($('#xAgain')) $('#xAgain').addEventListener('click', () => { haptic(); if (Engine.xfade) Engine.xfade(480); if (err) { curEx = err; start(err); } else start(entier); }, { once: true });
@@ -1083,7 +1083,7 @@ function results(ex, out) {
   if ($('#xDone')) $('#xDone').addEventListener('click', () => { haptic(); show(retourX); }, { once: true });
   Sound.ui(reussi ? 'ok' : bien ? 'tick' : 'ko');
 }
-const X0cache = () => { const pg = $('#xProg'); if (pg) pg.hidden = true; const e = $('#xCombo'); if (e) e.classList.remove('on'); };
+const X0cache = () => { const pg = $('#xProg'); if (pg) pg.hidden = true; if ($('#xPas')) $('#xPas').hidden = true; const e = $('#xCombo'); if (e) e.classList.remove('on'); };
 function stopRun() { sub(null); if (Engine && Engine.hidden) Engine.hidden(false); if (Engine && Engine.scenePlot) Engine.scenePlot(false); { const se = $('#s-exo'); if (se) se.classList.remove('qcm', 'fin', 'conduite'); } { const e = $('#xCombo'); if (e) e.classList.remove('on'); } { const pg = $('#xProg'); if (pg) { pg.hidden = true; pg.innerHTML = ''; } } if (Engine && Engine.hiRes) Engine.hiRes(false); dash(false, true); const v3 = $('#v-exo'); if (v3 && (v3.style.bottom || v3.style.top)) { v3.style.bottom = v3.style.top = ''; syncRegion(); } { const z = $('#xZoom'); if (z) z.classList.remove('on'); const t = $('#s-exo .xtitle'); if (t) t.classList.remove('obs'); } if (X) X.stop(); X = null; if (SIM) { SIM.slow(1, 0); SIM.guide(0); SIM.setPick([]); SIM.setAnchors([]); } Labels.clear(); }
 
 document.addEventListener('click', e => { const b = e.target.closest('[data-exo]'); if (!b) return; haptic(); Sound.ui('tap'); runExo(b.dataset.exo, currentScreen(), { test: b.dataset.test !== undefined }); });

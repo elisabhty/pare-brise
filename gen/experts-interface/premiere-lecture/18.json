@@ -1,0 +1,135 @@
+{
+ "nom": "Élodie",
+ "specialite": "Quiz et examens en ligne",
+ "diagnostic": "Tout est dit trois fois : le rang (titre, « 1 / 5 », barre), la bonne réponse (ligne verte, « Réponse : B », explication), les erreurs (score, pastille, liste, correction). Et chaque morceau a son cadre : rien ne ressort, même pas la 3D.",
+ "regles": [
+  "Hors énoncé et réponses, 8 mots au plus sur une question.",
+  "Un seul panneau par écran, aucun cadre dedans : lignes de 56 px, trait fin.",
+  "Un seul bouton plein, toujours en bas, même place.",
+  "Une information = un seul endroit.",
+  "Explication : une phrase, 14 mots au plus, 17 px."
+ ],
+ "ecrans": {
+  "question": {
+   "garder": [
+    "scène 3D",
+    "énoncé",
+    "réponses",
+    "consigne une ou plusieurs réponses",
+    "✕",
+    "son",
+    "panneau à agrandir"
+   ],
+   "enlever": [
+    "« Entraînement · 5 questions »",
+    "titre du cours",
+    "mot ZOOM",
+    "cadres des réponses",
+    "Valider pâle : il apparaît au premier choix, place réservée"
+   ],
+   "deplacer": [
+    "Écouter → icône oreille près de l'énoncé, 44 px (le haut-parleur ne fait que couper le son)",
+    "Aa → à côté de l'oreille",
+    "Revoir → icône ↻ sur la scène",
+    "rang → au bout de la barre"
+   ],
+   "forme": "Même écran pour série, pratique, examen : scène bord à bord sur 45 % de la hauteur, avec ✕, barre et son posés dessus. Dessous, un panneau : énoncé, lignes de réponse (lettre dans un rond = une réponse, dans un carré = plusieurs), Valider fixe en bas.",
+   "textes": {
+    "Question 1 / 5": "1/5",
+    "Une seule réponse": "1 réponse",
+    "Je veux dépasser un tracteur, mais je ne vois pas assez loin.": "Je veux dépasser. (l'actuel souffle la réponse)"
+   }
+  },
+  "reponse": {
+   "garder": [
+    "le bon geste rejoué en 3D, seul, une fois",
+    "ta réponse ✕, la bonne ✓",
+    "une phrase",
+    "Suivant"
+   ],
+   "enlever": [
+    "réponses ni choisies ni justes, en série aussi",
+    "« Réponse : B · regarde la scène »",
+    "« Retiens ceci. »",
+    "Plot",
+    "bulle dans la scène",
+    "encadré rose",
+    "rouge dans la barre"
+   ],
+   "deplacer": [
+    "Voir le geste → icône ↻ sur la scène, jamais grisée",
+    "explication longue et lien « Cours 33 › » → sous « Pourquoi ? », à déplier"
+   ],
+   "forme": "La scène ne bouge pas ; le panneau garde l'énoncé en petit (15 px), puis deux lignes teintées, ✕ et ✓, dans l'ordre d'origine. Dessous, la phrase et « Pourquoi ? », visibles sans défiler.",
+   "textes": {
+    "Question suivante": "Suivant",
+    "Attendre de voir assez loin : pour doubler…": "Reste derrière : le virage te cache la route.",
+    "Il y a peut-être un danger que tu ne vois pas encore…": "Ralentis aussi : il y a peut-être un danger caché.",
+    "Ta réponse": "✕ (dit par la voix). À plusieurs réponses : « Oubliée » sur une bonne non cochée"
+   }
+  },
+  "resultat": {
+   "garder": [
+    "score",
+    "Plot",
+    "Refaire mes erreurs",
+    "correction"
+   ],
+   "enlever": [
+    "« À refaire »",
+    "« 5 erreurs à revoir »",
+    "phrase sur la pile",
+    "« À revoir en priorité »",
+    "✕ (Terminer suffit)"
+   ],
+   "deplacer": [
+    "correction écrite → vignettes des scènes, ✕ ou ✓ ; toucher rouvre l'écran réponse, glisser passe à la suivante",
+    "Recommencer → S'entraîner",
+    "piège → fiche du cours"
+   ],
+   "forme": "Plot et le score en très grand, puis une rangée de vignettes, erreurs d'abord. En bas, le bouton plein et « Terminer » en simple texte ; à l'examen blanc, une barre avec le repère 35.",
+   "textes": {
+    "On s'y remet ensemble ?": "On les refait ?",
+    "Refaire mes 5 erreurs": "inchangé ; sans erreur : « Continuer »"
+   }
+  },
+  "entrainer": {
+   "garder": [
+    "pratique 3D du moment",
+    "5 questions du jour",
+    "erreurs",
+    "examens blanc et rapide",
+    "défier un ami"
+   ],
+   "enlever": [
+    "onglets",
+    "bulle de Plot",
+    "cases de chiffres",
+    "cadre vert",
+    "sous-titres",
+    "dernier score"
+   ],
+   "deplacer": [
+    "séries et pratiques → une page « Les 35 cours » ; toucher un cours propose Questions, Conduire, Défi",
+    "consignes d'examen → écran de départ : « 40 questions · 20 s · 35 pour réussir »",
+    "thèmes fragiles → Mon examen, « Être au niveau », trois au plus",
+    "Pièges, Lexique, Ce qui a changé, Décodeur → page « Bon à savoir »",
+    "Lecture facile → profil"
+   ],
+   "forme": "Une grande scène 3D, le nom de la pratique et « Conduire », seul bouton plein. Dessous, sept lignes sans cadre (icône, nom, un nombre au plus) : 5 questions du jour, Mes erreurs, Examen rapide, Examen blanc, Défier un ami, Les 35 cours, Bon à savoir.",
+   "textes": {
+    "Questions à revoir": "Mes erreurs · 8",
+    "Examen rapide": "Examen rapide · 20",
+    "Examen blanc": "Examen blanc · 40",
+    "Commencer (pratique)": "Conduire"
+   }
+  }
+ },
+ "surtout_pas": [
+  "Valider au premier toucher : un pouce qui glisse fausse le score.",
+  "Cacher « 1 réponse » ou « Plusieurs réponses » : c'est la consigne.",
+  "Corriger pendant l'examen blanc, ou réduire le chrono à une couleur : garder les chiffres.",
+  "Cacher la phrase d'explication : c'est là qu'on apprend.",
+  "Rapetisser les réponses en texte agrandi : la scène descend à 25 %, le panneau défile, le bouton reste fixe."
+ ]
+}

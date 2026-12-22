@@ -1,0 +1,131 @@
+{
+ "nom": "Paul",
+ "specialite": "Design system",
+ "diagnostic": "Chaque contenu a sa propre carte : le code compte 24 arrondis et 13 tailles de texte. Tout est encadré et expliqué au même niveau, donc rien ne ressort.",
+ "composants": {
+  "1 Vedette": "Une par écran. Scène 3D bord à bord, 200 px ; titre 28, bouton plein.",
+  "2 Groupe": "Fond blanc, arrondi 20, sans bord ni ombre. Contient des lignes, jamais un cadre.",
+  "3 Ligne": "56 px minimum, marges 16, filet 1 px. Icône 24 sans pastille, titre 17, à droite une seule chose : valeur, chevron ou interrupteur. Variantes : ouvre, déplie, réglage, réponse (bord 2 px + icône + « Juste » ou « Faux »).",
+  "4 Bouton plein": "56 px, arrondi 999, bleu, texte blanc 17. Inactif : fond #E3E8F0, texte gris.",
+  "5 Bouton texte": "48 px, bleu, sans fond.",
+  "6 Bouton rond": "48 px, blanc, icône 24 : retour, fermer, son, écouter, Aa.",
+  "7 Choix": "48 px, 2 à 7 cases ; choisie : fond bleu, texte blanc, coche.",
+  "8 Progression": "Barre 6 px, bleue, toujours avec son chiffre.",
+  "9 Champ": "56 px, blanc, arrondi 20.",
+  "10 Feuille": "Arrondi 28 en haut, bouton rond pour fermer.",
+  "11 Onglets": "Barre actuelle, opaque.",
+  "Couleurs": "Fond #F2F5FA, blanc, encre #0B1220, gris #5B6472, filet #DDE3EC, bleu #0A5BE8 (toucher), vert #0E7A3E (juste), rouge #D7263D (faux), orange #B4540A (à revoir). Orange vif : Plot et flamme seulement.",
+  "Textes": "34, 28, 20, 17, 15 ; onglets 12. En rem.",
+  "Espaces": "8, 16, 24, 32.",
+  "Ombre": "Une seule, sur ce qui flotte.",
+  "Supprimés": "Tuiles de chiffres, cartes dégradées, carte jaune, bulle de Plot hors vedette, puces « Cours 12 », surtitres."
+ },
+ "regles": [
+  "Hors de cette liste, rien ne se code.",
+  "4 cadres et 60 mots au plus par écran, listes repliées.",
+  "Une ligne = un titre ; le détail s'ouvre au toucher.",
+  "Une vedette et un bouton plein au plus par écran.",
+  "Texte agrandi : la valeur passe sous le titre, rien n'est coupé."
+ ],
+ "ecrans": {
+  "entrainer": {
+   "garder": [
+    "Choix Questions / Conduite 3D",
+    "Toutes les activités"
+   ],
+   "enlever": [
+    "Surtitre",
+    "Bulle de Plot",
+    "Cartes d'examen",
+    "Tuiles"
+   ],
+   "deplacer": [
+    "Règles et dernier score des examens → feuille avant de commencer",
+    "Thèmes fragiles et 35 séries → écran « Par cours », choix Cours / Thèmes, plus faibles d'abord",
+    "Lecture facile → bouton Aa en haut à droite, et profil"
+   ],
+   "forme": "Titre et Aa, choix, puis vedette « 5 questions du jour ». Dessous, un groupe (Mes erreurs 8, Examen blanc, Examen rapide, Par cours, Défier un ami), puis un groupe Aide (Pièges, Lexique, Ce qui a changé, Décodeur).",
+   "textes": {
+    "5 questions aujourd'hui": "5 questions du jour",
+    "Questions à revoir": "Mes erreurs",
+    "Séries par cours": "Par cours",
+    "Bien lire les questions": "Aide"
+   }
+  },
+  "conduite": {
+   "garder": [
+    "Prochaine pratique",
+    "Étoiles gagnées"
+   ],
+   "enlever": [
+    "Bulle de Plot",
+    "Tuiles",
+    "Étoiles grises"
+   ],
+   "deplacer": [
+    "Défis → ligne « Défis 3D », et fiche du cours",
+    "Durée, nombre de questions → écran de départ",
+    "5/35 → à droite de « Toutes les pratiques »"
+   ],
+   "forme": "Choix, puis la vraie scène 3D du cours 6 en vedette, avec Commencer. Dessous, cinq lignes repliées : quatre tranches de cours et Défis 3D ; dépliée, une pratique montre numéro, titre, puis étoiles ou « À refaire ».",
+   "textes": {
+    "Lancer la pratique": "Commencer"
+   }
+  },
+  "pieges": {
+   "garder": [
+    "6 conseils",
+    "Un piège par cours"
+   ],
+   "enlever": [
+    "Cartes jaunes et orange",
+    "Mentions répétées"
+   ],
+   "deplacer": [
+    "Explication, Écouter, lien du cours → ligne dépliée",
+    "Cours non vus → « Voir les suivants »"
+   ],
+   "forme": "Choix Conseils / Pièges. Conseils : six lignes et le bouton M'entraîner ; Pièges : « Toutes ces phrases sont fausses », puis une ligne par phrase, avec croix rouge.",
+   "textes": {
+    "Ralentir, ce n'est pas forcément freiner": "Ralentir ou freiner ?",
+    "Une ou plusieurs réponses": "M'entraîner"
+   }
+  },
+  "nouveautes": {
+   "garder": [
+    "26 règles",
+    "Sources"
+   ],
+   "enlever": [
+    "Carte par règle",
+    "Boutons « Cours… »"
+   ],
+   "deplacer": [
+    "Explication, date, source, « Voir le cours » → ligne dépliée"
+   ],
+   "forme": "Un groupe par période : 2026 ouvert, 2025 et Avant repliés. Une ligne = une règle ; pas encore en vigueur, sa date reste visible.",
+   "textes": {
+    "Plus de places de parking juste avant un passage piéton": "Plus de parking avant un passage piéton",
+    "Examen du code : inscription la veille au plus tard": "Code : s'inscrire la veille"
+   }
+  },
+  "lexique": {
+   "garder": [
+    "Recherche"
+   ],
+   "enlever": [
+    "123 cadres"
+   ],
+   "deplacer": [
+    "Définition, Écouter, cours → ligne dépliée"
+   ],
+   "forme": "Champ de recherche, puis un groupe de lignes par lettre.",
+   "textes": {}
+  }
+ },
+ "surtout_pas": [
+  "Lancer un examen chronométré sans annoncer le temps.",
+  "Montrer un piège sans croix ni « Faux » lu à voix haute : on retiendrait l'erreur.",
+  "Cacher la voix : chaque ligne doit aussi se lire repliée."
+ ]
+}

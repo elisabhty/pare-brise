@@ -1,0 +1,97 @@
+{
+ "nom": "Mei",
+ "specialite": "Interfaces posées sur de la 3D (GPS, jeux, simulateurs)",
+ "diagnostic": "Le texte raconte ce que la scène devrait montrer, et la même idée passe trois fois : titre, bulle, sous-titre. Chaque mot a sa plaque blanche : la 3D ne garde que 55 % de l'écran en leçon, 44 % en réponse, 26 % en série.",
+ "regles": [
+  "Une seule surface pleine sur la 3D : la feuille du bas. Le reste : icône ronde de 44 px, ou texte blanc sur voile sombre (contraste 4,5:1, même sur neige).",
+  "Scène libre à 390 × 844 : 65 % en leçon, 50 % en question, 60 % en réponse. À 320 px ou texte agrandi : 35 % minimum, la feuille défile, son bouton reste fixe.",
+  "La caméra vise le centre de la zone libre, pas de l'écran (setViewOffset, 300 ms quand la feuille bouge).",
+  "Une étiquette à la fois dans la scène, 3 mots, accrochée à l'objet, jamais sur la route devant la voiture."
+ ],
+ "ecrans": {
+  "lecon": {
+   "garder": [
+    "Retour",
+    "Sous-titre identique à la voix, 2 lignes",
+    "Précédent, pause (56 px), suivant, son : toujours visibles",
+    "Barre de progression",
+    "Étoile Retenir en un geste : le passage n'attend pas"
+   ],
+   "enlever": [
+    "Pastille de titre et grande carte de titre",
+    "Plaque blanche du sous-titre, panneau blanc, barre grise des outils",
+    "Mots sous les icônes (garder les aria-label)",
+    "Durées, sauf quand on fait glisser la barre"
+   ],
+   "deplacer": [
+    "Chapitres, Angle de vue, 360°, Ralenti, Vitesse, Texte → bouton ⋯ en haut à droite, liste sans cadres",
+    "360° → aussi en glissant le doigt sur la scène (existe déjà), avec un bouton Reprendre",
+    "Titre du passage → liste des chapitres"
+   ],
+   "forme": "Scène plein écran, retour à gauche, ⋯ à droite, rien entre les deux. En bas, sur voile sombre : sous-titre blanc 18 px, barre fine, puis étoile, précédent, pause, suivant, son.",
+   "textes": {
+    "Véhicule lent devant toi": "Véhicule lent",
+    "En pratique · Doubler un tracteur": ""
+   }
+  },
+  "question": {
+   "garder": [
+    "Fermer, segments de progression",
+    "Question et réponses mot pour mot",
+    "Écouter, Valider, chrono d'examen"
+   ],
+   "enlever": [
+    "Titre du cours, « 1 sur 11 », « Question 1 / 5 » : les segments suffisent (avec aria-label)",
+    "Carte ZOOM",
+    "Cadres des réponses : un filet entre elles",
+    "Cadre autour de l'image en série"
+   ],
+   "deplacer": [
+    "Son et Lecture facile (Aa) → ⋯ en haut à droite",
+    "Écouter → icône de 44 px au bout de la question",
+    "Revoir → icône ↻ sur la scène, en bas à droite",
+    "Zoom → panneau grossi dans la scène, 56 px minimum ; le toucher l'agrandit"
+   ],
+   "forme": "Même écran pour pratique et série : scène bord à bord, segments fins entre ✕ et ⋯. Dessous, la feuille : question 18 px à gauche, réponses en lignes de 52 px, bouton pleine largeur.",
+   "textes": {
+    "Une seule réponse": "",
+    "Plusieurs réponses : coche-les toutes": "Plusieurs réponses",
+    "ZOOM": ""
+   }
+  },
+  "reponse": {
+   "garder": [
+    "La bonne réponse avec ✓, la tienne avec ✕, dans l'ordre A, B, C",
+    "Une explication de 15 mots",
+    "Écouter, Suivant"
+   ],
+   "enlever": [
+    "Question répétée, réponses ni choisies ni justes",
+    "Bonne réponse recopiée dans l'explication",
+    "Encadré rose, contours rouges et verts",
+    "Plot, qui serre le texte"
+   ],
+   "deplacer": [
+    "Voir le geste → joué une fois tout seul, puis icône ↻ sur la scène",
+    "Revoir le cours → lien sous l'explication, seulement après une erreur",
+    "Explication longue → lien « Pourquoi ? »"
+   ],
+   "forme": "Après Valider, la feuille descend et la scène grandit : la caméra montre la bonne conduite. La feuille tient en 40 % : verdict avec icône, une ou deux réponses, une phrase, Suivant.",
+   "textes": {
+    "Réponse : B · regarde la scène": "À revoir",
+    "Ta réponse": "",
+    "Tu restes derrière, le virage cache la route": "Virage : vue cachée",
+    "Attendre de voir assez loin : pour doubler, il te faut voir la route libre…": "Pour doubler, il faut voir jusqu'au bout. Ici, le virage cache la route.",
+    "Revoir le cours 33 · Anticiper les dangers": "Revoir le cours",
+    "Question suivante": "Suivant"
+   }
+  }
+ },
+ "surtout_pas": [
+  "Réécrire questions ou réponses : « je peux » et « je dois » changent la bonne réponse.",
+  "Perdre la forme : lettre dans un rond pour une réponse, un carré pour plusieurs. À l'examen blanc, forme neutre et aucun indice, comme aujourd'hui.",
+  "Couper le texte sans corriger la scène : sur la capture, on parle d'un virage et la route est droite.",
+  "Cacher pause ou sous-titre pendant la lecture.",
+  "Laisser un geste sans bouton : 360° et zoom doivent marcher avec VoiceOver."
+ ]
+}

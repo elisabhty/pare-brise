@@ -1,0 +1,130 @@
+{
+ "nom": "Grégoire",
+ "specialite": "Services publics numériques",
+ "diagnostic": "Chaque écran montre tous les cas à tout le monde, au lieu de poser une question et de n’afficher que la suite. Chaque ligne traîne une phrase grise et un cadre : plus rien ne ressort.",
+ "regles": [
+  "Une question ou une action par écran : un seul bouton plein.",
+  "40 mots au plus à l’ouverture, hors listes. Titre : 6 mots. Phrase : 12 mots.",
+  "Un cadre = à toucher ou à remplir. Deux par écran, hors réponses. Listes : lignes de 56 px, filet fin.",
+  "Pas de phrase grise sous une ligne : l’état à droite, en un mot ; le détail au toucher.",
+  "Une information vit à un seul endroit."
+ ],
+ "ecrans": {
+  "examen": {
+   "garder": [
+    "Plot en 3D",
+    "l’étape en cours et son bouton",
+    "les 4 étapes, toutes ouvrables"
+   ],
+   "enlever": [
+    "la carte autour de Plot",
+    "le cadre de la liste",
+    "les sous-titres",
+    "l’étape en cours répétée dans la liste"
+   ],
+   "deplacer": [
+    "note sur le paiement → feuille Réserver",
+    "« 2 à 6 semaines » → feuille du numéro"
+   ],
+   "forme": "Plot en 3D sur le fond, l’étape en grand, un bouton plein. Dessous, les autres étapes en lignes : numéro ou coche, nom, état à droite (« Fait », « 7 % », « 30 € », « J-12 »).",
+   "textes": {
+    "Demande ton numéro de candidat": "Demande ton numéro",
+    "Il s’appelle le NEPH. Gratuit, 2 à 6 semaines d’attente.": "Le NEPH. C’est gratuit.",
+    "Mon numéro de candidat (NEPH)": "Mon numéro",
+    "Être au niveau": "Mon niveau",
+    "Réserver ma place": "Ma place"
+   }
+  },
+  "feuilles_examen": {
+   "garder": [
+    "documents à cocher, selon l’âge",
+    "l’alerte sites payants, collée au bouton",
+    "suivi de la demande",
+    "« Une minute pour respirer »"
+   ],
+   "enlever": [
+    "le mode d’emploi en 3 étapes : l’écran le fait faire",
+    "les 3 onglets",
+    "la boîte grise des documents",
+    "les 3 tuiles du niveau"
+   ],
+   "deplacer": [
+    "détail d’un document → au toucher",
+    "auto-école, NEPH perdu → lien « Autre situation »",
+    "calcul du niveau, « Pourquoi 37 ? » → lien « Comment c’est compté ? »",
+    "autres centres, annulation → deux lignes repliées",
+    "heure, lieu, centre → facultatifs, après la date"
+   ],
+   "forme": "Numéro : « Tu as ton numéro ? », puis « Quel âge as-tu ? », puis documents et bouton ; au retour du site, « Demande envoyée ? ». Niveau : un pourcentage, une phrase, un bouton ; Réserver : code postal, bouton ; Jour J : trois choses à cocher.",
+   "textes": {
+    "Il s’appelle le NEPH. Sans lui, pas d’examen. C’est gratuit, en ligne, en 15 minutes environ.": "Tu as ton numéro (NEPH) ?",
+    "La demande est gratuite sur le site officiel : son adresse finit par ants.gouv.fr. D’autres sites font payer la même chose.": "Gratuit : l’adresse finit par ants.gouv.fr. Ailleurs, on te fait payer.",
+    "À l’examen, il faut 35 sur 40. Pour réserver, vise 37 trois fois de suite.": "Vise 37 sur 40, trois fois de suite."
+   }
+  },
+  "nouveautes": {
+   "garder": [
+    "les 26 règles",
+    "les années en repères",
+    "le tri par date du permis"
+   ],
+   "enlever": [
+    "les 26 cartes",
+    "texte, source et pastille de cours dans la liste"
+   ],
+   "deplacer": [
+    "texte, date exacte, source, cours, écoute → règle ouverte"
+   ],
+   "forme": "Une liste nue : l’année en repère collant, une ligne de 6 mots par règle. Toucher déplie la règle sur place, une à la fois ; une règle future porte le mot « Bientôt ».",
+   "textes": {
+    "Plus de places de parking juste avant un passage piéton": "Fini les places avant un passage piéton"
+   }
+  },
+  "profil": {
+   "garder": [
+    "personnage et prénom",
+    "les 4 réglages",
+    "l’objectif choisi"
+   ],
+   "enlever": [
+    "les 4 tuiles",
+    "les titres en capitales",
+    "« Fermer » : la croix suffit",
+    "« Enregistrer » ici : tout s’applique aussitôt"
+   ],
+   "deplacer": [
+    "série, record, jours actifs → Ma série",
+    "activités → Planning",
+    "personnages, prénom, pseudo → page « Modifier », avec « Enregistrer »",
+    "les 5 objectifs → page « Pourquoi tu es là ? »"
+   ],
+   "forme": "Personnage en grand, prénom, lien « Modifier ». Dessous, cinq lignes sans cadre : l’objectif, puis quatre interrupteurs, avec une coche quand c’est activé.",
+   "textes": {
+    "Pour quoi je suis là": "Mon objectif",
+    "Voix": "Lire à voix haute",
+    "Sons et ambiance": "Sons",
+    "Plot discret": "Moins de félicitations"
+   }
+  },
+  "arrivee": {
+   "garder": [
+    "prénom, objectif, personnage, rythme"
+   ],
+   "enlever": [
+    "le pseudo : le créer tout seul"
+   ],
+   "deplacer": [
+    "date d’examen → Planning"
+   ],
+   "forme": "Le rythme devient deux écrans : « Quels jours ? », puis « Combien de temps ? ». Réponses déjà cochées, « Plus tard » visible.",
+   "textes": {}
+  }
+ },
+ "surtout_pas": [
+  "Reposer les questions à chaque visite : rouvrir où on en était, avec un retour pour corriger.",
+  "Perdre les parcours permis annulé et permis étranger.",
+  "Cacher ce qui coûte 30 € : retard, photocopie refusée.",
+  "Garder deux conseils contraires : la carte dit « Continuer mes cours », la feuille « Faire un examen blanc ». Un seul calcul pour les deux.",
+  "Remplacer les mots par des icônes seules, ou perdre l’écoute."
+ ]
+}

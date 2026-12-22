@@ -1,0 +1,305 @@
+{
+ "nom": "Judith",
+ "specialite": "Sélection App Store : les cinq défauts qui font « pas fini »",
+ "diagnostic": "Chaque écran montre tout ce qu'il sait au même niveau : rien ne ressort. La 3D, la vedette, finit en bandeau derrière du texte.",
+ "regles": [
+  "Tout est répété : un fait s'affiche une fois par écran. La série vit dans la pastille flamme.",
+  "Tout est encadré : 2 cadres visibles au plus (réponses à part), 1 bloc de couleur, zéro tuile de chiffres. Listes en lignes nues.",
+  "Tout est expliqué : 40 mots visibles à l'ouverture (questions à part), aucune phrase sous un titre clair.",
+  "Tout est déroulé : 7 lignes, puis « Tout voir » (sauf route et lexique). Un texte commun s'écrit une fois, en haut.",
+  "Ça se contredit : un état = une icône + un mot. Jamais coche verte et « à refaire », ni « Séance terminée » et « Fais une activité »."
+ ],
+ "ecrans": {
+  "accueil": {
+   "garder": [
+    "Plot en voiture",
+    "Reprendre",
+    "flamme",
+    "son"
+   ],
+   "enlever": [
+    "bulle de Plot",
+    "description du cours",
+    "carte série",
+    "barre 6 sur 35"
+   ],
+   "deplacer": [
+    "piège du jour → pièges",
+    "7 % → examen"
+   ],
+   "forme": "La scène 3D prend 60 % de l'écran et roule vers le prochain cours. Dessous : titre, bouton, deux lignes nues.",
+   "textes": {
+    "Questions à revoir": "8 erreurs à revoir",
+    "Créer mon planning": "Mon planning"
+   }
+  },
+  "cours": {
+   "garder": [
+    "route",
+    "Plot « Tu es ici »",
+    "panneaux verts"
+   ],
+   "enlever": [
+    "consigne",
+    "tuiles",
+    "cartes des étapes",
+    "durées",
+    "« 4 autres plus loin »"
+   ],
+   "deplacer": [
+    "filtres → bouton Thèmes"
+   ],
+   "forme": "La route plein écran s'ouvre sur Plot, les noms posés à même le fond. Seul le cours actuel a une carte.",
+   "textes": {
+    "Cours vu, pratique à refaire": "↻ Pratique"
+   }
+  },
+  "fiche": {
+   "garder": [
+    "salle de classe",
+    "Lancer le cours"
+   ],
+   "enlever": [
+    "texte du tableau",
+    "description",
+    "tuiles"
+   ],
+   "deplacer": [
+    "chapitres → menu de la leçon",
+    "piège → Fiche mémo"
+   ],
+   "forme": "Le tableau projette une image 3D du cours, titre et bouton dessous. Puis quatre lignes : Pratique, défi 3D, Me tester, Fiche mémo.",
+   "textes": {
+    "Tu connais déjà ? Me tester d'abord": "Me tester sans le cours"
+   }
+  },
+  "lecon": {
+   "garder": [
+    "sous-titre",
+    "pause",
+    "barre",
+    "son"
+   ],
+   "enlever": [
+    "étiquette de scène"
+   ],
+   "deplacer": [
+    "les cinq outils et la vitesse → bouton Options"
+   ],
+   "forme": "La 3D remplit tout, comme un film, sous-titre sur bande sombre. Les commandes s'effacent après 3 s et reviennent au toucher (toujours là avec VoiceOver).",
+   "textes": {}
+  },
+  "fin_lecon": {
+   "garder": [
+    "Plot"
+   ],
+   "enlever": [
+    "piège"
+   ],
+   "deplacer": [
+    "mémo complet → fiche"
+   ],
+   "forme": "Plot fête, trois réflexes en grand, bouton « Passer à la pratique ».",
+   "textes": {}
+  },
+  "question": {
+   "garder": [
+    "Écouter",
+    "Valider",
+    "Une seule réponse"
+   ],
+   "enlever": [
+    "titre du cours",
+    "mot ZOOM"
+   ],
+   "deplacer": [
+    "panneau → petite loupe"
+   ],
+   "forme": "Un seul modèle pour pratique et série : 3D bord à bord, question, réponses. En haut : croix, 1/5, son, Aa.",
+   "textes": {}
+  },
+  "reponse": {
+   "garder": [
+    "✓ et ✕",
+    "Suivant",
+    "Écouter"
+   ],
+   "enlever": [
+    "cadre rose",
+    "réponse recopiée",
+    "segment rouge coupé (semble cassé)"
+   ],
+   "deplacer": [
+    "reste de l'explication, lien du cours → Pourquoi ?"
+   ],
+   "forme": "La scène rejoue seule le bon geste, une phrase dessous.",
+   "textes": {
+    "Attendre de voir assez loin : pour doubler…": "Le virage cache la route.",
+    "Voir le geste": "Revoir"
+   }
+  },
+  "resultat": {
+   "garder": [
+    "score",
+    "Plot"
+   ],
+   "enlever": [
+    "« À revoir en priorité »",
+    "piège",
+    "Terminer (la croix suffit)"
+   ],
+   "deplacer": [
+    "correction → une ligne par erreur, à ouvrir"
+   ],
+   "forme": "Score géant, Plot, un bouton qui rejoue chaque erreur dans sa scène. Recommencer en petit.",
+   "textes": {}
+  },
+  "entrainer": {
+   "garder": [
+    "5 questions",
+    "erreurs",
+    "examens",
+    "Défier un ami"
+   ],
+   "enlever": [
+    "bulle de Plot",
+    "onglets",
+    "tuiles",
+    "cartes colorées"
+   ],
+   "deplacer": [
+    "séries par cours → fiche",
+    "thèmes fragiles → Être au niveau",
+    "Lecture facile → profil"
+   ],
+   "forme": "La prochaine pratique en grande image 3D. Puis cinq lignes nues, et Aide-mémoire : pièges, lexique, nouveautés, décodeur.",
+   "textes": {}
+  },
+  "conduite": {
+   "garder": [],
+   "enlever": [
+    "« 0 étoile sur 126 »",
+    "écran Démarrer"
+   ],
+   "deplacer": [
+    "liste et défis → Toutes les pratiques"
+   ],
+   "forme": "On touche, la scène démarre.",
+   "textes": {}
+  },
+  "examen": {
+   "garder": [
+    "quatre étapes"
+   ],
+   "enlever": [
+    "étape 1 en double"
+   ],
+   "deplacer": [],
+   "forme": "Une route à quatre arrêts, seul celui de Plot est ouvert.",
+   "textes": {}
+  },
+  "feuilles_examen": {
+   "garder": [
+    "alerte ants.gouv.fr"
+   ],
+   "enlever": [
+    "cadres dans des cadres"
+   ],
+   "deplacer": [
+    "calcul du 7 % → Comment c'est compté ?"
+   ],
+   "forme": "Âge, puis documents à cocher, puis bouton.",
+   "textes": {}
+  },
+  "planning": {
+   "garder": [
+    "semaine",
+    "séance du jour"
+   ],
+   "enlever": [
+    "Ta série",
+    "Avancement"
+   ],
+   "deplacer": [],
+   "forme": "Date de fin en énorme, semaine, séance du jour.",
+   "textes": {
+    "Fin prévue lundi 25 janvier": "Prêt le 25 janvier"
+   }
+  },
+  "profil": {
+   "garder": [
+    "réglages"
+   ],
+   "enlever": [
+    "tuiles",
+    "Enregistrer (automatique)"
+   ],
+   "deplacer": [
+    "personnages → toucher l'avatar",
+    "motif → une ligne"
+   ],
+   "forme": "Grand avatar, lignes nues.",
+   "textes": {}
+  },
+  "serie_jours": {
+   "garder": [],
+   "enlever": [
+    "semaine en double",
+    "vide orange au défilement"
+   ],
+   "deplacer": [],
+   "forme": "Flamme géante, calendrier.",
+   "textes": {}
+  },
+  "arrivee": {
+   "garder": [
+    "premier écran"
+   ],
+   "enlever": [],
+   "deplacer": [
+    "pseudo → premier défi",
+    "rythme → après le premier cours"
+   ],
+   "forme": "Plot, prénom et personnage, motif, puis une vraie scène 3D.",
+   "textes": {}
+  },
+  "pieges": {
+   "garder": [],
+   "enlever": [
+    "35 cadres jaunes"
+   ],
+   "deplacer": [
+    "règle → au toucher"
+   ],
+   "forme": "Titre « Tout est faux ici », une ligne ✕ par piège, cours vus d'abord.",
+   "textes": {}
+  },
+  "nouveautes": {
+   "garder": [],
+   "enlever": [],
+   "deplacer": [
+    "détail, loi, cours → au toucher"
+   ],
+   "forme": "Une frise par année, 2026 ouverte.",
+   "textes": {
+    "Plus de places de parking juste avant un passage piéton": "Fini le parking avant un passage piéton"
+   }
+  },
+  "lexique": {
+   "garder": [
+    "recherche"
+   ],
+   "enlever": [],
+   "deplacer": [
+    "définition, son, cours → au toucher"
+   ],
+   "forme": "42 mots, 42 lignes.",
+   "textes": {}
+  }
+ },
+ "surtout_pas": [
+  "Raccourcir les questions : l'examen a ses mots.",
+  "Laisser une icône sans nom lu à voix haute.",
+  "Poser du texte sur la 3D sans fond."
+ ]
+}

@@ -37,3 +37,12 @@ test('une explication : une phrase, puis « Pourquoi ? » ; elle ne redit pas la
   assert.equal(f('Ralentis : un piéton peut surgir.', []), 'Ralentis : un piéton peut surgir.');
 });
 test('les textes masqués restent lus par VoiceOver', () => { assert.match(nu, /\.vo\{position:absolute!important;width:1px;height:1px/); assert.ok(html.includes('class="vo"')); });
+test('ce que les experts ont relevé à la seconde lecture', () => {
+  const x = JSON.parse(lis('content/exercices.json')), L = Array.isArray(x) ? x : x.exercices, dep = L.find(e => e.id === 'p-depassement').situations[0], ant = L.find(e => e.id === 'p-anticiper-dangers').situations[1];
+  assert.ok(dep.virage > 1 && ant.virage > 1, 'quand la réponse parle d’un virage, la route tourne');
+  assert.ok(/#s-cours::after\{[^}]*linear-gradient/.test(nu), 'un voile sombre sous les phrases du cours');
+  assert.ok(html.includes('id="xPas"') && html.includes('id="sPas"'), 'l’avancement est un chiffre');
+  assert.ok(!/'Conduire'/.test(lis('src/app/screens.js')), 'une pratique porte un seul nom');
+  assert.ok(lis('src/app/jourj.js').includes('data-lire'), 'chaque feuille de démarche peut s’écouter');
+  assert.ok(html.includes('id="obRetour"'), 'l’arrivée a un retour');
+});

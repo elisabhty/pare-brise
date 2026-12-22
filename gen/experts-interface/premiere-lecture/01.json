@@ -1,0 +1,125 @@
+{
+ "nom": "Inès",
+ "specialite": "Architecte de l'information",
+ "diagnostic": "Les 35 cours sont listés trois fois (Cours, Séries par cours, Toutes les pratiques) et les 8 erreurs apparaissent cinq fois. Trois écrans conseillent trois suites différentes (cours 7, pratique 6, erreurs) : chaque bloc se défend donc avec un cadre et un sous-titre.",
+ "regles": [
+  "Une fonction = une adresse. L'accueil seul a droit à des raccourcis : 2 au plus.",
+  "Une seule liste des 35 cours : l'onglet Cours.",
+  "Une seule fonction prochaineAction() pour toute l'appli : cours commencé, sinon activité du planning, sinon pratique du dernier cours vu, sinon cours suivant.",
+  "Par écran d'onglet : 30 mots visibles à l'ouverture (barre comprise), 1 bouton plein, 2 cadres (bouton et barre exclus).",
+  "Aucun sous-titre sous une ligne. Un chiffre reste seulement s'il change ce qu'on va toucher."
+ ],
+ "ecrans": {
+  "accueil": {
+   "garder": [
+    "La scène 3D",
+    "Avatar seul (ouvre le profil)",
+    "Bouton son",
+    "Flamme et chiffre (ouvre Ma série)",
+    "Cours en cours, sa barre, un bouton"
+   ],
+   "enlever": [
+    "Bonsoir et pseudo",
+    "Bulle de Plot",
+    "Résumé du cours",
+    "Cartes « 6 cours vus », Ma semaine, Mon examen"
+   ],
+   "deplacer": [
+    "Phrase de Plot → on touche Plot : il la dit, avec sous-titre",
+    "Jours de la semaine → Ma série",
+    "6 sur 35 → haut de Cours",
+    "7 % et numéro de candidat → Mon examen",
+    "Piège du jour → page Pièges et fin de leçon"
+   ],
+   "forme": "Scène 3D bord à bord sur la moitié haute, avec avatar, son et flamme posés dessus. Dessous, une seule feuille blanche : « Cours 7 », titre, barre, gros bouton, puis deux lignes sans cadre : erreurs (cachée à zéro) et planning.",
+   "textes": {
+    "Tu en es là · Cours 7 · 2 min": "Cours 7",
+    "Reprendre le cours": "Reprendre",
+    "Questions à revoir": "8 erreurs à revoir",
+    "Créer mon planning": "Mon planning (s'il existe : « Aujourd'hui : 3 activités »)"
+   }
+  },
+  "entrainer": {
+   "garder": [
+    "Conduite 3D, en vedette",
+    "5 questions du jour, erreurs, examen blanc, défi"
+   ],
+   "enlever": [
+    "Onglets Questions / Conduite 3D",
+    "Bulle de Plot",
+    "Cartes colorées des examens",
+    "Lecture facile (déjà dans Profil)"
+   ],
+   "deplacer": [
+    "Séries par cours → fiche du cours, ligne « Questions » (elle n'y est pas aujourd'hui : l'ajouter avant de supprimer la liste)",
+    "Examen rapide → feuille ouverte par « Examen blanc » : deux choix, 40 ou 20 questions",
+    "Thèmes fragiles → feuille « Être au niveau », 3 lignes qui lancent 10 questions",
+    "Pièges, Lexique, Ce qui a changé → 3 icônes nommées en bas"
+   ],
+   "forme": "En haut, la scène 3D de la prochaine pratique, bord à bord, avec son titre et le bouton « Conduire ». Dessous, cinq lignes de 56 px (icône, nom, chevron) séparées par un filet, puis trois icônes nommées.",
+   "textes": {
+    "Pratique · Cours 6": "Carrefours, giratoires et feux",
+    "Commencer": "Conduire",
+    "5 questions aujourd'hui": "5 questions du jour",
+    "Questions à revoir": "Mes erreurs · 8",
+    "Conduite 3D": "Défis 3D (cinquième ligne)",
+    "Ce qui a changé": "Nouvelles règles"
+   }
+  },
+  "conduite": {
+   "garder": [
+    "Les défis 3D : Qui passe ?, Feu orange…"
+   ],
+   "enlever": [
+    "Les 3 chiffres",
+    "Accordéons « Cours 1 à 10 »",
+    "Durées, nombres de questions"
+   ],
+   "deplacer": [
+    "Prochaine pratique → haut de S'entraîner",
+    "Les 35 pratiques et leurs étoiles → fiche de chaque cours",
+    "Décodeur → Lexique, entrée « Panneaux »"
+   ],
+   "forme": "La page « Défis 3D », avec retour vers S'entraîner. Grille de deux colonnes (une seule si texte agrandi) : image 3D et nom, sans cadre ; dernière ligne : « Toutes les pratiques », qui ouvre Cours à l'étape en cours.",
+   "textes": {
+    "Défi 3D · 10 situations : tracteur…": "Doubler ou pas ?"
+   }
+  },
+  "cours": {
+   "garder": [
+    "Route, panneaux de thème, « Tu es ici »"
+   ],
+   "enlever": [
+    "Les 3 chiffres",
+    "Mode d'emploi",
+    "Durées",
+    "Sous-titres des panneaux"
+   ],
+   "deplacer": [
+    "« Cours vu, pratique à refaire » → icône volant à côté de la coche, lue par VoiceOver"
+   ],
+   "forme": "La route seule, ouverte à l'étape en cours. Noms posés sans cadre."
+  },
+  "fiche": {
+   "garder": [
+    "Un bouton plein selon l'état : Lancer, Reprendre ou Conduire",
+    "Me tester d'abord"
+   ],
+   "enlever": [
+    "Résumé",
+    "Les 3 chiffres"
+   ],
+   "deplacer": [
+    "Chapitres et mémo → deux lignes à déplier"
+   ],
+   "forme": "Scène, titre, bouton, puis lignes : Pratique 3D, Questions, Défi, Chapitres, Mémo."
+  }
+ },
+ "surtout_pas": [
+  "Cacher la démarche NEPH : 2 à 6 semaines d'attente. Mettre un point sur l'onglet Mon examen, lu « 1 démarche à faire », jusqu'à « Demandé ».",
+  "Ranger des fonctions dans un menu « Plus » ou derrière une icône sans nom.",
+  "Perdre l'alerte de série : flamme vide si rien n'est fait aujourd'hui, pleine sinon (forme, pas couleur).",
+  "Couper un titre à 320 px ou en texte agrandi : la scène rétrécit, jamais le texte ni le bouton.",
+  "Supprimer une phrase écrite sans la garder à la voix."
+ ]
+}

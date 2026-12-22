@@ -277,7 +277,8 @@ export const Player = {
     const nxt = COURSES[COURSES.indexOf(c) + 1];
     const pr = EXOS.find(x => x.id === 'p-' + c.id);
     const e = $('#endcard'); e.hidden = false; this.fete(true);
-    e.innerHTML = `<p class="sur">Cours ${courseNumber(c)} · Terminé ✓</p><h1 class="titre">${esc(c.titre)}</h1>
+    e.innerHTML = discret() ? `<p class="sur">Cours ${courseNumber(c)} terminé ✓</p><h1 class="titre">${esc(c.titre)}</h1>` : `<p class="sur">Cours ${courseNumber(c)} terminé ✓</p><h1 class="titre">Bravo !</h1>`;
+    e.innerHTML += `
       ${pr ? '<button class="btn" id="endSerie">Faire la pratique</button>' : ''}${nxt ? `<button class="${pr ? 'lien' : 'btn'}" id="endNext">Cours suivant</button>` : ''}<button class="lien" id="endHome">À retenir</button>`;
     if (pr) $('#endSerie').addEventListener('click', () => onSerie(pr.id));
     if (nxt) $('#endNext').addEventListener('click', () => { Voice.unlock(); this.load(nxt.id); this.play(); });

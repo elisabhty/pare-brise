@@ -1,0 +1,124 @@
+{
+ "nom": "Tomás",
+ "specialite": "Applis d'apprentissage (langues, maths)",
+ "diagnostic": "Les 35 cours sont listés trois fois (Cours, Séries, Pratiques) et chaque écran montre tous les choix au lieu du prochain pas. On écrit ce que le dessin, la voix ou le bouton disent déjà.",
+ "regles": [
+  "Un seul bouton plein par écran, en bas, 3 mots au plus.",
+  "Premier écran : 35 mots au plus, onglets compris, et une seule carte. Jamais un cadre dans un cadre.",
+  "Une information n'apparaît qu'une fois par écran.",
+  "Coche = pratique réussie (3 étoiles), jamais un cours seulement vu.",
+  "Une ligne = une image + 6 mots au plus ; le détail s'ouvre au toucher."
+ ],
+ "ecrans": {
+  "cours": {
+   "garder": [
+    "La 3D en haut",
+    "La route, les 35 titres, les panneaux verts de thème",
+    "Plot sur l'étape en cours"
+   ],
+   "enlever": [
+    "La consigne",
+    "Les trois cases de chiffres",
+    "Minutes, questions et point coloré de chaque étape",
+    "Le compte des cours sur les panneaux verts",
+    "Les cadres blancs des titres",
+    "« Tu es ici »"
+   ],
+   "deplacer": [
+    "Filtres → bouton liste en haut à droite : toucher un thème fait glisser la route jusqu'à lui",
+    "Durée → fiche"
+   ],
+   "forme": "En haut, la 3D, l'étape en cours et « Reprendre » ; dessous, la route s'ouvre à cette étape, titres nus dans le côté vide du virage, 2 lignes au plus. Pastilles : numéro (à faire), grand numéro avec Plot (en cours), volant (pratique à réussir), coche (réussi) ; en texte agrandi, route droite à gauche, titres à droite.",
+   "textes": {
+    "Étape 7 sur 35 · En cours": "7 sur 35",
+    "Cours vu, pratique à refaire": "(volant, dit par VoiceOver)",
+    "La circulation routière (suite)": "La circulation routière"
+   }
+  },
+  "fiche": {
+   "garder": [
+    "La salle et son tableau",
+    "Le titre, une fois",
+    "Se tester sans voir le cours"
+   ],
+   "enlever": [
+    "Le texte du tableau : seulement les panneaux, en grand",
+    "Le résumé",
+    "Les trois cases de chiffres",
+    "Le cadre de « Me tester »",
+    "Les points bleus du mémo"
+   ],
+   "deplacer": [
+    "« 10 bonnes réponses » → première page du test",
+    "Piège et passages retenus → « À retenir »"
+   ],
+   "forme": "Le tableau, le titre, « 3 min », le bouton, un lien ; dessous, quatre lignes sans cadre, fermées : Chapitres, Pratique, Défi, À retenir. Le bouton suit l'état : Commencer, Reprendre, Faire la pratique (cours vu), Revoir le cours (réussi).",
+   "textes": {
+    "Lancer le cours": "Commencer",
+    "Tu connais déjà ? Me tester d'abord": "Me tester d'abord",
+    "Fiche mémo": "À retenir",
+    "C'est faux. Touche pour voir la règle.": "Faux. Pourquoi ?"
+   }
+  },
+  "fin_lecon": {
+   "garder": [
+    "Plot",
+    "Trois idées à retenir",
+    "Le bouton pratique, aujourd'hui caché en bas"
+   ],
+   "enlever": [
+    "Le titre, écrit deux fois",
+    "« Deuxième partie » et son paragraphe",
+    "« Retour au parcours »"
+   ],
+   "deplacer": [
+    "Mémo entier, piège, passages retenus → fiche, « À retenir »"
+   ],
+   "forme": "La dernière scène 3D reste en haut avec Plot ; dessous, trois idées en image, 4 mots chacune, qui s'allument quand la voix les dit. En bas, le bouton puis le lien « Cours suivant » ; tout tient sans défiler, 25 mots au plus.",
+   "textes": {
+    "Cours 8 terminé": "Bravo !",
+    "Ligne discontinue, pas de panneau d'interdiction": "Devant : ligne et panneau",
+    "Rétros, clignotant, angle mort": "Derrière : rétros, angle mort",
+    "Lancer la pratique": "Faire la pratique"
+   }
+  },
+  "resultat": {
+   "garder": [
+    "Le score en très grand",
+    "Plot",
+    "La correction",
+    "Les étoiles en pratique",
+    "Le seuil à l'examen"
+   ],
+   "enlever": [
+    "« À refaire » et « 5 erreurs à revoir »",
+    "« À revoir en priorité » (doublon)",
+    "Le piège",
+    "Aa (reste dans les questions)"
+   ],
+   "deplacer": [
+    "Explication, « Écouter » et lien du cours → dans l'erreur ouverte",
+    "Terminer → lien sous le bouton",
+    "Recommencer → lien tout en bas"
+   ],
+   "forme": "Un seul modèle pour série, pratique, test et examens : score et Plot, une phrase, le bouton, puis les erreurs en lignes sans cadre (vignette + question). Toucher une ligne montre ta réponse ✕, la bonne ✓ et une phrase ; au-delà de 5 erreurs, on range par cours.",
+   "textes": {
+    "Tes erreurs rejoignent la pile « À revoir »…": "Elles reviendront.",
+    "Refaire mes 5 erreurs": "Refaire mes erreurs",
+    "On s'y remet ensemble ?": "On s'y remet ?"
+   }
+  },
+  "entrainer": {
+   "deplacer": [
+    "Séries, pratiques et défis par cours → fiche de chaque cours, avec les étoiles"
+   ]
+  }
+ },
+ "surtout_pas": [
+  "Lancer la pratique toute seule en fin de cours : c'est un arrêt forcé.",
+  "Cacher les explications après un test : on les voit là pour la première fois. Le bouton devient « Voir mes erreurs ».",
+  "Prendre les 3 premières lignes du mémo comme idées clés : les choisir cours par cours.",
+  "Perdre « Reprendre mon test », le score à envoyer à un ami, les passages retenus.",
+  "Rapetisser le texte : on coupe des mots."
+ ]
+}

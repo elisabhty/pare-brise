@@ -1,0 +1,130 @@
+{
+ "nom": "Hugo",
+ "specialite": "Recherche UX, 15-25 ans : ils touchent, ils ne lisent pas",
+ "diagnostic": "L'appli explique en phrases ce que la 3D montre déjà, puis encadre chaque phrase. Elle se répète : sur l'accueil, la série apparaît 3 fois, les 8 erreurs 2 fois, et il y a 3 barres de progression.",
+ "regles": [
+  "Un seul bouton bleu plein par écran, en bas, pleine largeur, 56 px de haut.",
+  "Hors énoncé et réponses, 25 mots au plus à l'ouverture.",
+  "Sur la 3D, une seule surface blanche ; dedans, ni carte ni bordure.",
+  "Une info une seule fois par écran ; le détail est à un toucher, et la voix le lit.",
+  "Aucun mode d'emploi (« Touche pour… »). Zones à toucher : 48 px minimum."
+ ],
+ "ecrans": {
+  "accueil": {
+   "garder": [
+    "Plot en 3D",
+    "avatar",
+    "son",
+    "flamme",
+    "titre du cours",
+    "erreurs à revoir",
+    "5 questions"
+   ],
+   "enlever": [
+    "bulle de Plot",
+    "« Bonsoir » et pseudo",
+    "résumé du cours",
+    "barre du chapitre"
+   ],
+   "deplacer": [
+    "Ma semaine et planning → feuille ouverte par la flamme",
+    "6 sur 35 → Cours",
+    "7 % et numéro de candidat → Mon examen",
+    "piège du jour → S'entraîner"
+   ],
+   "forme": "La 3D remplit les 60 % du haut, avec avatar, son et flamme posés dessus (flamme vide, puis pleine quand la journée est faite). Dessous, sans carte : titre, durée, Reprendre, puis deux raccourcis côte à côte, icône et mots.",
+   "textes": {
+    "Reprendre le cours": "Reprendre",
+    "Tu en es là · Cours 7 · 2 min": "Cours 7 · 2 min",
+    "Questions à revoir": "8 à revoir",
+    "5 questions aujourd'hui": "5 questions",
+    "Créer mon planning": "Mon planning"
+   }
+  },
+  "question": {
+   "garder": [
+    "scène",
+    "énoncé",
+    "réponses A, B, C",
+    "progression",
+    "fermer",
+    "son",
+    "panneau à agrandir"
+   ],
+   "enlever": [
+    "titre du cours et numéro de question",
+    "« Une seule réponse » en entraînement",
+    "Valider grisé",
+    "bordures des réponses",
+    "cadre de l'image"
+   ],
+   "deplacer": [
+    "Écouter → bouton ▶ collé à l'énoncé, distinct du son",
+    "Revoir → ↻ sur la scène",
+    "ZOOM → icône loupe",
+    "Aa → arrivée et profil"
+   ],
+   "forme": "Même gabarit en pratique et en série : scène bord à bord en haut, une feuille blanche en bas, réponses sur fond gris clair. Une réponse possible : toucher répond (glisser hors du bouton annule) ; plusieurs : « Plusieurs réponses » s'affiche et Valider apparaît au premier choix.",
+   "textes": {
+    "Je veux dépasser un tracteur, mais je ne vois pas assez loin.": "Je ne vois pas assez loin.",
+    "Me décaler au milieu pour mieux voir": "Me décaler au milieu"
+   }
+  },
+  "reponse": {
+   "garder": [
+    "scène",
+    "ta réponse avec ✕",
+    "la bonne avec ✓",
+    "Suivant"
+   ],
+   "enlever": [
+    "encart rouge",
+    "étiquette « Ta réponse »",
+    "bulle dans la scène",
+    "Plot et sa carte",
+    "réponses ni choisies ni justes"
+   ],
+   "deplacer": [
+    "explication complète et lien du cours → « Pourquoi ? », déplié sur place",
+    "Voir le geste → joué une fois tout seul, puis ↻ sur la scène"
+   ],
+   "forme": "La feuille garde sa hauteur et la scène joue le bon geste. Dessous : ✕, ✓, une phrase de 12 mots au plus, « Pourquoi ? », puis Suivant, inactif 400 ms pour qu'un double toucher ne saute pas la correction.",
+   "textes": {
+    "Attendre de voir assez loin : pour doubler…": "Le virage te cache la route.",
+    "Retiens ceci. Il y a peut-être un danger…": "Un danger est peut-être caché. Ralentis.",
+    "Question suivante": "Suivant"
+   }
+  },
+  "arrivee": {
+   "garder": [
+    "Plot qui salue",
+    "voix",
+    "les 5 raisons d'être là"
+   ],
+   "enlever": [
+    "sous-titres",
+    "seconde ligne des raisons",
+    "Continuer après un choix unique"
+   ],
+   "deplacer": [
+    "prénom et personnage → profil",
+    "pseudo → premier défi à un ami",
+    "rythme et date d'examen → planning, proposé après le premier cours",
+    "Lecture facile → bouton Aa près du son"
+   ],
+   "forme": "Trois temps : Plot et « C'est parti », cinq lignes avec icône où toucher fait avancer, puis une vraie question 3D facile, avec « Passer ». On arrive à l'accueil sans avoir touché le clavier.",
+   "textes": {
+    "35 cours courts, et tu auras le niveau…": "Ton code, en 3D.",
+    "Je prépare le code": "C'est ma première fois",
+    "J'ai déjà le permis": "Je me remets à niveau"
+   }
+  }
+ },
+ "surtout_pas": [
+  "Alléger l'examen blanc : il garde ses énoncés entiers, Valider, le chrono et « Une seule réponse ».",
+  "Passer seul à la question suivante : les lecteurs lents perdraient la correction.",
+  "Laisser une icône sans nom pour VoiceOver, ou une erreur signalée par le rouge seul, même dans la progression.",
+  "Bloquer le défilement à 320 px ou en texte agrandi.",
+  "Prendre cet avis pour un test : il vient des captures. À vérifier avec 5 jeunes : toucher Reprendre en moins de 3 secondes."
+ ]
+}

@@ -1,0 +1,136 @@
+{
+ "nom": "Diane",
+ "specialite": "Données et progression",
+ "diagnostic": "L'appli compte tout, en cinq unités : %, sur 35, étoiles, jours, activités. Aucun chiffre n'est le chef, alors chacun réclame son cadre et sa phrase.",
+ "regles": [
+  "Un seul grand chiffre par écran (40 px ou plus), deux petits au maximum, touchables.",
+  "Un chiffre n'apparaît qu'une fois par écran.",
+  "Des comptes, jamais de pourcentage. S'il faut une phrase pour l'expliquer, il part.",
+  "Une seule jauge par écran, avec son texte : plein avec ✓, vide en contour.",
+  "Avant le premier essai, ni zéro ni tiret : on montre l'action. 45 mots et 3 cadres au plus."
+ ],
+ "ecrans": {
+  "accueil": {
+   "garder": [
+    "3D avec Plot",
+    "avatar, son, flamme 5",
+    "titre du cours",
+    "un seul bouton bleu"
+   ],
+   "enlever": [
+    "« 6 cours vus » (contredit « Cours 7 »)",
+    "barre du chapitre",
+    "bouton dans la bulle",
+    "« Mon examen 7 % »"
+   ],
+   "deplacer": [
+    "Ma semaine → toucher la flamme",
+    "résumé et durée → fiche",
+    "numéro de candidat → Mon examen"
+   ],
+   "forme": "La 3D prend la moitié haute ; dessous, sur fond nu : « 7 sur 35 » en grand, le titre, la petite route avec la voiture à sa place, « Reprendre ». Plus bas, trois lignes sans cadre : 8 à revoir, Planning, Piège du jour.",
+   "textes": {
+    "Tu en es là · Cours 7 · 2 min": "7 sur 35",
+    "Reprendre le cours": "Reprendre",
+    "Ta série de 5 jours t'attend…": "On continue ?"
+   }
+  },
+  "entrainer": {
+   "garder": [
+    "onglets Questions et Conduite 3D",
+    "les quatre façons de se tester"
+   ],
+   "enlever": [
+    "bulle de Plot",
+    "les trois cases de l'examen rapide",
+    "pourcentages de thème",
+    "« 332 questions », « 0 étoile sur 126 »",
+    "sous-titres"
+   ],
+   "deplacer": [
+    "thèmes et séries → feuille « Choisir un thème »",
+    "pièges, lexique, ce qui a changé → « Aide »",
+    "Lecture facile → bouton Aa en haut",
+    "règles → écran de départ"
+   ],
+   "forme": "Image 3D de la prochaine erreur, « 8 à revoir » en grand, bouton « Revoir » (à zéro : les 5 du jour). Puis six lignes sans cadre : 5 du jour, Examen blanc, Examen rapide, Défier un ami, Choisir un thème, Aide.",
+   "textes": {
+    "5 questions aujourd'hui": "5 du jour",
+    "Mes thèmes les plus fragiles": "Choisir un thème",
+    "13 % maîtrisé": "Fragile (1 barre sur 3), puis En route, Solide"
+   }
+  },
+  "conduite": {
+   "forme": "Grande image 3D de la prochaine pratique, son titre, ses 3 étoiles, « Conduire ». Dessous, « Toutes les pratiques » et « Décodeur », repliés."
+  },
+  "resultat": {
+   "garder": [
+    "score en grand",
+    "Plot",
+    "toutes les corrections"
+   ],
+   "enlever": [
+    "« 5 erreurs à revoir »",
+    "phrase sur la pile",
+    "« À revoir en priorité »",
+    "piège du cours",
+    "« Terminer » (la croix suffit)"
+   ],
+   "deplacer": [
+    "lien vers le cours → correction ouverte",
+    "Recommencer → lien sous le bouton"
+   ],
+   "forme": "Plot, « 0 sur 5 », puis une marque ✓ ou ✕ numérotée par question (44 px, 5 par rangée) : la toucher ouvre sa correction, avec Écouter. Au-delà de 10 questions : une barre avec un trait à la note demandée, et une ligne par erreur ; bouton collé en bas.",
+   "textes": {
+    "À refaire": "0 sur 5",
+    "On s'y remet ensemble ?": "On les refait ?",
+    "Refaire mes 5 erreurs": "Refaire mes erreurs"
+   }
+  },
+  "serie_jours": {
+   "garder": [
+    "Plot, flamme et 5",
+    "les 7 ronds"
+   ],
+   "enlever": [
+    "barre « Prochain objectif »",
+    "« Garde ta série »",
+    "initiales de la semaine"
+   ],
+   "deplacer": [
+    "calendrier, record, jours actifs → « Voir le mois », replié"
+   ],
+   "forme": "Plot, « 5 jours », puis 7 ronds qui deviennent l'objectif : 5 pleins, le jour même en contour épais, 1 vide (aujourd'hui un seul est plein, malgré le 5). Il manque l'action : bouton « Faire 5 questions », puis « C'est fait ».",
+   "textes": {
+    "Prochain objectif : 7 jours, encore 2 jours": "Encore 2 jours"
+   }
+  },
+  "examen": {
+   "garder": [
+    "Plot",
+    "les 4 étapes",
+    "un bouton"
+   ],
+   "enlever": [
+    "la carte qui répète l'étape 1",
+    "« 7 % »"
+   ],
+   "deplacer": [
+    "délai exact → feuille 1",
+    "mention sur le paiement → feuille « Réserver »"
+   ],
+   "forme": "Plot (et « J-12 » en grand dès que la date est connue), puis une route verticale de 4 étapes sans cadre : faite ✓, en cours ouverte avec son bouton, à venir en titre seul mais touchable. L'étape 2 montre trois ronds : un par examen blanc à 37 ou plus.",
+   "textes": {
+    "Demande ton numéro de candidat": "Ton numéro de candidat",
+    "Il s'appelle le NEPH. Gratuit, 2 à 6 semaines d'attente.": "Gratuit. Demande-le tôt.",
+    "Être au niveau, 7 %": "Être au niveau ○○○"
+   }
+  }
+ },
+ "surtout_pas": [
+  "Présenter « 7 sur 35 » comme un niveau : c'est une position.",
+  "Cacher la règle : 35 sur 40 se lit avant et après l'examen blanc ; 37 est notre conseil.",
+  "Une jauge muette : VoiceOver dit « 5 jours sur 7, aujourd'hui à faire ».",
+  "Une correction à plus d'un geste."
+ ]
+}

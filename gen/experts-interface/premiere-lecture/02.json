@@ -1,0 +1,120 @@
+{
+ "nom": "Marco",
+ "specialite": "Designer iOS",
+ "diagnostic": "Tout est répété : sur l'accueil, la série apparaît 3 fois, les 8 erreurs 2 fois. Et chaque info a son cadre, son titre et sa phrase grise : tout crie pareil.",
+ "regles": [
+  "Un seul bouton bleu plein par écran ; le reste en lignes simples.",
+  "35 mots au plus sans défiler sur les onglets, barre comprise. Une ligne = un nom + un chiffre, un prix ou une date. Pas de phrase grise dessous.",
+  "3 cadres au plus par hauteur d'écran, jamais l'un dans l'autre. Une liste = un seul groupe, traits fins.",
+  "Une info, une maison : série = flamme, avancement = Cours, erreurs = S'entraîner, niveau = Examen.",
+  "Texte de 15 px minimum, zones à toucher de 44 px. Texte agrandi : la 3D rétrécit d'abord, rien n'est coupé."
+ ],
+ "ecrans": {
+  "accueil": {
+   "garder": [
+    "Plot en voiture",
+    "Avatar, son, flamme : 3 boutons ronds",
+    "Cours en cours, sa barre, son bouton"
+   ],
+   "enlever": [
+    "Salutation, pseudo",
+    "Description du cours",
+    "Carré « 7 »",
+    "Cadre du cours",
+    "Bouton dans la bulle"
+   ],
+   "deplacer": [
+    "6 cours sur 35 → haut de Cours",
+    "Ma semaine → Ma série, en touchant la flamme",
+    "Questions à revoir → première ligne de S'entraîner",
+    "Mon examen 7 % → onglet Examen",
+    "Piège du jour → haut des Pièges",
+    "5 questions du jour → ici"
+   ],
+   "forme": "3D de bord à bord sur 55 % de la hauteur (40 % sur petit écran), puis, sans cadre : « Cours 7 · 2 min », le titre, la barre, le bouton, et deux lignes, « 5 questions du jour » et « Mon planning ». La bulle de Plot (6 mots au plus) ne sort que si la série est en danger ou l'examen à moins de 7 jours ; toucher Plot lit l'écran à voix haute.",
+   "textes": {
+    "Reprendre le cours": "Reprendre",
+    "Ta série de 5 jours t'attend…": "Une activité, et ta série continue !",
+    "Mon examen": "Examen"
+   }
+  },
+  "profil": {
+   "garder": [
+    "Avatar, prénom",
+    "4 réglages",
+    "Objectif",
+    "Croix"
+   ],
+   "enlever": [
+    "Les 4 chiffres (déjà dans Ma série et Planning)",
+    "Enregistrer et Fermer : tout s'enregistre seul",
+    "Phrases sous réglages et objectifs"
+   ],
+   "deplacer": [
+    "Personnage, prénom, pseudo → page « Modifier »",
+    "5 objectifs → page « Mon objectif », liste à coche",
+    "Lecture facile de S'entraîner → ici, et bouton Aa pendant les questions"
+   ],
+   "forme": "Une feuille sans défilement : grand avatar centré, prénom, « Modifier ». Dessous, un seul groupe : quatre interrupteurs, puis « Mon objectif » et le choix actuel.",
+   "textes": {
+    "Voix": "Lire à voix haute",
+    "Sons et ambiance": "Sons",
+    "Plot discret": "Sans félicitations",
+    "J'ai déjà raté le code": "Repasser le code",
+    "J'ai déjà le permis": "Me remettre à niveau"
+   }
+  },
+  "examen": {
+   "garder": [
+    "Plot et ses humeurs",
+    "Les 4 étapes, toutes ouvrables",
+    "Délai et prix"
+   ],
+   "enlever": [
+    "La grande carte",
+    "L'étape 1 écrite deux fois",
+    "Phrases sous les étapes"
+   ],
+   "deplacer": [
+    "« Tu paies sur le site du centre » → feuille Réserver, au-dessus du bouton",
+    "« Ne garde pas ton NEPH » → feuille du numéro"
+   ],
+   "forme": "Titre, Plot sans cadre, puis une petite route verticale à 4 étapes. L'étape en cours est ouverte sur place (grand titre, une info, le bouton bleu) ; les autres tiennent sur une ligne : coche et « Fait », ou numéro.",
+   "textes": {
+    "Demande ton numéro de candidat": "Ton numéro de candidat",
+    "Il s'appelle le NEPH…": "Gratuit · 2 à 6 semaines",
+    "Faire ma demande": "Le demander",
+    "Être au niveau": "Être prêt · 7 %",
+    "Réserver ma place": "Réserver · 30 €",
+    "Le jour de l'examen": "Le jour J"
+   }
+  },
+  "feuilles_examen": {
+   "garder": [
+    "Documents à cocher",
+    "Alerte sites payants"
+   ],
+   "enlever": [
+    "Les 3 étapes numérotées",
+    "Un cadre par document"
+   ],
+   "deplacer": [
+    "5 pastilles d'âge → ligne « Mon âge », avec menu",
+    "Détail d'un document → en touchant sa ligne",
+    "Auto-école, NEPH perdu → « Autre situation »",
+    "« C'est envoyé » → question au retour du site",
+    "Calcul du 7 % → « Comment c'est compté »"
+   ],
+   "forme": "Un titre, « Je l'ai déjà », un seul groupe à cocher. Le bouton reste collé en bas, l'alerte juste au-dessus.",
+   "textes": {
+    "La demande est gratuite sur le site officiel…": "Gratuit, seulement sur ants.gouv.fr"
+   }
+  }
+ },
+ "surtout_pas": [
+  "Cacher le délai de 2 à 6 semaines ou l'alerte sites payants.",
+  "Dessiner Examen pour ce seul cas : même modèle pour numéro attendu, J-12, résultat, échec, et 5 étapes si permis annulé ou étranger.",
+  "Laisser des icônes muettes : « Mon profil », « Ma série, 5 jours » pour VoiceOver. Flamme pleine si fait aujourd'hui, vide sinon.",
+  "Les captures des feuilles 2 et 3 montrent encore la feuille 1 : je n'ai vu ni Réserver ni Jour J."
+ ]
+}

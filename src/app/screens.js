@@ -36,26 +36,14 @@ const qCount = c => (practiceOf(c.id) || { situations: [] }).situations.length;
 const aPratiquer = c => { const pr = practiceOf(c.id), b = pr && exoBest(pr.id); return !pr ? '' : !b ? 'faire' : b.score < NIVEAU ? 'refaire' : ''; };
 export function drawPoster(c = nextCourse()) {
   if (!has3D || !c) return;
-  SALLE.setPoster((ctx, w, h) => {
-    const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#2E7BFF'); g.addColorStop(1, '#0A2E8A');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1;
-    for (let x = 0; x < w; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-    for (let y = 0; y < h; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-    const FONT = '"Inter Variable", -apple-system, "SF Pro Display", Arial, sans-serif';
-    ctx.fillStyle = 'rgba(255,255,255,.72)'; ctx.font = `600 26px ${FONT}`;
-    ctx.fillText(`Cours ${courseNumber(c)} · ${theme(c.theme).nom}`, 70, 110);
-    ctx.fillStyle = '#FFFFFF';
-    // un titre long rétrécit un peu : il ne descend jamais sur les panneaux du bas
-    const coupeEn = px => { ctx.font = `800 ${px}px ${FONT}`; const L = []; let l = ''; c.titre.split(' ').forEach(wd => { const t = l ? l + ' ' + wd : wd; if (ctx.measureText(t).width > w - 140 && l) { L.push(l); l = wd; } else l = t; }); L.push(l); return L; };
-    let px = 92, lines = coupeEn(px); if (lines.length > 2) { px = 74; lines = coupeEn(px); }
-    const pas = Math.round(px * 1.087);
-    lines.slice(0, 3).forEach((l, k) => ctx.fillText(l, 66, 120 + px + k * pas));
-    ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.font = `500 26px ${FONT}`;
-    ctx.fillText(`${courseMinutes(c)} min · ${(c.chapitres || []).length} chapitres · ${qCount(c)} questions`, 70, 120 + px + Math.min(3, lines.length) * pas - 22);
-  });
-  const ids = signsOfCourse(c).slice(0, 6); let n = 0; const imgs = [];
-  ids.forEach((id, k) => { const im = new Image(); im.onload = () => { imgs[k] = im; if (++n === ids.length) SALLE.setPoster((ctx, w, h) => imgs.forEach((m, j) => m && ctx.drawImage(m, 70 + j * 96, h - 120, 80, 80))); }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sign(id, 'width="160" height="160"')); });
+  const ids = signsOfCourse(c).slice(0, 6), fond = (ctx, w, h) => {
+    const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#2E7BFF'); g.addColorStop(1, '#0A2E8A'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    // un cours sans panneau : son numéro, en grand
+    if (!ids.length) { ctx.fillStyle = '#FFFFFF'; ctx.font = '800 330px "Barlow", -apple-system, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(courseNumber(c)), w * 0.44, h * 0.53); ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic'; }
+  };
+  SALLE.setPoster(fond);
+  const par = ids.length > 3 ? 3 : Math.max(1, ids.length), rangees = Math.ceil(ids.length / par); let n = 0; const imgs = [];
+  ids.forEach((id, k) => { const im = new Image(); im.onload = () => { imgs[k] = im; if (++n === ids.length) SALLE.setPoster((ctx, w, h) => { const t = Math.min((w * 0.74) / par, (h - 90) / rangees) - 26, x0 = w * 0.44 - (par * (t + 26) - 26) / 2, y0 = h * 0.47 - (rangees * (t + 26) - 26) / 2; imgs.forEach((m, j) => m && ctx.drawImage(m, x0 + (j % par) * (t + 26), y0 + Math.floor(j / par) * (t + 26), t, t)); }); }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sign(id, 'width="320" height="320"')); });
 }
 
 /* ---------- Ce qu'il y a à faire, et le bouton qui va avec : une seule logique pour l'accueil, la route et la fiche ---------- */
@@ -87,8 +75,8 @@ function renderHello() {
   const p = getProfil() || {}, n = streak(), fait = activeToday(), sp = $('#stkPill');
   $('#meAv').innerHTML = moiHTML(p);
   // la flamme : creuse tant que rien n'est fait aujourd'hui, pleine ensuite (la forme, pas seulement la couleur)
-  sp.hidden = !n; sp.innerHTML = `${FLAME}<b class="num">${n}</b>`; sp.className = 'rond stk-pill' + (fait ? ' plein' : ' creux');
-  sp.setAttribute('aria-label', `Ma série : ${n} jour${n > 1 ? 's' : ''} de suite, ${fait ? 'aujourd’hui c’est fait' : 'aujourd’hui à faire'}`);
+  sp.innerHTML = `${FLAME}${n ? `<b class="num">${n}</b>` : ''}`; sp.className = 'rond stk-pill' + (fait ? ' plein' : ' creux');
+  sp.setAttribute('aria-label', n ? `Ma série : ${n} jour${n > 1 ? 's' : ''} de suite, ${fait ? 'aujourd’hui c’est fait' : 'aujourd’hui à faire'}` : 'Ma série, à lancer');
 }
 let suiteA = null;
 function renderHome() {
@@ -130,7 +118,7 @@ const etatDe = c => { const st = courseState(c.id); return st.done ? (aPratiquer
 let etapeVue = null;
 function poseEtape(i) {
   const c = COURSES[i]; if (!c) return; const g = gesteDe(c); etapeVue = c;
-  $('#pvK').textContent = `${i + 1} sur ${COURSES.length}${etatDe(c) === 'fait' ? ' · Fait ✓' : ''}`; $('#pvT').textContent = c.titre; $('#pvGo').textContent = /^Pratique/.test(g.sur) ? 'Pratiquer' : g.mot; $('#pvIci').hidden = i === rangActuel();
+  $('#pvK').textContent = `${i + 1} sur ${COURSES.length}${etatDe(c) === 'fait' ? ' · Fait ✓' : ''}`; $('#pvT').textContent = c.titre; $('#pvGo').textContent = /^Pratique/.test(g.sur) && g.mot !== 'Reprendre' ? (g.mot === 'Refaire' ? 'Refaire la pratique' : 'Faire la pratique') : g.mot; $('#pvIci').hidden = i === rangActuel();
 }
 function ouvreListe() {
   const blocs = etapes(), deja = {};
@@ -150,7 +138,7 @@ function renderFiche(id) {
   const ns = notes().filter(x => x.c === c.id && x.i < c.scenes.length).sort((a, b) => a.i - b.i);
   const memo = (c.memo || []).length ? pli('À retenir', `<ul class="memo">${c.memo.map(memoLi).join('')}</ul>${c.piege ? `<div class="faux"><p><i aria-hidden="true">✕</i><span><span class="vo">Faux : </span>${fr(c.piege[0])}</span></p><p><i class="ok" aria-hidden="true">✓</i><span>${fr(c.piege[1])}</span></p></div>` : ''}`, { ouvert: st.done && !aPrat }) : '';
   $('#fRangs').innerHTML = (st.done && !aPrat ? memo : '')
-    + (aPrat ? ligne('Revoir le cours', { droite: `${courseMinutes(c)} min`, attr: 'data-revoir' }) : pr ? ligne('Pratique 3D', { droite: pb ? etoilesTxt(pb) : pr.situations.length, attr: `data-exo="${pr.id}"` }) : '')
+    + (aPrat ? ligne('Revoir le cours', { droite: `${courseMinutes(c)} min`, attr: 'data-revoir' }) : pr ? ligne('Pratique', { droite: pb ? etoilesTxt(pb) : `${pr.situations.length} questions`, attr: `data-exo="${pr.id}"` }) : '')
     + (sr ? ligne('Questions', { droite: sb !== undefined ? `${sb} sur ${seriesTotal(sr.id)}` : sr.questions.length, attr: `data-serie-c="${sr.id}"` }) : '')
     + defisOf(c.id).map(x => { const b = exoBest(x.id); return ligne(x.titre, { droite: b ? etoilesTxt(b) : 'Défi', attr: `data-exo="${x.id}"` }); }).join('')
     + pli('Chapitres', `<ol class="petits">${(c.chapitres || []).map((t, k) => `<li><button data-ch="${k}">${esc(t)}</button></li>`).join('')}</ol>`, { droite: (c.chapitres || []).length })
@@ -172,12 +160,12 @@ let entrG = null;
 function renderEntrainer() {
   const er = pratiqueEnRoute(), c = (er && COURSES.find(x => practiceOf(x.id) && practiceOf(x.id).id === er.id)) || COURSES.find(x => courseState(x.id).done && practiceOf(x.id) && !exoBest(practiceOf(x.id).id)) || COURSES.find(x => practiceOf(x.id) && !exoBest(practiceOf(x.id).id)) || COURSES[0];
   const px = practiceOf(c.id), enR = reprise(px.id), rev = toReview().length, d = store.get('defi', null), fait = d && d.d === iso(today()), gd = duelEnCours(), dr = defiRecu();
-  entrG = px.id; $('#eK').textContent = `Cours ${courseNumber(c)}${enR ? ` · ${enR.rep.length + 1} sur ${enR.n}` : ''}`; $('#eT').textContent = c.titre; $('#eGo').textContent = enR ? 'Reprendre' : 'Conduire'; poseFil($('#eFil'), enR && enR.rep.length / enR.n);
+  entrG = px.id; $('#eK').textContent = `Pratique · ${enR ? `${enR.rep.length + 1} sur ${enR.n}` : `Cours ${courseNumber(c)}`}`; $('#eT').textContent = c.titre; $('#eGo').textContent = enR ? 'Reprendre' : exoBest(px.id) ? 'Refaire la pratique' : 'Faire la pratique'; poseFil($('#eFil'), enR && enR.rep.length / enR.n);
   $('#eRangs').innerHTML = [
     rang('5 questions du jour', { droite: fait ? 'Fait ✓' : '', attr: 'data-e="defi"' }),
     rev ? rang('Mes erreurs', { droite: rev, attr: 'data-erreurs', fort: true }) : '',
-    rang('Examen blanc', { droite: 40, attr: 'data-exo="x-exam-blanc"' }),
-    rang('Examen rapide', { droite: 20, attr: 'data-e="rapide"' }),
+    rang('Examen blanc', { droite: '40 questions', attr: 'data-exo="x-exam-blanc"' }),
+    rang('Examen rapide', { droite: '20 questions', attr: 'data-e="rapide"' }),
     rang('Par thème', { attr: 'data-e="themes"' }),
     rang('Défis 3D', { attr: 'data-e="defis"' }),
     rang(gd ? 'Reprendre le défi' : dr ? `${dr.de ? `@${dr.de}` : 'Un ami'} te défie` : 'Défier un ami', { attr: 'data-e="duel"', fort: !!dr }),
@@ -232,6 +220,7 @@ export function setupScreens() {
   const surv = lierSurvol({ choisir: poseEtape, ouvrir: i => show('fiche', { arg: COURSES[i].id }) });
   $('#pvGo').addEventListener('click', () => { haptic(); Sound.ui('tap'); if (etapeVue) gesteDe(etapeVue).fait(); });
   $('#pvT').addEventListener('click', () => { haptic(); if (etapeVue) show('fiche', { arg: etapeVue.id }); });
+  $('#pvRangs').innerHTML = rang('Tous les cours', { droite: COURSES.length, attr: 'id="pvListe"' });
   $('#pvListe').addEventListener('click', () => { haptic(); Sound.ui('tap'); ouvreListe(); });
   $('#pvIci').addEventListener('click', () => { haptic(); Sound.ui('tap'); if (MONDE) MONDE.versBorne(rangActuel()); });
   lierAccueil(() => rappelAccueil());

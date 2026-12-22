@@ -1,0 +1,127 @@
+[
+ {
+  "expert": "11 Paul",
+  "note_avant": 3,
+  "note_apres": 7,
+  "points": [
+   {
+    "ecran": "15-serie-question",
+    "gravite": "genant",
+    "constat": "La question existe en deux versions. En série : bouton Aa, pas de bouton son, pas de « revoir », haut-parleur sur Écouter, énoncé tout en gras. En pratique (14-pratique-question-route) : son et « revoir », pas de Aa, bulle « lecture » sur Écouter, contexte en gris puis question en gras. Celui qui lit mal perd donc la lecture facile dès qu'il passe en 3D.",
+    "correction": "Un seul modèle. Même icône pour #xLire et #sLire : le haut-parleur, à la place de BULLE (exos.js:552). Même taille et même gras pour l'énoncé dans les deux. Ajouter Aa en pratique : dans la feuille ouverte par ✕, ligne « Lecture facile » (reglageHTML('lf')), pour ne pas mettre un quatrième rond en haut."
+   },
+   {
+    "ecran": "14-pratique-reponse-route",
+    "gravite": "genant",
+    "constat": "La progression est une suite de 11 tirets de 4 px, sans chiffre. Sur le ciel clair, les tirets à venir ont un contraste mesuré de 1,14 (1,85 sur ciel bleu) : on ne les voit pas. Dans 14-pratique-debut, une deuxième barre collée dessous ajoute un avancement que rien n'explique. En série, le dernier tiret se perd dans les immeubles.",
+    "correction": "Remplacer les tirets par un chiffre : « 1/11 », 15 px, gras, blanc, dans une pastille rgba(8,16,32,.6), arrondi 999, padding 4px 12px, à la place de .xprog. Même pastille « 1/5 » en série. Garder une seule barre pendant la vidéo de la pratique."
+   },
+   {
+    "ecran": "06-entrainer-questions",
+    "gravite": "detail",
+    "constat": "Le texte de la page transparaît sous les onglets : « Par thème » passe en fantôme derrière Accueil. Même chose dans 08-pieges et 10-nouveautes, à chaque défilement.",
+    "correction": "nu.css, .tabbar : background:#fff au lieu de rgba(255,255,255,.97)."
+   }
+  ]
+ },
+ {
+  "expert": "12 Nora",
+  "note_avant": 3,
+  "note_apres": 7,
+  "points": [
+   {
+    "ecran": "00-arrivee-3",
+    "gravite": "genant",
+    "constat": "Aucun retour en arrière. Sur 00-arrivee-2, toucher une ligne fait passer à la page suivante tout seul : un doigt qui glisse choisit la mauvaise raison, et rien à l'écran ne permet de la corriger. Or cette raison change l'accueil et « Mon examen ».",
+    "correction": "Dès la page 2, bouton rond « ‹ » de 48 px en haut à gauche, le même que sur la fiche d'un cours, qui appelle goto(step - 1). La place est déjà prévue : c'est le <span></span> vide de l'en-tête .ac-top (index.html:66)."
+   },
+   {
+    "ecran": "00-arrivee-1",
+    "gravite": "genant",
+    "constat": "Le haut-parleur en haut à droite lit la page, mais il n'a pas de mot. À l'écran suivant (00-arrivee-accueil), le même dessin, au même endroit, coupe le son. Celui qui lit mal ne sait pas que ce bouton est là pour lui, et celui qui l'a compris coupera le son en croyant faire lire l'accueil.",
+    "correction": "Sur les 3 pages d'arrivée, transformer #obEcoute en pastille blanche de 48 px de haut, arrondi 999, padding 0 16px, icône + « Écouter » en 15 px gras. Le rond sans mot reste réservé à « couper le son »."
+   },
+   {
+    "ecran": "00-arrivee-3",
+    "gravite": "detail",
+    "constat": "Le prénom est facultatif et le bouton marche sans lui, mais rien ne le dit : on se croit obligé de répondre. Le texte d'exemple est aussi trop pâle (contraste mesuré 3,3).",
+    "correction": "placeholder=\"Ton prénom (facultatif)\", couleur #5B6472. À 320 px, vérifier que « Commencer » reste visible au-dessus du clavier, qui s'ouvre tout seul."
+   }
+  ]
+ },
+ {
+  "expert": "13 Bastien",
+  "note_avant": 4,
+  "note_apres": 6,
+  "points": [
+   {
+    "ecran": "14-pratique-reponse-route",
+    "gravite": "bloquant",
+    "constat": "La bulle dit « le virage cache la route », mais la 3D montre une route droite et vide jusqu'à l'horizon. L'image contredit la réponse au moment où on l'apprend. La vraie raison visible, la ligne continue, n'est dite nulle part.",
+    "correction": "content/exercices.json:4560 : remplacer « le virage cache la route » par « ligne continue, virage annoncé ». Sous la réponse : « Ligne continue et virage annoncé : tu ne doubles pas. » Si cette phrase est enregistrée, refaire cette seule prise. L'énoncé « je ne vois pas assez loin » a le même défaut : le corriger à la prochaine prise, ou courber la route après le panneau."
+   },
+   {
+    "ecran": "13-lecon",
+    "gravite": "genant",
+    "constat": "Le sous-titre blanc tombe sur la voiture blanche : contraste mesuré de 1,2 à 2,4, « dépasser et » ne se lit plus. Même sur la route grise, on est vers 4. Le son est coupé sur cette capture : dans ce cas, le sous-titre est la seule façon de suivre, et la caméra est souvent derrière cette voiture.",
+    "correction": "Un voile sombre derrière le texte, sans cadre : #s-cours .caption::before{content:\"\";position:absolute;z-index:-1;inset:-28px calc(var(--marge)*-1) -20px;background:linear-gradient(to bottom,rgba(8,16,32,0),rgba(8,16,32,.62) 28px)}. Le contraste passe au-dessus de 5, même sur du blanc."
+   },
+   {
+    "ecran": "04-planning-fait",
+    "gravite": "genant",
+    "constat": "« À refaire » trois fois, puis un bouton « Refaire » : refaire quoi ? Le bouton lance en fait la première ligne, sans le dire. Les lignes n'ont pas de chevron, on ne sait pas qu'on peut toucher celle qu'on veut. Et le bouton flotte à mi-hauteur, au-dessus d'un tiers d'écran vide, loin du pouce.",
+    "correction": "Bouton : « Refaire la première » (planning.js:199), et chevron de 20 px à droite de chaque ligne, comme partout ailleurs. Bouton collé en bas : position:sticky; bottom:calc(env(safe-area-inset-bottom) + 84px), avec margin-top:auto dans une colonne flex. Même place pour « Créer mon planning » (04-planning-vide)."
+   }
+  ]
+ },
+ {
+  "expert": "14 Diane",
+  "note_avant": 2,
+  "note_apres": 5,
+  "points": [
+   {
+    "ecran": "12-ma-serie",
+    "gravite": "genant",
+    "constat": "Trois messages contraires le même jour. Ma série : « Repos aujourd'hui », au-dessus d'un bouton « Faire 5 questions ». Le planning (04-planning-fait) : « Aujourd'hui », avec trois activités à refaire et un point sous le 23. La série regarde les jours choisis (pas de mercredi), le planning regarde la séance créée ce jour-là.",
+    "correction": "fete.js:28 : jour de repos seulement si le jour n'est pas choisi ET si le planning n'a pas de séance ce jour (sessionOf(getPlan(), today())). S'il y a une séance : pas de phrase, le bouton suffit. Vrai jour de repos : « Repos aujourd'hui », et « Faire 5 questions » en lien, plus en bouton plein."
+   },
+   {
+    "ecran": "07-examen-niveau",
+    "gravite": "genant",
+    "constat": "« 7 % » ne veut rien dire tout seul : il faut un titre « comment c'est compté », trois pourcentages, des « un quart », « la moitié » et « 100 % : 37 sur 40 de moyenne ». C'est la feuille la plus dure à lire de l'appli, et le vrai but, trois examens blancs à 37, n'y a pas de compteur.",
+    "correction": "Des comptes, sans titre ni ligne grise : « Examens blancs à 37 : 0 sur 3 », « Cours terminés : 6 sur 35 ». Supprimer le « 7 % », la ligne « Questions réussies » et les parts. Sur 07-examen, à droite de « Être au niveau » : « 0 sur 3 » au lieu de « 7 % »."
+   },
+   {
+    "ecran": "06-entrainer-questions",
+    "gravite": "genant",
+    "constat": "Dans la même colonne, 8 est un nombre d'erreurs qui baisse, 40 et 20 sont des longueurs d'examen qui ne bougent jamais. Sans unité, « Examen blanc 40 » se lit comme une note ou comme 40 examens à faire. Même flou sur 03-fiche-a-faire : « Pratique 3D 11 ».",
+    "correction": "screens.js:179 et la ligne suivante : droite:'40 questions' et droite:'20 questions'. Fiche : « 11 questions ». Un chiffre seul reste réservé à ce qui attend l'élève (Mes erreurs)."
+   }
+  ]
+ },
+ {
+  "expert": "15 Victor",
+  "note_avant": 3,
+  "note_apres": 7,
+  "points": [
+   {
+    "ecran": "03-fiche-vue",
+    "gravite": "genant",
+    "constat": "Le titre est écrit deux fois en grand, l'un sous l'autre : sur l'écran de la salle, puis dessous. Le tableau porte aussi deux lignes d'environ 8 px, illisibles, qui répètent le numéro du cours et la durée. La 3D sert encore à porter du texte. Même chose sur 03-fiche-a-faire.",
+    "correction": "Sur l'écran de la salle, retirer les trois textes et ne laisser que les panneaux, centrés, deux fois plus grands, sur deux rangées s'il y en a plus de trois. Le titre ne vit qu'en dessous."
+   },
+   {
+    "ecran": "00-arrivee-1",
+    "gravite": "genant",
+    "constat": "Un filet gris de 1 px coupe l'écran en deux, juste où la 3D devait se fondre dans le blanc. On le voit dès la première image, puis sur 00-arrivee-2, 00-arrivee-3, 01-accueil, 02-cours et 03-fiche-a-faire, où il est même coupé en morceaux. On dirait un défaut d'affichage.",
+    "correction": "nu.css:72, .pied::before : bottom:calc(100% - 2px) au lieu de bottom:100%, pour que le dégradé recouvre la jointure."
+   },
+   {
+    "ecran": "15-serie-resultat",
+    "gravite": "detail",
+    "constat": "Ici Plot est une image collée, plus maigre, avec d'autres ombres et un halo. Partout ailleurs il est en 3D, sur son plateau. Deux Plot différents pour le même moment : la fin d'un exercice.",
+    "correction": "Reprendre l'en-tête de 14-pratique-resultat (Plot en 3D sur son plateau) ; garder l'image seulement quand la 3D est coupée."
+   }
+  ]
+ }
+]

@@ -1,0 +1,102 @@
+{
+ "nom": "Nora",
+ "specialite": "Les premières minutes d'une appli",
+ "diagnostic": "L'appli demande tout avant d'avoir rien donné : 6 pages et 8 touchers avant la première leçon 3D. Puis l'accueil du premier jour montre toutes ses cases, pleines de zéros (série 0, 0 cours sur 35, examen 0 %).",
+ "regles": [
+  "Du lancement à la leçon 3D : 4 touchers au plus, prénom non compris.",
+  "Une page = une question, un bouton bleu, 20 mots au plus (choix de réponse et leçons non comptés).",
+  "Rien ne s'affiche à zéro : un bloc apparaît quand il a quelque chose à dire.",
+  "Aucune phrase grise sous un titre : l'explication passe dans la voix.",
+  "Un seul cadre par vue, la feuille du bas. Le reste est séparé par du vide."
+ ],
+ "ecrans": {
+  "arrivee": {
+   "garder": [
+    "Plot en 3D qui arrive en voiture",
+    "haut-parleur sur chaque page",
+    "lecture facile dès la page 1",
+    "les 5 raisons de venir",
+    "le prénom, facultatif"
+   ],
+   "enlever": [
+    "points de progression",
+    "« Continuer » sur les raisons : toucher = coche, puis page suivante",
+    "« Écris ton prénom pour continuer » : bouton toujours actif",
+    "page finale « Ta place t'attend »"
+   ],
+   "deplacer": [
+    "pseudo → créé tout seul, demandé au premier défi",
+    "personnage → profil ; en attendant, pastille avec l'initiale",
+    "rythme → planning, après le cours 1",
+    "prénom → après les raisons"
+   ],
+   "forme": "3 pages sur la même scène 3D, sans coupure : Plot (3D sur 65 % de la hauteur), les raisons (5 lignes avec icône, sans cadre, 56 px), le prénom (champ et bouton au-dessus du clavier). Flèche retour dès la page 2 ; à la fin la feuille descend et on est déjà sur l'accueil.",
+   "textes": {
+    "35 cours courts, et tu auras le niveau pour le code. On fait connaissance ?": "Le code, en 35 petits cours.",
+    "Pour quoi tu es là ?": "Tu viens pour quoi ?",
+    "Je repasse mon permis / Annulé, ou plus de points": "Permis annulé ou sans points",
+    "J'ai déjà le permis / Je me remets à niveau": "J'ai le permis, je révise",
+    "Comment tu t'appelles ?": "Ton prénom ?"
+   }
+  },
+  "accueil": {
+   "garder": [
+    "la 3D, 60 % de la hauteur",
+    "titre et durée du prochain cours",
+    "un bouton bleu",
+    "couper le son",
+    "les 4 onglets, tous ouverts"
+   ],
+   "enlever": [
+    "bulle où Plot se présente une deuxième fois",
+    "résumé, chapitres et nombre de questions",
+    "pseudo"
+   ],
+   "deplacer": [
+    "flamme → après la première activité",
+    "« à revoir » → une ligne, dès la première erreur",
+    "Ma semaine → quand le planning existe",
+    "numéro de candidat, pourcentage → Mon examen",
+    "piège du jour → S'entraîner",
+    "cours vus sur 35 → Cours"
+   ],
+   "forme": "Premier jour : pastille et son posés sur la 3D, puis une feuille avec « Cours 1 · 3 min », le titre et « Commencer », sans rien à faire défiler. Pour ceux qui connaissent déjà le code, un lien « Me tester d'abord » dessous.",
+   "textes": {
+    "Ton prochain cours · Cours 1 · 3 min": "Cours 1 · 3 min",
+    "Lancer le cours": "Commencer",
+    "Reprendre le cours": "Reprendre"
+   }
+  },
+  "planning": {
+   "garder": [
+    "jours, minutes et date déjà remplis : un toucher suffit",
+    "la date de fin, recalculée à chaque toucher",
+    "l'alerte si l'examen tombe avant la fin"
+   ],
+   "enlever": [
+    "encart « Ton planning personnalisé »",
+    "sous-titre",
+    "nombre de séances et d'activités",
+    "cadres des choix non pris"
+   ],
+   "deplacer": [
+    "création → feuille proposée une seule fois, au retour du cours 1 ; ensuite, ligne « Mes jours » sur l'accueil"
+   ],
+   "forme": "7 lettres (zones de 41 × 48 px ; choisi = rond plein et petite coche), une barre 10 · 20 · 30 · 45 min, une ligne « Examen : pas de date » qui ouvre le calendrier. Puis la date de fin, le bouton, et « Plus tard ».",
+   "textes": {
+    "Mon planning": "On se revoit quand ?",
+    "Quels jours tu révises ?": "Tes jours",
+    "Combien de temps par séance ?": "Minutes par jour",
+    "19 séances, 63 activités, 22 janv.": "Fini le 22 janvier",
+    "Créer mon planning": "C'est bon"
+   }
+  }
+ },
+ "surtout_pas": [
+  "Couper la voix avec le texte : « Écouter » lit les phrases affichées. Donner à chaque page un texte parlé à part.",
+  "Prénom facultatif sans changer le test de premier lancement : sans prénom, l'arrivée reviendrait à chaque ouverture. Tester la date de création du profil.",
+  "Enregistrer seulement à la fin : garder chaque réponse dès le toucher.",
+  "Supprimer les raisons : elles commandent « Me tester d'abord » et le planning sans date.",
+  "Valider sans voir : l'accueil du premier jour n'est sur aucune planche (« arrivee-accueil » remontre le rythme). Le photographier, compte vide, 320 px, texte agrandi."
+ ]
+}

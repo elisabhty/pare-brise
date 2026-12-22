@@ -1,0 +1,111 @@
+{
+ "nom": "Aïcha",
+ "specialite": "Accessibilité et lecture facile",
+ "diagnostic": "La même idée est écrite trois fois (choix B, « Réponse : B », explication), chaque fois dans un cadre. Ceux qui lisent mal doivent tout trier, et l'utile finit en 12 px.",
+ "regles": [
+  "Une phrase : 12 mots au plus, une idée. Un écran sans défiler : 35 mots au plus, un seul bouton plein.",
+  "Un cadre veut dire « touche-moi ». Le reste est posé sur le fond, à 16 px d'écart.",
+  "17 px pour lire, 15 px minimum ailleurs, en rem. Contraste 7:1 pour lire. À gauche dès deux lignes, jamais de capitales.",
+  "« Écouter » (icône et mot) toujours en bas à gauche, 56 px. La ligne lue s'allume, comme le sous-titre des leçons.",
+  "Jamais la couleur seule : juste = ✓ et trait plein, faux = ✕ et trait creux, barre de progression comprise."
+ ],
+ "ecrans": {
+  "question": {
+   "garder": [
+    "scène 3D bord à bord, même modèle pour pratique et série",
+    "contexte et question",
+    "choix A, B, C (la voix dit la lettre)",
+    "Écouter, Valider",
+    "« Plusieurs réponses », avec cases carrées",
+    "chrono de l'examen"
+   ],
+   "enlever": [
+    "bulle du titre et « 1 sur 11 »",
+    "« Entraînement · 5 questions » et « Question 1 / 5 »",
+    "mot ZOOM",
+    "« Une seule réponse », sauf à l'examen blanc",
+    "contour des choix et carré autour des lettres",
+    "Valider pâle (contraste 2,2:1) : il apparaît au premier choix, place réservée"
+   ],
+   "deplacer": [
+    "Revoir → « ↻ Revoir », 48 px, sur la scène",
+    "son, voix, lecture facile → un seul bouton Aa, en haut à droite",
+    "titre du cours → feuille « Quitter »",
+    "panneau agrandi → sans cadre"
+   ],
+   "forme": "Fermer, progression et Aa sur une ligne, puis la 3D sur la moitié de l'écran. Dessous, une feuille blanche : question, trois choix gris clair de 56 px, Écouter et Valider fixés en bas.",
+   "textes": {
+    "Je veux dépasser un tracteur, mais je ne vois pas assez loin.": "Je veux dépasser. Je ne vois pas assez loin.",
+    "Me décaler au milieu pour mieux voir": "Me mettre au milieu pour voir",
+    "qu'elle cherche une place": "Elle cherche une place",
+    "qu'il y a un danger que je ne vois pas": "Il y a un danger caché"
+   }
+  },
+  "reponse": {
+   "garder": [
+    "le bon geste joué en 3D, tout de suite",
+    "la question, sans son contexte",
+    "ta réponse et la bonne",
+    "une phrase d'explication",
+    "Écouter, Suivant"
+   ],
+   "enlever": [
+    "« Réponse : B · regarde la scène »",
+    "fond rouge sous une explication juste",
+    "bulle écrite dans la 3D",
+    "choix ni coché ni juste",
+    "Plot et « Retiens ceci »"
+   ],
+   "deplacer": [
+    "Voir le geste → « ↻ Revoir », sur la scène",
+    "explication longue → « Pourquoi ? », replié",
+    "« Ta réponse » → devant le choix : « Toi : … »",
+    "lien du cours → souligné, sous l'explication"
+   ],
+   "forme": "La scène garde sa place et joue le geste. Dessous : « ✕ Faux » en grand, ta ligne, la bonne avec ✓, une phrase, Écouter et Suivant.",
+   "textes": {
+    "Attendre de voir assez loin : pour doubler, il te faut…": "Le virage cache la route. Reste derrière.",
+    "Il y a peut-être un danger que tu ne vois pas encore…": "Ralentis aussi. Un piéton est peut-être caché.",
+    "Revoir le cours 33 · Anticiper les dangers": "Revoir le cours",
+    "Question suivante": "Suivant"
+   }
+  },
+  "feuilles_examen": {
+   "garder": [
+    "une feuille = une action",
+    "l'âge (il change les documents)",
+    "documents à cocher",
+    "ants.gouv.fr collé au bouton",
+    "code postal",
+    "respirer une minute"
+   ],
+   "enlever": [
+    "les trois étapes numérotées du NEPH",
+    "l'encadré orange",
+    "les tuiles 6/35, 0/3, –/40",
+    "« Pourquoi 37 ? »",
+    "les cadres des documents"
+   ],
+   "deplacer": [
+    "Pas encore / Demandé / Je l'ai → question au retour du site : « C'est envoyé ? »",
+    "auto-école, numéro perdu, déjà reçu → lien « Autre cas »",
+    "détail d'un document → au toucher de sa ligne",
+    "calcul des 7 % → « Comment c'est compté », replié",
+    "autres centres, annulation → liens sous le bouton"
+   ],
+   "forme": "Un titre, une phrase, trois ou quatre lignes avec dessin, puis Écouter et un bouton plein en bas. Niveau : trois ronds à remplir ; permis étranger : une question à la fois.",
+   "textes": {
+    "Il s'appelle le NEPH. Sans lui…": "C'est le NEPH. Gratuit, 15 minutes.",
+    "La demande est gratuite sur le site officiel…": "Gratuit seulement sur ants.gouv.fr",
+    "À l'examen, il faut 35 sur 40…": "Vise 37 sur 40, trois fois de suite."
+   }
+  }
+ },
+ "surtout_pas": [
+  "Remplacer les mots de l'examen (dépasser, agglomération, « je peux », « je dois ») : on les garde, on les touche pour la définition.",
+  "Laisser une icône seule : « Écouter » et « couper le son » se ressemblent.",
+  "Cacher « Plusieurs réponses », l'âge ou l'alerte sur les sites payants.",
+  "Raccourcir le texte sans refaire la voix.",
+  "Couper à 320 px ou à 200 % : boutons empilés, feuille qui défile, 3D sur un tiers."
+ ]
+}

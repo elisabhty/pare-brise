@@ -166,7 +166,7 @@ const ratee = id => { const b = id[0] === 'x' && exoBest(refDe(id)); return !!b 
 function rowHTML(id) {
   const m = meta(id), ok = isDone(id), rate = ratee(id), pt = id[0] === 'c' ? partieDe(id) : 0;
   const nom = m.titre.replace(/^Pratique : /, '') + (pt === 2 ? ' (suite)' : '');
-  return `<li><button class="rang ${rate ? 'refaire' : ok ? 'ok' : ''}" data-item="${id}"><i class="rg-i" aria-hidden="true">${ico(m.kind)}</i><b>${m.kind === 'exo' ? '<span class="vo">Pratique : </span>' : ''}${esc(nom)}</b>${rate ? '<span class="fort">À refaire</span>' : ok ? `<span class="rg-ok" aria-label="Fait">${COCHE}</span>` : `<span>${m.min} min</span>`}</button></li>`;
+  return `<li><button class="rang ${rate ? 'refaire' : ok ? 'ok' : ''}" data-item="${id}"><i class="rg-i" aria-hidden="true">${ico(m.kind)}</i><b>${m.kind === 'exo' ? '<span class="vo">Pratique : </span>' : ''}${esc(nom)}</b>${rate ? '<span class="fort">À refaire</span>' : ok ? `<span class="rg-ok" aria-label="Fait">${COCHE}</span>` : `<span>${m.min} min</span>`}${CHEV}</button></li>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-item]'); if (b) launch(b.dataset.item); });
 
@@ -196,7 +196,7 @@ export function renderPlanning() {
     <div class="bande" id="plBande" role="group" aria-label="Mes jours">${jours.map(d => { const k = iso(d), e = etatJ(d); return `<button class="wk-day ${e}${k === daySel ? ' sel' : ''}" data-day="${k}" aria-pressed="${k === daySel}" aria-label="${relJour(d)}, ${DIT[e]}"><span>${JL[wd(d)]}</span><b class="num">${d.getDate()}</b><i>${e === 'fait' ? COCHE : e === 'tard' ? '!' : ''}</i></button>`; }).join('')}</div>
     <div class="pl-jour"><h2>${relJour(sel)}</h2>${mins ? `<span class="num">${mins} min</span>` : ''}</div>
     ${ss ? `<ul class="rangs">${ss.items.map(rowHTML).join('')}</ul>` : '<p class="note">Repos.</p>'}
-    ${reste.length ? (auj ? `<button class="btn" data-seance>${reste.length < ss.items.length ? 'Continuer' : 'Commencer'}</button>` : daySel > tIso ? `<button class="btn" data-avance="${daySel}">Prendre de l’avance</button>` : '') : auj && rates.length ? `<button class="btn" data-refaire>Refaire</button>` : ''}
+    ${reste.length ? (auj ? `<button class="btn" data-seance>${reste.length < ss.items.length ? 'Continuer' : 'Commencer'}</button>` : daySel > tIso ? `<button class="btn" data-avance="${daySel}">Prendre de l’avance</button>` : '') : auj && rates.length ? `<button class="btn" data-refaire>${rates.length > 1 ? 'Refaire la première' : 'Refaire'}</button>` : ''}
     ${i.late.length ? `<button class="${reste.length && daySel >= tIso ? 'lien' : 'btn'}" data-replacer>Replacer ${i.late.length > 1 ? `mes ${i.late.length} activités` : 'mon activité'} en retard</button>` : ''}
     ${exD && fin && fin > exD ? '<button class="lien rouge" data-adapt>Tu finis après ton examen : changer</button>' : ''}`;
   const bande = $('#plBande'), s = $('.sel', bande); if (glisse === null) bande.scrollLeft = s ? Math.max(0, s.offsetLeft - 20) : 0; else bande.scrollLeft = glisse; glisse = null;

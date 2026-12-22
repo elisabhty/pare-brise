@@ -1,0 +1,129 @@
+{
+ "nom": "Bastien",
+ "specialite": "Ergonome mobile : une main, transport, petit écran",
+ "diagnostic": "Tout est montré d'un coup : outils rares, chiffres et explications entourent le seul geste utile. Chaque texte a reçu son cadre, donc on ne voit plus ce qui se touche.",
+ "regles": [
+  "Une action principale par écran : bouton de 56 px, pleine largeur, fixe en bas.",
+  "En leçon et en question, deux boutons en haut : sortir à gauche, son à droite.",
+  "Un cadre veut dire « ça se touche » : jamais de cadre dans un cadre, 2 au plus par écran, hors réponses et choix.",
+  "Cibles de 48 px, écart de 8 px (jours : 44 px de large). Texte de 15 px au moins, 25 mots visibles au plus, hors énoncé et sous-titre.",
+  "Test à 320 x 568 et en texte agrandi : bouton visible, 3D sur 30 % de hauteur minimum, texte qui défile sans être coupé."
+ ],
+ "ecrans": {
+  "lecon": {
+   "garder": [
+    "3D plein écran",
+    "sous-titre, 2 lignes au plus",
+    "barre d'avancement",
+    "précédent, pause, suivant",
+    "titre de la scène"
+   ],
+   "enlever": [
+    "panneau blanc du bas",
+    "cadres du titre et du sous-titre",
+    "« En pratique »",
+    "durées",
+    "rangée de 5 outils"
+   ],
+   "deplacer": [
+    "chapitres → en bas à gauche",
+    "son → en haut à droite",
+    "Auto, 360°, Retenir, Texte, Vitesse → feuille « ⋯ », en bas à droite",
+    "Ralenti → « Lent » dans Vitesse",
+    "nom et numéro du cours → feuille des chapitres"
+   ],
+   "forme": "La 3D remplit tout ; en haut, retour, titre blanc sans cadre, son. En bas, sur un voile sombre : sous-titre, barre fine, puis chapitres 48, précédent 48, pause 64, suivant 48, ⋯ 48 (288 px avec les écarts).",
+   "textes": {
+    "En pratique / Doubler un tracteur": "Doubler un tracteur",
+    "Regarde : ligne discontinue et route dégagée, tu peux doubler ce tracteur.": "Mêmes mots, en deux sous-titres, coupés à la virgule"
+   }
+  },
+  "question": {
+   "garder": [
+    "scène 3D",
+    "énoncé entier",
+    "3 réponses avec lettre",
+    "Écouter",
+    "Valider",
+    "avancement"
+   ],
+   "enlever": [
+    "titre du cours",
+    "« Entraînement · 5 questions »",
+    "mot ZOOM et son cadre",
+    "Valider pâle avant le choix",
+    "contours et ombres des réponses"
+   ],
+   "deplacer": [
+    "Revoir → bouton ↻ sur la 3D, en bas à droite",
+    "Aa → feuille « Pause », ouverte par ✕ : Continuer, Lecture facile, Quitter",
+    "panneau zoomé → seul sur la 3D, 64 px"
+   ],
+   "forme": "Un seul modèle pour pratique et séries : 3D fixe en haut avec ✕, « 1/11 » et son, puis énoncé en 20 px et 3 réponses de 56 px sur fond gris clair. En bas, Écouter, et Valider qui apparaît après le choix dans une place déjà réservée.",
+   "textes": {
+    "Question 1 / 5": "1/5",
+    "Une seule réponse": "(rien ; « Plusieurs réponses » et cases carrées dans l'autre cas)"
+   }
+  },
+  "reponse": {
+   "garder": [
+    "coche et croix",
+    "scène rejouée",
+    "bulle dans la 3D",
+    "Suivant"
+   ],
+   "enlever": [
+    "« Réponse : B · regarde la scène »",
+    "cadre rose",
+    "« Ta réponse » (dit par la voix)"
+   ],
+   "deplacer": [
+    "Voir le geste → le même ↻",
+    "explication longue → « Pourquoi ? », à déplier",
+    "« Revoir le cours 33 » → résultat"
+   ],
+   "forme": "Les réponses ne bougent pas, une phrase s'ajoute dessous. Suivant remplace Valider au même endroit et ignore le doigt 0,4 s, contre le double appui.",
+   "textes": {
+    "Attendre de voir assez loin : pour doubler…": "Le virage te cache la route.",
+    "Question suivante": "Suivant"
+   }
+  },
+  "planning": {
+   "garder": [
+    "semaine",
+    "activités du jour",
+    "jours, durée, date d'examen",
+    "fin prévue"
+   ],
+   "enlever": [
+    "sous-titres",
+    "encart « Ton planning personnalisé »",
+    "bouton Aujourd'hui",
+    "carte « Séance terminée »",
+    "nombre de séances et d'activités",
+    "pourcentages"
+   ],
+   "deplacer": [
+    "Ta série → Ma série",
+    "Avancement, Adapter mon rythme → feuille « Mon rythme », en haut à droite",
+    "date d'examen → une ligne qui ouvre le calendrier"
+   ],
+   "forme": "Créé : 7 jours bord à bord (✓ fait, • prévu), activités du jour en lignes de 56 px sans cadre, bouton fixe au-dessus des onglets. À créer, comme dans « Mon rythme » : jours, durée, date, « Fini le 22 janvier », bouton.",
+   "textes": {
+    "Quels jours tu révises ?": "Tes jours",
+    "Combien de temps par séance ?": "Par séance",
+    "Pas encore fixée / Je la connais": "Date d'examen : ajouter",
+    "Faite à 7 %, à refaire": "À refaire",
+    "Séance terminée. Tes 3 activités du jour sont faites.": "C'est fait pour aujourd'hui"
+   }
+  }
+ },
+ "surtout_pas": [
+  "Cacher les commandes de leçon après quelques secondes.",
+  "Réserver une action à un geste : tourner la scène existe aussi dans « ⋯ ».",
+  "Valider dès le premier appui : un cahot trompe le doigt.",
+  "Couper les sous-titres avec le son.",
+  "Réécrire un énoncé sans refaire la voix.",
+  "Garder la contradiction du planning : « Séance terminée », mais trois activités « à refaire » et une série qui en réclame une."
+ ]
+}

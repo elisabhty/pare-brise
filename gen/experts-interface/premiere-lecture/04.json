@@ -1,0 +1,110 @@
+{
+ "nom": "Yannick",
+ "specialite": "Typographie et mise en page",
+ "diagnostic": "Chaque information a son cadre, son ombre et son sous-titre : tout pèse pareil, l'œil ne sait pas où se poser. Le même fait est écrit deux ou trois fois, au lieu d'une fois en grand.",
+ "regles": [
+  "6 styles pour toute l'appli (interligne) : écran Barlow 34/700 (38), bloc Barlow 20/700 (24), ligne et bouton Inter 17/600 (22), explication Inter 17/400 (26), info Inter 15/500 #5B6B8C (20), score Barlow 96/800. 11 : onglets seulement.",
+  "Fond #FFFFFF, zéro carte. Le vide sépare : 32 entre blocs, 12 sous un titre, 16 de marge ; filet 1px #E2EBFA entre lignes. Ombre : onglets seulement.",
+  "Une ligne = un titre, plus 3 mots à droite au maximum. Hauteur 64 minimum, jamais fixe.",
+  "Un seul bouton plein par écran (hauteur 56, arrondi 28). Le reste : texte bleu, zone touchable 48. Bleu = ça se touche.",
+  "40 mots maximum au premier écran."
+ ],
+ "ecrans": {
+  "cours": {
+   "garder": [
+    "Scène 3D bord à bord",
+    "Route et numéros",
+    "Plot à l'étape en cours",
+    "Noms des thèmes"
+   ],
+   "enlever": [
+    "Cadre « Cours » et consigne (titre gardé pour VoiceOver)",
+    "3 cases de chiffres",
+    "Cadres et pastilles des 35 étapes",
+    "« Cours 6 à 10 · 5 cours ici… »",
+    "Vagues du fond"
+   ],
+   "deplacer": [
+    "Durée, nombre de questions → fiche",
+    "Questions maîtrisées → profil",
+    "8 à revoir → s'entraîner",
+    "Filtres → lien « Thèmes », ouvre une feuille",
+    "Cours vus → repliés sous « 6 cours vus »",
+    "Thèmes à venir → une ligne chacun, un toucher déplie"
+   ],
+   "forme": "Scène 3D haute de clamp(200px, 36svh, 300px), 16, info « 7 sur 35 », titre 34/700, 16, bouton « Reprendre », 32, puis la route, dépliée sur le thème en cours. Route large de 28, axe à x = 64, amplitude 20 ; noms alignés à x = 124, 17/600, sans cadre ; ronds 40, Plot 56, 88 minimum entre étapes ; thème : flèche verte 32 sur la route, nom 20/700.",
+   "textes": {
+    "Étape 7 sur 35 · En cours": "7 sur 35",
+    "Cours vu, pratique à refaire": "À pratiquer (volant dans le rond ; coche si tout est fait)",
+    "Tu es ici": "(Plot suffit ; lu par VoiceOver)",
+    "La circulation routière (suite)": "La circulation routière"
+   }
+  },
+  "fiche": {
+   "garder": [
+    "Salle 3D avec Plot",
+    "« Me tester d'abord », visible sans défiler",
+    "Panneaux dessinés du mémo"
+   ],
+   "enlever": [
+    "Texte sur le tableau 3D : seulement les panneaux, en grand",
+    "« Cours 8 · La circulation routière »",
+    "Paragraphe de résumé",
+    "3 cases de chiffres",
+    "Nombre de scènes",
+    "Bleu des règles du mémo",
+    "Points bleus"
+   ],
+   "deplacer": [
+    "Chapitres, Pratique, Défi, Fiche mémo, Piège → 5 lignes, chacune ouvre une feuille",
+    "Règle des 10 bonnes réponses → début du test",
+    "Durée du défi → son lancement"
+   ],
+   "forme": "Salle 3D (même hauteur que Cours), 16, titre 34/700, 8, info 15/500, 24, bouton, 8, lien centré, 32, puis 5 lignes de 64 : icône 28, texte 17/600, chevron. Feuille mémo : dessin 48, titre 17/600, règle 17/400 #0B1220, 20 entre règles ; cours vu : le mémo passe premier.",
+   "textes": {
+    "3 minutes / 3 chapitres / 11 questions en pratique": "3 min · 11 questions",
+    "Lancer le cours": "Commencer",
+    "Refaire la pratique": "Pratiquer",
+    "Tu connais déjà ? Me tester d'abord": "Me tester d'abord",
+    "Pratique : Dépasser et croiser": "Pratique",
+    "LE PIÈGE DE L'EXAMEN": "Le piège",
+    "C'est faux. Touche pour voir la règle.": "Faux. Pourquoi ?"
+   }
+  },
+  "resultat": {
+   "garder": [
+    "Score géant",
+    "Plot",
+    "« Refaire mes 5 erreurs »",
+    "Correction complète"
+   ],
+   "enlever": [
+    "Titre « À refaire »",
+    "Pastille « 5 erreurs à revoir » (déjà dans le bouton)",
+    "Phrase sur la pile « À revoir »",
+    "Texte barré",
+    "Tous les cadres"
+   ],
+   "deplacer": [
+    "Cours à revoir → lien dans chaque erreur dépliée",
+    "Piège → fiche",
+    "« Aa » → question et profil",
+    "Terminer → croix ; bouton plein si aucune erreur"
+   ],
+   "forme": "Croix 48, score 96/800 (72 si deux chiffres) et « /5 » 34/700 à gauche, Plot 120 à droite, 16, phrase 20/700, 24, bouton, 8, lien « Recommencer ». Après 32, « Correction » 20/700 et une ligne par erreur : question 17/600, 8, ✓ bonne réponse 17/600 #0B7A3B ; un toucher ajoute ✕ ta réponse #D7263D, l'explication 17/400, Écouter et le cours.",
+   "textes": {
+    "On s'y remet ensemble ?": "On s'y remet ?",
+    "La correction": "Correction",
+    "Résultat · 5 questions": "(lu par VoiceOver)",
+    "Revoir": "Revoir le cours"
+   }
+  }
+ },
+ "surtout_pas": [
+  "Rapetisser pour faire tenir : on coupe des mots, jamais des pixels.",
+  "Couper un titre par « … » : il passe à la ligne, et la route s'allonge avec lui.",
+  "Poser du texte nu sur la route ou la 3D.",
+  "Laisser une icône sans étiquette vocale, ou la couleur seule.",
+  "Cacher le seuil après un examen blanc : écrire « Reçu » ou « Il faut 35 »."
+ ]
+}

@@ -1,0 +1,80 @@
+{
+ "nom": "Kenji",
+ "specialite": "Lecteurs vidéo et audio",
+ "diagnostic": "Le lecteur montre ses 12 boutons en permanence, et la 3D paie la place : panneau blanc, pastilles, sous-titre encadré. Le titre s'affiche deux fois, puis la fin recopie toute la fiche du cours.",
+ "regles": [
+  "Sur une 3D qui joue : 0 cadre, sauf 2 étiquettes de scène au plus.",
+  "Une commande utile moins d'une fois par minute va dans « Outils ».",
+  "Un titre n'apparaît qu'une fois par écran.",
+  "Un seul bouton plein par écran ; toute zone à toucher fait 48 px au moins.",
+  "Leçon et pratique : retour en haut à gauche, voix en bas à droite."
+ ],
+ "ecrans": {
+  "lecon": {
+   "garder": [
+    "TOUJOURS VISIBLE : la 3D plein écran, le sous-titre (2 lignes, 18 px), un trait d'avancement de 3 px tout en bas",
+    "SE CACHE après 3 s de lecture sans toucher : retour, titre, barre, Outils, précédent, pause, suivant, voix",
+    "REVIENT : un toucher n'importe où, aussitôt, sans mettre en pause. Un autre dans le vide recache",
+    "NE SE CACHE JAMAIS : en pause, feuille ouverte, Lecture facile, VoiceOver ou Contrôle de sélection",
+    "Double toucher à gauche ou à droite : phrase d'avant ou d'après",
+    "Glisser : tourner autour. Restent alors « Recentrer » et « Reprendre »"
+   ],
+   "enlever": [
+    "Le panneau blanc du bas et le fond des boutons, sauf le disque de pause",
+    "Le cadre du sous-titre : texte blanc sur voile sombre dégradé (opacité 0,65 au moins derrière le texte)",
+    "La pastille du haut et les surtitres (« En pratique »)",
+    "Le voile et le gros « Reprendre » en pause : on met en pause pour regarder",
+    "« Commencer la séance » : « Lancer le cours » suffit",
+    "Le temps écoulé : seul le temps restant sert"
+   ],
+   "deplacer": [
+    "Ralenti, 360°, vue, vitesse, Retenir, Texte → « ⋯ » en bas à gauche : feuille « Outils », 6 icônes avec un mot, 3 par ligne (2 si texte agrandi). L'ouvrir met en pause, la fermer relance",
+    "Chapitres → « ☰ 1/3 », à gauche de la barre",
+    "Titre de la scène → en haut, sans cadre, 2,5 s au début, puis avec les commandes",
+    "Outil indisponible → grisé à sa place, jamais retiré"
+   ],
+   "forme": "En lecture : la 3D jusqu'au bord, cadrage remonté de 15 % pour garder la voiture au-dessus du sous-titre, puis le trait. Au toucher, le sous-titre monte et deux lignes arrivent : « ☰ 1/3, barre, 2:25 », puis ⋯, précédent, pause (64 px), suivant, voix, soit 288 px : ça tient à 320.",
+   "textes": {
+    "Cours 8 · La circulation routière / Dépasser et croiser / seulement si tout est vert": "Dépasser et croiser",
+    "Cours 8 · chapitre 1 sur 3": "☰ 1/3",
+    "360°": "Tourner",
+    "Auto": "Vue",
+    "Plein écran : touche l’image pour revenir": "Touche l’image pour les boutons",
+    "Un doigt pour tourner, deux doigts pour agrandir. Touche un usager ou un panneau.": "Glisse pour tourner",
+    "★ Passage retenu : tu le retrouves dans la fiche du cours": "★ Dans ta fiche",
+    "Le ralenti s’active pendant les mises en situation": "Pas sur cette scène"
+   }
+  },
+  "fin_lecon": {
+   "garder": [
+    "Plot joyeux, 130 px, sur la dernière scène",
+    "Un bouton plein : la pratique. Déjà faite ou absente : le cours suivant",
+    "« Cours suivant » et « Fiche mémo » en texte simple",
+    "Le retour, qui mène au parcours. Ici, rien ne se cache"
+   ],
+   "enlever": [
+    "La grande feuille blanche qui défile",
+    "La bulle « Bravo ! » : Plot le dit si la voix est active",
+    "Le bloc « Deuxième partie » et sa phrase",
+    "La pastille de titre et le bouton des chapitres"
+   ],
+   "deplacer": [
+    "Mémo, piège, passages retenus, chapitres → fiche du cours, ouverte par « Fiche mémo » (« ★ 2 » à côté si 2 passages retenus)"
+   ],
+   "forme": "La dernière image reste figée sous le même voile : Plot au milieu, puis « Cours 8 terminé » et le titre. En bas, sous le pouce, le bouton plein et les deux liens : 15 mots, 0 cadre, aucun défilement.",
+   "textes": {
+    "Passe à la pratique / Lancer la pratique": "Passer à la pratique",
+    "Cours 8 terminé": "✓ Cours 8 terminé",
+    "Retour au parcours": "←"
+   }
+  }
+ },
+ "surtout_pas": [
+  "Cacher les listes et les chiffres avec les boutons : la classe « immersif » efface aussi #ovt aujourd'hui, or c'est le cours.",
+  "Ouvrir la fiche d'un usager quand les commandes sont cachées : ce toucher les ramène, rien d'autre.",
+  "Couper le sous-titre quand la voix parle.",
+  "Oublier VoiceOver : garder un bouton « Afficher les commandes » et un nom lu sur chaque icône.",
+  "Laisser une étiquette 3D passer sous le sous-titre.",
+  "Lancer le cours suivant tout seul."
+ ]
+}

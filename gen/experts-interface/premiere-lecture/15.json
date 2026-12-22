@@ -1,0 +1,143 @@
+{
+ "nom": "Victor",
+ "specialite": "Direction artistique minimaliste",
+ "diagnostic": "Chaque fonction a voulu sa carte, son sous-titre et son rappel ailleurs : tout crie, rien ne se voit. La 3D, seule vraie beauté de l'appli, sert de bandeau à un tableau de bord.",
+ "regles": [
+  "Un seul bouton plein par écran. Le reste : lignes de texte, hautes de 52 px au moins.",
+  "Zéro cadre dans la page. Fond blanc et ombre seulement pour ce qui flotte sur la 3D : onglets, boutons ronds, feuille. Quatre au plus à la fois.",
+  "30 mots au plus par hauteur d'écran, onglets compris (hors leçon, question, fiche mémo). Aucun sous-titre gris.",
+  "Une information vit à un seul endroit. Série : flamme. Erreurs : S'entraîner. Niveau : Mon examen.",
+  "Deux tailles : titre 28, texte 17. Bleu = se touche. Orange = Plot et à revoir, toujours avec un mot ou un chiffre."
+ ],
+ "ecrans": {
+  "accueil": {
+   "garder": [
+    "scène 3D",
+    "avatar seul",
+    "son",
+    "flamme et chiffre",
+    "titre du cours",
+    "un bouton",
+    "lien Ma semaine"
+   ],
+   "enlever": [
+    "Bonsoir et pseudo",
+    "bulle de Plot",
+    "description",
+    "les trois barres",
+    "bloc 5 jours de suite"
+   ],
+   "deplacer": [
+    "questions à revoir → S'entraîner, pastille 8 sur l'onglet",
+    "7 % et numéro de candidat → Mon examen",
+    "piège du jour → Aide-mémoire",
+    "6 cours sur 35 → Cours",
+    "jours de la série → feuille de la flamme",
+    "phrase de Plot → dite et sous-titrée quand on le touche"
+   ],
+   "forme": "La 3D descend jusqu'au titre et se fond dans le fond clair, sans carte. Sous le pouce : titre, bouton, lien Ma semaine (le planning) ; rien à défiler en taille normale.",
+   "textes": {
+    "Reprendre le cours": "Reprendre · 2 min",
+    "Cours vu, pratique à faire": "Faire la pratique",
+    "Séance terminée": "C'est fait pour aujourd'hui",
+    "Créer mon planning": "Ma semaine"
+   }
+  },
+  "cours": {
+   "garder": [
+    "la route",
+    "Plot sur l'étape en cours",
+    "noms des cours",
+    "panneaux verts, thème seul",
+    "scène 3D en haut de la route"
+   ],
+   "enlever": [
+    "carte Cours et mode d'emploi",
+    "carte Étape 7",
+    "compteurs",
+    "cadres des 35 noms",
+    "points de couleur",
+    "minutes et questions",
+    "Cours vu, pratique à refaire"
+   ],
+   "deplacer": [
+    "filtres → bouton rond Liste : les 35 cours par thème",
+    "minutes et état → fiche et lecteur d'écran"
+   ],
+   "forme": "L'écran s'ouvre sur l'étape en cours, avec Plot et le seul bouton, Reprendre. Autour, les noms sont posés à même le fond, avec trois ronds : coche = tout fait, volant = pratique à faire, numéro = à venir.",
+   "textes": {
+    "Étape 7 sur 35 · En cours": "Reprendre",
+    "La circulation routière (suite)": "La circulation routière",
+    "6/35 cours vus": "6 sur 35 (en tête de Liste)"
+   }
+  },
+  "fiche": {
+   "garder": [
+    "salle en 3D",
+    "titre",
+    "un bouton",
+    "Me tester d'abord",
+    "chapitres, pratique, fiche mémo"
+   ],
+   "enlever": [
+    "texte sur l'écran de la salle : n'y laisser que les panneaux",
+    "surtitre",
+    "description",
+    "compteurs",
+    "nombre de scènes",
+    "carte bleue Pratique"
+   ],
+   "deplacer": [
+    "règle des 10 bonnes réponses → première page du test",
+    "défis et série du cours → dans Pratique, une ligne chacun",
+    "piège → fin de la fiche mémo"
+   ],
+   "forme": "La salle sur 45 % de la hauteur, puis titre, bouton et un lien en texte. Dessous, trois lignes sans cadre s'ouvrent sur place : Chapitres, Pratique, Fiche mémo.",
+   "textes": {
+    "Lancer le cours": "Commencer · 3 min",
+    "Tu connais déjà ? Me tester d'abord": "Me tester d'abord",
+    "C'est faux. Touche pour voir la règle.": "Voir la règle"
+   }
+  },
+  "entrainer": {
+   "garder": [
+    "prochaine pratique en 3D",
+    "questions du jour",
+    "erreurs",
+    "examen rapide",
+    "examen blanc",
+    "défier un ami"
+   ],
+   "enlever": [
+    "interrupteur Questions / Conduite 3D",
+    "bulles de Plot",
+    "compteurs",
+    "cartes de couleur",
+    "étoiles vides"
+   ],
+   "deplacer": [
+    "pratiques, défis, séries → page Par cours : 35 lignes, chacune ouvre la fiche à Pratique",
+    "pièges, lexique, ce qui a changé, décodeur → page Aide-mémoire",
+    "thèmes fragiles → Mon examen, Être au niveau",
+    "Lecture facile → profil et bouton Aa",
+    "durée et note à atteindre → départ de l'examen"
+   ],
+   "forme": "En haut, la scène 3D de la prochaine pratique, son nom, le bouton Conduire. Dessous, sept lignes nues dans un ordre fixe, icône à gauche, chiffre à droite ; les deux dernières : Par cours et Aide-mémoire.",
+   "textes": {
+    "5 questions aujourd'hui": "Questions du jour · 5",
+    "Questions à revoir": "Mes erreurs · 8",
+    "Commencer l'examen rapide": "Examen rapide · 20",
+    "Examen blanc": "Examen blanc · 40",
+    "Lancer la pratique": "Conduire",
+    "Séries par cours": "Par cours"
+   }
+  }
+ },
+ "surtout_pas": [
+  "Des icônes seules : chaque ligne garde son nom, lu à voix haute.",
+  "Un titre posé sur la 3D sans fond uni.",
+  "Couper un nom par « … » en texte agrandi : il passe à la ligne, la scène rétrécit, le bouton reste visible.",
+  "Mettre Me tester d'abord ou Mes erreurs à plus de deux touchers.",
+  "Remplir le vide avec du décor."
+ ]
+}

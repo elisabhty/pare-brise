@@ -8,7 +8,8 @@ import { COURSES, question,  } from './content.js';
 import { erreursParCours } from './diagnostic.js';
 import { has3D, Engine } from './world.js';
 import { currentScreen, syncRegion } from './nav.js';
-import { CHEV, COCHE, ligne, pli, rang, tete } from './nu.js';
+import { CHEV, COCHE, HP, ligne, pli, rang, tete } from './nu.js';
+import { lire as dire } from './voice.js';
 import { respirer } from './respire.js';
 import { pointEnCours } from './serie.js';
 import { doneCount, exams, toReview, parts, courseState } from './progress.js';
@@ -73,11 +74,11 @@ function etatHTML(e, et, n) {
     const a = e.neph === 'attente' ? attenteNeph(e.nephLe, today()) : null, recu = 'data-neph="oui"';
     if (a && a.etat === 'tard') return { sur: `Plus de ${NEPH_SEMAINES[1]} semaines`, titre: 'Ton numéro tarde', btn: lien(ANTS, 'Voir ma demande'), lien: l(recu, 'Je l’ai reçu'), humeur: 'triste' };
     if (a) return { sur: `Entre le ${esc(court(a.tot))} et le ${esc(court(a.tard))}`, titre: 'Ton numéro arrive', part: a.part, btn: `<button class="btn" ${recu}>Je l’ai reçu</button>`, lien: l('data-jx="neph"', 'Ma demande'), humeur: 'content' };
-    return { sur: `Gratuit · ${NEPH_SEMAINES[0]} à ${NEPH_SEMAINES[1]} semaines`, titre: e.annule ? 'Refais une demande de permis' : 'Demande ton numéro de candidat', btn: b('data-jx="neph"', 'Commencer'), humeur: 'content' };
+    return { sur: `Gratuit · ${NEPH_SEMAINES[0]} à ${NEPH_SEMAINES[1]} semaines d’attente`, titre: e.annule ? 'Refais une demande de permis' : 'Demande ton numéro de candidat', btn: b('data-jx="neph"', 'Commencer'), humeur: 'content' };
   }
   if (et === 'reserver') return { sur: `${PRIX} €, en ligne`, titre: 'Réserve ta place', btn: b('data-jx="reserver"', 'Réserver'), humeur: 'joie', ton: 'fete' };
   const pct = pctPret(), reste = COURSES.length - doneCount();
-  return { sur: reste > 0 ? `Encore ${reste} cours` : `${n.reussis} examen${n.reussis > 1 ? 's' : ''} blanc${n.reussis > 1 ? 's' : ''} sur 3 à 37`, titre: 'Être au niveau', part: pct / 100, btn: reste > 0 ? '<button class="btn" data-go="parcours">Continuer mes cours</button>' : '<button class="btn" data-exo="x-exam-blanc">Faire un examen blanc</button>', lien: l('data-jx="niveau"', `${pct} % : comment c’est compté ?`), humeur: 'content' };
+  return { sur: reste > 0 ? `Encore ${reste} cours` : `${n.reussis} examen${n.reussis > 1 ? 's' : ''} blanc${n.reussis > 1 ? 's' : ''} sur 3 à 37`, titre: 'Être au niveau', part: pct / 100, btn: reste > 0 ? '<button class="btn" data-go="parcours">Continuer mes cours</button>' : '<button class="btn" data-exo="x-exam-blanc">Faire un examen blanc</button>', lien: l('data-jx="niveau"', 'Voir le détail'), humeur: 'content' };
 }
 /* le bas de l'écran, le même patron que partout : une ligne, un titre, un bouton */
 const patron = v => `${v.sur ? `<p class="sur">${v.sur}</p>` : ''}<h1 class="titre${v.grand ? ' num geant' : ''}">${v.titre}</h1>${v.part ? `<div class="fil"><i style="width:${Math.max(3, Math.min(100, Math.round(v.part * 100)))}%"></i></div>` : ''}${v.note ? `<p class="note">${v.note}</p>` : ''}${v.btn || ''}${v.lien || ''}`;
@@ -85,7 +86,7 @@ const patron = v => `${v.sur ? `<p class="sur">${v.sur}</p>` : ''}<h1 class="tit
 function etapesHTML(e, et, n) {
   const tient = !!e.resa && et !== 'rate', cur = courante(et);
   const faite = { avant: e.neph === 'oui' || avantOk(e), etranger: e.examen || e.neph !== 'non', neph: e.neph === 'oui', niveau: n.pret, reserver: tient, jourj: et === 'reussi' };
-  const droite = { neph: e.neph === 'attente' ? 'Demandé' : '', niveau: n.pret ? '' : `${pctPret()} %`, reserver: tient ? court(fromIso(e.resa.d)) : `${PRIX} €` };
+  const droite = { neph: e.neph === 'attente' ? 'Demandé' : '', niveau: n.pret ? '' : `${n.reussis} sur 3`, reserver: tient ? court(fromIso(e.resa.d)) : `${PRIX} €` };
   return `<ul class="rangs">${etapesDe(e).map(([id, t], k) => (id === cur ? '' : `<li><button class="rang ${faite[id] ? 'e-fait' : ''}" data-jx="${id}"><i class="rg-n num"${faite[id] ? ' aria-label="Fait"' : ''}>${faite[id] ? COCHE : k + 1}</i><b>${t}</b>${droite[id] && (!faite[id] || id === 'reserver') ? `<span>${esc(droite[id])}</span>` : ''}${CHEV}</button></li>`)).join('')}</ul>`;
 }
 
@@ -109,9 +110,10 @@ function etrangerHTML() {
     + pli('Autre pays, en France depuis plus d’un an', `${liste(['Tu n’as pas demandé l’échange ? Ton permis étranger n’est plus reconnu : ne conduis plus avec.', 'Il faut passer le code et la conduite.', 'Titre de séjour étudiant : pas d’échange à demander. Asile ou protection temporaire : d’autres règles, vérifie pour ton pays.'])}`)
     + `${lien('https://www.service-public.gouv.fr/particuliers/vosdroits/F1460', 'Vérifier pour mon pays')}<button class="lien" data-jj="examen">Je passe l’examen</button>`;
 }
+let parti = false;   // il est allé sur le site officiel : à son retour, on lui demande si c'est envoyé
 function nephHTML(e) {
-  const perdu = pli('Numéro perdu, ou vieux de plus de 5 ans', `<p>Un téléservice officiel te renvoie ton numéro, ou le réactive. Ton auto-école peut aussi le faire.</p>${lien(ANTS, 'Le retrouver', 'lien')}`);
-  if (e.neph === 'oui') return tete('Ton numéro de candidat', 'Le NEPH : 12 chiffres, sur ton attestation d’inscription. On te le demandera pour réserver. Il devient utilisable 48 heures après la validation de ta demande.') + perdu + '<button class="lien" data-neph="non">Je ne l’ai pas encore</button>';
+  const perdu = `<p>Numéro perdu, ou vieux de plus de 5 ans ? Un téléservice officiel te le renvoie, ou le réactive. Ton auto-école peut aussi le faire.</p>${lien(ANTS, 'Le retrouver', 'lien')}`;
+  if (e.neph === 'oui') return tete('Ton numéro de candidat', 'Le NEPH : 12 chiffres, sur ton attestation d’inscription. On te le demandera pour réserver. Il devient utilisable 48 heures après la validation de ta demande.') + pli('Numéro perdu ?', perdu) + '<button class="lien" data-neph="non">Je ne l’ai pas encore</button>';
   if (e.neph === 'attente') {
     const a = attenteNeph(e.nephLe, today()), t = iso(today());
     return tete(a && a.etat === 'tard' ? 'Ton numéro tarde' : 'Ton numéro arrive', a ? `Entre le ${esc(court(a.tot))} et le ${esc(court(a.tard))}, par e-mail.` : '')
@@ -124,9 +126,9 @@ function nephHTML(e) {
   // il a déjà eu un permis, donc un numéro : une nouvelle demande, avec les papiers de sa situation
   return tete(e.annule ? 'Refais une demande de permis' : 'Ton numéro de candidat', `${e.annule ? 'Même si tu as déjà un numéro.' : 'Le NEPH.'} Gratuit, seulement sur <b>ants.gouv.fr</b> : d’autres sites font payer.`)
     + `${e.annule ? '' : `<label class="rang rf-ex"><b>Mon âge</b><span>${(AGES.find(a => a.id === e.age) || { nom: 'Choisir' }).nom}</span>${CHEV}<select id="jjAge" aria-label="Mon âge"><option value="">Choisir</option>${AGES.map(a => `<option value="${a.id}"${a.id === e.age ? ' selected' : ''}>${a.nom}</option>`).join('')}</select></label>`}
-    <h3 class="an">À préparer</h3><ul class="rangs">${docs.map(k => coche('data-doc', k, e.docs[k], DOCS[k][0], DOCS[k][1])).join('')}</ul>
-    ${lien(ANTS, 'Faire ma demande')}<button class="lien" data-neph="attente">C’est envoyé</button><button class="lien" data-neph="oui">J’ai déjà mon numéro</button>
-    ${pli('Je suis en auto-école', '<p>Elle peut faire la demande pour toi, avec les mêmes documents.</p>')}${perdu}`;
+    <h3 class="an">${e.annule || e.age ? 'À préparer' : 'À préparer, à tout âge'}</h3><ul class="rangs">${docs.map(k => coche('data-doc', k, e.docs[k], DOCS[k][0], DOCS[k][1])).join('')}</ul>${e.annule || e.age ? '' : '<p class="note">Selon ton âge, il en faut d’autres.</p>'}
+    ${lien(ANTS, 'Faire ma demande', 'btn part')}${parti ? '<button class="lien" data-neph="attente">C’est envoyé</button>' : '<button class="lien" data-neph="oui">J’ai déjà mon numéro</button>'}
+    ${pli('Autre situation', `<p>En auto-école, elle peut faire la demande pour toi, avec les mêmes documents.</p>${parti ? '<button class="lien" data-neph="oui">J’ai déjà mon numéro</button>' : '<button class="lien" data-neph="attente">J’ai déjà envoyé ma demande</button>'}${perdu}`)}`;
 }
 
 /* la jauge : les 5 derniers examens blancs, avec la barre de l'examen (35) et celle de l'app pour réserver (37) */
@@ -139,9 +141,10 @@ function jaugeHTML() {
   </div>`;
 }
 function niveauHTML(n) {
-  const { cours, questions } = parts(), l = (t, v, s) => `<li class="rang"><b>${t}<small>${s}</small></b><span>${Math.round(v * 100)} %</span></li>`;
+  const l = (t, d) => `<li class="rang"><b>${t}</b><span>${d}</span></li>`;
   return tete('Être au niveau', 'À l’examen, il faut 35 sur 40. Avant de réserver, vise 37, trois fois de suite.')
-    + `${jaugeHTML()}<h3 class="an">${pctPret()} %, comment c’est compté</h3><ul class="rangs fixe">${l('Examens blancs', partBlancs(), 'La moitié. 100 % : 37 sur 40 de moyenne')}${l('Cours terminés', cours, 'Un quart')}${l('Questions réussies', questions, 'Un quart. Réussies plusieurs fois')}</ul>
+    + `${jaugeHTML()}<ul class="rangs fixe">${l('Examens blancs à 37', `${n.reussis} sur 3`)}${l('Cours terminés', `${doneCount()} sur ${COURSES.length}`)}</ul>
+    ${pli('Comment c’est compté ?', '<p>La barre avance pour moitié avec tes examens blancs, un quart avec les cours, un quart avec les questions que tu réussis plusieurs fois.</p>')}
     ${n.pret ? '<button class="btn" data-jx="reserver">Réserver</button>' : '<button class="btn" data-exo="x-exam-blanc" data-close>Faire un examen blanc</button>'}`;
 }
 
@@ -178,7 +181,7 @@ const RESPIRE = ligne('Respirer une minute', { attr: 'data-respire' });
 function jourjHTML(e, et) {
   const r = et === 'rate' ? null : e.resa;
   if (!r) return tete('Le jour de l’examen')
-    + `<ul class="rangs">${[['Arrive 15 minutes avant', 'En retard, on n’entre pas. Prends ta pièce d’identité originale et ta convocation.'], ['40 questions, 35 bonnes réponses', 'Une demi-heure environ, sur une tablette, avec un casque.'], ['20 secondes par question', 'Chaque question est montrée et lue. Pas de retour en arrière.'], ['Le résultat par e-mail', 'En général 24 à 72 heures après, hors week-end et jours fériés.']].map(([t, d]) => `<li>${pli(t, `<p>${d}</p>`)}</li>`).join('')}<li>${RESPIRE}</li></ul>
+    + `<ul class="rangs">${[['Ta pièce d’identité, l’original', 'En cours de validité. Une photocopie est refusée.'], ['Arrive 15 minutes avant', 'En retard, on n’entre pas. Prends ta convocation.'], ['40 questions, 35 bonnes réponses', 'Une demi-heure environ, sur une tablette, avec un casque.'], ['20 secondes par question', 'Chaque question est montrée et lue. Pas de retour en arrière.'], ['Le résultat par e-mail', 'En général 24 à 72 heures après, hors week-end et jours fériés.']].map(([t, d]) => `<li>${pli(t, `<p>${d}</p>`)}</li>`).join('')}<li>${RESPIRE}</li></ul>
     <button class="btn" data-exo="x-exam-blanc" data-close>Faire un examen blanc</button><button class="lien" data-jj="session">J’ai ma date : la noter</button>`;
   return tete(cap(quand(r)), `${esc(operateur(r.op).nom)}${r.lieu ? ` · ${esc(r.lieu)}` : ''}`)
     + `<ul class="rangs">${SAC.map(([k, t, s]) => coche('data-sac', k, e.sac[k], t, s)).join('')}<li>${RESPIRE}</li></ul>
@@ -223,9 +226,14 @@ function pointEtat() {
   const total = d.lignes.length, bon = d.lignes.filter(x => x.ok).length, suf = bon / total >= 35 / 40;
   return { v: { sur: `Mon point du ${esc(court(new Date(d.t)))}`, titre: `${bon} sur ${total}`, note: suf ? 'Tu as le niveau de l’examen.' : 'À l’examen, il faudrait 18 sur 20.', btn: btn('Refaire le point'), humeur: suf ? 'joie' : 'content', ton: suf ? 'fete' : '' }, revoir: erreursParCours(d.lignes).slice(0, 3) };
 }
-const niveauRangs = revoir => `<ul class="rangs">${revoir.map(({ c, n }) => rang(c.titre, { droite: `${n} erreur${n > 1 ? 's' : ''}`, attr: `data-go="fiche" data-arg="${esc(c.id)}"`, fort: true })).join('')}${rang('Ce qui a changé', { attr: 'data-go="nouveautes"' })}${rang('Examen blanc', { droite: 40, attr: 'data-exo="x-exam-blanc"' })}</ul>`;
+const niveauRangs = revoir => `<ul class="rangs">${revoir.map(({ c, n }) => rang(c.titre, { droite: `${n} erreur${n > 1 ? 's' : ''}`, attr: `data-go="fiche" data-arg="${esc(c.id)}"`, fort: true })).join('')}${rang('Ce qui a changé', { attr: 'data-go="nouveautes"' })}${rang('Examen blanc', { droite: '40 questions', attr: 'data-exo="x-exam-blanc"' })}</ul>`;
 
 /* ---------- l'écran ---------- */
+/* les textes des démarches sont les plus difficiles : chaque feuille se dit à voix haute, ce qu'on voit et rien d'autre */
+function direFeuille(box) {
+  const t = $$('.bs-head h2, .bs-head p, .rf-warn, .an, .rang>b, .pli[open] .pli-c p, .pli[open] .pli-c li, .note, .btn', box).filter(e => e.offsetParent).map(e => e.textContent.trim()).filter(Boolean).map(x => (/[.!?:;…]$/.test(x) ? x : x + '.')).join(' ');
+  dire(t, true);
+}
 let feuille = null;   // la feuille de détail ouverte (neph, niveau, reserver, jourj), redessinée à chaque changement
 export function renderJourJ() {
   const host = $('#jjBody'); if (!host) return;
@@ -247,8 +255,9 @@ export const quitteJourJ = () => { if (has3D && Engine.scenePlot) Engine.scenePl
 const CORPS = { avant: e => avantHTML(e), etranger: () => etrangerHTML(), rattrapage: e => rattrapageHTML(e), neph: e => nephHTML(e), niveau: () => niveauHTML(niv()), reserver: e => reserverHTML(e), jourj: e => jourjHTML(e, etape(e, today(), niv().pret)) };
 function ouvrir(id) {
   feuille = id;
-  openSheet(`<div class="jx-sheet" data-feuille="${id}">${CORPS[id](getJJ())}</div>`, (sh, close) => {
-    const redo = () => { renderJourJ(); const box = $('.jx-sheet', sh); if (box && feuille === id) { box.innerHTML = CORPS[id](getJJ()); bind(box, close, redo); } };
+  const corps = () => CORPS[id](getJJ()).replace('</div>', `<button class="ec-mot" data-lire>${HP}Écouter</button></div>`);   // sous le titre de la feuille
+  openSheet(`<div class="jx-sheet" data-feuille="${id}">${corps()}</div>`, (sh, close) => {
+    const redo = () => { renderJourJ(); const box = $('.jx-sheet', sh); if (box && feuille === id) { box.innerHTML = corps(); bind(box, close, redo); } };
     bind($('.jx-sheet', sh), close, redo);
   });
 }
@@ -259,6 +268,8 @@ function bind(root, close, redoSheet) {
   const redo = redoSheet || (() => renderJourJ());
   const fini = () => { if (close) close(); feuille = null; renderJourJ(); };
   $$('[data-jx]', root).forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tap'); ouvrir(b.dataset.jx); }));
+  $$('.part', root).forEach(b => b.addEventListener('click', () => { parti = true; setTimeout(redo, 900); }));
+  $$('[data-lire]', root).forEach(b => b.addEventListener('click', () => { haptic(); direFeuille(root); }));
   $$('[data-neph]', root).forEach(b => b.addEventListener('click', () => {
     haptic(); Sound.ui('tick'); const v = b.dataset.neph, e = getJJ();
     put({ neph: v, nephLe: v === 'attente' ? (e.neph === 'attente' && e.nephLe) || iso(today()) : null });
@@ -301,8 +312,9 @@ export function refreshJJBadge() {
   const el = $('#jjTab'); if (!el) return;
   const t = badge(getJJ(), today());
   const nom = dejaPermis() ? 'Mon niveau' : 'Mon examen'; el.textContent = t || nom; el.classList.toggle('num', !!t);
+  { const p = $('#jjPoint'), e = getJJ(); if (p) p.hidden = dejaPermis() || !!t || e.resultat === 'ok' || !['avant', 'echange', 'neph'].includes(etape(e, today(), false)) || e.neph === 'attente'; }   // une démarche qui prend du temps attend
   el.parentElement.classList.toggle('compte', !!t);
-  el.parentElement.setAttribute('aria-label', t ? `Mon examen, ${t === 'Jour J' ? 'c’est aujourd’hui' : `dans ${t.slice(2)} jour${t === 'J-1' ? '' : 's'}`}` : nom);
+  el.parentElement.setAttribute('aria-label', t ? `Mon examen, ${t === 'Jour J' ? 'c’est aujourd’hui' : `dans ${t.slice(2)} jour${t === 'J-1' ? '' : 's'}`}` : nom + ($('#jjPoint') && !$('#jjPoint').hidden ? ', une démarche à faire' : ''));
 }
 
 export function setupJourJ() {

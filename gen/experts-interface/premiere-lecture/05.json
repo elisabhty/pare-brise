@@ -1,0 +1,117 @@
+{
+ "nom": "Sofiane",
+ "specialite": "Jeux mobiles : niveaux, séries, récompenses",
+ "diagnostic": "La même information revient partout : l’étape 7 apparaît trois fois dans Cours, la pratique 6 trois fois dans Conduite, la série trois fois à l’accueil. Et chaque niveau récite sa fiche au lieu de montrer son état d’un coup d’œil.",
+ "regles": [
+  "Une information = un seul endroit par écran. Un seul bouton plein.",
+  "Premier écran : 25 mots et 4 cadres au plus, hors barre du bas et pastilles.",
+  "Un niveau = numéro + titre + étoiles. Durée et nombre de questions : dans la fiche.",
+  "Un compteur à zéro ne s’affiche pas.",
+  "Un mot = une chose : « série » pour les jours, « questions » pour les séries par cours, « jeu » pour les défis 3D."
+ ],
+ "ecrans": {
+  "cours": {
+   "garder": [
+    "La scène 3D",
+    "Les 35 étapes, toutes ouvertes",
+    "Plot sur l’étape en cours"
+   ],
+   "enlever": [
+    "La consigne",
+    "Les 3 tuiles de chiffres",
+    "Le cadre et le point de couleur de chaque étape",
+    "Les panneaux « (suite) »",
+    "« Tu es ici », « En cours » : Plot le dit déjà"
+   ],
+   "deplacer": [
+    "Filtres → bouton liste en haut à droite, feuille « Par thème »",
+    "Minutes et questions → fiche",
+    "« À revoir » → S’entraîner",
+    "Étapes vues → ligne « 6 cours vus », à déplier"
+   ],
+   "forme": "Scène 3D (200 px) avec « Cours » et « 7/35 » posés dessus, bouton plein « Continuer », puis la route, qui démarre à l’étape en cours. Elle ondule dans une bande de 96 px à gauche, pastilles de 48 px ; les titres, sans cadre, s’alignent à droite, et 4 panneaux seulement coupent le trajet (1 à 10, 11 à 20, 21 à 30, 31 à 35).",
+   "textes": {
+    "Étape 7 sur 35 · En cours": "7/35",
+    "Cours vu, pratique à refaire": "☆☆☆ (dit par la voix)",
+    "3 min · 11 questions": ""
+   }
+  },
+  "conduite": {
+   "garder": [
+    "Les deux onglets",
+    "Une pratique proposée",
+    "Les étoiles"
+   ],
+   "enlever": [
+    "La bulle de Plot : elle répète la carte bleue",
+    "Les 3 tuiles (« 0 étoile sur 126 » décourage)",
+    "Le surtitre",
+    "Sous-titres et minutes des lignes"
+   ],
+   "deplacer": [
+    "Jeux (Qui passe ?, Feu orange…) → une rangée à part, qui glisse",
+    "Décodeur → à côté du Lexique",
+    "Pratiques → 4 lignes repliées"
+   ],
+   "forme": "Sous les onglets, une vraie scène 3D du carrefour (220 px, sans cadre), le titre de la pratique et le bouton « Conduire ». Ensuite « Jeux » : vignettes 3D avec juste leur nom, la suivante dépassant du bord ; enfin 4 lignes « Cours 1 à 10 » à déplier, séparées par un filet.",
+   "textes": {
+    "La pratique du cours 6 t’attend : c’est en conduisant qu’on retient le mieux.": "",
+    "Commencer": "Conduire",
+    "14 questions, dont 13 en 3D · 2 défis": "☆☆☆",
+    "Toutes les pratiques": "Par cours"
+   }
+  },
+  "serie_jours": {
+   "garder": [
+    "Plot en 3D",
+    "La flamme et le 5",
+    "Le prochain objectif"
+   ],
+   "enlever": [
+    "« Garde ta série »",
+    "La rangée L M M J V S D : un seul jour allumé pour une série de 5, ça embrouille",
+    "Les cadres gris et orange"
+   ],
+   "deplacer": [
+    "Calendrier → lien « Voir le mois »",
+    "Jours actifs et record → Profil, où ils sont déjà"
+   ],
+   "forme": "Plot sur son socle, grande flamme « 5 jours », puis une seule barre, de la flamme 5 au drapeau 7, avec « Encore 2 jours ». En bas, le bouton qui manque aujourd’hui : « Faire 5 questions » ; l’activité faite, il devient une coche « C’est fait » et Plot saute.",
+   "textes": {
+    "Une seule activité aujourd’hui suffit.": "Une activité avant minuit",
+    "Prochain objectif : 7 jours": "Encore 2 jours"
+   }
+  },
+  "accueil": {
+   "garder": [
+    "La flamme en haut, qui ouvre Ma série"
+   ],
+   "enlever": [
+    "La bulle sur la série",
+    "La carte « 5 jours de suite »"
+   ],
+   "deplacer": [],
+   "forme": "La série n’existe qu’en haut. Flamme en contour = à faire, flamme pleine avec coche = fait.",
+   "textes": {}
+  },
+  "fin_lecon": {
+   "garder": [
+    "Le bravo de Plot"
+   ],
+   "enlever": [
+    "La fiche mémo, déjà dans la fiche du cours"
+   ],
+   "deplacer": [],
+   "forme": "La récompense se voit : la voiture de Plot roule jusqu’à la pastille suivante. Puis un bouton « Conduire ».",
+   "textes": {}
+  }
+ },
+ "surtout_pas": [
+  "Verrouiller des étapes.",
+  "Faire croire qu’une pratique ratée est réussie : coche = cours vu, étoiles = pratique.",
+  "Des étoiles distinguées par la couleur seule : pleines ou en contour, et dites par la voix.",
+  "Couper les titres à 320 px ou en texte agrandi : ils passent sur deux lignes.",
+  "Punir le repos : le planning prévoit 4 jours par semaine, la série en exige 7. Un repos prévu ne devrait pas la casser (à valider par Elisa).",
+  "Ajouter pièces, coffres ou classement."
+ ]
+}

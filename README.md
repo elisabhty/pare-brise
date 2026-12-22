@@ -47,6 +47,21 @@ Règles vérifiées pour ces corrections (textes en vigueur en novembre 2026) : 
 
 L'interface suit les codes d'iOS : police système (SF Pro sur iPhone, Inter en repli ailleurs), grands titres, listes groupées, boutons capsule et barre d'onglets flottante façon Liquid Glass.
 
+## La mise en page « nue » (décembre 2026)
+
+« Trop d'écriture, trop de cadres. » Vingt experts en interface, **simulés** (une IA joue chaque métier), ont regardé chaque écran, puis relu la version refaite : leurs fiches et ce qu'on en a tiré sont dans `gen/experts-interface/` (commencer par `decisions.md`). Sur les 16 écrans principaux : 2 793 mots affichés → 536, 416 cadres → 80. Les règles, gardées par `tests/nu.test.mjs` :
+
+- **La 3D jusqu'au bord, un titre, un seul bouton plein.** Tout le reste est une ligne : un nom, et une seule chose à droite (`rang`, `ligne`, `pli`, `tete` dans `app/nu.js`).
+- **Un cadre veut dire « ça flotte sur la 3D ».** Une page n'en a pas : des filets fins entre les lignes, pas de carte, pas d'ombre.
+- **Une information n'est écrite qu'à un endroit.** Pas de sous-titre gris ; le détail se déplie au toucher.
+- **Une explication** : une phrase, puis « Pourquoi ? » ; elle ne redit pas la bonne réponse, déjà écrite au-dessus (`sansRedite`, `app/exos.js`).
+- **La suite se décide à un seul endroit** : `laSuite()` (`app/screens.js`) pour l'accueil, la route et la fiche.
+- **Plot se tait**, sauf si quelque chose presse (`COURT`, `app/coach.js`), en huit mots au plus. Toucher Plot : une règle des cours déjà vus.
+- **Le texte retiré de l'écran reste lu** par VoiceOver quand il sert (classe `.vo`), et la voix lit les questions (« Écouter »).
+- **Sans 3D** : Plot en image, et une pratique devient la série de questions du même cours (`pb:sans3d`).
+
+`src/nu.css` passe après `src/styles.css` et a le dernier mot. « Lecture facile » est tirée des deux.
+
 ## Vingt testeurs, deux réunions (décembre 2026)
 
 Vingt profils de 15 à 78 ans, **simulés** (une IA joue chaque personnage), ont utilisé l'application deux fois et se sont réunis deux fois. Leurs essais, leurs votes et ce qui en est sorti : `gen/retours-testeurs/` (commencer par `decisions.md`). Ce qu'il faut garder :
@@ -93,14 +108,14 @@ src/
   app/player.js          lecteur de cours générique
   app/serie.js           séries : entraînement ou examen, QCM et association
   app/progress.js        progression et révision espacée (boîtes de Leitner)
-  app/screens.js         salle, parcours, fiche cours, examen
-  app/planning.js        onglet Planning : séance du jour, semaine, avancement, « Adapter mon rythme »
+  app/screens.js         accueil, cours, fiche d'un cours, s'entraîner ; laSuite() : ce qu'il y a à faire maintenant
+  app/planning.js        page Planning : la bande des jours, les activités du jour choisi, « Mon rythme »
   app/planning-core.js   répartition des activités dans les jours choisis, retards, série (sans DOM, testé)
-  app/streak.js          série de jours actifs et semaine en flammes
-  app/fete.js            page « Ma série », fête du jour, étoiles et compteur du résultat
+  app/streak.js          série de jours actifs
+  app/fete.js            page « Ma série », bandeau du jour, étoiles et compteur du résultat
   app/parcours3d.js      l'état des 35 étapes et les gestes sur la route 3D
-  app/profil.js          prénom, pseudo, personnage (8 avatars SVG) et arrivée au premier lancement
-  app/roadmap.js         la carte du parcours en route sinueuse
+  app/profil.js          arrivée en trois pages, profil, objectif, personnage (10 avatars SVG)
+  app/nu.js              les pièces de la mise en page : ligne, ligne qui se déplie, haut de feuille
   app/mascot.js          Plot, le moniteur (sprite animé)
   assets/                images de Plot (WebP)
   app/signs.js           bibliothèque de panneaux (SVG, codes officiels)
@@ -118,24 +133,19 @@ Plot, le cône mascotte, est une planche de 9 images (`src/assets/plot-sprite.we
 - `.cheer` joue le clin d'œil et le pouce levé ;
 - `.oops` le fait vaciller.
 
-Il réagit aux bonnes et aux mauvaises réponses (cours et séries), se tient à l'étape en cours sur la carte du parcours, accueille l'élève et félicite à la fin des cours.
+Il réagit aux bonnes et aux mauvaises réponses (cours et séries), accueille l'élève, conduit sur la route des cours et félicite à la fin.
 
 ### Plot parle à l'élève
 
 `coach-core.js` (sans DOM, testé dans `tests/coach.test.mjs`) décide de ce que dit Plot ; `coach.js` lit l'état de l'élève et l'affiche.
 
-- **À l'accueil, le conseil du moment**, sous le bonjour : une phrase, au plus un bouton. Dans l'ordre : le jour J et ce qui
-  l'entoure (résultat attendu, réussi, raté, J-3 à J-1), le retour après 3 jours d'absence, la série en danger le soir
-  (à partir de 18 h, série de 2 jours ou plus), le retard du planning, un rythme qui finit après l'examen, la journée faite,
-  les erreurs à revoir, « prêt à réserver », le NEPH à demander dès 3 cours vus, l'examen blanc quand tous les cours sont vus,
-  la pratique 3D oubliée, le planning à créer, et sinon le prochain cours.
-- **Sur les onglets Planning et S'entraîner**, Plot ne parle que s'il a quelque chose d'utile à ajouter (`conseilEcran`
-  renvoie `null` sinon) : rythme qui dépasse l'examen, retard, questions à revoir, dernier examen blanc, pratique oubliée.
-- **Toucher Plot** affiche un rappel tiré des fiches mémo des cours déjà vus (panneau compris), un autre à chaque toucher.
-  Une étiquette « Touche-moi » l'indique jusqu'au premier toucher.
-- **Les étapes clés se fêtent**, une fois chacune, dans une feuille avec confettis : 1, 5, 10, 20 puis tous les cours ;
-  3, 7, 14 et 30 jours d'affilée ; premier examen blanc réussi ; « prêt » ; NEPH reçu ; place réservée ; code réussi
-  (`JALONS`). Au premier lancement de cette version, ce qui est déjà acquis est noté comme fêté, sans feuille.
+- **À l'accueil, Plot se tait.** `conseil()` choisit la chose la plus utile, mais la bulle ne s'ouvre que si elle presse (`COURT`) :
+  le jour de l'examen et ce qui l'entoure, un retour après trois jours, la série en danger le soir, un retard, un rythme qui finit
+  après l'examen, la journée faite. Huit mots au plus ; toucher la bulle y mène.
+- **Toucher Plot** : une règle des cours déjà vus, en une phrase (panneau compris), dite à voix haute.
+- **Les étapes clés se signalent**, une fois chacune, dans un bandeau de trois mots : 1, 5, 10, 20 puis tous les cours ;
+  3, 7, 14 et 30 jours d'affilée ; premier examen blanc réussi ; « prêt » ; numéro reçu ; place réservée ; code réussi
+  (`JALONS`). Au premier lancement de cette version, ce qui est déjà acquis est noté comme fêté.
 - Plot ne cite que des repères déjà affichés ailleurs dans l'app (35 sur 40, 15 minutes avant, 24 à 72 heures, 2 à 6
   semaines pour le NEPH) : un test vérifie qu'il n'en invente pas d'autres.
 
@@ -143,37 +153,31 @@ La scène animée de l'accueil est `src/assets/plot-scene.webp`. Pour changer de
 
 ## Ce qui se branche tout seul
 
-- **Carte du parcours** : une route sinueuse générée à partir du contenu. Elle suit l'ordre des cours (1, 2, 3… jusqu'au dernier), avec un panneau de direction vert à chaque changement de thème ; un thème choisi dans les filtres montre ses cours seulement, et un thème sans cours apparaît en « travaux » (panneau jaune). Le tracé déjà parcouru s'allume.
+- **La route des cours** : 35 bornes sur une route en 3D, vue de haut ; on la fait glisser, le cours au centre se reprend d'un bouton. La liste complète s'ouvre dans une feuille.
 
-- **Conduite 3D** : les pratiques suivent le même ordre, par dizaines repliables ; seule la dizaine en cours est ouverte.
+- **S'entraîner** montre la prochaine pratique en vrai derrière son titre (`vitrine()`, `app/exos.js`), puis une ligne par façon de s'entraîner.
 - **Durée d'une pratique** : calculée une seule fois (`content.js`), la même sur la fiche, dans le planning et dans la liste.
 - **Fiche cours** : durée calculée à partir du texte, chapitres, séries liées et fiche mémo. L'affiche du cours s'affiche sur l'écran de la salle 3D.
-- **Salle** : « Prendre place » lance le prochain cours non terminé, et reprend à la scène où tu t'étais arrêté.
-- **Fin de cours** : fiche mémo, puis « Faire la série » et « Cours suivant ».
+- **Accueil** : le bouton reprend ce qui est commencé (pratique, puis cours), sinon la séance du jour, sinon la pratique d'un cours vu, sinon le prochain cours.
+- **Fin de cours** : « Faire la pratique », « Cours suivant », « À retenir ».
 - **Examen blanc** : 20 questions tirées dans toute la banque, en alternant les thèmes, avec chrono et correction à la fin.
 - **À revoir** : chaque question ratée revient (révision espacée) jusqu'à ce qu'elle soit maîtrisée.
 - **Jauge « jour J »** : calculée à partir des cours vus, des questions maîtrisées et des derniers examens.
 
 ## Profil, série et planning
 
-Au premier lancement, Plot accueille l'élève : prénom, pseudo, personnage, puis son rythme (jours, minutes par séance, date
-d'examen). Le planning range ensuite tout le parcours dans l'ordre : chaque cours, sa série de questions, ses exercices 3D,
-et 4 examens blancs (à 60 %, à 85 %, puis deux à la fin). L'accueil salue l'élève par son prénom et montre la prochaine activité
-en grand, avec son bouton dans le premier écran, puis la suite de la séance ; la page Mon planning montre 6 jours à partir d'aujourd'hui, l'avancement et la date de fin prévue. Les activités en retard se
-replacent d'un appui. La série compte les jours où l'élève a fait au moins une activité (cours terminé, série, exercice 3D,
-examen, ou une question répondue). Le profil se modifie d'un appui sur l'avatar de l'accueil.
+Au premier lancement, trois pages : Plot, « Tu viens pour quoi ? » (toucher suffit), le prénom (facultatif). Le pseudo se crée tout
+seul (`pseudoAuto`), le personnage se choisit dans le profil, le rythme dans le planning, proposé à l'accueil après le premier cours.
+Le planning range tout le parcours dans l'ordre : chaque cours, sa pratique, et 4 examens blancs. On choisit ses jours, ses minutes,
+sa date d'examen ; une seule réponse : « Fini le 22 janvier ». La page montre les jours en une bande qui glisse et les activités du jour
+choisi ; les retards se replacent d'un appui. La série compte les jours où l'élève a fait au moins une activité. Le profil s'ouvre
+d'un appui sur l'avatar de l'accueil : l'objectif, puis quatre interrupteurs qui s'appliquent aussitôt.
 
 ## Les onglets, et la réservation de l'examen
 
-Quatre onglets, dans l'ordre de ce qu'il faut pour réussir : **Accueil** (Plot, la séance du jour, la semaine), **Cours**,
-**S'entraîner**, **Mon examen**. Le planning n'est plus un onglet : c'est une page de l'accueil (« Ma semaine » → « Mon
-planning », avec un retour), et le compteur d'activités du jour passe sur l'onglet Accueil. Peu de texte à l'écran : une
-phrase, un bouton ; le détail s'ouvre au toucher.
-
-L'ancien onglet Exercices répétait ce qu'on trouve déjà sur chaque fiche de cours, dans le planning et sur l'accueil : il a
-fusionné avec l'ancien onglet Examen. **S'entraîner** a deux volets, « Questions » (questions à revoir, examen blanc, examen
-rapide, séries par cours) et « Conduite 3D » (pratiques, défis, Décodeur). Les anciens noms d'écran `examen` et
-`exos` mènent toujours au bon volet (`ALIAS` dans `nav.js`) : retour d'une série, d'un exercice, vieux liens.
+Quatre onglets, dans l'ordre de ce qu'il faut pour réussir : **Accueil**, **Cours**, **S'entraîner**, **Mon examen**. Le planning est
+une page de l'accueil, et le compteur d'activités du jour est sur l'onglet Accueil. Les anciens noms d'écran `examen` et `exos` mènent
+toujours à S'entraîner (`ALIAS` dans `nav.js`) : retour d'une série, d'un exercice, vieux liens.
 
 ### Ce que les candidats demandent vraiment (novembre 2026)
 
@@ -184,34 +188,34 @@ découle dans l'app :
 - **Être prêt avec de la marge** : « prêt » = 37 sur 40 ou plus à 3 examens blancs complets de suite (`SEUIL_PRET`,
   `N_PRET` dans `jourj-core.js`) ; le jour J il en faut 35. Les examens rapides (20 questions) ne comptent pas, et après
   un passage raté seuls les examens blancs faits depuis comptent. Le pourcentage « prêt » plafonne à 95 % tant que le
-  repère n'est pas atteint. Dans Mon examen, la feuille « Être prêt » montre les 5 derniers examens blancs face aux barres
+  repère n'est pas atteint. Dans Mon examen, la feuille « Être au niveau » montre les 5 derniers examens blancs face aux barres
   35 et 37.
-- **Un examen blanc comme le vrai** : chaque question dit « Une seule réponse » ou « Plusieurs réponses » (sans dire
+- **Un examen blanc comme le vrai** : chaque question dit « 1 réponse » ou « Plusieurs réponses » (sans dire
   combien) ; à une seule réponse, en choisir une autre remplace ; temps limité affiché en barre, sans retour en arrière ;
   un double appui sur « Valider » ne coche rien sur la question suivante ; les situations les moins vues sortent d'abord
   (`vusBlanc`), comme les questions de l'examen rapide (boîtes de Leitner).
-- **Des corrections qui expliquent** : après une erreur en série, le piège du cours et un lien vers le cours ; après un
-  examen (blanc ou rapide), les 3 cours qui coûtent le plus de points et le piège qui t'a eu (`diagnostic.js`).
-- **Repartir après un échec** : « Pas cette fois » ouvre « Mon plan pour le repasser » : le nombre de fautes, les cours
+- **Des corrections qui expliquent** : une phrase et « Pourquoi ? » ; au résultat, chaque erreur se déplie, et « Refaire mes erreurs »
+  est le bouton principal.
+- **Repartir après un échec** : « Pas cette fois » ouvre « Mon plan en 7 jours » : le nombre de fautes, les cours
   où l'on perd des points dans l'app, un plan de 7 jours (erreurs, cours fragiles, pièges, 3 examens blancs).
 - **Bien lire les questions** : la page « Les pièges » (6 règles de lecture : une ou plusieurs réponses, « je peux » /
   « je dois », les petits mots, ralentir ≠ freiner, questions en deux parties, la situation montrée), une série « Une ou
   plusieurs réponses », et le piège de chaque cours ; le **Lexique** (31 mots, définitions reprises des cours et de
   l'article R110-2), dont les mots sont soulignés dans les séries d'entraînement et s'expliquent d'un toucher ; la
-  **Lecture facile** (texte plus grand et plus aéré), dans S'entraîner et d'un toucher sur « Aa » pendant une série.
-- **Les thèmes fragiles** : les 10 thèmes officiels, les 3 plus fragiles d'abord, 10 questions ciblées d'un toucher.
+  **Lecture facile** (texte plus grand et plus aéré), dès la première page, dans le profil et d'un toucher sur « Aa » pendant une série.
+- **Les thèmes fragiles** (S'entraîner → « Par thème ») : les 10 thèmes officiels, les plus fragiles d'abord, 10 questions ciblées d'un toucher.
 - **Le stress** : « Une minute pour respirer » avec Plot dans la feuille du jour J (inspirer 4 s, souffler 6 s, six fois).
 
 **Mon examen** accompagne le vrai examen en 4 étapes : le numéro NEPH (demande sur le site officiel du permis de conduire),
 être prêt (deux derniers examens faits dans l'app à 35 sur 40 ou plus : le repère de l'app, pas une règle), réserver sa place,
-le jour J (affaires, puis résultat). La page tient en une grande carte « où j'en suis » (une image, une ligne, un ou deux
-boutons ; Plot tant que l'image n'est pas là) et quatre lignes ; chaque ligne ouvre une feuille avec le détail de l'étape.
+le jour J (affaires, puis résultat). La page montre Plot en 3D dans l'humeur de l'étape, l'étape en
+cours en grand avec son bouton (`etatHTML`), et les autres en une ligne chacune ; chaque ligne ouvre une feuille.
 
 - **La réservation se fait chez l'opérateur agréé.** L'élève tape son code postal et le bouton ouvre la recherche de sessions
   de La Poste sur sa commune (`lienLaPoste`, vérifié sur le site : le champ « Où ? » arrive rempli). Il y choisit son centre,
   paie les 30 € et reçoit sa convocation. Les quatre autres opérateurs agréés sont listés avec leur site officiel.
 - **L'app n'encaisse rien et ne demande pas le NEPH** : elle ne garde que « pas encore / demandé / je l'ai ».
-- **L'étape NEPH dit tout, dans l'ordre.** Une définition en une phrase, puis la liste des documents à préparer, qui s'adapte à
+- **L'étape NEPH va droit au but** : gratuit, seulement sur ants.gouv.fr ; l'âge ; puis la liste des documents à préparer, qui s'adapte à
   la tranche d'âge choisie (`AGES`, `docsNeph`) et se coche. La liste suit la fiche « Permis B » de service-public.gouv.fr,
   étape « S'inscrire à l'examen du permis de conduire », cas « Par vous-même » : justificatif d'identité, justificatif de
   domicile de moins de 6 mois, photo d'identité ou photo-signature numérique pour tous ; ASSR2 ou ASR avant 21 ans ;
@@ -221,7 +225,7 @@ boutons ; Plot tant que l'image n'est pas là) et quatre lignes ; chaque ligne o
   (`NEPH_SEMAINES`, `attenteNeph`). C'est un repère, écrit comme tel : aucun délai n'est garanti, les repères publiés vont
   d'environ deux semaines à « 6 semaines environ » (La Poste). Passé six semaines, l'app invite à vérifier son espace.
 - **Avant d'ouvrir le site du centre**, l'app liste ce qu'il faut avoir sous la main (NEPH, identité écrite comme sur la pièce,
-  e-mail, carte) et les quatre gestes de la réservation.
+  e-mail, carte), dans une ligne qui se déplie.
 - **La session notée** (date, heure, lieu, centre) donne le compte à rebours de l'accueil, renomme l'onglet en « J-12 » puis « Jour J », et
   devient le jour J du planning (`adaptPlan({ examen })`).
 - **Les règles affichées** : 30 € par passage, tarif réglementé identique partout ; inscription au plus tard la veille de

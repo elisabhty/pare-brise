@@ -1,0 +1,105 @@
+{
+ "nom": "Léonie",
+ "specialite": "Motion design d'interface",
+ "diagnostic": "L'appli écrit ce que la 3D montre déjà : la série apparaît trois fois sur l'accueil, la bonne réponse trois fois dans la correction. Chaque phrase en trop a reçu son cadre, et la scène finit cachée derrière.",
+ "regles": [
+  "Une info, un seul endroit par écran. Si la 3D la montre, le texte s'en va.",
+  "Un seul panneau et un seul bouton plein par écran ; 25 mots visibles au plus, hors onglets, question et réponses.",
+  "Un mouvement à la fois, lancé par une action, jamais en boucle : 250 à 400 ms pour l'interface, 4 s au plus en 3D.",
+  "Tout mouvement finit sur une image fixe qui dit la même chose. Si calme() est vrai, on l'affiche directement.",
+  "Tout glissé a aussi un bouton de 44 px. Tout texte retiré reste dans l'aria-label."
+ ],
+ "ecrans": {
+  "accueil": {
+   "garder": [
+    "Plot en voiture",
+    "avatar, son, flamme",
+    "titre du cours et bouton",
+    "questions à revoir"
+   ],
+   "enlever": [
+    "bulle de Plot",
+    "pseudo",
+    "les deux barres d'avancement : les bornes vertes suffisent"
+   ],
+   "deplacer": [
+    "semaine → feuille Ma série, en touchant la flamme",
+    "7 % et numéro de candidat → Mon examen",
+    "piège du jour → en tête de Les pièges",
+    "résumé du cours → sa fiche",
+    "conseil du jour → dit et écrit quand on touche Plot",
+    "« Me tester d'abord » → lien sous le bouton, pour les profils qui l'ont déjà"
+   ],
+   "forme": "La 3D prend 60 % de la hauteur (40 % à 320 px ou en texte agrandi) ; après un cours, Plot roule une fois jusqu'à la borne suivante, puis montre le bouton du bras. Dessous, sans cadre : titre, bouton, puis deux liens ; la flamme est en contour si rien n'est fait aujourd'hui, et se remplit avec une coche dès la première activité.",
+   "textes": {
+    "Bonsoir, Elisa": "Elisa",
+    "Tu en es là · Cours 7 · 2 min": "Cours 7 sur 35 · 2 min",
+    "Reprendre le cours": "Reprendre",
+    "Questions à revoir": "8 à revoir",
+    "Créer mon planning": "Mon planning"
+   }
+  },
+  "reponse": {
+   "garder": [
+    "ta réponse et la bonne",
+    "une phrase d'explication",
+    "Écouter",
+    "Suivant, actif tout de suite",
+    "loupe du panneau"
+   ],
+   "enlever": [
+    "« Réponse : B · regarde la scène »",
+    "« Ta réponse » : la croix ou la coche est sur ta ligne",
+    "fond rose",
+    "« Une seule réponse »",
+    "Plot à côté du texte"
+   ],
+   "deplacer": [
+    "suite de l'explication et lien vers le cours → derrière « Pourquoi ? »",
+    "la raison → dessinée sur la route, une seule étiquette de 5 mots au plus",
+    "« Voir le geste » → bouton Revoir, à la même place qu'avant la réponse"
+   ],
+   "forme": "La coche se trace (250 ms), la ligne fausse tremble une fois (8 px), les autres se replient, le panneau descend à 40 % de l'écran. Faux : la voiture fait le bon geste, puis l'image se fige avec la règle dessinée ; juste : la règle seule ; en série, image fixe, avec un halo sur le détail utile si la question en a un.",
+   "textes": {
+    "Attendre de voir assez loin : pour doubler…": "Le virage te cache la route.",
+    "Tu restes derrière, le virage cache la route": "Tu restes derrière",
+    "Retiens ceci. Il y a peut-être un danger…": "Ralentis aussi, et cherche la cause.",
+    "En savoir plus": "Pourquoi ?",
+    "Revoir le cours 33 · Anticiper les dangers": "Revoir le cours",
+    "Question suivante": "Suivant"
+   }
+  },
+  "fin_lecon": {
+   "garder": [
+    "Plot",
+    "titre du cours",
+    "pratique en bouton principal",
+    "retour et liste des chapitres"
+   ],
+   "enlever": [
+    "bulle « Bravo ! »",
+    "titre en double en haut",
+    "« Passe à la pratique » et sa phrase",
+    "« Retour au parcours » : la flèche suffit"
+   ],
+   "deplacer": [
+    "mémo, piège et moments retenus → feuille « Fiche mémo »",
+    "« Cours suivant » → simple lien"
+   ],
+   "forme": "En haut, le parcours : la borne 8 passe au vert avec sa coche, Plot saute une fois et roule jusqu'à la borne 9 (MONDE.rouler), sans rejouer sur l'accueil. En bas, sans défilement : titre, bouton, puis deux liens, « Fiche mémo » et « Cours suivant ».",
+   "textes": {
+    "Cours 8 terminé": "Cours 8 ✓",
+    "Lancer la pratique": "Faire la pratique",
+    "11 questions, toutes en 3D, pour appliquer…": "11 questions en 3D"
+   }
+  }
+ },
+ "surtout_pas": [
+  "Retirer « Oubliée » des questions à plusieurs réponses : la coche seule ne le dit pas.",
+  "Faire attendre la fin d'une animation : Suivant la coupe net.",
+  "Avancer tout seul, ou effacer un texte après quelques secondes.",
+  "Raccourcir la voix : elle lit toujours l'explication entière.",
+  "Laisser Écouter ou Revoir sans leur mot.",
+  "Dire une règle seulement par le mouvement : la phrase courte reste."
+ ]
+}

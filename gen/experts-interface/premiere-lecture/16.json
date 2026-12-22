@@ -1,0 +1,124 @@
+{
+ "nom": "Samira",
+ "specialite": "Psychologie cognitive : attention, mémoire, stress d'examen",
+ "diagnostic": "Chaque écran répète la même information (à 0/5, l'échec est annoncé cinq fois) et met tous les choix au même niveau. La tête s'use à trier au lieu de regarder la route.",
+ "regles": [
+  "Par écran : 1 seul bouton plein, 6 autres choix au plus, hors onglets.",
+  "Une information est écrite une seule fois par écran.",
+  "40 mots au plus à l'ouverture, hors énoncé et réponses. Explication : 15 mots, le reste sous « Pourquoi ? ».",
+  "Un cadre = une réponse à toucher, ou le panneau posé sur la 3D. Ailleurs : de l'espace ou un trait fin.",
+  "Rouge seulement sur la réponse ratée, avec ✕. Jamais sur un score, un pourcentage ou une explication."
+ ],
+ "ecrans": {
+  "question": {
+   "garder": [
+    "Énoncé, réponses A B C et « Valider » : on peut changer d'avis, comme à l'examen",
+    "« Écouter » avec son mot ; « Stop » pendant la lecture",
+    "Le nombre de réponses attendues, en pratique aussi"
+   ],
+   "enlever": [
+    "Titre du cours, « Entraînement · 5 questions »",
+    "Cadre et mot « ZOOM » autour du panneau",
+    "Dans l'énoncé, ce qui souffle la réponse « Attendre de voir assez loin »"
+   ],
+   "deplacer": [
+    "« Revoir » → icône rejouer sur la scène",
+    "Progression → en haut, entre ✕ et les icônes son et Aa"
+   ],
+   "forme": "La 3D touche les bords, moitié haute, en série comme en pratique. Un seul panneau en bas : énoncé, réponses, puis Écouter à gauche et Valider à droite, toujours fixes.",
+   "textes": {
+    "Je veux dépasser un tracteur, mais je ne vois pas assez loin.": "Je veux dépasser le tracteur.",
+    "Une seule réponse": "1 réponse",
+    "Question 1 / 5": "1/5"
+   }
+  },
+  "reponse": {
+   "garder": [
+    "La réponse choisie (✕, « Ta réponse ») et la bonne (✓), à leur place",
+    "L'explication, visible sans défiler"
+   ],
+   "enlever": [
+    "« Réponse : B · regarde la scène », « Retiens ceci », la bonne réponse recopiée",
+    "Le fond rouge de l'explication, Plot et son cadre",
+    "La bulle dans la scène : un halo sur le virage suffit",
+    "Les réponses ni choisies ni justes"
+   ],
+   "deplacer": [
+    "« Voir le geste » → joué tout seul, puis icône rejouer",
+    "« Revoir le cours 33 », explication longue → sous « Pourquoi ? »"
+   ],
+   "forme": "Même écran, rien ne saute : la scène joue le bon geste, l'explication vient sous les réponses, sans cadre. « Suivant » prend la place de « Valider » et ignore les touches 0,4 seconde, sinon un double appui saute la correction.",
+   "textes": {
+    "Attendre de voir assez loin : pour doubler…": "Le virage cache la route. Pour doubler, vois-la libre jusqu'au bout.",
+    "Il y a peut-être un danger que tu ne vois pas encore…": "Un piéton, un animal, un obstacle ? Ralentis aussi.",
+    "Question suivante": "Suivant"
+   }
+  },
+  "resultat": {
+   "garder": [
+    "Le vrai score, une fois",
+    "« Refaire mes 5 erreurs », visible sans défiler"
+   ],
+   "enlever": [
+    "« À refaire », la pastille, la bulle de Plot",
+    "Le bloc « À revoir en priorité »",
+    "Bords rouges et texte barré, dur à lire"
+   ],
+   "deplacer": [
+    "Correction → une ligne fermée par erreur ; on touche : sa réponse, la bonne, pourquoi, lien du cours",
+    "Piège → fiche et Pièges",
+    "« Recommencer » → bouton principal si zéro erreur, sinon dernière ligne"
+   ],
+   "forme": "Plot, le score, une phrase, le bouton, puis « Terminer » en simple texte. Dessous, les questions ratées en lignes fermées, sans cadre.",
+   "textes": {
+    "À refaire": "0 sur 5",
+    "Tes erreurs rejoignent la pile…": "Tes erreurs sont gardées.",
+    "La correction": "Mes erreurs"
+   }
+  },
+  "entrainer": {
+   "garder": [
+    "Les onglets Questions / Conduite 3D",
+    "Un seul départ conseillé : les erreurs, sinon les 5 questions du jour"
+   ],
+   "enlever": [
+    "Le surtitre et la bulle de Plot",
+    "Les grandes cartes d'examen",
+    "Les pourcentages rouges : 13 % sur un thème à peine commencé décourage pour rien"
+   ],
+   "deplacer": [
+    "Durée, note à atteindre, dernier résultat → page de départ de l'examen, avant le chrono",
+    "Séries et thèmes fragiles → « Par cours ou thème »",
+    "Pièges, lexique, ce qui a changé, décodeur → « Aide-mémoire »",
+    "Lecture facile → profil et Aa"
+   ],
+   "forme": "Titre, onglets, puis un gros bouton « Revoir mes 8 erreurs ». Dessous, six lignes sans cadre : 5 questions du jour, Examen rapide, Examen blanc, Par cours ou thème, Défier un ami, Aide-mémoire.",
+   "textes": {
+    "40 questions, 20 secondes chacune…": "40 questions",
+    "20 questions de tous les thèmes…": "20 questions",
+    "Questions à revoir": "Revoir mes 8 erreurs"
+   }
+  },
+  "conduite": {
+   "garder": [
+    "La prochaine pratique"
+   ],
+   "enlever": [
+    "Les trois chiffres, la bulle, les étoiles vides"
+   ],
+   "deplacer": [
+    "Défis → dans la pratique de leur cours"
+   ],
+   "forme": "La scène 3D en grand avec « Conduire ». Dessous, les dizaines de cours, fermées ; une ligne = numéro, nom, étoiles gagnées.",
+   "textes": {}
+  }
+ },
+ "surtout_pas": [
+  "Valider au premier toucher : sous stress, le doigt part trop vite.",
+  "Cacher l'explication après une erreur : c'est là qu'on apprend.",
+  "Un chrono en pratique ou dans les 5 questions.",
+  "Corriger pendant l'examen blanc, ou cacher qu'il faut 35 sur 40.",
+  "Adoucir un score : court, oui ; faux, non.",
+  "✓ et ✕ en couleur seule, « Écouter » sans son mot."
+ ]
+}

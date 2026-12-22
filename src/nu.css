@@ -392,3 +392,39 @@ a.btn{display:flex;align-items:center;justify-content:center;gap:8px;text-decora
 .no3d #s-cours{background:#1B2740}.no3d #s-cours.finie{background:var(--plot-scene) center 20%/cover no-repeat}
 #s-exo .btn[disabled],#s-serie .btn[disabled]{background:#E3E8F0;color:#5B6472;opacity:1}
 @media (prefers-reduced-motion:reduce){.bulle,.ptools,.pli .rg-c,.fil i{animation:none;transition:none}}
+
+/* ---------- troisième passe, d'après la seconde lecture des experts ---------- */
+/* les phrases du cours : un voile sombre continu derrière, lisible même sur une voiture blanche */
+#s-cours::after{content:"";position:absolute;left:0;right:0;bottom:0;height:330px;z-index:0;pointer-events:none;background:linear-gradient(to top,rgba(8,16,32,.84),rgba(8,16,32,.62) 68%,rgba(8,16,32,0))}
+#s-cours.finie::after,#s-cours.explore::after{display:none}
+#s-cours .dock{background:none}
+#s-cours .caption.long,#s-cours .caption.xlong{font-size:17px}
+/* l'avancement : un chiffre dans une pastille sombre, lisible sur le ciel comme sur les façades */
+.pas{flex:none;margin:0 auto;padding:6px 14px;border-radius:99px;background:rgba(8,16,32,.62);color:#fff;font-family:var(--f);font-size:15px;font-weight:700;line-height:1.3}.pas[hidden]{display:none}
+#s-exo .xprog,#s-serie .dots,#s-exo .xt-bar{display:none}
+#s-serie.res .pas{visibility:hidden}#s-serie.flat .pas{background:#EEF3FB;color:var(--encre-n)}
+/* un rond qui porte son mot */
+.rond.mot{width:auto;display:flex;align-items:center;gap:8px;padding:0 18px 0 14px;border-radius:24px;font-size:15px;font-weight:700;color:var(--encre-n)}.rond.mot[hidden]{display:none}.rond.mot svg{width:20px;height:20px}
+#obEcoute{margin-left:auto}
+#xRej{position:absolute;right:0;top:58px}
+.ec-mot{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:6px 0 0;padding:6px 0;color:#0A5BE8;font-size:15px;font-weight:600}.ec-mot svg{width:22px;height:22px}
+.lab code{font-size:13px}.lab span{font-size:13px;color:var(--encre-n)}.lab{max-width:150px;padding:7px 11px 8px}
+.xan i,.ex-opt i{color:#5B6472}
+.tabbar{background:#fff}.tabbar button{color:#5B6472;font-size:12px}
+.pied::before{bottom:calc(100% - 2px)}
+.rang>b b{font-weight:inherit}
+.pt{position:absolute;top:2px;left:calc(50% + 9px);width:9px;height:9px;border-radius:50%;background:#D7263D;box-shadow:0 0 0 2px #fff}.pt[hidden]{display:none}.tabbar button{position:relative}
+/* les pièges : l'avertissement reste à l'écran */
+#pgFaux>.note{position:sticky;top:-1px;z-index:2;margin:10px calc(var(--marge)*-1) 0;padding:10px var(--marge);background:#fff;color:var(--encre-n);font-weight:600}
+#v-parcours{min-height:max(260px,calc(100% - 350px))}#pvCarte>.rangs{margin-top:6px}
+/* les résultats : on lit ses erreurs en grand */
+#s-exo .xcard.xresult.haut{transition:max-height .35s var(--doux);max-height:calc(100% - env(safe-area-inset-top) - 76px)}
+#s-serie.res #v-serie{flex:none;height:40vh;min-height:240px}#s-serie.res #sRes{position:relative;z-index:2;margin-top:-28px;padding:22px var(--marge) calc(env(safe-area-inset-bottom) + 30px);border-radius:28px 28px 0 0;background:#fff}
+.no3d #s-serie.res #sRes{margin:0;padding-top:calc(env(safe-area-inset-top) + 76px)}#s-serie.res{background:none}
+#s-serie.res .lf-aa{visibility:hidden}
+.champ::placeholder{color:#5B6472;font-size:24px}
+@media (prefers-reduced-motion:reduce){#s-exo .xcard.xresult.haut{transition:none}}
+#s-serie.res #sRes{flex:1 0 auto}
+#xQuit{margin-right:auto}#s-exo.fin .lf-aa{display:none}
+#s-serie.res{padding:0}
+@media (max-width:359px){.tabbar button{font-size:11px}.tabbar button span{white-space:nowrap}}

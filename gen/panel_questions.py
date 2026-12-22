@@ -78,7 +78,7 @@ Q(c, 'Des flèches inclinées au milieu de la voie indiquent :', None, ['*que je
 Q(c, 'Sur une ligne mixte, quelle ligne compte pour toi ?', 'Sur une ligne mixte, je respecte :', ['*la ligne de mon côté', 'la ligne de l’autre côté', 'les deux lignes à la fois'], exp='Celle de ton côté : sur une ligne mixte, tu lis toujours la ligne la plus proche de toi.')
 # 8. Dépasser
 c = 'depassement'
-Q(c, 'Quelle décision ?', 'Que dois-je faire ?', ['*Attendre de voir assez loin', 'Me décaler au milieu pour mieux voir', 'Doubler vite, en klaxonnant'], ctx='Je veux dépasser un tracteur, mais je ne vois pas assez loin.', exp='Attendre de voir assez loin : pour doubler, il te faut voir la route libre jusqu’au bout de la manœuvre. Ici, le virage te la cache.')
+Q(c, 'Quelle décision ?', 'Que dois-je faire ?', ['*Attendre de voir assez loin', 'Me décaler au milieu pour mieux voir', 'Doubler vite, en klaxonnant'], ctx='Je veux dépasser ce tracteur.', exp='Attendre de voir assez loin : le virage te cache la route. Et ici, la ligne est continue : tu ne la franchis pas.')
 Q(c, 'Quel écart latéral minimal respecter ?', 'L’écart minimal à laisser sur le côté :', ctx='Je dépasse un cycliste hors agglomération.')
 P(c, 7, 'En agglomération, pour dépasser ce cycliste, je laisse au moins :', ['50 cm', '*1 m', '1,50 m'], id='d08-7', exp='1 m : en agglomération, c’est-à-dire la ville ou le village, laisse au moins 1 m. Hors agglomération, c’est 1,50 m.',
   env='ville', kmh=25, camera='vue', signaux=None, ligne='discontinue', acteurs=[dict(type='velo', S=16, x=2.9, kmh=14)], apres=dict(action='ralentir', kmh=15, acc=2))
@@ -359,6 +359,9 @@ Q(c, 'J’achète une voiture d’occasion. Pour l’immatriculer à mon nom, j�
 Q(c, 'Je déménage. Ma carte grise :', None, ['*doit être mise à jour avec ma nouvelle adresse', 'reste valable jusqu’à la vente', 'est mise à jour par la mairie'])
 
 # ---------- mises en scène : au moment de la question, l'usager dont on parle est à l'écran
+# ce que la réponse dit, la route le montre : le virage tourne vraiment (relevé par les experts de l'interface)
+S('depassement', 1, virage=1.8)
+S('anticiper-dangers', 2, virage=2.2)
 S('priorites', 2, acteurs=[dict(type='voiture', S=27.75, x=16, vx=-12)])
 S('autoroute', 11, camera='fixe', kmh=80, cadre=dict(oeil=[-20, 0.6, 15], vise=[19, 1.6, 0], fov=43, large=44, suit=True), acteurs=[dict(type='voiture', S=44, x=1.75, kmh=80)], apres=dict(action='distance', kmh=62, acc=1.6, duree=8))
 S('priorites', 8, camera='fixe', cadre=dict(oeil=[3.5, -3.4, 8.6], vise=[21.5, 3.9, 0], fov=44, large=46), acteurs=[dict(type='velo', S=21.75, x=13.2, vx=-4)])
@@ -387,6 +390,7 @@ E('intemperies', 'Visibilité inférieure à 50 m. Je roule à 70 km/h :', 'Tu d
 E('intemperies', 'La voiture semble flotter sur l’eau. Je :', 'Lâche doucement l’accélérateur et tiens le volant droit, sans freiner. C’est l’aquaplaning : tes roues ne touchent plus la route.')
 E('intemperies', 'Sous la pluie, ma distance d’arrêt est environ :', '1,5 fois plus longue : à 50 km/h, environ 38 m au lieu de 25 sur sol sec.')
 E('ecoconduite', 'Sur autoroute, rouler à 110 au lieu de 130 :', 'Tu consommes nettement moins : à 110 au lieu de 130, environ 20 % de carburant économisé. La consommation grimpe vite avec la vitesse.')
+E('anticiper-dangers', 'La voiture devant moi freine fort sans raison visible. Je pense d’abord :', 'Ralentis aussi, et cherche la cause : un piéton, un animal ou un obstacle peut être caché.')
 E('anticiper-dangers', 'Un ballon traverse la chaussée. Je m’attends à :', 'Voir un enfant surgir : le ballon est un indice, il peut courir derrière sans regarder. Ralentis et prépare-toi à t’arrêter.')
 E('marquages', 'Une ligne mixte : continue de mon côté, discontinue de l’autre. Je peux dépasser :', 'Non : regarde la ligne de ton côté. Elle est continue, tu ne la franchis pas.')
 E('depassement', 'Ce panneau interdit de dépasser :', 'Tous, sauf les deux-roues : ni voiture, ni camion, ni bus, ni tracteur. Tu peux dépasser un vélo, une moto ou un scooter.')

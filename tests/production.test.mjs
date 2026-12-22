@@ -44,7 +44,7 @@ test('tout mouvement se calme si l’iPhone le demande', () => {
   assert.match(lis('src/app/util.js'), /prefers-reduced-motion/);
 });
 test('chaque écran nouveau a un nom pour VoiceOver', () => {
-  for (const id of ['serieOv', 'pvCarte', 'stkPill', 'meBtn', 'pvListe', 'cPlus', 'xQuit', 'sQuit']) assert.ok(html.includes(`id="${id}"`), id);
+  for (const id of ['serieOv', 'pvCarte', 'stkPill', 'meBtn', 'cPlus', 'xQuit', 'sQuit']) assert.ok(html.includes(`id="${id}"`), id);
   assert.match(html, /id="serieOv"[^>]*role="dialog"[^>]*aria-/);
 });
 test('aucun flou d’arrière-plan : il faisait sauter le haut de la 3D et alourdissait le défilement', () => {

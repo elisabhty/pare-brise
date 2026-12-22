@@ -16,7 +16,7 @@ import { lexify } from './lexique.js';
 import { Voice, lire, taire, questionLue } from './voice.js';
 import { Sound } from './sound.js';
 import { show, syncRegion, toast } from './nav.js';
-import { plot, react,  } from './mascot.js';
+import { plot, react } from './mascot.js';
 
 let onDone = () => {};
 export const setSerieDone = f => { onDone = f; };
@@ -77,6 +77,7 @@ export const Serie = {
     const q = this.q, n = this.cfg.ids.length;
     this.sel = []; this.locked = false; this.pairs = {}; this.pick = null; this.tShow = performance.now();
     $('#sTitle').textContent = `${this.cfg.titre} : question ${this.i + 1} sur ${n}`;
+    $('#sPas').innerHTML = `<span class="vo">Question </span>${this.i + 1} sur ${n}`;
     $$('#sDots i').forEach((d, k) => { d.className = k < this.i ? 'past' : k === this.i ? 'cur' : ''; });
     // en entraînement, les mots du lexique sont soulignés : un toucher les explique (pas à l'examen, comme le jour J)
     if (this.cfg.mode === 'examen') $('#sText').textContent = q.q; else $('#sText').innerHTML = lexify(q.q, esc);
@@ -197,7 +198,7 @@ export const Serie = {
   },
   results() {
     clearInterval(this.timer); taire(); this.range();
-    $('#sRun').hidden = true; $('#sTimer').hidden = true; $('#v-serie').hidden = true; $('#s-serie').classList.add('res'); $('#s-serie').classList.remove('flat');
+    $('#sRun').hidden = true; $('#sTimer').hidden = true; $('#v-serie').hidden = !has3D; $('#s-serie').classList.add('res'); $('#s-serie').classList.remove('flat');
     R.clearExam();
     const n = this.answers.filter(a => a.ok).length, total = this.answers.length, exam = this.cfg.mode === 'examen';
     const pass = n / total >= 35 / 40;
@@ -211,7 +212,7 @@ export const Serie = {
     const point = !!this.cfg.point, exige = Math.ceil(total * 35 / 40), wrong = this.answers.filter(a => !a.ok).map(a => a.id), r = $('#sRes'); r.hidden = false;
     $('#sTitle').textContent = `Résultat : ${n} sur ${total}`;
     const mot = exam || point ? (pass ? 'Tu as le niveau !' : `Il en fallait ${exige}.`) : n === total ? 'Sans faute !' : pass ? 'Réussi !' : 'On les refait ?';
-    r.innerHTML = `<div class="score-p">${plot({ size: 120, pose: pass ? (exam ? 'trophee' : 'joie') : 'decu' })}</div>${scoreHTML(n, total, mot)}
+    r.innerHTML = `${has3D ? '' : `<div class="score-p">${plot({ size: 120, pose: pass ? (exam ? 'trophee' : 'joie') : 'decu' })}</div>`}${scoreHTML(n, total, mot)}
       ${this.cfg.duel ? bilanDefi(this.cfg, n, total) : ''}
       ${wrong.length ? `<button class="btn${this.cfg.duel ? ' ghost' : ''}" id="sRetry">Refaire ${wrong.length > 1 ? 'mes erreurs' : 'mon erreur'}</button><button class="lien" id="sBack">Terminer</button>` : `<button class="btn${this.cfg.duel ? ' ghost' : ''}" id="sBack">Continuer</button>`}
       ${correctionHTML(this.answers.map(relue))}
@@ -221,6 +222,8 @@ export const Serie = {
     $('#sAgain').addEventListener('click', () => this.start(Object.assign({}, this.cfg, { ids: this.cfg.examen || this.cfg.point || this.cfg.duel ? drawExam(this.cfg.ids.length) : shuffle(this.cfg.ids), duel: this.cfg.duel ? {} : null })));
     $('#sBack').addEventListener('click', () => onDone(this.cfg));
     $('#s-serie').scrollTop = 0;
+    // le même Plot, sur le même plateau, qu'à la fin d'une pratique
+    if (has3D && Engine.plateau) { const P = Engine.plateau; Engine.scenePlot(true); Engine.hidden(true); P.ton(pass && !discret() ? 'fete' : 'calme'); P.cadre(1); P.plot.regarde(0, 0); P.plot.humeur(pass ? 'content' : 'neutre'); if (!discret()) setTimeout(() => { if (!$('#s-serie').classList.contains('res')) return; P.plot.joue(pass ? 'joie' : 'pouce'); if (pass && !calme()) P.confettis(); }, 320); requestAnimationFrame(syncRegion); }
     react(r, pass);
   },
   stop() { clearInterval(this.timer); taire(); this.range(); },

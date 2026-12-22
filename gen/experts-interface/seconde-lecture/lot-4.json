@@ -1,0 +1,127 @@
+[
+ {
+  "expert": "16 Samira",
+  "note_avant": 3,
+  "note_apres": 6,
+  "points": [
+   {
+    "ecran": "14-pratique-reponse-route",
+    "gravite": "bloquant",
+    "constat": "L’étiquette dit « le virage cache la route », mais à l’image la route est droite jusqu’à l’horizon. L’élève voit loin et apprend une raison fausse. Dans content/exercices.json, la situation ex-08-01 n’a pas de champ « virage » ; ex-33-02 (« un virage dont je ne vois pas la sortie ») non plus.",
+    "correction": "Ajouter \"virage\": 1.8 à ex-08-01 (le moteur le lit déjà ; c’est la valeur de la scène du tracteur dans le cours 8), puis contrôler l’image, et faire de même pour ex-33-02. Sans toucher à la 3D : étiquette « Tu restes derrière / ligne continue », explication « La ligne est continue : reste derrière. »"
+   },
+   {
+    "ecran": "14-pratique-question-route",
+    "gravite": "genant",
+    "constat": "L’énoncé donne la réponse : « je ne vois pas assez loin », puis choix C « Attendre de voir assez loin ». On associe deux phrases, on ne regarde pas la route. Déjà signalé à la première lecture.",
+    "correction": "Champ « contexte » de ex-08-01 : « Je veux dépasser le tracteur. » Le reste ne change pas."
+   },
+   {
+    "ecran": "10-nouveautes",
+    "gravite": "genant",
+    "constat": "« Plus de places de parking juste avant un passage piéton » se lit d’abord « davantage de places » : l’inverse de la règle. C’est la première ligne de la page.",
+    "correction": "src/app/nouveautes.js, titre de la règle du 31 décembre 2026 : « Fini les places avant un passage piéton »."
+   }
+  ]
+ },
+ {
+  "expert": "17 Kenji",
+  "note_avant": 3,
+  "note_apres": 6,
+  "points": [
+   {
+    "ecran": "13-lecon",
+    "gravite": "bloquant",
+    "constat": "Le sous-titre blanc passe sur la voiture blanche : contraste mesuré entre 1,1 et 1,7 sur la carrosserie, l’ombre ne suffit pas. Le son est coupé sur la capture, donc le cours n’est plus lisible du tout. Le seul voile appartient à la barre du bas (.dock), qui s’efface avec les commandes.",
+    "correction": "#s-cours::after{content:\"\";position:absolute;left:0;right:0;bottom:0;height:300px;z-index:0;pointer-events:none;background:linear-gradient(to top,rgba(8,16,32,.85),rgba(8,16,32,.62) 72%,rgba(8,16,32,0))} et #s-cours.finie::after{display:none}. Le voile reste quand les commandes se cachent."
+   },
+   {
+    "ecran": "13-lecon-2",
+    "gravite": "detail",
+    "constat": "Le sous-titre prend trois lignes et coupe « tu / peux doubler ». Il monte sur la route, là où la voiture va passer.",
+    "correction": "#s-cours .caption,#s-cours .caption.long,#s-cours .caption.xlong{font-size:18px} hors Lecture facile : cette phrase tient alors sur deux lignes."
+   },
+   {
+    "ecran": "13-lecon-fin",
+    "gravite": "detail",
+    "constat": "La feuille blanche coupe les chaussures de Plot et son plateau, alors qu’il reste environ 250 px vides au-dessus de sa tête.",
+    "correction": "Arrêter la zone de rendu de Plot 24 px au-dessus du bord haut de .endcard (Frame.apply, quand #s-cours a la classe finie)."
+   }
+  ]
+ },
+ {
+  "expert": "18 Élodie",
+  "note_avant": 3,
+  "note_apres": 6,
+  "points": [
+   {
+    "ecran": "15-serie-question",
+    "gravite": "genant",
+    "constat": "On ne sait pas où on en est : aucun « 1 sur 5 » à l’écran, et la barre se perd dans le décor. Le cinquième trait disparaît sur les façades (contraste 1,2). En pratique, sur ciel clair (14-pratique-reponse-route), les traits restants sont à 1,1.",
+    "correction": ".xprog i,.dots i{background:rgba(8,16,32,.55);box-shadow:none}, le trait en cours reste blanc. Et une ligne .sur au-dessus de l’énoncé, en série comme en pratique : « 1 sur 5 »."
+   },
+   {
+    "ecran": "15-serie-reponse",
+    "gravite": "genant",
+    "constat": "L’explication recopie la bonne réponse : « un danger que je ne vois pas », puis « un danger que tu ne vois pas encore ». Le geste à faire, « Ralentis aussi, et cherche la cause », est caché sous « Pourquoi ? ».",
+    "correction": "Explication de ad33-7 (content/questions/anticiper-dangers.json et content/exercices.json) : « Ralentis aussi, et cherche la cause. Un piéton, un animal ou un obstacle peut être caché. »"
+   },
+   {
+    "ecran": "14-pratique-resultat",
+    "gravite": "genant",
+    "constat": "Plot garde le haut de l’écran (38 %) même quand on défile : les 7 erreurs passent dans la partie basse, coupées net sous l’arrondi. C’est là qu’on lit sa correction.",
+    "correction": "Ranger les erreurs sous une ligne fermée « Mes erreurs · 7 », comme « Mes bonnes réponses · 4 ». Et agrandir la feuille dès qu’une ligne s’ouvre : #s-exo .xcard.xresult:has(.pli[open]){max-height:calc(100% - 120px)}."
+   }
+  ]
+ },
+ {
+  "expert": "19 Grégoire",
+  "note_avant": 3,
+  "note_apres": 6,
+  "points": [
+   {
+    "ecran": "07-examen-neph",
+    "gravite": "genant",
+    "constat": "Tant que l’âge n’est pas choisi, la liste montre trois documents et rien ne dit qu’elle est incomplète. Jusqu’à 24 ans, il en manque : attestation de sécurité routière, journée défense et citoyenneté ou pièce d’identité d’un parent, selon l’âge. « Faire ma demande » est pourtant déjà actif.",
+    "correction": "Sans âge choisi : « Mon âge » devient « Choisis ton âge », « À préparer » devient « À préparer à tout âge », avec une ligne .note sous la liste : « Selon ton âge, il en faut d’autres. »"
+   },
+   {
+    "ecran": "07-examen-jourj",
+    "gravite": "genant",
+    "constat": "Tant que la date n’est pas notée, la pièce d’identité originale ne se voit pas : elle est rangée sous « Arrive 15 minutes avant ». Une photocopie est refusée, et l’élève perd ses 30 €.",
+    "correction": "Première ligne de la liste : « Ta pièce d’identité, l’original », détail « En cours de validité. Une photocopie est refusée. » « Arrive 15 minutes avant » passe en deuxième et garde « En retard, on n’entre pas. Prends ta convocation. »"
+   },
+   {
+    "ecran": "07-examen-niveau",
+    "gravite": "genant",
+    "constat": "« 7 %, comment c’est compté », « La moitié. 100 % : 37 sur 40 de moyenne », « Un quart » : il faut faire un calcul pour comprendre. Trois phrases grises pour un seul chiffre.",
+    "correction": "Titre : « Prêt à 7 % ». Sous « Examens blancs » : « Vise 37 sur 40 ». Rien sous « Cours terminés ». Sous « Questions réussies » : « Plusieurs fois chacune ». La moitié et les quarts vont dans une ligne fermée « Comment c’est compté ? »."
+   }
+  ]
+ },
+ {
+  "expert": "20 Judith",
+  "note_avant": 3,
+  "note_apres": 6,
+  "points": [
+   {
+    "ecran": "12-ma-serie",
+    "gravite": "genant",
+    "constat": "L’écran se contredit : « Lance ta série », « Repos aujourd’hui : ta série t’attend », puis « Faire 5 questions ». Et le planning (04-planning-fait) affiche trois pratiques pour ce même mercredi.",
+    "correction": "src/app/fete.js, jour de repos : aucune phrase si la série est à zéro, sinon « Repos aujourd’hui : ta série est gardée. » Le planning et cette page doivent lire les mêmes jours choisis."
+   },
+   {
+    "ecran": "03-fiche-a-faire",
+    "gravite": "genant",
+    "constat": "Le titre est écrit deux fois en grand, sur le tableau puis dessous. « Cours 8 » et « 3 min » aussi, et les petites lignes du tableau font environ 8 px : illisibles. Déjà demandé à la première lecture. Pareil sur 03-fiche-vue.",
+    "correction": "drawPoster (src/app/screens.js) : retirer les trois textes du tableau et garder les panneaux, dessinés deux fois plus grands et centrés."
+   },
+   {
+    "ecran": "01-accueil",
+    "gravite": "detail",
+    "constat": "Trois restes de rendu. Un trait gris de 1 px entre la 3D et la page (aussi sur les cours, la fiche et l’arrivée). Du texte fantôme derrière la barre d’onglets (« Par thème », 06-entrainer-questions). Une seule phrase en gras épais dans la liste : « Je me sens bien, je peux conduire. » (08-pieges).",
+    "correction": ".pied::before{bottom:calc(100% - 2px)} ; .tabbar{background:#fff} ; .rang>b b{font-weight:inherit}"
+   }
+  ]
+ }
+]

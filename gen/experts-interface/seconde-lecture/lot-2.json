@@ -1,0 +1,127 @@
+[
+ {
+  "expert": "06 Léonie",
+  "note_avant": 3,
+  "note_apres": 7,
+  "points": [
+   {
+    "ecran": "14-pratique-question-route",
+    "gravite": "genant",
+    "constat": "« Voir le geste » est devenu une flèche ronde sans mot, collée au bouton du son. Rien ne dit qu'elle rejoue la scène : elle peut se lire « recommencer l'exercice ». Même défaut sur 14-pratique-reponse-route, où c'est la seule façon de revoir le bon geste.",
+    "correction": "Remettre le mot : <small>Revoir</small> dans #xRej, et le poser sur la scène, sous le bouton du son. CSS : #xRej{position:absolute;right:0;top:58px;width:auto;padding:0 16px;display:flex;align-items:center;gap:6px;border-radius:24px} #xRej[hidden]{display:none} #xRej small{font-size:15px;font-weight:600}. La barre d'avancement récupère la place."
+   },
+   {
+    "ecran": "14-pratique-debut",
+    "gravite": "detail",
+    "constat": "Deux barres blanches presque collées en haut : l'avancement dans les 11 questions, et le temps d'observation. Même couleur, même épaisseur : on ne sait pas laquelle dit quoi, et c'est la seconde qui bouge.",
+    "correction": "Une seule barre : .xt-bar{display:none}, et le temps d'observation remplit le segment en cours (un ::after blanc dans ce segment, scaleX de 0 à 1 sur la même durée ; plein d'emblée si calme() est vrai)."
+   },
+   {
+    "ecran": "13-lecon-fin",
+    "gravite": "detail",
+    "constat": "La feuille coupe les chaussures de Plot, alors que près de 250 px restent vides au-dessus de lui. Sur 12-ma-serie et 14-pratique-resultat, il est entier sur son socle : ici, le même personnage a l'air mal posé.",
+    "correction": "Cadrer Plot dans la zone libre au-dessus de #endcard, comme le fait déjà ma série avec Engine.regionFromEl, au lieu du plein écran."
+   }
+  ]
+ },
+ {
+  "expert": "07 Hugo",
+  "note_avant": 3,
+  "note_apres": 7,
+  "points": [
+   {
+    "ecran": "02-cours",
+    "gravite": "genant",
+    "constat": "L'onglet Cours montre le même titre et le même bouton que l'accueil. Les 34 autres cours sont derrière une icône de liste sans mot, dans le coin ; les bornes n'ont qu'un numéro, et rien ne montre qu'on peut faire glisser la route.",
+    "correction": "Ajouter une ligne sous « Reprendre », comme sur les autres écrans : « Tous les cours », avec « 35 › » à droite, qui ouvre la même liste que #pvListe ; retirer l'icône du coin. CSS : #v-parcours{min-height:max(280px,calc(100% - 360px))}."
+   },
+   {
+    "ecran": "15-serie-reponse",
+    "gravite": "genant",
+    "constat": "L'explication répète la bonne réponse mot pour mot (« un danger que tu ne vois pas »). Ce qu'il faut faire, « Ralentis aussi », est caché derrière « Pourquoi ? », qui n'annonce pas ça. La question reste en gros et en noir, alors qu'en pratique elle passe en petit et en gris.",
+    "correction": "Texte de ad33-7 : « Un piéton ou un animal est peut-être caché : ralentis aussi. » (assez court pour s'afficher sans « Pourquoi ? » ; voix à refaire si elle est enregistrée). CSS : #sRun:has(#sFb:not([hidden])) .ex-text{font-size:17px;font-weight:600;color:var(--gris)}."
+   },
+   {
+    "ecran": "07-examen-niveau",
+    "gravite": "genant",
+    "constat": "Le calcul des 7 % ne se comprend pas : « La moitié. 100 % : 37 sur 40 de moyenne », « Un quart », « Un quart. Réussies plusieurs fois ». La moitié de quoi ? Cinq chiffres pour une seule idée.",
+    "correction": "Titre : « Ton niveau : 7 % ». Sous « Examens blancs » : « Compte pour la moitié ». Sous « Cours terminés » et « Questions réussies » : « Compte pour un quart ». Supprimer « 100 % : 37 sur 40 de moyenne » et « Réussies plusieurs fois »."
+   }
+  ]
+ },
+ {
+  "expert": "08 Aïcha",
+  "note_avant": 3,
+  "note_apres": 6,
+  "points": [
+   {
+    "ecran": "13-lecon",
+    "gravite": "bloquant",
+    "constat": "Le sous-titre blanc passe sur la voiture blanche : contraste mesuré 1,1:1 sur la carrosserie, donc illisible, et « dépasser et » traverse le feu rouge. Même sur la route (13-lecon-2), il n'atteint que 3,8:1 pour un minimum de 4,5:1. Voix coupée, c'est le seul moyen de suivre le cours.",
+    "correction": "Un voile sombre continu sous le texte : #s-cours::after{content:\"\";position:absolute;left:0;right:0;bottom:0;height:320px;z-index:0;pointer-events:none;background:linear-gradient(to top,rgba(8,16,32,.82),rgba(8,16,32,.64) 75%,rgba(8,16,32,0))} et #s-cours.finie::after{display:none}. À 64 %, le blanc atteint 6:1 même sur la carrosserie."
+   },
+   {
+    "ecran": "07-examen-neph",
+    "gravite": "genant",
+    "constat": "Aucun « Écouter » sur les quatre feuilles de l'examen, alors que ce sont les textes les plus difficiles : NEPH, justificatifs, site payant à éviter. Une personne qui lit mal reste bloquée sur la démarche la plus importante.",
+    "correction": "Mettre en bas de chaque feuille d'examen le même duo que dans les questions : « Écouter » (icône et mot, classe .ecoute, data-dire) à gauche du bouton plein. Il lit la phrase du haut, puis les lignes visibles."
+   },
+   {
+    "ecran": "14-pratique-question-route",
+    "gravite": "genant",
+    "constat": "Les lettres A, B, C sont en gris #7A8496 sur gris clair : 3,4:1, sous le minimum de 4,5:1. La voix dit justement « A », « B », « C » : il faut pouvoir les retrouver. Même gris pour les onglets, écrits en 11 px (3,8:1).",
+    "correction": ".xan i,.ex-opt i{color:#5B6472!important} (5,4:1), à placer avant les règles des états choisi, juste et faux ; .tabbar button{color:#5B6472;font-size:12px} (6:1)."
+   }
+  ]
+ },
+ {
+  "expert": "09 Tomás",
+  "note_avant": 3,
+  "note_apres": 7,
+  "points": [
+   {
+    "ecran": "08-pieges",
+    "gravite": "genant",
+    "constat": "Une longue liste de phrases fausses à la suite, sans une seule règle juste visible. L'avertissement « Toutes ces phrases sont fausses » est en petit gris et disparaît dès qu'on défile : il reste « Au feu rouge, je peux prendre mon téléphone en main. » À force de relire du faux, on finit par le retenir.",
+    "correction": "Garder l'avertissement à l'écran : #pgFaux>.note{position:sticky;top:0;z-index:1;margin:0 calc(var(--marge)*-1);padding:12px var(--marge);background:#fff;color:var(--encre-n);font-weight:600}. N'afficher que les pièges des cours déjà vus (la liste « vus » existe dans lire.js) et ranger les autres sous une ligne fermée : « Cours pas encore vus »."
+   },
+   {
+    "ecran": "10-nouveautes",
+    "gravite": "genant",
+    "constat": "« Plus de places de parking juste avant un passage piéton » se lit aussi « davantage de places » : le contraire de la règle. Même piège avec « Plus de carte verte » et « Plus d'oreillette ».",
+    "correction": "« Places de parking supprimées juste avant un passage piéton » ; « Carte verte et vignette d'assurance supprimées » ; « Oreillette et casque audio interdits au volant »."
+   },
+   {
+    "ecran": "06-entrainer-conduite",
+    "gravite": "genant",
+    "constat": "Le même exercice porte quatre noms : « Conduire » ici, « Pratique 3D » et « Refaire la pratique » sur la fiche, « Faire la pratique » en fin de leçon. Et « Conduire » promet de conduire : on arrive sur des questions à choix.",
+    "correction": "Un seul nom partout : bouton « Faire la pratique » (« Refaire la pratique » si elle est ratée), petite ligne « Pratique · Cours 6 » comme sur la fiche, et ligne « Pratique » au lieu de « Pratique 3D »."
+   }
+  ]
+ },
+ {
+  "expert": "10 Mei",
+  "note_avant": 3,
+  "note_apres": 6,
+  "points": [
+   {
+    "ecran": "14-pratique-reponse-route",
+    "gravite": "genant",
+    "constat": "La scène contredit la réponse : l'étiquette dit « le virage cache la route », mais la route est droite et visible jusqu'à l'horizon. La ligne continue, elle, interdit déjà de doubler, et l'explication n'en parle pas. C'était signalé à la première lecture et ce n'est pas corrigé ; c'est la première question de la pratique.",
+    "correction": "Dans content/exercices.json, situation ex-08-01 : ajouter \"virage\": 1.8 (réglage déjà accepté par la scène, même valeur que dans le cours 8), puis revoir la capture. Fin de l'explication : « Ici, le virage te la cache, et la ligne est continue. »"
+   },
+   {
+    "ecran": "14-pratique-reponse-route",
+    "gravite": "genant",
+    "constat": "Les segments d'avancement restants sont blancs sur un ciel clair : contraste mesuré 1:1, on ne voit plus que le premier. En série (15-serie-question), le dernier se perd dans les façades et le lampadaire.",
+    "correction": "Le même principe de voile que dans les leçons, plus foncé : #s-exo::before,#s-serie:not(.res):not(.flat)::before{content:\"\";position:absolute;left:0;right:0;top:0;height:160px;z-index:1;pointer-events:none;background:linear-gradient(to bottom,rgba(8,16,32,.75),rgba(8,16,32,0))} (à couper sur l'écran de résultat), et segments à faire en rgba(255,255,255,.7) : 3,4:1 au moins sur les fonds mesurés."
+   },
+   {
+    "ecran": "14-pratique-resultat",
+    "gravite": "detail",
+    "constat": "La scène garde 38 % de l'écran pendant qu'on fait défiler les 7 erreurs : Plot salue, immobile en haut, et la liste à relire passe dans la petite fenêtre du bas.",
+    "correction": "#s-exo .xcard.xresult{max-height:78%} : le score et le bouton restent visibles d'emblée, la liste gagne environ 130 px. Recadrer Plot dans la zone restante, le minimum de 190 px dans auDessus() suffit."
+   }
+  ]
+ }
+]

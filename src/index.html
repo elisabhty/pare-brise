@@ -46,11 +46,12 @@
   <!-- ================= COURS : la route des 35 étapes, plein écran ================= -->
   <section class="screen pv" id="s-parcours" aria-label="Cours">
     <div class="view3d" id="v-parcours"><div class="fb" id="fb-parcours"></div></div>
-    <header class="ac-top"><button class="rond" id="pvIci" aria-label="Revenir à mon étape" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg></button><button class="rond" id="pvListe" aria-label="Tous les cours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor" stroke="none"/></svg></button></header>
+    <header class="ac-top"><button class="rond" id="pvIci" aria-label="Revenir à mon étape" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg></button></header>
     <div class="pied" id="pvCarte" aria-live="polite">
       <p class="sur" id="pvK"></p>
       <h1 class="titre" id="pvT"></h1>
       <button class="btn" id="pvGo">Commencer</button>
+      <ul class="rangs" id="pvRangs"></ul>
     </div>
   </section>
 
@@ -63,7 +64,7 @@
   <!-- ================= ARRIVÉE (premier lancement) ================= -->
   <section class="screen ob" id="s-bienvenue" aria-label="Bienvenue">
     <div class="view3d" id="v-bienv"></div>
-    <header class="ac-top"><span></span><button class="rond" id="obEcoute" aria-label="Écouter cette page"></button></header>
+    <header class="ac-top"><button class="rond" id="obRetour" aria-label="Page précédente" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button><button class="rond mot" id="obEcoute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h3.6L12.5 5v14l-4.9-4H4Z"/><path d="M16 9a4.4 4.4 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/></svg>Écouter</button></header>
     <div class="pied ob-card" id="obCard"></div>
   </section>
 
@@ -141,7 +142,7 @@
     <div class="shead">
       <button class="rond" id="sQuit" aria-label="Quitter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6 L18 18 M18 6 L6 18"/></svg></button>
       <h1 class="vo" id="sTitle"></h1>
-      <div class="dots" id="sDots" aria-hidden="true"></div>
+      <b class="pas num" id="sPas"></b><div class="dots" id="sDots" aria-hidden="true"></div>
       <button class="rond lf-aa" data-lf role="switch" aria-checked="false" aria-label="Lecture facile">Aa</button>
       <div class="timer" id="sTimer" hidden><svg viewBox="0 0 58 58"><circle class="bg" cx="29" cy="29" r="24"/><circle class="fg" id="sRing" cx="29" cy="29" r="24"/></svg><span class="num" id="sSec">20</span></div>
     </div>
@@ -216,8 +217,9 @@
     <header class="xtop">
       <button class="rond" id="xQuit" aria-label="Quitter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6 L18 18 M18 6 L6 18"/></svg></button>
       <div class="xtitle vo"><h1 id="xTitle"></h1><span id="xStep"></span></div>
-      <div class="xprog" id="xProg" hidden aria-hidden="true"></div>
-      <button class="rond" id="xRej" aria-label="Revoir la scène" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button>
+      <b class="pas num" id="xPas" hidden></b><div class="xprog" id="xProg" hidden aria-hidden="true"></div>
+      <button class="rond mot" id="xRej" aria-label="Revoir la scène" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>Revoir</button>
+      <button class="rond lf-aa" data-lf role="switch" aria-checked="false" aria-label="Lecture facile">Aa</button>
       <button class="rond" id="xVoix" aria-label="Couper la voix"></button>
       <i class="xt-bar" aria-hidden="true"><b id="xObsBar"></b></i>
     </header>
@@ -240,7 +242,7 @@
     <button data-go="salle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3.5 10.5 12 4l8.5 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-6v6H5A1.5 1.5 0 0 1 3.5 19v-8.5Z"/></svg><span>Accueil</span><i class="tbadge num" id="plBadge" hidden></i></button>
     <button data-go="parcours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H5.5A1.5 1.5 0 0 1 4 16.5v-11ZM20 5.5A1.5 1.5 0 0 0 18.5 4H14a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h4.5a1.5 1.5 0 0 0 1.5-1.5v-11Z"/></svg><span>Cours</span></button>
     <button data-go="entrainer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.4"/><path d="M12 3.5v6.1M4.2 15.4l5.5-2.6M19.8 15.4l-5.5-2.6"/></svg><span>S’entraîner</span></button>
-    <button data-go="jourj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h11A2.5 2.5 0 0 1 20 8.5v1.2a2.3 2.3 0 0 0 0 4.6v1.2a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 15.5v-1.2a2.3 2.3 0 0 0 0-4.6V8.5Z"/><path d="m9.3 12.2 1.9 1.9 3.6-3.9"/></svg><span id="jjTab">Mon examen</span></button>
+    <button data-go="jourj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h11A2.5 2.5 0 0 1 20 8.5v1.2a2.3 2.3 0 0 0 0 4.6v1.2a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 15.5v-1.2a2.3 2.3 0 0 0 0-4.6V8.5Z"/><path d="m9.3 12.2 1.9 1.9 3.6-3.9"/></svg><i class="pt" id="jjPoint" hidden></i><span id="jjTab">Mon examen</span></button>
   </nav>
 
   <div class="sr" id="serieOv" hidden role="dialog" aria-modal="true" aria-label="Ta série"></div>
