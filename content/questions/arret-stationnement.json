@@ -54,7 +54,8 @@
   "q": "Avant d’ouvrir ta portière côté rue, tu dois :",
   "choix": [
    "regarder le rétroviseur et l’angle mort",
-   "klaxonner"
+   "ouvrir doucement, en regardant seulement devant",
+   "mettre les feux de détresse, puis ouvrir"
   ],
   "bonnes": [
    0

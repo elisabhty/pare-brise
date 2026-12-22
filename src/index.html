@@ -44,7 +44,7 @@
           <button class="btn" id="takeSeat">Lancer le cours</button>
         </div>
       </div>
-      <button class="ac-route" data-go="parcours" id="acRoute"><span class="ac-r-t"><b class="num" id="acRn">0</b> étapes franchies sur <span class="num" id="acRt">35</span></span><span class="ac-r-b" aria-hidden="true"><i id="acRb"></i></span></button>
+      <button class="ac-route" data-go="parcours" id="acRoute"><span class="ac-r-t"><b class="num" id="acRn">0</b> cours terminés sur <span class="num" id="acRt">35</span></span><span class="ac-r-b" aria-hidden="true"><i id="acRb"></i></span></button>
     </div>
     <div class="below">
       <div class="h-row"><h2 class="h-sec">Ma semaine</h2><button class="h-more" data-go="planning" id="weekGo">Mon planning</button></div>
@@ -62,7 +62,7 @@
   <!-- ================= PARCOURS (catalogue) ================= -->
   <section class="screen pv" id="s-parcours" aria-label="Parcours">
     <div class="view3d" id="v-parcours"><div class="fb" id="fb-parcours"></div></div>
-    <header class="pv-top"><h1 class="d">Cours</h1><button class="pv-ici" id="pvIci" hidden>Revenir à Plot</button></header>
+    <header class="pv-top"><h1 class="d">Cours<small style="display:block;margin-top:2px;font-size:13px;font-weight:600;letter-spacing:0">35 cours, dans l’ordre. Glisse la route, touche une étape pour l’ouvrir.</small></h1><button class="pv-ici" id="pvIci" hidden>Revenir à mon étape</button></header>
     <button class="pv-carte" id="pvCarte" aria-live="polite"><span class="pv-n num" id="pvN">1</span><span class="pv-t"><small id="pvK"></small><b id="pvT"></b></span><span class="pv-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button>
     <div class="pv-bas">
       <div class="pstats" id="pStats"></div>
@@ -130,7 +130,7 @@
     <div class="infocard" id="infoCard" role="dialog" aria-live="polite" hidden></div>
     <div class="ctoast" id="cToast" role="status" hidden></div>
     <div class="seekflash" id="seekFlash" hidden aria-hidden="true"></div>
-    <button class="playover" id="playOver"><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4 L20 12 L6 20 Z"/></svg></i><span id="playOverTxt">Lancer la séance</span></button>
+    <button class="playover" id="playOver"><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4 L20 12 L6 20 Z"/></svg></i><span id="playOverTxt">Commencer la séance</span></button>
     <div class="dock">
       <!-- outils du lecteur : angle de vue, exploration 3D, ralenti, passages retenus, texte -->
       <nav class="ptools" id="cRail" aria-label="Outils du lecteur">

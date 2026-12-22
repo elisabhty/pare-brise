@@ -23,27 +23,32 @@
  ],
  "memo": [
   {
-   "texte": "Priorité à droite à la prochaine intersection",
+   "texte": "Priorité à droite",
+   "tag": "À la prochaine intersection, celui de droite passe",
    "panneau": "AB1",
    "famille": "danger"
   },
   {
-   "texte": "Prioritaire à la prochaine intersection seulement",
+   "texte": "Prioritaire une fois",
+   "tag": "À la prochaine intersection seulement",
    "panneau": "AB2",
    "famille": "priorite"
   },
   {
-   "texte": "Prioritaire jusqu’au panneau de fin",
+   "texte": "Route prioritaire",
+   "tag": "Prioritaire jusqu’au panneau de fin",
    "panneau": "AB6",
    "famille": "priorite"
   },
   {
-   "texte": "Laisser passer tout le monde, arrêt si besoin",
+   "texte": "Cédez le passage",
+   "tag": "Laisser passer tout le monde, arrêt si besoin",
    "panneau": "AB3a",
    "famille": "priorite"
   },
   {
-   "texte": "Arrêt à la ligne, puis laisser passer",
+   "texte": "Stop",
+   "tag": "Arrêt à la ligne, puis laisser passer",
    "panneau": "AB4",
    "famille": "priorite"
   },

@@ -3,6 +3,10 @@ export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const wait = ms => new Promise(r => setTimeout(r, ms));
 export const fmt = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 export const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+/* l'ordre d'affichage des choix d'une question : une permutation des index d'origine, tirée une fois par question.
+   L'écran affiche choix[ordre[position]] avec la lettre de la position, mais garde l'index d'origine (data-k) :
+   bonnes réponses, correction et historique continuent de parler les index du contenu, jamais ceux de l'écran. */
+export const ordreChoix = (n, rnd = Math.random) => { const o = Array.from({ length: n }, (_, k) => k); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; };
 export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 /* typographie française : espace insécable avant ? ! : ; et après « (le « ? » ne part plus seul à la ligne) ;
    un nombre reste collé à ses milliers et à son unité (« 2 000 », « 50 m » ne se coupent plus en fin de ligne) ;

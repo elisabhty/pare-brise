@@ -40,8 +40,8 @@ test('retour après une absence, série en danger le soir, retard du planning', 
   assert.notEqual(conseil(S({ serie: 4, heure: 11, coursVus: 3, absence: 1 })).id, 'serie');   // le matin, pas d'alarme
   assert.notEqual(conseil(S({ serie: 1, heure: 21, coursVus: 3, absence: 1 })).id, 'serie');   // une série d'un jour, pas d'alarme
   const r = conseil(S({ plan: PLAN({ late: 3 }), coursVus: 4 }));
-  assert.equal(r.id, 'retard'); assert.match(r.texte, /^3 activités en retard/);
-  assert.match(conseil(S({ plan: PLAN({ late: 1 }) })).texte, /^1 activité en retard/);
+  assert.equal(r.id, 'retard'); assert.match(r.texte, /^3 activités en attente/);
+  assert.match(conseil(S({ plan: PLAN({ late: 1 }) })).texte, /^1 activité en attente/);
   const ry = conseil(S({ plan: PLAN({ fin: '2026-12-21', examen: '2026-12-15' }) }));
   assert.equal(ry.id, 'rythme'); assert.match(ry.texte, /tu finis le 21 décembre, après ton examen du 15 décembre\./);
   assert.match(conseil(S({ plan: PLAN({ fin: '2027-03-01', examen: '2027-02-27' }) })).texte, /le 1er mars, après ton examen du 27 février\./); assert.equal(ry.action.adapter, true);

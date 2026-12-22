@@ -1,6 +1,6 @@
 /* Moteur de séries : entraînement (correction immédiate) ou examen (chrono 20 s, correction à la fin).
    Types de questions : qcm (une ou plusieurs bonnes réponses, avec ou sans panneaux) et association. */
-import { $, $$, esc, fr, shuffle, haptic } from './util.js';
+import { $, $$, esc, fr, shuffle, ordreChoix, haptic } from './util.js';
 import { R } from './world.js';
 import { sign, meta } from './signs.js';
 import { QUESTIONS, SERIES, course, courseNumber, questionTheme, THEMES } from './content.js';
@@ -42,7 +42,7 @@ export const Serie = {
     this.cfg = Object.assign({ mode: 'entrainement' }, cfg);
     this.cfg.ids = this.cfg.ids.filter(id => QUESTIONS.has(id));
     if (!this.cfg.ids.length) return;
-    this.i = 0; this.answers = [];
+    this.i = 0; this.answers = []; this.ordres = {};
     Voice.unlock();
     await show('serie', { force: true });
     $('#sRes').hidden = true; $('#sRun').hidden = false; $('#v-serie').hidden = false;
@@ -76,7 +76,9 @@ export const Serie = {
   renderQcm(q) {
     $('#sHint').textContent = q.bonnes.length > 1 ? 'Plusieurs réponses : coche-les toutes' : 'Une seule réponse';
     $('#sOpts').className = 'ex-opts';
-    $('#sOpts').innerHTML = q.choix.map((o, k) => `<button class="ex-opt" data-k="${k}" aria-pressed="false"><i>${'ABCD'[k]}</i><span>${esc(o)}</span></button>`).join('');
+    // choix mélangés à l'affichage, ordre figé pour la session : la lettre est celle de la position, data-k l'index du contenu
+    const ordre = this.ordres[this.i] || (this.ordres[this.i] = ordreChoix(q.choix.length));
+    $('#sOpts').innerHTML = ordre.map((k, pos) => `<button class="ex-opt" data-k="${k}" aria-pressed="false"><i>${'ABCD'[pos]}</i><span>${esc(q.choix[k])}</span></button>`).join('');
     $$('#sOpts .ex-opt').forEach(b => b.addEventListener('click', () => this.toggle(+b.dataset.k)));
   },
   renderAssoc(q) {
@@ -120,7 +122,7 @@ export const Serie = {
     haptic(); Sound.ui('tap');
     const multi = this.q.bonnes.length > 1;
     this.sel = multi ? (this.sel.includes(k) ? this.sel.filter(x => x !== k) : [...this.sel, k]) : [k];
-    $$('#sOpts .ex-opt').forEach((b, j) => b.setAttribute('aria-pressed', String(this.sel.includes(j))));
+    $$('#sOpts .ex-opt').forEach(b => b.setAttribute('aria-pressed', String(this.sel.includes(+b.dataset.k))));
     $('#sOk').disabled = this.sel.length === 0;
   },
   isRight(q, given) {
@@ -142,7 +144,7 @@ export const Serie = {
     if (q.type === 'association') {
       $$('#sOpts [data-l]').forEach(b => { const l = +b.dataset.l; b.classList.add(given[l] === l ? 'good' : 'bad'); });
     } else {
-      $$('#sOpts .ex-opt').forEach((b, j) => { if (q.bonnes.includes(j)) b.classList.add('good'); else if (given.includes(j)) b.classList.add('bad'); });
+      $$('#sOpts .ex-opt').forEach(b => { const j = +b.dataset.k; if (q.bonnes.includes(j)) b.classList.add('good'); else if (given.includes(j)) b.classList.add('bad'); });
     }
     const right = q.type === 'association' ? q.paires.map(p => `${meta(p[0]).code} → ${p[1]}`).join(' · ') : '';
     $('#sFb').hidden = false;

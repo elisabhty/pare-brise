@@ -4,7 +4,7 @@
  "theme": "circulation",
  "titre": "Dépasser et croiser",
  "accroche": "Trois vérifications, puis tu doubles",
- "resume": "Les trois vérifications avant de doubler, les cas interdits, la place à laisser à un vélo, et ce que tu fais quand on te double ou quand tu croises.",
+ "resume": "Les trois vérifications avant de doubler, les cas interdits, la place à laisser à un vélo, être doublé, croiser en sécurité.",
  "affiche": [
   "B3",
   "A21",
@@ -259,7 +259,7 @@
    "ch": 2,
    "eyebrow": "Dépasser un vélo",
    "titre": "Un cycliste devant toi",
-   "dire": "Devant toi, un cycliste roule au bord de la route. Dans une agglomération, c’est-à-dire la ville ou le village, laisse-lui au moins un mètre sur le côté. Hors agglomération, au moins un mètre cinquante, car tu roules plus vite. Rappel du cours 7 : une ligne continue, tu ne roules pas dessus. Exception : pour dépasser un vélo ou une trottinette, tes roues de gauche peuvent rouler sur la ligne. Seulement si tu vois loin et que personne n’arrive. Regarde le triangle au bord de la route, avec un vélo : des cyclistes peuvent arriver par le côté.",
+   "dire": "Devant toi, un cycliste roule au bord de la route. Dans une agglomération, c’est-à-dire la ville ou le village, laisse-lui au moins un mètre sur le côté. Hors agglomération, au moins un mètre cinquante, car tu roules plus vite. Rappel du cours 7 : une ligne continue, tu ne roules pas dessus. Exception : pour dépasser un vélo, une trottinette ou un cyclomobile léger, tes roues de gauche peuvent rouler sur la ligne. Seulement si tu vois loin et que personne n’arrive. Regarde le triangle au bord de la route, avec un vélo : des cyclistes peuvent arriver par le côté.",
    "env": "route",
    "kmh": 20,
    "camera": "poursuite",

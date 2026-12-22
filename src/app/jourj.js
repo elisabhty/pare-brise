@@ -43,7 +43,7 @@ const quand = r => `${longJour(fromIso(r.d))}${heureOk(r.h) ? ` à\u00a0${heureF
 /* ---------- l'écran : une grande carte « où j'en suis » (image, une ligne, un bouton) et les 4 étapes ----------
    Presque pas de texte sur la page : le détail de chaque étape s'ouvre dans une feuille, au toucher. */
 const cap = s => s[0].toUpperCase() + s.slice(1);
-const ETAPES = [['neph', 'Mon numéro NEPH'], ['niveau', 'Être prêt'], ['reserver', 'Réserver ma place'], ['jourj', 'Le jour J']];
+const ETAPES = [['neph', 'Mon numéro NEPH'], ['niveau', 'Être au niveau'], ['reserver', 'Réserver ma place'], ['jourj', 'Le jour J']];
 const courante = et => ({ neph: 'neph', niveau: 'niveau', reserver: 'reserver', attente: 'jourj', jourj: 'jourj', resultat: 'jourj', reussi: null, rate: 'reserver' }[et]);
 const numEtape = et => ({ neph: 1, niveau: 2, reserver: 3, rate: 3 }[et] || 4);
 
@@ -60,9 +60,9 @@ function heroHTML(e, et, n) {
     return `<div class="jx-hero compte${et === 'jourj' ? ' auj' : ''}">
       <div class="jx-count"><b class="num">${et === 'jourj' ? 'Jour J' : `J-${j}`}</b><div><strong>${esc(cap(quand(r)))}</strong><span>${esc(op.nom)}${r.lieu ? ` · ${esc(r.lieu)}` : ''}</span></div></div>
       <span class="jx-s">${et === 'jourj' ? 'Arrive 15 minutes avant. Tu vas assurer !' : prets === 3 ? 'Tes affaires sont prêtes.' : `Tes affaires : ${prets} sur 3 prêtes.`}</span>
-      <div class="jx-btns"><button class="btn" data-jx="jourj">Mes affaires</button>${lien(op.url, 'Convocation', 'btn ghost')}</div></div>`;
+      <div class="jx-btns"><button class="btn" data-jx="jourj">Mes affaires</button>${lien(op.url, 'Mon espace candidat', 'btn ghost')}</div></div>`;
   }
-  if (et === 'resultat') return heroCard({ humeur: 'pensif', k: `Session du ${esc(court(fromIso(r.d)))}`, t: 'Alors, ce code ?', s: 'Le résultat arrive par e-mail, en général 24 à 72 heures après.', btns: '<button class="btn" data-jj="ok">Je l’ai !</button><button class="btn ghost" data-jj="ko">Pas cette fois</button>' });
+  if (et === 'resultat') return heroCard({ humeur: 'pensif', k: `Session du ${esc(court(fromIso(r.d)))}`, t: 'Alors, ce code ?', s: 'Le résultat arrive par e-mail, en général 24 à 72 heures après, hors week-end et jours fériés.', btns: '<button class="btn" data-jj="ok">Je l’ai !</button><button class="btn ghost" data-jj="ko">Pas cette fois</button>' });
   if (et === 'reussi') return heroCard({ img: 'e4', humeur: 'trophee', mood: 'loop', ton: 'vert', k: 'Résultat favorable', t: 'Code en poche !', s: 'Garde ton NEPH : il te suit jusqu’à la conduite.', btns: '<button class="btn ghost" data-jj="raz">Effacer cette session</button>' });
   if (et === 'rate') return heroCard({ humeur: 'decu', ton: 'orange', k, t: 'Pas cette fois', s: e.fautes ? `${e.fautes >= 11 ? '11 fautes ou plus' : `${e.fautes} fautes`} : il en faut 5 au plus. On cible tes erreurs.` : 'Près d’un examen du code sur deux est raté. On repart, avec un plan.', btns: '<button class="btn" data-jx="rattrapage">Mon plan pour le repasser</button>' });
   if (et === 'neph') {
@@ -71,10 +71,10 @@ function heroHTML(e, et, n) {
     if (a) return heroCard({ img: 'e1', humeur: 'pensif', k, t: 'Ton NEPH arrive', s: `Attendu entre le ${esc(court(a.tot))} et le ${esc(court(a.tard))}`, extra: barre(a.part * 100), btns: `<button class="btn" data-neph="oui">Je l’ai reçu</button><button class="btn ghost" data-jx="neph">Ma demande</button>` });
     return heroCard({ img: 'e1', humeur: 'coucou', k, t: 'Demande ton NEPH', s: `Ton numéro de candidat. Gratuit, ${NEPH_SEMAINES[0]} à ${NEPH_SEMAINES[1]} semaines d’attente.`, btns: '<button class="btn" data-jx="neph">Faire ma demande</button>' });
   }
-  if (et === 'reserver') return heroCard({ img: 'e3', humeur: 'joie', mood: 'cheer', ton: 'vert', k, t: 'Tu es prêt !', s: `Réserve ta place : ${PRIX} €, en ligne.`, btns: '<button class="btn" data-jx="reserver">Réserver ma place</button>' });
+  if (et === 'reserver') return heroCard({ img: 'e3', humeur: 'joie', mood: 'cheer', ton: 'vert', k, t: 'C’est le moment !', s: `Réserve ta place : ${PRIX} €, en ligne.`, btns: '<button class="btn" data-jx="reserver">Réserver ma place</button>' });
   const pct = pctPret(), reste = COURSES.length - doneCount(), manque = 3 - n.reussis;
   const s = reste > 0 ? `Encore ${reste} cours, puis 3 examens blancs à 37 sur 40.` : n.reussis ? `Encore ${manque} examen${manque > 1 ? 's' : ''} blanc${manque > 1 ? 's' : ''} à 37 ou plus.` : n.presque ? `${n.dernier} sur 40 : vise 37 pour avoir de la marge.` : '3 examens blancs de suite à 37 sur 40.';
-  return heroCard({ img: 'e2', humeur: 'pouce', k, t: `Prêt à ${pct} %`, s, extra: barre(pct), btns: reste > 0 ? '<button class="btn" data-go="parcours">Continuer mes cours</button>' : '<button class="btn" data-exo="x-exam-blanc">Faire un examen blanc</button>' });
+  return heroCard({ img: 'e2', humeur: 'pouce', k, t: `Niveau : ${pct} %`, s, extra: barre(pct), btns: reste > 0 ? '<button class="btn" data-go="parcours">Continuer mes cours</button>' : '<button class="btn" data-exo="x-exam-blanc">Faire un examen blanc</button>' });
 }
 
 /* une ligne par étape : numéro (ou coche), titre, où j'en suis ; le toucher ouvre son détail */
@@ -83,7 +83,7 @@ function lignesHTML(e, et, n) {
   const faite = { neph: e.neph === 'oui', niveau: n.pret, reserver: tient, jourj: et === 'reussi' };
   const sous = {
     neph: e.neph === 'oui' ? 'Je l’ai' : e.neph === 'attente' ? (dateOk(e.nephLe) ? `Demandé le ${esc(court(fromIso(e.nephLe)))}` : 'Demandé') : 'Gratuit, à demander d’abord',
-    niveau: n.pret ? 'Prêt' : `${pctPret()} %`,
+    niveau: n.pret ? 'Au niveau' : `${pctPret()} %`,
     reserver: tient ? `${esc(operateur(e.resa.op).nom)} · ${esc(court(fromIso(e.resa.d)))}` : `${PRIX} €, en ligne`,
     jourj: et === 'reussi' ? 'Réussi' : tient && j !== null && j >= 0 ? `${j ? `J-${j}` : 'Aujourd’hui'} · affaires ${SAC.filter(([x]) => e.sac[x]).length}/3` : tient ? 'Résultat à noter' : 'Après ta réservation'
   };
@@ -101,7 +101,7 @@ function nephHTML(e) {
   const seg = `<div class="rf-seg jj-seg3" role="radiogroup" aria-label="Où en est ton numéro NEPH">${[['non', 'Pas encore'], ['attente', 'Demandé'], ['oui', 'Je l’ai']].map(([v, l]) => `<button type="button" role="radio" data-neph="${v}" aria-checked="${e.neph === v}">${l}</button>`).join('')}</div>`;
   const perdu = plis('NEPH perdu, ou vieux de plus de 5 ans ?', `<p class="jj-note">Un téléservice officiel te renvoie ton numéro, ou le réactive. Ton auto-école peut aussi le faire.</p>${lien(ANTS, 'Retrouver mon NEPH', 'btn ghost sm')}`);
   if (e.neph === 'oui') return tete('Mon numéro NEPH', '12 chiffres, sur ton attestation d’inscription au permis.') + seg
-    + '<p class="jj-note">Garde-le avec ta pièce d’identité : le site de réservation te le demandera.</p>' + perdu;
+    + '<p class="jj-note">Garde-le avec ta pièce d’identité : le site de réservation te le demandera. Il devient utilisable 48 heures après la validation de ta demande.</p>' + perdu;
   if (e.neph === 'attente') {
     const a = attenteNeph(e.nephLe, today()), t = iso(today());
     return tete('Mon numéro NEPH', 'Ta demande est partie.') + seg + `<div class="jj-wait${a && a.etat === 'tard' ? ' tard' : ''}">
@@ -135,8 +135,8 @@ function jaugeHTML() {
   </div>`;
 }
 function niveauHTML(n) {
-  return tete('Être prêt', 'Le jour J, il faut 35 sur 40. Pour réserver, vise 37 trois fois de suite.')
-    + `<div class="jj-facts"><div><b class="num">${doneCount()}<small>/${COURSES.length}</small></b><span>cours vus</span></div><div><b class="num">${n.reussis}<small>/3</small></b><span>à 37 de suite</span></div><div><b class="num">${n.moyenne === null ? '–' : String(n.moyenne).replace('.', ',')}<small>/40</small></b><span>moyenne</span></div></div>
+  return tete('Être au niveau', 'Le jour J, il faut 35 sur 40. Pour réserver, vise 37 trois fois de suite.')
+    + `<div class="jj-facts"><div><b class="num">${doneCount()}<small>/${COURSES.length}</small></b><span>cours terminés</span></div><div><b class="num">${n.reussis}<small>/3</small></b><span>à 37 de suite</span></div><div><b class="num">${n.moyenne === null ? '–' : String(n.moyenne).replace('.', ',')}<small>/40</small></b><span>moyenne</span></div></div>
     ${jaugeHTML()}
     <p class="jj-note">${esc(n.conseil)}</p>
     <p class="jj-why">Pourquoi 37 ? Avec deux réponses de marge, un moment de stress ne te coûte ni l’examen, ni ${PRIX} € de plus.</p>
@@ -301,7 +301,7 @@ export function accueilJJ() {
   if (et === 'resultat') return 'Note ton résultat';
   if (et === 'reussi') return 'Code en poche';
   if (et === 'neph') return e.neph === 'attente' ? 'NEPH demandé' : 'Étape 1 : mon NEPH';
-  return et === 'reserver' ? 'Tu es prêt : réserver' : 'Étape 2 : être prêt';
+  return et === 'reserver' ? 'C’est le moment : réserver' : 'Étape 2 : être au niveau';
 }
 
 export function setupJourJ() {

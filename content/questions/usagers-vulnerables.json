@@ -26,7 +26,7 @@
   "bonnes": [
    2
   ],
-  "explication": "6 points, et 135 € d’amende. C’est autant de points qu’en roulant 50 kilomètres heure au-dessus de la limite."
+  "explication": "6 points, et 135 € d’amende. C’est autant de points qu’en roulant 50 km/h au-dessus de la limite : là, c’est même un délit."
  },
  {
   "id": "uv11-3",
@@ -66,8 +66,9 @@
   "type": "qcm",
   "q": "Un ballon traverse la rue devant toi. Tu :",
   "choix": [
-   "klaxonnes",
-   "freines : un enfant peut suivre"
+   "gardes ta vitesse : le ballon est déjà passé",
+   "freines : un enfant peut suivre",
+   "te déportes pour éviter le ballon, sans ralentir"
   ],
   "bonnes": [
    1

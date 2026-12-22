@@ -662,7 +662,7 @@
     "bonnes": [
      1
     ],
-    "explication": "Entrée d’agglomération : 50 km/h, sauf panneau contraire.",
+    "explication": "50 km/h : ce panneau marque l’entrée d’une agglomération, une ville ou un village. Sauf panneau contraire, c’est la limite en ville.",
     "qid": "v01",
     "env": "route",
     "kmh": 70,
@@ -707,7 +707,7 @@
     "bonnes": [
      0
     ],
-    "explication": "En permis probatoire : 110 km/h sur autoroute.",
+    "explication": "110 km/h : en permis probatoire, les limites baissent, même par temps sec. Les 130 km/h, c’est pour le permis définitif.",
     "qid": "v03",
     "env": "autoroute",
     "kmh": 110,
@@ -808,10 +808,10 @@
     "bonnes": [
      1
     ],
-    "explication": "Tu cèdes : au cédez-le-passage, tu laisses passer tout le monde, à gauche comme à droite. Tu t’arrêtes seulement si quelqu’un arrive.",
+    "explication": "Tu cèdes : au cédez le passage, tu laisses passer tout le monde, à gauche comme à droite. Tu t’arrêtes seulement si quelqu’un arrive.",
     "bien": "Bien vu !",
     "immersif": "ex-03-02",
-    "contexte": "Une voiture arrive sur la route que tu veux prendre. Tu as un cédez-le-passage.",
+    "contexte": "Une voiture arrive sur la route que tu veux prendre. Tu as un cédez le passage.",
     "env": "route",
     "kmh": 40,
     "camera": "drone",
@@ -941,7 +941,7 @@
     }
    },
    {
-    "titre": "Cédez-le-passage",
+    "titre": "Cédez le passage",
     "q": "Je dois :",
     "choix": [
      "céder le passage à la voiture de gauche",
@@ -951,7 +951,7 @@
     "bonnes": [
      0
     ],
-    "explication": "Céder le passage à la voiture de gauche : au cédez-le-passage, tu laisses passer tout le monde, à gauche comme à droite. Tu t’arrêtes seulement si quelqu’un arrive.",
+    "explication": "Céder le passage à la voiture de gauche : au cédez le passage, tu laisses passer tout le monde, à gauche comme à droite. Tu t’arrêtes seulement si quelqu’un arrive.",
     "env": "ville",
     "kmh": 20,
     "camera": "drone",
@@ -1268,7 +1268,7 @@
     "bonnes": [
      0
     ],
-    "explication": "À l’entrée du rond-point, tu laisses passer ceux qui y tournent déjà. Ils arrivent de ta gauche : c’est normal, le cédez-le-passage te le demande.",
+    "explication": "À l’entrée du rond-point, tu laisses passer ceux qui y tournent déjà. Ils arrivent de ta gauche : c’est normal, le cédez le passage te le demande.",
     "qid": "r05",
     "mode": "qcm"
    }
@@ -1740,7 +1740,7 @@
     "explication": "Ceux qui sont déjà dans le rond-point passent avant toi : ils arrivent de ta gauche.",
     "bien": "Bien vu !",
     "immersif": "ex-06-02",
-    "contexte": "Tu arrives à un rond-point avec cédez-le-passage.",
+    "contexte": "Tu arrives à un rond-point avec cédez le passage.",
     "env": "ville",
     "kmh": 20,
     "camera": "drone",
@@ -1905,7 +1905,7 @@
     "bonnes": [
      0
     ],
-    "explication": "Au cédez-le-passage du rond-point, tu laisses passer ceux qui y tournent déjà, même s’ils arrivent de ta gauche.",
+    "explication": "Au cédez le passage du rond-point, tu laisses passer ceux qui y tournent déjà, même s’ils arrivent de ta gauche.",
     "env": "ville",
     "kmh": 20,
     "camera": "drone",
@@ -2287,7 +2287,7 @@
     "bonnes": [
      1
     ],
-    "explication": "Pour dépasser une voiture, tu ne passes pas sur la ligne continue, même un peu. Seule exception : dépasser un vélo ou une trottinette, si c’est sans danger.",
+    "explication": "Pour dépasser une voiture, tu ne passes pas sur la ligne continue, même un peu. Une exception : dépasser un vélo, une trottinette ou un cyclomobile léger, si c’est sans danger.",
     "qid": "m07-1",
     "mode": "qcm"
    },
@@ -3053,7 +3053,8 @@
     "q": "Avant d’ouvrir ta portière côté rue, tu dois :",
     "choix": [
      "regarder le rétroviseur et l’angle mort",
-     "klaxonner"
+     "ouvrir doucement, en regardant seulement devant",
+     "mettre les feux de détresse, puis ouvrir"
     ],
     "bonnes": [
      0
@@ -3467,7 +3468,8 @@
     "q": "Un véhicule est arrêté sur la bande d’arrêt d’urgence, avec une lumière bleue qui tourne. Tu :",
     "choix": [
      "ralentis et changes de voie si tu peux",
-     "klaxonnes"
+     "gardes ta vitesse : il est sur la bande d’urgence",
+     "freines fort, jusqu’à t’arrêter derrière lui"
     ],
     "bonnes": [
      0
@@ -3909,7 +3911,7 @@
     "bonnes": [
      2
     ],
-    "explication": "6 points, et 135 € d’amende. C’est autant de points qu’en roulant 50 kilomètres heure au-dessus de la limite.",
+    "explication": "6 points, et 135 € d’amende. C’est autant de points qu’en roulant 50 km/h au-dessus de la limite : là, c’est même un délit.",
     "qid": "uv11-2",
     "mode": "qcm"
    },
@@ -3995,8 +3997,9 @@
    {
     "q": "Un ballon traverse la rue devant toi. Tu :",
     "choix": [
-     "klaxonnes",
-     "freines : un enfant peut suivre"
+     "gardes ta vitesse : le ballon est déjà passé",
+     "freines : un enfant peut suivre",
+     "te déportes pour éviter le ballon, sans ralentir"
     ],
     "bonnes": [
      1
@@ -4372,7 +4375,7 @@
     "choix": [
      "Ses angles morts et la place qu’il prend dans les virages",
      "Ses phares",
-     "Sa couleur"
+     "Qu’il te voit forcément, de là-haut"
     ],
     "bonnes": [
      0
@@ -6002,13 +6005,13 @@
     "q": "Quelle démarche ?",
     "choix": [
      "Consulter le site officiel « Mes points permis »",
-     "Demander à un ami",
+     "Consulter Télépoints, l’ancien service par téléphone",
      "Attendre une infraction"
     ],
     "bonnes": [
      0
     ],
-    "explication": "Ton solde de points se consulte sur le site officiel « Mes points permis ».",
+    "explication": "Ton solde se consulte sur le site officiel « Mes points permis ». Télépoints, l’ancien service, n’existe plus.",
     "bien": "Bien vu !",
     "immersif": "ex-20-02",
     "contexte": "Tu veux connaître ton solde de points.",
@@ -6193,7 +6196,8 @@
     "q": "Avant de quitter une place de stationnement, tu dois :",
     "choix": [
      "regarder rétroviseur et angle mort",
-     "klaxonner"
+     "mettre le clignotant, puis partir : il te donne la priorité",
+     "regarder seulement dans le rétroviseur intérieur"
     ],
     "bonnes": [
      0
@@ -6649,7 +6653,7 @@
     "choix": [
      "Déplacer toutes les victimes",
      "Protéger sans te mettre en danger",
-     "Filmer"
+     "Alerter tout de suite, avant de sécuriser les lieux"
     ],
     "bonnes": [
      1
@@ -6839,7 +6843,7 @@
     "choix": [
      "Un certificat médical systématique",
      "Le constat amiable",
-     "Un ticket de caisse"
+     "Une photo des dégâts, à la place du constat"
     ],
     "bonnes": [
      1
@@ -6895,7 +6899,7 @@
    {
     "q": "Tu achètes une voiture de 3 ans. Son premier contrôle technique a lieu :",
     "choix": [
-     "avant ses 4 ans, comptés depuis sa 1re mise en circulation",
+     "avant ses 4 ans, comptés depuis sa première mise en circulation",
      "4 ans après ton achat"
     ],
     "bonnes": [
@@ -7217,7 +7221,7 @@
     "bonnes": [
      1
     ],
-    "explication": "Il doit être coupé : garé, couper le moteur est obligatoire, sinon 135 euros d’amende.",
+    "explication": "Il doit être coupé : garé, couper le moteur est obligatoire, sinon 135 € d’amende.",
     "qid": "e28-4",
     "mode": "qcm"
    }
@@ -7457,7 +7461,8 @@
     "choix": [
      "le rétroviseur intérieur, celui du milieu",
      "le rétroviseur extérieur droit",
-     "l’angle mort à droite"
+     "l’angle mort à droite",
+     "le compteur, pour vérifier ma vitesse"
     ],
     "bonnes": [
      0,
@@ -8005,7 +8010,8 @@
     "q": "Des flèches de rabattement apparaissent dans ma voie. Je :",
     "choix": [
      "accélère pour passer avant tout le monde",
-     "regarde mes rétros, mets mon clignotant, regarde l’angle mort, puis me rabats quand il y a la place"
+     "me rabats quand il y a la place, après les vérifications",
+     "attends la fin de ma voie pour me rabattre d’un coup"
     ],
     "bonnes": [
      1
@@ -8103,7 +8109,7 @@
     "choix": [
      "Tu le laisses passer",
      "Tu coupes devant lui",
-     "Tu fermes les yeux"
+     "Tu accélères pour passer avant lui"
     ],
     "bonnes": [
      0
@@ -8455,7 +8461,7 @@
     "bonnes": [
      0
     ],
-    "explication": "Tu suis le marquage, sans lui couper la route. Sans marquage, vous vous croisez d’abord, puis chacun tourne derrière l’autre voiture.",
+    "explication": "Tu suis le marquage, sans lui couper la route. Sans marquage, tu le croises d’abord, puis tu tournes derrière sa voiture.",
     "qid": "ic32-7",
     "env": "ville",
     "kmh": 10,
@@ -8694,7 +8700,7 @@
      1,
      2
     ],
-    "explication": "Roule moins vite et augmente tes distances : les pneus accrochent moins bien, et tu freines plus long. La limite reste un maximum.",
+    "explication": "Roule moins vite et augmente tes distances : les pneus accrochent moins bien, et tu mets plus longtemps à t’arrêter. La limite reste un maximum.",
     "qid": "ad33-4",
     "env": "route",
     "meteo": "pluie",
@@ -9008,7 +9014,7 @@
     "bonnes": [
      0
     ],
-    "explication": "Tu fais vérifier rapidement : orange, ce n’est pas urgent, mais ta voiture a un problème.",
+    "explication": "Tu fais vérifier rapidement : orange, c’est un défaut, même si ta voiture roule encore.",
     "qid": "cv34-7",
     "mode": "qcm"
    }
@@ -9050,8 +9056,8 @@
     "q": "Que vérifies-tu ?",
     "choix": [
      "Que son contrôle technique est encore valable",
-     "La couleur des sièges",
-     "Le nombre de stations radio"
+     "Que la vignette est sur le pare-brise, sans regarder sa date",
+     "Que le contrôle technique date de l’achat de la voiture"
     ],
     "bonnes": [
      0
@@ -9263,7 +9269,7 @@
     "panneau": "AB6"
    },
    {
-    "titre": "Cédez-le-passage",
+    "titre": "Cédez le passage",
     "contexte": "Une voiture arrive par la gauche.",
     "ctrl": "cedez",
     "kmh": 30,
@@ -9341,7 +9347,7 @@
     "explication": "La priorité à droite vaut pour tous les véhicules, vélos compris : le cycliste passe avant toi."
    },
    {
-    "titre": "Cédez-le-passage hors ville",
+    "titre": "Cédez le passage hors ville",
     "contexte": "Une voiture arrive par la droite.",
     "ctrl": "cedez",
     "kmh": 40,
@@ -9353,7 +9359,7 @@
      }
     ],
     "bonne": "ceder",
-    "explication": "Au cédez-le-passage, tu laisses passer les véhicules venant de droite et de gauche. Ici, la voiture de droite.",
+    "explication": "Au cédez le passage, tu laisses passer les véhicules venant de droite et de gauche. Ici, la voiture de droite.",
     "env": "route"
    }
   ]
@@ -9384,7 +9390,7 @@
      }
     ],
     "bonne": "ceder",
-    "explication": "À l’entrée d’un giratoire signalé par le cédez-le-passage, tu laisses passer les véhicules déjà engagés sur l’anneau, qui arrivent de ta gauche."
+    "explication": "À l’entrée d’un giratoire signalé par le cédez le passage, tu laisses passer les véhicules déjà engagés sur l’anneau, qui arrivent de ta gauche."
    },
    {
     "titre": "Giratoire libre",
@@ -9535,7 +9541,7 @@
    {
     "titre": "Ligne discontinue, route dégagée",
     "bonne": "doubler",
-    "explication": "Ligne discontinue, personne en face, bonne visibilité : tu peux doubler. Clignotant, rétroviseurs, angle mort, puis rabats-toi sans couper la route du tracteur.",
+    "explication": "Ligne discontinue, personne en face, bonne visibilité : tu peux doubler. Rétroviseurs, clignotant, angle mort, puis rabats-toi sans couper la route du tracteur.",
     "lent": "tracteur"
    },
    {

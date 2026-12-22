@@ -49,8 +49,8 @@ export const DOCS = {
   domicile: ['Un justificatif de domicile de moins de 6 mois', 'Le site officiel liste ceux qui sont acceptés.'],
   photo: ['Une photo d’identité, ou une photo-signature numérique', 'La photo-signature se fait en cabine ou chez un photographe agréé : tu repars avec un code à recopier.'],
   assr: ['Ton ASSR2, ou ton ASR', 'L’attestation de sécurité routière. Perdue ? Une déclaration sur l’honneur la remplace.'],
-  jdc: ['Ton justificatif de JDC, si tu es français', 'Certificat de participation à la journée défense et citoyenneté, ou attestation d’exemption ou de report.'],
-  parent: ['La pièce d’identité d’un parent', 'Ou de ton représentant légal : elle est demandée tant que tu es mineur.']
+  jdc: ['Ton justificatif de JDC, si tu as la nationalité française', 'Certificat de participation à la journée défense et citoyenneté, ou attestation d’exemption ou de report.'],
+  parent: ['La pièce d’identité d’un parent', 'Ou de ton représentant légal : elle est demandée avant tes 18 ans.']
 };
 const BASE = ['identite', 'domicile', 'photo'];
 export const ageOk = a => AGES.some(x => x.id === a);

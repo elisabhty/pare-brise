@@ -1,5 +1,5 @@
 /* Lecteur de cours générique : lit n'importe quel cours JSON, scène par scène. */
-import { $, $$, esc, fr, wait, fmt, haptic, store } from './util.js';
+import { $, $$, esc, fr, wait, fmt, haptic, store, ordreChoix } from './util.js';
 import { has3D, Engine, R, SIM } from './world.js';
 import { sign, FAM } from './signs.js';
 import { course, courseNumber, COURSES, EXOS } from './content.js';
@@ -32,7 +32,7 @@ export const Player = {
     const c = course(id); if (!c) return;
     this.tok++; this.sceneTok++; Voice.stop();
     this.c = c; this.scenes = c.scenes.map(s => Object.assign({}, s, { sents: splitSentences(s.dire || '') }));
-    this.i = Math.max(0, Math.min(this.scenes.length - 1, startAt)); this.started = false; this.answered = -1;
+    this.i = Math.max(0, Math.min(this.scenes.length - 1, startAt)); this.started = false; this.answered = -1; this.ordresQuiz = {};
     this.clearImg();
     this.entered = -1; this.frozen = false; this.mode = null; $('#s-cours').classList.remove('explore', 'ralenti', 'immersif');
     $('#cTitle').textContent = c.titre; $('#cTitle').style.fontSize = '';
@@ -134,7 +134,7 @@ export const Player = {
     $('#cPlay').innerHTML = p ? '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1.2"/><rect x="14" y="4" width="5" height="16" rx="1.2"/></svg>' : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4 L20 12 L7 20 Z"/></svg>';
     $('#cPlay').setAttribute('aria-label', p ? 'Pause' : 'Lecture');
     $('#playOver').hidden = p || !!this.mode || isQuestion(this.scenes[this.i]);
-    $('#playOverTxt').textContent = this.started ? 'Reprendre' : 'Lancer la séance';
+    $('#playOverTxt').textContent = this.started ? 'Reprendre' : 'Commencer la séance';
   },
   /* Lecture : reprend là où l'on s'était arrêté (même scène, même phrase, la 3D repart), sinon démarre la scène */
   play(gate) {
@@ -208,9 +208,11 @@ export const Player = {
   next() { if (this.i >= this.scenes.length - 1) return this.finish(); this.i++; this.play(); },
   showQuiz(sc) {
     const q = $('#quiz'); q.hidden = false;
+    // choix mélangés à l'affichage, ordre figé pour ce cours : lettre = position, data-k = index du contenu (sc.bonne inchangé)
+    const ordre = this.ordresQuiz[this.i] || (this.ordresQuiz[this.i] = ordreChoix((sc.type === 'touche' ? sc.panneaux : sc.choix).length));
     const opts = sc.type === 'touche'
-      ? `<div class="qopts">${sc.panneaux.map((id, k) => `<button class="qopt" data-k="${k}">${sign(id)}<span>${'ABCD'[k]}</span></button>`).join('')}</div>`
-      : `<div class="qopts text">${sc.choix.map((c, k) => `<button class="qopt txt" data-k="${k}"><i>${'ABCD'[k]}</i><span>${esc(c)}</span></button>`).join('')}</div>`;
+      ? `<div class="qopts">${ordre.map((k, pos) => `<button class="qopt" data-k="${k}">${sign(sc.panneaux[k])}<span>${'ABCD'[pos]}</span></button>`).join('')}</div>`
+      : `<div class="qopts text">${ordre.map((k, pos) => `<button class="qopt txt" data-k="${k}"><i>${'ABCD'[pos]}</i><span>${esc(sc.choix[k])}</span></button>`).join('')}</div>`;
     q.innerHTML = `<span class="eyebrow">${sc.type === 'touche' ? 'Touche le panneau, ou réponds ici' : 'Réponds ici'}</span><h4>${esc(sc.question)}</h4>${opts}<div class="qfb" id="qfb" hidden></div><div class="qact" id="qact" hidden></div>`;
     $$('.qopt', q).forEach(b => b.addEventListener('click', () => this.answer(+b.dataset.k)));
   },
@@ -222,7 +224,7 @@ export const Player = {
     haptic(ok ? 'ok' : 'ko'); Sound.ui(ok ? 'ok' : 'ko');
     if (sc.type === 'touche') { R.flash(k, ok); if (!ok) setTimeout(() => R.flash(sc.bonne, true), 500); }
     $('#tapHint').hidden = true;
-    $$('.qopt').forEach((b, j) => { b.disabled = true; if (j === sc.bonne) b.classList.add('good'); else if (j === k) b.classList.add('bad'); });
+    $$('.qopt').forEach(b => { const j = +b.dataset.k; b.disabled = true; if (j === sc.bonne) b.classList.add('good'); else if (j === k) b.classList.add('bad'); });
     const msg = ok ? sc.bien : sc.mal;
     $('#qfb').hidden = false; $('#qfb').innerHTML = `<div class="fbrow">${plot({ size: 62, pose: ok ? 'pouce' : 'decu' })}<div><b>${line(ok)}</b> ${esc(msg || '')}</div></div>`;
     react($('#qfb'), ok);

@@ -74,7 +74,7 @@ test('les documents de la demande de NEPH suivent l’âge (fiche Permis B de se
   assert.deepEqual(docsNeph('25'), base);                                   // 25 ans : plus de JDC
   assert.deepEqual(docsNeph('99'), base); assert.ok(ageOk('18') && !ageOk('99') && !ageOk(null));
   AGES.forEach(a => docsNeph(a.id).forEach(k => { assert.ok(DOCS[k], k); assert.ok(DOCS[k][0].length < 60 && DOCS[k][1].length < 130, k); }));
-  assert.match(DOCS.domicile[0], /moins de 6 mois/); assert.match(DOCS.jdc[0], /si tu es français/); assert.match(DOCS.assr[1], /déclaration sur l’honneur/);
+  assert.match(DOCS.domicile[0], /moins de 6 mois/); assert.match(DOCS.jdc[0], /si tu as la nationalité française/); assert.match(DOCS.assr[1], /déclaration sur l’honneur/);
   // les coches d'une autre tranche d'âge ne comptent pas
   assert.equal(docsPrets(lire({ age: '25', docs: { identite: true, assr: true, jdc: true } })), 1);
   assert.equal(docsPrets(lire({ age: '17', docs: { identite: true, assr: true, jdc: true } })), 3);

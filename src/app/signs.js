@@ -169,7 +169,7 @@ export function genericInner(shape, style) {
   const T = {
     tri: { rouge: triUp() + mark(K.k), jaune: triUp(K.y) + mark(K.k), bleu: triUp(K.b, K.b) + mark('#fff'), barre: triUp() + bars(K.k, 5, 30) },
     cercle: { rouge: ring() + mark(K.k), bleu: disc() + mark('#fff'), jaune: disc(K.y) + mark(K.k), barre: endDisc() + bars() },
-    carre: { rouge: rectRed() + ville, bleu: square() + mark('#fff'), jaune: square(K.y) + mark(K.k), barre: rectRed() + ville + `<line x1="14" y1="72" x2="86" y2="28" stroke="${K.r}" stroke-width="6"/>` },
+    carre: { rouge: rectRed() + ville, bleu: square() + mark('#fff'), jaune: square(K.y) + mark(K.k), barre: rectNoir() + ville + `<line x1="14" y1="72" x2="86" y2="28" stroke="${K.r}" stroke-width="6"/>` },
     octo: { rouge: octo() + txt('STOP', 26, '#fff', 59.5), bleu: `<polygon points="${pts(octPts(48))}" fill="#fff"/><polygon points="${pts(octPts(44.5))}" fill="${K.b}"/>` + mark('#fff'), jaune: `<polygon points="${pts(octPts(48))}" fill="#fff"/><polygon points="${pts(octPts(44.5))}" fill="${K.y}"/>` + mark(K.k), barre: `<polygon points="${pts(octPts(47))}" fill="#fff" stroke="${K.k}" stroke-width="1.8"/>` + bars() },
     triBas: { rouge: triDown(), bleu: triDown(K.b, K.b), jaune: triDown(K.y), barre: triDown() + bars(K.k, 5, 26) },
     losange: { rouge: `<polygon points="50,3 97,50 50,97 3,50" fill="#fff" stroke="${K.r}" stroke-width="8" stroke-linejoin="round"/>` + mark(K.k), bleu: losange(K.b) + mark('#fff'), jaune: losange(), barre: losange() + bars(K.k, 5, 24) }

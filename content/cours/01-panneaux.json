@@ -84,7 +84,7 @@
    "eyebrow": "Cours 1 · Signalisation",
    "titre": "Reconnaître les panneaux",
    "sous": "en un coup d’œil",
-   "dire": "Bienvenue dans ton premier cours de Code de la route ! Aujourd’hui, tu vas apprendre à reconnaître les panneaux de signalisation. À la fin de cette vidéo, tu sauras identifier les grandes familles de panneaux en un coup d’œil."
+   "dire": "Bienvenue dans ton premier cours de Code de la route ! Aujourd’hui, tu vas apprendre à reconnaître les panneaux de signalisation. À la fin de ce cours, tu sauras identifier les grandes familles de panneaux en un coup d’œil."
   },
   {
    "type": "defile",
@@ -111,7 +111,7 @@
    ],
    "grand": "7",
    "texte": "règles essentielles",
-   "dire": "En France, il existe des centaines de panneaux. Mais rassure-toi, tu n’as pas besoin de tous les mémoriser pour comprendre leur signification. Le secret ? Observer leur forme, leur couleur et leur symbole. Découvrons ensemble les 7 règles essentielles pour les reconnaître."
+   "dire": "Tu arrives dans une ville que tu ne connais pas. Les panneaux se succèdent : danger, interdiction, obligation, indication. Tu n’as pas à les apprendre un par un. Leur forme, leur couleur et leur symbole te disent déjà l’essentiel. Voici les 7 règles pour les reconnaître."
   },
   {
    "type": "famille",
@@ -440,7 +440,7 @@
      "questions"
     ]
    ],
-   "dire": "Il est temps de passer à la pratique ! À toi de reconnaître les panneaux dans de vraies situations de circulation. Devant chaque panneau, pense : forme, couleur, symbole."
+   "dire": "Passe à la pratique. À toi de reconnaître les panneaux dans de vraies situations de circulation. Devant chaque panneau, pense : forme, couleur, symbole."
   }
  ],
  "piege": [

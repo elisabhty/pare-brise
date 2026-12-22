@@ -337,14 +337,14 @@
     ],
     [
      "Orange",
-     "Pas urgent : fais vérifier rapidement"
+     "Un défaut : fais vérifier rapidement"
     ],
     [
      "Vert ou bleu",
      "Simple information"
     ]
    ],
-   "dire": "Un voyant s’allume sur ton tableau de bord : regarde d’abord sa couleur. Voyant rouge : c’est grave, par exemple l’huile, la température du moteur ou les freins. Arrête-toi dès que possible, dans un endroit sûr. Voyant orange : ce n’est pas urgent, mais fais vérifier rapidement. Vert ou bleu : c’est une simple information. Le manuel donne le sens exact de chaque voyant.",
+   "dire": "Un voyant s’allume sur ton tableau de bord : regarde d’abord sa couleur. Voyant rouge : c’est grave, par exemple l’huile, la température du moteur ou les freins. Arrête-toi dès que possible, dans un endroit sûr. Voyant orange : un défaut, fais vérifier rapidement. Vert ou bleu : c’est une simple information. Le manuel donne le sens exact de chaque voyant.",
    "ch": 2,
    "decor": {
     "env": "ville",
@@ -476,7 +476,7 @@
      "couleurs qui demandent d’agir"
     ]
    ],
-   "dire": "Quatre choses avant de partir : pneus, feux, vitres, voyants. Rouge, tu t’arrêtes ; orange, tu fais vérifier. Et une fois par mois, et avant un long trajet, les niveaux sous le capot. Place à la pratique.",
+   "dire": "Quatre choses avant de partir : pneus, feux, vitres, voyants. Rouge, tu t’arrêtes ; orange, tu fais vérifier. Et une fois par mois, et avant un long trajet, les niveaux sous le capot. Passe à la pratique.",
    "ch": 2,
    "decor": {
     "env": "ville",

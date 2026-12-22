@@ -13,7 +13,7 @@ const ACTEURS = {
   camion: ['Un poids lourd', 'Ses angles morts sont immenses : pour qu’il te voie, tu dois voir son visage dans son rétroviseur.'],
   tram: ['Un tramway', 'Il est prioritaire : il ne peut ni t’éviter ni s’arrêter court. Laisse-le passer et ne reste jamais sur les rails.'],
   tracteur: ['Un véhicule lent', 'Ne le dépasse que si la visibilité et la place le permettent vraiment.'],
-  ambulance: ['Un véhicule prioritaire', 'Feux bleus et sirène à deux tons : facilite son passage, sans manœuvre dangereuse.'],
+  ambulance: ['Une ambulance', 'Feux bleus et sirène à deux tons : elle a des facilités de passage, pas la priorité. Facilite son passage, sans manœuvre dangereuse.'],
   police: ['La police', 'Feux bleus et sirène à deux tons : elle est prioritaire, laisse-la passer calmement.'],
   pompiers: ['Les pompiers', 'Feux bleus et sirène à deux tons : ils sont prioritaires, laisse-les passer calmement.'],
   biche: ['Un animal sauvage', 'Ralentis : d’autres peuvent le suivre.'],
