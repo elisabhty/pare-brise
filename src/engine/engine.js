@@ -1,5 +1,7 @@
 /* Pare-Brise — moteur 3D (Three.js + bloom)
    Trois mondes : salle (salle de code), route (cours, examen, réflexe), studio (décodeur). */
+import { qualite } from './qualite.js';
+import { plaque, corpsMat, faceMat, matGeo } from './panneau3d.js';
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -20,13 +22,16 @@ let W = 1, H = 1, last = 0;
 let region = { top: 0, height: 1 }, regTw = null, cadence = 1 / 60;
 let worldName = null;
 const worlds = {};
-let signFactory = () => '';
+let signFactory = () => '', signShape = () => 'rond', signContours = { rond: { p: null, r: 49 } };
 const texCache = new Map();
 const listeners = {};
 const frameHooks = new Set();
 const tweens = new Set();
-let slowFrames = 0, frameCount = 0, bloomOn = false, paused = false, hidden = false, maxDpr = 2, hiRes = false, perfAcc = 0, perfN = 0;
-const wantBloom = () => bloom && bloom.strength >= 0.45 && maxDpr > 1.1;
+let slowFrames = 0, frameCount = 0, bloomOn = false, paused = false, hidden = false, hiRes = false, retailler = false;
+/* résolution visée par monde (pixels de rendu par point) : les panneaux des leçons et du décodeur sont dessinés au grain de l'écran */
+const FIN = { route: 3, studio: 3 }, Q = qualite();
+const dprVoulu = () => Math.min(window.__dpr || (hiRes ? 3 : Math.max(1.5, (FIN[worldName] || 2.5) * Q.niveau)), window.devicePixelRatio || 1);
+const wantBloom = () => bloom && bloom.strength >= 0.45 && Q.niveau > 0.7;
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -50,7 +55,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 function emit(n, d) { (listeners[n] || []).forEach(f => { try { f(d); } catch (e) {} }); }
 E.on = (n, f) => { (listeners[n] = listeners[n] || []).push(f); };
 E.onFrame = f => { frameHooks.add(f); return () => frameHooks.delete(f); };
-E.setSignFactory = f => { signFactory = f; };
+E.setSignFactory = (f, decoupe, contours) => { signFactory = f; if (decoupe) signShape = decoupe; if (contours) signContours = contours; };
 
 /* ---------- textures ---------- */
 function canvasTex(c, srgb = true) {
@@ -74,57 +79,47 @@ function svgToCanvas(svg, size) {
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   });
 }
-function signTex(id) {
-  if (texCache.has(id)) return texCache.get(id);
+/* Texture d'un panneau. En grand format (leçons, décodeur) : 1024 points, gardées en petit nombre pour ménager la mémoire du téléphone. */
+const grandes = [];
+function signTex(id, px = 512) {
+  const cle = px > 512 ? id + '@' + px : id;
+  if (px > 512) { const k = grandes.indexOf(cle); if (k >= 0) grandes.splice(k, 1); grandes.push(cle); while (grandes.length > 10) { const v = grandes.shift(), p = texCache.get(v); texCache.delete(v); if (p) p.then(r => r && r.tex.dispose()); } }
+  if (texCache.has(cle)) return texCache.get(cle);
   const p = (async () => {
-    const c = await svgToCanvas(signFactory(id), 512);
+    const c = await svgToCanvas(signFactory(id, px), px);
     if (!c) return null;
-    const tex = canvasTex(c); tex.premultiplyAlpha = true;
-    const m = document.createElement('canvas'); m.width = m.height = 128;
-    const mx = m.getContext('2d'); mx.drawImage(c, 0, 0, 128, 128);
-    mx.globalCompositeOperation = 'source-in'; mx.fillStyle = '#fff'; mx.fillRect(0, 0, 128, 128);
-    const mask = canvasTex(m, false); mask.premultiplyAlpha = true;
-    return { tex, mask };
+    const tex = canvasTex(c); tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; return { tex };
   })();
-  texCache.set(id, p);
+  texCache.set(cle, p);
   return p;
 }
-E.preload = ids => Promise.all(ids.map(signTex));
+E.preload = ids => Promise.all(ids.map(id => signTex(id)));
 
-/* ---------- panneau 3D ---------- */
-let signGeo, poleGeo, poleMat, ringGeo;
-function makeSign(id, size = 1, pole = 1, glow = 0.32) {
+/* ---------- panneau 3D (tôle découpée, dos, mât : panneau3d.js) ---------- */
+let signGeo, ringGeo;
+const tole = id => { const n = signShape(id); return plaque(n, signContours[n]); };
+function makeSign(id, size = 1, pole = 1, glow = 0.32, px = 512) {
   const g = new THREE.Group(); g.userData.id = id;
   const head = new THREE.Group(); head.position.y = pole + size / 2; g.add(head);
-  // panneau net : couleurs exactes (pas de tone mapping), bords lissés (alpha to coverage) au lieu des escaliers de l'alphaTest
-  // bords lisses : vraie transparence (alpha prémultiplié, sans liseré ni escalier), couleurs exactes (pas de tone mapping)
-  const front = new THREE.Mesh(signGeo, new THREE.MeshBasicMaterial({ transparent: true, premultipliedAlpha: true, alphaTest: 0.01, depthWrite: true, toneMapped: false, color: new THREE.Color(1, 1, 1).multiplyScalar(Math.min(1, 0.93 + glow * 0.2)) }));
-  const back = new THREE.Mesh(signGeo, new THREE.MeshStandardMaterial({ color: 0x6d747e, transparent: true, premultipliedAlpha: true, alphaTest: 0.01, depthWrite: true, roughness: 0.55, metalness: 0.5 }));
-  front.scale.setScalar(size); back.scale.setScalar(size);
-  back.rotation.y = Math.PI; back.position.z = -0.014;
-  front.visible = back.visible = false; back.castShadow = true;
+  const T = tole(id), front = new THREE.Mesh(T.face, faceMat(Math.min(1, 0.95 + glow * 0.16))), corps = new THREE.Mesh(T.corps, corpsMat());
+  front.scale.setScalar(size); corps.scale.setScalar(size); corps.castShadow = true; front.visible = false;
   const halo = new THREE.Mesh(signGeo, new THREE.MeshBasicMaterial({ map: RADIAL, color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-  halo.scale.setScalar(size * 2.1); halo.position.z = -0.03;
-  head.add(halo, front, back);
+  halo.scale.setScalar(size * 2.1); halo.position.z = -0.06;
+  head.add(halo, front, corps);
   if (pole > 0) {
-    const p = new THREE.Mesh(poleGeo, poleMat);
-    const ph = pole + size * 0.45;
-    p.scale.set(1, ph, 1); p.position.set(0, ph / 2, -0.04); p.castShadow = true; g.add(p);
+    // le mât passe derrière la plaque et s'arrête sous son bord haut
+    const p = new THREE.Mesh(matGeo(), corpsMat()), ph = pole + size * 0.7;
+    p.scale.set(1, ph, 1); p.position.set(0, ph / 2, -0.105); p.castShadow = true; g.add(p);
   }
   front.userData.sign = g;
-  g.userData.front = front; g.userData.head = head; g.userData.halo = halo; g.userData.size = size; g.userData.pole = pole;
-  signTex(id).then(r => {
-    if (!r) return;
-    front.material.map = r.tex; front.material.needsUpdate = true;
-    back.material.map = r.mask; back.material.needsUpdate = true;
-    front.visible = back.visible = true;
-  });
+  Object.assign(g.userData, { front, corps, head, halo, size, pole, px });
+  signTex(id, px).then(r => { if (!r || g.userData.id !== id) return; front.material.map = r.tex; front.material.needsUpdate = true; front.visible = true; });
   return g;
 }
 function swapSign(g, id) {
   g.userData.id = id;
-  const f = g.userData.front;
-  return signTex(id).then(r => { if (!r) return; f.material.map = r.tex; f.material.needsUpdate = true; const b = g.userData.head.children[2]; b.material.map = r.mask; b.material.needsUpdate = true; f.visible = b.visible = true; });
+  const { front, corps, px } = g.userData;
+  return signTex(id, px).then(r => { if (!r || g.userData.id !== id) return; const T = tole(id); front.geometry = T.face; corps.geometry = T.corps; front.material.map = r.tex; front.material.needsUpdate = true; front.visible = true; });
 }
 function flashSign(g, color, ms = 900) {
   const h = g.userData.halo; h.material.color.set(color).multiplyScalar(2.2);
@@ -132,8 +127,8 @@ function flashSign(g, color, ms = 900) {
 }
 function disposeObj(o) {
   o.traverse(n => {
-    if (n.geometry && n.geometry !== signGeo && n.geometry !== poleGeo && n.geometry !== ringGeo) n.geometry.dispose();
-    if (n.material && n.material !== poleMat) n.material.dispose();
+    if (n.geometry && n.geometry !== signGeo && n.geometry !== ringGeo && !(n.geometry.userData && n.geometry.userData.partage)) n.geometry.dispose();
+    if (n.material && !(n.material.userData && n.material.userData.partage)) n.material.dispose();
   });
 }
 
@@ -389,12 +384,35 @@ function buildRoute() {
   }
 
   const lk = { yaw: 0, pitch: 0, zoom: 1, hold: false, drag: false };
+  /* « Au fil de la route » : la voiture roule sans jamais s'arrêter, chaque panneau est planté au bord et arrive quand la voix le nomme.
+     Le regard se tourne vers lui comme celui d'un conducteur, puis revient sur la route. */
+  const VIT = 9, VU = 24, regard = { x: 0, y: 0, z: -1, ppt: 760 };   // m/s ; distance (m) du panneau au moment où il est nommé
+  const lisse = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  let plan = null;
+  function planter(id, k, d) {
+    const g = makeSign(id, 1.25, 0.95, 0.12, 1024); g.position.set(4.5, 0, CAM.z - d); g.userData.plante = true; g.userData.handle = { id }; g.userData.rang = k;
+    s.add(g); moving.push(g); return g;
+  }
+  const loin = g => CAM.z - g.position.z;
+  function conduire(dt) {
+    const p = plan; if (!p.fige) p.eta = p.eta.map(e => e - dt);
+    // l'allure s'ajuste un peu pour que le prochain panneau tombe juste, sans que ça se sente (24 à 52 km/h)
+    const n = p.S.findIndex((g, k) => g.parent && p.eta[k] > 0.25 && loin(g) > VU);
+    if (!p.fige) { speedTarget = n < 0 ? VIT : Math.max(6.6, Math.min(14.5, (loin(p.S[n]) - VU) / p.eta[n])); accel = 3.2; }
+    // le regard : le panneau nommé s'il est encore devant, sinon le prochain qui approche
+    let g = p.cur >= 0 && p.S[p.cur] && p.S[p.cur].parent && loin(p.S[p.cur]) > 4.6 && loin(p.S[p.cur]) < 60 ? p.S[p.cur] : null;
+    if (!g) for (const q of moving) if (q.userData.plante && loin(q) > 4.6 && (!g || loin(q) < loin(g))) g = q;
+    const f = { x: -0.01, y: -0.012, z: -1 }; let ppt = 700, w = 0;
+    if (g) { const d = loin(g); w = lisse(52, 17, d) * lisse(4.6, 8, d) * 0.84; const dx = g.position.x - CAM.x, dy = 1.62 - CAM.y - 0.1, L = Math.hypot(dx, dy, d);
+      f.x += (dx / L - f.x) * w; f.y += (dy / L - f.y) * w; f.z += (-d / L - f.z) * w; ppt = 700 + 760 * w * lisse(5, 26, d) + 170 * w; }
+    const k = 1 - Math.exp(-dt * 5.2); regard.x += (f.x - regard.x) * k; regard.y += (f.y - regard.y) * k; regard.z += (f.z - regard.z) * k; regard.ppt += (ppt - regard.ppt) * k;
+  }
   const W2 = {
     scene: s,
     enter() {},
     get speed() { return speed; },
     get kmh() { return Math.round(speed * 3.6); },
-    setSpeed(kmh, ac = 6) { speedTarget = kmh / 3.6; accel = ac; },
+    setSpeed(kmh, ac = 6) { if (plan) plan.fige = !kmh; speedTarget = kmh / 3.6; accel = ac; },
     setHood() {},
     pose: poseTo,
     look(dx, dy) { lk.yaw = Math.max(-1.25, Math.min(1.25, lk.yaw - dx * 0.004)); lk.pitch = Math.max(-0.4, Math.min(0.5, lk.pitch - dy * 0.003)); },
@@ -402,11 +420,13 @@ function buildRoute() {
     explore(on) { lk.hold = !!on; },
     setDrag(v) { lk.drag = !!v; },
     update(dt, t) {
+      if (plan) conduire(dt);
       const d = speedTarget - speed; speed += Math.sign(d) * Math.min(Math.abs(d), accel * dt);
       const dz = speed * dt; decor.avance(dz, t);
       for (let i = moving.length - 1; i >= 0; i--) {
         const g = moving[i]; g.position.z += dz;
-        g.lookAt(camera.position.x, g.position.y, camera.position.z); g.rotation.x = 0; g.rotation.z = 0;
+        if (g.userData.plante) g.rotation.y = Math.atan2(camera.position.x - g.position.x, camera.position.z - g.position.z + 3) * 0.5;
+        else { g.lookAt(camera.position.x, g.position.y, camera.position.z); g.rotation.x = 0; g.rotation.z = 0; }
         if (!g.userData.passed && g.position.z > CAM.z - 0.5) { g.userData.passed = true; emit('pass', g.userData.handle); }
         if (g.position.z > CAM.z + 6) { s.remove(g); disposeObj(g); moving.splice(i, 1); }
       }
@@ -415,13 +435,39 @@ function buildRoute() {
       camera.position.copy(rig.pos).add(V(Math.sin(t * 0.9) * 0.02 * sway, Math.sin(t * 7.3) * 0.006 * sway + Math.sin(t * 1.3) * 0.01, 0));
       // exploration : on regarde autour (lacet, tangage) et on zoome ; sinon le regard revient doucement
       if (!lk.hold && !lk.drag) { lk.yaw *= 0.9; lk.pitch *= 0.9; lk.zoom += (1 - lk.zoom) * 0.1; }
-      if (Math.abs(lk.yaw) > 1e-4 || Math.abs(lk.pitch) > 1e-4) { const dir = rig.target.clone().sub(rig.pos); dir.applyAxisAngle(V(0, 1, 0), lk.yaw); dir.y += lk.pitch * dir.length(); camera.lookAt(rig.pos.clone().add(dir)); }
-      else camera.lookAt(rig.target);
+      const vise = plan ? rig.pos.clone().add(V(regard.x, regard.y, regard.z).multiplyScalar(20)) : rig.target;
+      if (Math.abs(lk.yaw) > 1e-4 || Math.abs(lk.pitch) > 1e-4) { const dir = vise.clone().sub(rig.pos); dir.applyAxisAngle(V(0, 1, 0), lk.yaw); dir.y += lk.pitch * dir.length(); camera.lookAt(rig.pos.clone().add(dir)); }
+      else camera.lookAt(vise);
       camera.rotateZ(Math.sin(t * 0.7) * 0.004 * sway);
-      setFov(rig.fov * lk.zoom);
+      setFov((plan ? THREE.MathUtils.radToDeg(2 * Math.atan(region.height * H / (2 * regard.ppt * W / 430))) : rig.fov) * lk.zoom);
     },
+    /* ids : les panneaux ; eta : dans combien de secondes la voix nomme chacun ; duree : durée de la scène */
+    rouler(ids, eta, duree = 30) {
+      ++gen; clearMarkers(); sinkShowcase(); removeList(moving);
+      plan = { ids, eta: eta.slice(), S: [], cur: -1, fige: false, duree };
+      // reprise au milieu de la scène : on ne replante que le panneau dont on parle encore, et ceux qui viennent
+      let ordre = ids.map((_, k) => k).sort((a, b) => eta[a] - eta[b]); const dits = ordre.filter(k => eta[k] < -0.2); ordre = ordre.slice(Math.max(0, dits.length - 1));
+      let d = 0, avant = null;
+      ordre.forEach((k, n) => {
+        d = n ? Math.max(d + 11, d + VIT * (eta[k] - eta[avant])) : Math.max(30, Math.min(150, VU + VIT * eta[k]));
+        plan.S[k] = planter(ids[k], k, d); avant = k;
+        // un long passage sur le même panneau : il revient, comme sur une vraie route où il est répété
+        const fin = n + 1 < ordre.length ? eta[ordre[n + 1]] : duree; for (let t = 8.4; t < fin - eta[k] - 3.4; t += 8.4) planter(ids[k], k, d + VIT * t);
+      });
+      rig.pos.set(CAM.x, 1.38, CAM.z); if (speed < VIT * 0.8) speed = VIT * 0.8; speedTarget = VIT; accel = 3.2;
+      regard.x = -0.01; regard.y = -0.012; regard.z = -1; regard.ppt = 700;
+    },
+    /* à chaque phrase : les vrais délais de la voix remplacent les estimations. Si l'élève est revenu en arrière ou a sauté plus loin,
+       la route est replantée d'un fondu : le panneau à l'écran est toujours celui dont on parle. */
+    caler(eta) {
+      if (!plan) return; const p = plan;
+      const perdu = eta.some((e, k) => { if (e < -0.2) return false; const g = p.S[k], d = g && g.parent ? loin(g) : -1; return d < 0 || (d < VU * 0.6 && e > 2.5) || d - (VU + VIT * e) > 45; });
+      if (perdu) { E.xfade(420); this.rouler(p.ids, eta, p.duree); } else p.eta = eta.slice();
+    },
+    nomme(k) { if (plan) plan.cur = k; },
+    rangDe: k => { const g = moving.filter(q => q.userData.plante)[k]; return g ? g.userData.rang : k; },
     async present(ids, opt = {}) {
-      const my = ++gen; clearMarkers();
+      const my = ++gen; plan = null; clearMarkers();
       this.setSpeed(0, opt.brake || 9);
       const waitStop = Math.min(1400, speed / 9 * 1000);
       await Promise.all([sinkShowcase(), poseTo('show', Math.max(700, waitStop))]);
@@ -456,9 +502,9 @@ function buildRoute() {
     },
     clearShowcase: sinkShowcase,
     async markers(list, opt = {}) {
-      const my = ++gen;
+      const my = ++gen; plan = null;
       clearMarkers(); removeList(moving);
-      this.setSpeed(0, 12);
+      this.setSpeed(opt.kmh || 50, 8);
       await Promise.all([sinkShowcase(), poseTo({ pos: V(1.7, 2.9, 5.5), target: V(1.7, 0.2, -26), fov: 46 }, 1000)]);
       if (my !== gen) return false;
       const cols = [0xFF7A1A, 0xE5263F, 0x1F5BFF];
@@ -478,14 +524,14 @@ function buildRoute() {
       return true;
     },
     clearMarkers,
-    async drive(kmh = 60) { ++gen; clearMarkers(); await sinkShowcase(); this.setSpeed(kmh, 5); await poseTo('drive', 1100); },
+    async drive(kmh = 60) { ++gen; plan = null; clearMarkers(); await sinkShowcase(); this.setSpeed(kmh, 5); await poseTo('drive', 1100); },
     burst(ids) {
-      ++gen; clearMarkers();
+      ++gen; plan = null; clearMarkers();
       sinkShowcase(); poseTo('drive', 900);
       this.setSpeed(118, 14);
       ids.forEach((id, k) => {
         const side = k % 2 ? -1 : 1;
-        const g = makeSign(id, 1.0, 1.5, 0.22); g.position.set(side * 4.3, 0, -30 - k * 9); g.userData.handle = { id };
+        const g = makeSign(id, 1.0, 1.5, 0.22); g.position.set(side * 4.5, 0, -30 - k * 9); g.userData.handle = { id };
         s.add(g); moving.push(g);
       });
     },
@@ -498,7 +544,7 @@ function buildRoute() {
     },
     clearMoving() { removeList(moving); },
     async exam(ids) {
-      ++gen; clearMarkers();
+      ++gen; plan = null; clearMarkers();
       this.setSpeed(0, 60); speed = 0;
       removeList(examSigns); await sinkShowcase(); removeList(moving);
       if (!ids || !ids.length) {
@@ -519,9 +565,9 @@ function buildRoute() {
     },
     flash(i, ok) { const g = showcase[i]; if (!g) return; flashSign(g, ok ? 0x2fbf71 : 0xff4d61, 1100); const r0 = g.rotation.y; tween(900, e => { g.rotation.y = r0 + e * Math.PI * 2; }, ease.io); },
     dim(except) { showcase.forEach((g, i) => { if (i !== except) tween(500, e => { g.position.y = -e * 0.5; }); }); },
-    pickables: () => showcase.map(g => g.userData.front),
+    pickables: () => (plan ? moving.filter(q => q.userData.plante) : showcase).map(g => g.userData.front),
     anchors() { if (markers.length) return markers.map(m => ({ id: m.label, p: m.g.position.clone().add(V(-1.85, 0.05, 0)) })); return showcase.map(g => ({ id: g.userData.id, p: g.position.clone().add(V(0, 0.85 - 0.08, 0)) })); },
-    reset() { ++gen; clearMarkers(); this.setSpeed(0, 60); speed = 0; removeList(moving); removeList(examSigns); showcase.forEach(g => { s.remove(g); disposeObj(g); }); showcase = []; if (neon) { s.remove(neon); disposeObj(neon); neon = null; } rig.pos.copy(POSES.drive.pos); rig.target.copy(POSES.drive.target); rig.fov = POSES.drive.fov; }
+    reset() { ++gen; plan = null; clearMarkers(); this.setSpeed(0, 60); speed = 0; removeList(moving); removeList(examSigns); showcase.forEach(g => { s.remove(g); disposeObj(g); }); showcase = []; if (neon) { s.remove(neon); disposeObj(neon); neon = null; } rig.pos.copy(POSES.drive.pos); rig.target.copy(POSES.drive.target); rig.fov = POSES.drive.fov; }
   };
   return W2;
 }
@@ -558,9 +604,9 @@ function buildStudio() {
     },
     async setSign(id) {
       wantId = id;
-      await signTex(id);
+      await signTex(id, 1024);
       if (wantId !== id) return;
-      if (!sign) { sign = makeSign(id, 1.25, 0.75, 0.05); holder.add(sign); }
+      if (!sign) { sign = makeSign(id, 1.25, 0.75, 0.05, 1024); holder.add(sign); }
       const r0 = holder.rotation.y;
       await swapSign(sign, id);
       tween(650, e => { sign.rotation.y = e * Math.PI * 2; sign.scale.setScalar(0.85 + 0.15 * ease.back(e)); }, ease.io);
@@ -597,11 +643,17 @@ function resize() {
   const r = canvas.getBoundingClientRect();
   W = Math.max(1, r.width); H = Math.max(1, r.height);
   // image figée (arrêt sur image) : pleine résolution de l'écran, jusqu'à 3× ; en mouvement : 2× au plus, adapté à l'appareil
-  const dpr = Math.min(window.__dpr || (hiRes ? 3 : maxDpr), window.devicePixelRatio || 1);
+  const dpr = dprVoulu();
   renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
   composer.setPixelRatio(dpr); composer.setSize(W, H);
   bloom.resolution.set(W * dpr / 2, H * dpr / 2);
 }
+/* l'écran change de taille (la barre de Safari se replie, l'iPhone pivote) : l'image est redessinée dans la foulée, jamais de canevas vide */
+function recadre() {
+  const r = canvas.getBoundingClientRect(); if (Math.abs(r.width - W) < 0.5 && Math.abs(r.height - H) < 0.5 && frameCount) return;
+  redessine();
+}
+function redessine() { resize(); const w = worlds[worldName]; if (!w || !frameCount) return; try { peint(w, 0); xfDraw(performance.now()); } catch (e) {} }
 function loop(now) {
   requestAnimationFrame(loop);
   image(now);
@@ -616,7 +668,8 @@ function peint(w, dt) {
 function image(now) {
   if (!paused && worldName === 'monde' && !worlds.monde.vif && last && now - last < 28) return;   // au repos, 30 images par seconde suffisent
   const raw = (now - (last || now)) / 1000; last = now;
-  if (paused) return;
+  if (paused) { Q.repos(raw); return; }
+  if (retailler) { retailler = false; resize(); bloomOn = wantBloom(); }
   // une image en retard (téléphone occupé) ne fait pas bondir la voiture : le pas de temps suit la cadence moyenne
   let dt = Math.min(window.__dtCap || 0.05, raw); cadence += (dt - cadence) * 0.12; dt = Math.min(dt, cadence * 1.5 + 0.004);
   if (regTw) { const k = Math.min(1, (now - regTw.t0) / regTw.ms), e = ease.io(Math.max(0, k)); region = { top: regTw.a.top + (regTw.b.top - regTw.a.top) * e, height: regTw.a.height + (regTw.b.height - regTw.a.height) * e }; if (k >= 1) regTw = null; }
@@ -628,11 +681,8 @@ function image(now) {
   peint(w, dt);
   xfDraw(now);
   frameCount++;
-  // qualité adaptative : si l'appareil peine, on baisse la résolution (jusqu'à 1×) puis on coupe le bloom
-  if (!window.__noAutoPerf && frameCount > 20 && raw < 0.25 && !(worldName === 'monde' && !worlds.monde.vif)) {
-    perfAcc += raw; perfN++;
-    if (perfN >= 60 && !hiRes) { const avg = perfAcc / perfN; perfAcc = 0; perfN = 0; const floor = avg > 0.045 ? 1.25 : 1.5; if (avg > 0.024 && maxDpr > floor) { maxDpr = Math.max(floor, maxDpr - 0.25); resize(); bloomOn = wantBloom(); } }
-  }
+  // la nouvelle résolution s'applique au début de l'image suivante : redimensionner efface le canevas, le faire ici donnerait une image vide
+  if (!window.__noAutoPerf && !hiRes && frameCount > 20 && !(worldName === 'monde' && !worlds.monde.vif) && Q.image(raw)) retailler = true;
 }
 
 E.init = cv => {
@@ -647,8 +697,6 @@ E.init = cv => {
   camera = new THREE.PerspectiveCamera(50, 1, 0.1, 900);
   RADIAL = canvasTex(radialCanvas([[0, 'rgba(255,255,255,1)'], [0.35, 'rgba(255,255,255,.45)'], [1, 'rgba(255,255,255,0)']]), false);
   signGeo = new THREE.PlaneGeometry(1, 1);
-  poleGeo = new THREE.CylinderGeometry(0.035, 0.035, 1, 10);
-  poleMat = new THREE.MeshStandardMaterial({ color: 0x8b929c, roughness: 0.35, metalness: 0.8 });
   ringGeo = new THREE.RingGeometry(0.52, 0.56, 64);
   composer = new EffectComposer(renderer);
   renderPass = new RenderPass(new THREE.Scene(), camera);
@@ -665,7 +713,7 @@ E.init = cv => {
   worlds.monde = buildMonde({ camera: () => camera, setFov, tween, ease });
   { const rf = worlds.sim.reflets('jour'); worlds.monde.reflets(rf); plateau.scene.environment = rf; plateau.scene.environmentIntensity = 0.55; worlds.route.scene.environment = rf; worlds.route.scene.environmentIntensity = 0.6; worlds.salle.scene.environment = rf; worlds.salle.scene.environmentIntensity = 0.35; }
   resize();
-  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(canvas); else window.addEventListener('resize', resize);
+  if ('ResizeObserver' in window) new ResizeObserver(recadre).observe(canvas); else window.addEventListener('resize', recadre);
   E.ok = true;
   requestAnimationFrame(loop);
   // les reflets de chaque météo se préparent au repos, après le démarrage
@@ -677,6 +725,7 @@ E.world = n => {
   worldName = n; renderPass.scene = worlds[n].scene; worlds[n].enter();
   bloom.strength = worlds[n].bloom ?? (n === 'studio' ? 0.2 : n === 'salle' ? 0.3 : 0.35);
   bloomOn = wantBloom();
+  if (canvas && Math.abs(renderer.getPixelRatio() - dprVoulu()) > 0.01) retailler = true;
   // ombres : recalculées à chaque image seulement dans le simulateur ; une seule fois ailleurs (décor fixe)
   renderer.shadowMap.autoUpdate = n !== 'salle' && n !== 'studio'; renderer.shadowMap.needsUpdate = true;
 };
@@ -696,7 +745,7 @@ E.warm = n => {
     const caches = []; w.scene.traverse(o => { if (o.userData && o.userData.warm && !o.visible) { o.visible = true; caches.push(o); } });
     try { renderer.compile(w.scene, camera); } finally { caches.forEach(o => { o.visible = false; }); }
     textures(w.scene);
-    if ((w.bloom ?? 0.35) >= 0.45 && maxDpr > 1.1) {
+    if ((w.bloom ?? 0.35) >= 0.45 && Q.niveau > 0.7) {
       // avec la lueur, la scène est dessinée dans une texture du compositeur : d'autres variantes de shaders
       const prev = renderer.getRenderTarget(); renderer.setRenderTarget(composer.readBuffer); renderer.compile(w.scene, camera); renderer.setRenderTarget(prev);
       if (!bloomWarm) {
@@ -784,7 +833,7 @@ E.projette = p => { const r = canvas.getBoundingClientRect(), v = p.clone().proj
 E.info = () => ({ frames: renderer.info.render.frame, hidden, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, programs: (renderer.info.programs || []).length, dpr: renderer.getPixelRatio(), bloom: bloomOn, paused });
 Object.defineProperty(E, 'current', { get: () => worldName });
 E.region = (top, height) => { regTw = null; region = { top, height }; };
-E.hiRes = on => { if (hiRes === !!on) return; hiRes = !!on; resize(); };
+E.hiRes = on => { if (hiRes === !!on) return; hiRes = !!on; redessine(); };
 E.regionPx = (top, bottom) => { if (!canvas) return; regTw = null; const c = canvas.getBoundingClientRect(); region = { top: (top - c.top) / c.height, height: Math.max(40, bottom - top) / c.height }; };
 const bande = el => { const r = el.getBoundingClientRect(), c = canvas.getBoundingClientRect(); return { top: (r.top - c.top) / c.height, height: r.height / c.height }; };
 E.regionFromEl = el => { if (!el || !canvas) return; const b = bande(el); if (regTw && Math.abs(regTw.b.top - b.top) + Math.abs(regTw.b.height - b.height) < 0.004) return; regTw = null; region = b; };

@@ -51,3 +51,34 @@ test('aucun flou d’arrière-plan : il faisait sauter le haut de la 3D et alour
   const regle = fin.match(/([^{}]*)\{-webkit-backdrop-filter:none!important;backdrop-filter:none!important\}/); assert.ok(regle);
   for (const k of ['.glass', '.ibtn.glass', '.xmsg', '.seekflash']) assert.ok(regle[1].includes(k), k);
 });
+
+/* Retours d'Elisa du 22 décembre 2026 : panneaux flous, arrêts pour rien, typographie. */
+const { qualite } = await import('../src/engine/qualite.js');
+const jouer = (cout, plafond, n = 3000) => { const q = qualite(); let nets = 0; for (let i = 0; i < n; i++) { const c = cout * q.niveau ** 2; q.image(Math.max(plafond, Math.ceil(c * 60 - 1e-9) / 60) + Math.sin(i * 12.9) * 0.0006); if (q.niveau === 1) nets++; } return { q, nets: nets / n }; };
+test('économie d’énergie (30 images par seconde) : l’image reste nette', () => {
+  const { q, nets } = jouer(0.012, 1 / 30); assert.equal(q.niveau, 1); assert.ok(nets > 0.95, String(nets));
+  assert.equal(jouer(0.01, 1 / 60).nets, 1);
+  assert.ok(jouer(0.045, 1 / 60).q.niveau < 1, 'un téléphone vraiment lent baisse bien la résolution');
+});
+test('changer de résolution ne vide jamais l’écran', () => {
+  assert.match(moteur, /if \(retailler\) \{ retailler = false; resize\(\);/); assert.match(moteur, /function recadre\(\)/); assert.ok(!/new ResizeObserver\(resize\)/.test(moteur));
+});
+test('les leçons de panneaux : la voiture ne s’arrête jamais', () => {
+  const sc = lis('src/app/scenes.js'), i = moteur.indexOf('    rouler(ids, eta'), corps = moteur.slice(i, moteur.indexOf('    async present(', i));
+  assert.ok(i > 0 && !/setSpeed\(0/.test(corps)); assert.match(moteur, /speedTarget = n < 0 \? VIT : Math\.max\(6\.6/);
+  assert.match(sc, /famille: \{\n    enter\(sc, ctx\) \{ route\(sc, ctx\); \}/); assert.match(sc, /panneaux: \{\n    enter\(sc, ctx\) \{ route\(sc, ctx\); \}/);
+  const rep = moteur.slice(moteur.indexOf('    async markers('), moteur.indexOf('    clearMarkers,')); assert.ok(!/setSpeed\(0/.test(rep), 'les distances se lisent en roulant');
+});
+test('une seule échelle de tailles de texte', () => {
+  const ech = [11, 12, 13, 15, 17, 20, 24, 28, 34, 44, 56, 72, 96], t = [...css.matchAll(/font-size:([\d.]+)px/g)].map(m => +m[1]);
+  assert.deepEqual([...new Set(t)].filter(x => !ech.includes(x)), []);
+  assert.match(css, /--fd:"Barlow"/); assert.ok(fs.existsSync('src/assets/polices/barlow-latin-700-normal.woff2'));
+});
+test('la carte du panneau : jamais un code, toujours un nom et ce qu’on doit faire', async () => {
+  const { legende, reperes } = await import('../src/app/cartepanneau.js');
+  assert.deepEqual(legende('A1a', ['A1a', 'Virage dangereux'], 3), ['Virage à droite', 'Virage dangereux']);
+  assert.deepEqual(legende('B6a1', ['Une barre', 'Stationnement interdit, arrêt permis'], 2), ['Une barre', 'Stationnement interdit, arrêt permis']);
+  assert.equal(legende('B211', ['B21c1', 'Tourner à droite'], 3)[0], 'Tourner à droite');
+  assert.equal(reperes('150 m avant hors ville · 50 m en ville').length, 2); assert.equal(reperes('Bord rouge, ou tout rouge'), null);
+  for (const f of fs.readdirSync('content/cours')) for (const s of JSON.parse(lis(`content/cours/${f}`)).scenes) if (s.type === 'famille' || s.type === 'panneaux') s.panneaux.forEach((id, k) => { const [n, x] = legende(id, (s.etiquettes || [])[k], s.panneaux.length); assert.ok(n && !/^[A-Z]{1,3}\d/.test(n), `${f} ${id} : ${n}`); assert.ok(x, `${f} ${id} : rien à dire`); });
+});

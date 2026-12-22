@@ -1,7 +1,7 @@
 /* Pont vers le moteur 3D, avec un repli 2D si WebGL n'est pas disponible.
    Le reste de l'app n'appelle que R (route), SALLE et STUDIO : le même code marche dans les deux cas. */
 import '../engine/engine.js';
-import { factory, sign, inner, genericInner } from './signs.js';
+import { factory, sign, inner, genericInner, decoupe, CONTOURS } from './signs.js';
 import { $, wait, haptic } from './util.js';
 import { Sound } from './sound.js';
 
@@ -19,7 +19,7 @@ export function roadPhoto(ids) {
 }
 
 if (has3D) {
-  E.setSignFactory(factory);
+  E.setSignFactory(factory, decoupe, CONTOURS);
   R = E.get('route'); SALLE = E.get('salle'); STUDIO = E.get('studio'); SIM = E.get('sim');
   E.on('rise', () => Sound.ui('rise'));
   E.on('neon', () => Sound.ui('neon'));
@@ -44,6 +44,7 @@ if (has3D) {
     setSpeed(k) { target = k / 3.6; }, setHood() {}, pose: async () => {},
     reset() { moving.forEach(m => m.el.remove()); moving = []; if (fb()) fb().innerHTML = ''; },
     async present(ids) { fb().innerHTML = ids.map((id, k) => sign(id, `data-k="${k}" style="animation-delay:${k * 0.15}s"`)).join(''); return true; },
+    rouler(ids) { fb().innerHTML = ids.map((id, k) => sign(id, `data-k="${k}" style="animation-delay:${k * 0.15}s"`)).join(''); }, caler() {}, nomme() {},
     async outline() {}, async clearShowcase() { fb().innerHTML = ''; }, async drive() { fb().innerHTML = ''; },
     burst(ids) { fb().innerHTML = ids.slice(0, 6).map(id => sign(id)).join(''); },
     async markers(list) { fb().innerHTML = `<div class="fb-marks">${list.map(([d, l]) => `<div><b>${d} m</b><span>${l}</span></div>`).join('')}</div>`; return true; },

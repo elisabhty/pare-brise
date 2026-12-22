@@ -148,7 +148,10 @@
     "AB1"
    ],
    "puce": "La règle de base",
-   "dire": "Tu arrives à une intersection sans panneau ni feu. Qui passe en premier ? Celui qui arrive de ta droite : tu lui cèdes le passage. C’est la règle de base, la priorité à droite. Ce triangle avec une croix te prévient : priorité à droite à la prochaine intersection. Ceux de ta gauche, eux, doivent te laisser passer. Et si tu tournes à gauche, laisse d’abord passer ceux d’en face qui vont tout droit."
+   "dire": "Tu arrives à une intersection sans panneau ni feu. Qui passe en premier ? Celui qui arrive de ta droite : tu lui cèdes le passage. C’est la règle de base, la priorité à droite. Ce triangle avec une croix te prévient : priorité à droite à la prochaine intersection. Ceux de ta gauche, eux, doivent te laisser passer. Et si tu tournes à gauche, laisse d’abord passer ceux d’en face qui vont tout droit.",
+   "sync": [
+    4.08
+   ]
   },
   {
    "type": "panneaux",

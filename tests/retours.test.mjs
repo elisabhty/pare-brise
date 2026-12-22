@@ -130,8 +130,9 @@ test('reformulation : chaque question garde son explication', () => {
 test('décisions d’Elisa : sortie de ville, agent, pompiers, plafond, mots de l’examen', async () => {
   const { sign } = await import('../src/app/signs.js');
   // la sortie de ville a un bord noir (pas de bord rouge) et le nom barré de rouge ; l'entrée a un bord rouge
-  assert.ok(!/<rect[^>]*stroke="#D3112E"/.test(sign('EB20:BEAULIEU')) && /stroke="#D3112E"/.test(sign('EB20:BEAULIEU')));
-  assert.ok(/<rect[^>]*stroke="#D3112E"/.test(sign('EB10:BEAULIEU')));
+  const { K } = await import('../src/app/signs.js'), cadre = (id, c) => new RegExp(`<polygon[^>]*fill="${c}"`).test(sign(id));
+  assert.ok(!cadre('EB20:BEAULIEU', K.r) && cadre('EB20:BEAULIEU', K.k) && sign('EB20:BEAULIEU').includes(`stroke="${K.r}"`));
+  assert.ok(cadre('EB10:BEAULIEU', K.r));
   const c1 = C.panneaux;
   assert.ok(c1.scenes.some(s => (s.panneaux || []).includes('EB20:BEAULIEU') && /bordé de noir/.test(s.dire)), 'cours 1 : un écran pour l’entrée et la sortie de ville');
   assert.ok(!/sans bord rouge/.test(JSON.stringify(c1)), 'cours 1 : plus de règle « barré sans bord rouge = fin »');

@@ -19,6 +19,21 @@ let onSerie = () => {}, onHome = () => {};
 export const setPlayerLinks = (serieFn, homeFn) => { onSerie = serieFn; onHome = homeFn; };
 
 const sEst = s => estimate(s) + 180;
+/* les respirations d'une phrase : après une virgule, un point-virgule ou deux-points, sinon avant un mot de liaison */
+export function couper(s, max = 74) {
+  if (s.length <= max + 6) return [s];
+  let P = s.replace(/([,;:»]) (?=\S)/g, '$1\u0001').split('\u0001').flatMap(p => {
+    if (p.length <= max + 6) return [p];
+    const m = p.length / 2, c = []; p.replace(/ (?=(?:et|ou|mais|donc|car|qui|que|quand|si|pour|dans|avec|sans|avant|après|même|sur|en|à|de) )/g, (x, at) => { c.push(at); return x; });
+    const at = c.sort((a, b) => Math.abs(a - m) - Math.abs(b - m))[0]; return at > 20 && at < p.length - 16 ? [p.slice(0, at), p.slice(at + 1)] : [p];
+  });
+  const L = []; for (const p of P) { const d = L[L.length - 1]; if (d && (d + ' ' + p).length <= max) L[L.length - 1] = d + ' ' + p; else L.push(p); }
+  if (L.length > 1 && L[L.length - 1].length < 22) { const q = L.pop(), d = L[L.length - 1] + ' ' + q;
+    if (d.length <= max + 6) L[L.length - 1] = d; else { const m = d.length / 2; let at = -1; for (let i = 20; i < d.length - 20; i++) if (d[i] === ' ' && !/[?!:;»]/.test(d[i + 1]) && (at < 0 || Math.abs(i - m) < Math.abs(at - m))) at = i; L.splice(L.length - 1, 1, d.slice(0, at), d.slice(at + 1)); } }
+  return L;
+}
+/* dans un sous-titre, les nombres à retenir ressortent (150 mètres, 50 km/h, 3 points) */
+const nombres = h => h.replace(/-à-/g, '\u2011à\u2011').replace(/(\d[\d,\u00a0]*(?:\u00a0?[%€]|\u00a0(?:km\/h|mètres?|m|km|euros?|points?|secondes?|ans|mois|heures?|minutes?)))(?![\wà-ÿ])/g, '<b class="nb">$1</b>');
 const est = sc => sc.sents.reduce((a, s) => a + sEst(s), 0) + (isQuestion(sc) ? 0 : 450);
 const VUES = [[null, 'Auto'], ['cockpit', 'Conducteur'], ['poursuite', 'Derrière'], ['drone', 'Dessus']];
 export const notes = () => store.get('notes', []);
@@ -43,7 +58,7 @@ export const Player = {
   /* début de séance (fiche, accueil, planning) : la scène se construit sous le rideau, la voix attend que l'image soit à l'écran */
   start(at, k) { const gate = settled(); if (k > 0) this.goTo(at, k, gate); else this.play(gate); },
   /* (mesuré quand l'écran est visible : au chargement, la barre n'a pas encore de largeur ; la boucle d'affichage y revient) */
-  fitTitle() { const t = $('#cTitle'); if (this.titleFit || !t || !t.clientWidth) return; let f = 14; t.style.fontSize = ''; while (t.scrollWidth > t.clientWidth && f > 10.5) { f -= 0.5; t.style.fontSize = f + 'px'; } if (f < 14) t.style.fontSize = (f - 0.5) + 'px'; this.titleFit = true; },   // une marge : les largeurs sont arrondies
+  fitTitle() { const t = $('#cTitle'); if (this.titleFit || !t || !t.clientWidth) return; let f = 17; t.style.fontSize = ''; while (t.scrollWidth > t.clientWidth && f > 12) { f -= 0.5; t.style.fontSize = f + 'px'; } if (f < 17) t.style.fontSize = (f - 0.5) + 'px'; this.titleFit = true; },   // une marge : les largeurs sont arrondies
   total() { return this.scenes.reduce((a, s) => a + est(s), 0); },
   cum() { let t = 0; for (let k = 0; k < this.i; k++) t += est(this.scenes[k]); return t; },
   renderChapters() {
@@ -85,7 +100,7 @@ export const Player = {
     const T = TYPES[sc.type];
     if (T) T.enter(sc, ctx);
     Illu.mount(sc);
-    Frame.set(sc.decor && has3D);
+    Frame.set(has3D && (sc.decor || sc.type === 'famille' || sc.type === 'panneaux'));
     this.setImg(img, i);
     if (isQuestion(sc)) this.showQuiz(sc);
     // en pause, l'écran montre tout (la liste entière, les étiquettes, l'illustration) ; en lecture, il se construit avec la voix
@@ -127,7 +142,17 @@ export const Player = {
   },
   /* sous-titres façon vidéo : une seule phrase à la fois, posée sur l'image */
   /* le sous-titre se remplit au rythme de la voix (durée estimée de la phrase) : on suit des yeux ce qu'on entend */
-  caption(sc, k) { const el = $('#caption'), n = sc.sents.length, s = sc.sents[Math.max(0, Math.min(k, n - 1))] || ''; el.innerHTML = s ? `<span class="kar${k >= n ? ' done' : ''}" style="--kd:${Math.round(sEst(s))}ms">${fr(s)}</span>` : ''; el.classList.toggle('wait', k < 0); el.classList.toggle('long', s.length > 108); el.classList.toggle('xlong', s.length > 122); el.hidden = !s || !this.started; },
+/* une phrase longue est coupée aux respirations : deux lignes au plus à l'écran, au moment où elles sont dites */
+  caption(sc, k) {
+    const n = sc.sents.length, s = sc.sents[Math.max(0, Math.min(k, n - 1))] || '', L = couper(s), T = sEst(s), fini = k >= n;
+    this.seg = L.length > 1 && k >= 0 && !fini ? { L, T, i: 0, fins: L.map((_, i) => L.slice(0, i + 1).join(' ').length / s.length) } : null;
+    this.sousTitre(fini ? L[L.length - 1] : L[0], T * (this.seg ? this.seg.fins[0] : 1), fini, k < 0);
+  },
+  sousTitre(t, ms, fini, attend) { const el = $('#caption'); el.innerHTML = t ? `<span class="kar${fini ? ' done' : ''}" style="--kd:${Math.round(ms)}ms">${nombres(fr(t))}</span>` : ''; el.classList.toggle('wait', attend); el.hidden = !t || !this.started; },
+  tickSeg() {
+    const g = this.seg; if (!g || !this.playing) return; const e = (performance.now() - this.kT0) / g.T; let i = g.i; while (i < g.L.length - 1 && e >= g.fins[i]) i++;
+    if (i !== g.i) { g.i = i; this.sousTitre(g.L[i], g.T * (g.fins[i] - g.fins[i - 1]), false, false); }
+  },
   setPlaying(p) {
     this.playing = p;
     $('#s-cours').classList.toggle('enpause', !p);
@@ -367,7 +392,8 @@ export const Player = {
       const id = objs[k].userData.signId; return id ? signInfo(id) : null;
     }
     const k = Engine.pick(x, y), sc = this.scenes[this.i];
-    return k !== null && k >= 0 && sc && sc.panneaux && sc.panneaux[k] ? signInfo(sc.panneaux[k]) : null;
+    const n = k !== null && k >= 0 && R.rangDe ? R.rangDe(k) : k;
+    return n !== null && n >= 0 && sc && sc.panneaux && sc.panneaux[n] ? signInfo(sc.panneaux[n]) : null;
   },
   openInfo(info, x, y) {
     this.closeInfo(false);
@@ -410,7 +436,7 @@ export const Player = {
     if (on && !store.get('immersifVu', false)) { store.set('immersifVu', true); this.toast('Plein écran : touche l’image pour revenir'); }
   },
   tickUI() {
-    if (!this.c) return;
+    if (!this.c) return; this.tickSeg();
     const total = this.total(), sc = this.scenes[this.i]; let cur = this.cum();
     if (sc) { cur += sc.sents.slice(0, Math.min(this.k, sc.sents.length)).reduce((a, x) => a + sEst(x), 0); if (this.playing && this.k < sc.sents.length) cur += Math.min(sEst(sc.sents[this.k]), performance.now() - this.kT0); }
     if (!$('#endcard').hidden) cur = total;

@@ -30,10 +30,11 @@ const app = 'window.__pbBoot=function(){' + r.outputFiles[0].text.replace(/<\/sc
   + 'if(window.requestAnimationFrame)requestAnimationFrame(function(){setTimeout(go,30)});else setTimeout(go,0)})();';
 const woff = fs.readFileSync('node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2').toString('base64');
 const font = `@font-face{font-family:'Inter Variable';font-style:normal;font-weight:100 900;font-display:swap;src:url(data:font/woff2;base64,${woff}) format('woff2')}`;
+const barlow = [600, 700].map(w => `@font-face{font-family:'Barlow';font-style:normal;font-weight:${w === 700 ? '700 900' : '600'};font-display:block;src:url(data:font/woff2;base64,${fs.readFileSync(`src/assets/polices/barlow-latin-${w}-normal.woff2`).toString('base64')}) format('woff2')}`).join('');
 const asset = f => fs.readFileSync(path.join('src/assets', f)).toString('base64');
 const css = `:root{--plot-sprite:url(data:image/webp;base64,${asset('plot-sprite.webp')});--plot-scene:url(data:image/webp;base64,${asset('plot-scene.webp')})}\n` + fs.readFileSync('src/styles.css', 'utf8');
 const html = fs.readFileSync('src/index.html', 'utf8')
-  .replace('/*@FONTS@*/', () => font).replace('/*@CSS@*/', () => css)
+  .replace('/*@FONTS@*/', () => barlow + font).replace('/*@CSS@*/', () => css)
   .replace('/*@CONTENT@*/', () => content).replace('/*@APP@*/', () => app);
 fs.mkdirSync('docs', { recursive: true });
 fs.writeFileSync('docs/index.html', html);

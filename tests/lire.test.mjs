@@ -48,7 +48,7 @@ test('les pages et les gestes existent : pièges, lexique, lecture facile, respi
   assert.equal((html.match(/data-lf role="switch"/g) || []).length, 2);         // dans S'entraîner, et « Aa » pendant une série
   assert.ok(scr.includes("register('pieges'") && scr.includes("register('lexique'"));
   const css = fs.readFileSync('src/styles.css', 'utf8');
-  assert.match(css, /html\.lf \.ex-text\{font-size:22px/);
+  assert.match(css, /html\.lf \.ex-text\{letter-spacing:\.015em;font-size:24px/);
   const rs = fs.readFileSync('src/app/respire.js', 'utf8');
   assert.match(rs, /const IN = 4000, OUT = 6000, TOURS = 6;/);
   const jj = fs.readFileSync('src/app/jourj.js', 'utf8');

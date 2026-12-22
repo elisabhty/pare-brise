@@ -7,6 +7,8 @@ import { FAM } from './signs.js';
 import { Labels } from './labels.js';
 import { Sound } from './sound.js';
 import { Illu } from './illu.js';
+import { Carte } from './cartepanneau.js';
+import { estimate } from './voice.js';
 
 export const ov = {
   clear() { $('#ovt').innerHTML = ''; $('#lower3').innerHTML = ''; Illu.clear(); $('#verdictBox').innerHTML = ''; $('#tapHint').hidden = true; if (SIM && SIM.poste) SIM.poste(false); },
@@ -31,7 +33,7 @@ export const Frame = {
   // la bande suit la carte : tant que la liste est courte, le décor a plus de place ; elle glisse en douceur quand la carte grandit
   apply() {
     if (!has3D || !Engine.regionPx) return;
-    const s = $('#s-cours'), o = $('#ovt'), v = $('#v-cours'), dock = $('#s-cours .dock');
+    const s = $('#s-cours'), o = $('#ovt').innerHTML ? $('#ovt') : $('#lower3'), v = $('#v-cours'), dock = $('#s-cours .dock');
     if (!this.on || !o || !o.innerHTML || !s || s.classList.contains('explore') || s.classList.contains('immersif')) {
       this.cur = null; cancelAnimationFrame(this.raf); if (v) Engine.regionFromEl(v);
       if (o && o.innerHTML && dock && s) { const bt = illuBottom(s, dock.getBoundingClientRect().top - 96); Illu.place(o.getBoundingClientRect().bottom + 8, bt); }
@@ -185,6 +187,26 @@ const revealList = sel => (shown, cur) => { document.querySelectorAll(sel).forEa
 /* décor 3D de l'écran (s'il en a un), sinon la route */
 function backdrop(sc, ctx, kmh) { if (sc.decor && has3D && SIM) { stage(sc.decor, ctx); return true; } useWorld('route'); R.drive(kmh); return false; }
 
+/* Quand la voix nommera chaque panneau (en secondes, compté depuis le début de la phrase k) : « sync » donne la phrase et l'endroit
+   dans la phrase ; sans repère, le premier arrive tout de suite et les autres se répartissent sur la scène. */
+const parle = s => (estimate(s) + 180) / 1000;
+const dureeScene = (sc, k = 0) => sc.sents.slice(k).reduce((a, x) => a + parle(x), 0);
+function delais(sc, k = 0) {
+  if (!sc.sync) { const T = dureeScene(sc), dit = T - dureeScene(sc, k); return sc.panneaux.map((_, n) => 2.4 + n * T / sc.panneaux.length - dit); }
+  return sc.sync.map(v => { const p = Math.floor(v); return p < k ? (v - p) * parle(sc.sents[p]) - sc.sents.slice(p, k).reduce((a, x) => a + parle(x), 0) : sc.sents.slice(k, p).reduce((a, x) => a + parle(x), 0) + (v - p) * parle(sc.sents[p] || ''); });
+}
+function route(sc, ctx) {
+  useWorld('route'); ov.lower(Carte.html(sc)); Carte.montre(-1);
+  R.rouler(sc.panneaux, delais(sc), dureeScene(sc) + 1);
+}
+function nommer(sc, k, ctx, dur) {
+  const dire = n => { if (!ctx.live()) return; Carte.montre(n); if (R.nomme) R.nomme(n); };
+  if (R.caler && k < 999) R.caler(delais(sc, k));
+  if (sc.sync) return revealAt(sc, k, ctx, dur, (shown, cur) => dire(cur));
+  if (k >= 999) return dire(sc.panneaux.length > 1 ? -1 : 0);
+  delais(sc, k).forEach((d, n) => { if (d <= 0) dire(n); else if (d < dur / 1000) setTimeout(() => { if (ctx.phrase() === k) dire(n); }, d * 1000); });
+}
+
 export const TYPES = {
   /* Titre plein écran sur la route */
   titre: {
@@ -200,30 +222,15 @@ export const TYPES = {
       if (sc.grand) setTimeout(() => { if (!ctx.live()) return; ov.title(`<div class="big7 rise"><b class="num">${esc(sc.grand)}</b><span class="d">${esc(sc.texte || '')}</span></div>`); Sound.ui('neon'); }, sc.delai || 6400);
     }
   },
-  /* Une famille de panneaux : ils sortent de la route, la forme se trace en néon */
+  /* Une famille de panneaux (danger, interdiction…) : la voiture roule, ils arrivent un à un au bord de la route */
   famille: {
-    async enter(sc, ctx) {
-      useWorld('route'); const F = FAM[sc.famille] || FAM.danger;
-      ov.lower(lower3({ eyebrow: sc.regle ? `Règle ${sc.regle}` : sc.eyebrow, titre: sc.titre || F.n, couleur: F.t, puce: sc.puce }));
-      const ok = await R.present(sc.panneaux);
-      if (!ctx.live() || ok === false) return;
-      Labels.set(sc.panneaux, sc.etiquettes);
-      if (sc.sync && ctx.phrase) TYPES.famille.beat(sc, ctx.phrase(), ctx, 0);
-      if (sc.forme) await R.outline(sc.forme, sc.couleur || F.c, sc.barre);
-    },
-    beat(sc, k, ctx, dur) { if (!sc.sync || !has3D || !R.spot) return; revealAt(sc, k, ctx, dur, (shown, cur) => { R.spot(cur); Labels.focus(cur); }); }
+    enter(sc, ctx) { route(sc, ctx); },
+    beat: nommer
   },
-  /* Des panneaux présentés, avec un titre libre et des étiquettes optionnelles */
+  /* Des panneaux présentés de la même façon, avec un titre libre et des étiquettes optionnelles */
   panneaux: {
-    async enter(sc, ctx) {
-      useWorld('route'); ov.lower(lower3({ eyebrow: sc.eyebrow, titre: sc.titre, puce: sc.puce, couleur: sc.couleurTitre }));
-      const ok = await R.present(sc.panneaux);
-      if (!ctx.live() || ok === false) return;
-      Labels.set(sc.panneaux, sc.etiquettes);
-      if (sc.sync && ctx.phrase) TYPES.panneaux.beat(sc, ctx.phrase(), ctx, 0);
-      if (sc.forme) await R.outline(sc.forme, sc.couleur || '#FF7A1A', sc.barre);
-    },
-    beat(sc, k, ctx, dur) { if (!sc.sync || !has3D || !R.spot) return; revealAt(sc, k, ctx, dur, (shown, cur) => { R.spot(cur); Labels.focus(cur); }); }
+    enter(sc, ctx) { route(sc, ctx); },
+    beat: nommer
   },
   /* De grands chiffres pendant que la voiture roule */
   chiffres: {
@@ -239,9 +246,9 @@ export const TYPES = {
   reperes: {
     async enter(sc, ctx) {
       useWorld('route'); ov.lower(lower3({ eyebrow: sc.eyebrow, titre: sc.titre, puce: sc.puce }));
-      const ok = await R.markers(sc.reperes);
+      const ok = await R.markers(sc.reperes, { kmh: { 15: 50, 27: 90, 64: 80 }[sc.reperes[0][0]] || 50 });
       if (!ctx.live() || ok === false) return;
-      Labels.set(sc.reperes.map(r => r[1]), sc.reperes.map(r => [`${String(r[0]).replace('.', ',')} m`, r[1].split('·')[0].trim()]));
+      Labels.set(sc.reperes.map(r => r[1]), sc.reperes.map(r => [`${String(r[0]).replace('.', ',')} m`, r[1].split('·')[0].trim()]), 'cours', true);
     }
   },
   /* Question : toucher le bon panneau directement dans la scène 3D */

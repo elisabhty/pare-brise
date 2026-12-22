@@ -33,7 +33,10 @@ Règles vérifiées pour ces corrections (textes en vigueur en novembre 2026) : 
 - `engine/plot3d.js` : Plot en 3D, avec 7 gestes (`coucou joie pouce decu pense montre surprise`) et des humeurs.
 - `engine/plateau.js` : la scène de Plot pour les questions de cours, les résultats et la série.
 - `engine/monde.js` et `app/parcours3d.js` : la route des 35 étapes. L'accueil montre Plot dans son cabriolet, là où en est l'élève ; quand un cours est terminé, il roule jusqu'à la borne suivante. L'onglet Cours survole la même route : on la glisse, on touche une borne.
-- `engine/campagne.js` : la départementale des leçons de panneaux.
+- `engine/campagne.js` : la départementale des leçons de panneaux. La voiture y roule sans s'arrêter (`rouler`, `caler`, `nomme` dans `engine.js`) : chaque panneau est planté au bord et arrive quand la voix le nomme (`sync`) ; la carte `app/cartepanneau.js` le garde en grand, avec son nom et ce que le conducteur doit faire.
+- `engine/panneau3d.js` : un vrai panneau (tôle découpée à sa forme, bord plié, dos, rails, mât). La découpe et le dessin viennent de `app/signs.js` (modèles de l'annexe de l'arrêté du 24 novembre 1967) ; lettres et chiffres en tracés (`app/glyphes.js`, généré par `gen/glyphes.py`).
+- `engine/qualite.js` : la résolution ne baisse que si ça rend l'image plus fluide. En économie d'énergie, l'iPhone plafonne à 30 images par seconde : l'image reste nette.
+- Typographie : Barlow (OFL, `src/assets/polices`) pour les titres et les chiffres, la police de l'iPhone pour le texte, treize tailles (11 à 96 px) vérifiées par un test.
 - `app/fete.js` : la page de la série (semaine, prochain palier, calendrier), et sa fête, une fois par jour.
 
 **Aucun flash.** D'un écran, d'un décor ou d'une question à l'autre, la dernière image est gardée puis fondue dans la suivante (`Engine.xfade`) ; elle est prise avant que l'écran quitté ne range ses affaires (`app/nav.js`). Plus d'écran blanc numéroté, plus de flash rouge, plus de compte à rebours avant une pratique. Un mouvement chassé par un autre s'arrête (`nVoie`, `nTemps`, `nCam` dans `sim.js`) : avant, une voiture qui changeait de voie pouvait continuer de se décaler dans la situation suivante. Tous les décors se compilent au repos (`Engine.prepare`).
