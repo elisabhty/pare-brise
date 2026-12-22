@@ -46,3 +46,8 @@ test('chaque écran nouveau a un nom pour VoiceOver', () => {
   for (const id of ['acTouche', 'serieOv', 'pvCarte', 'stkPill', 'meBtn']) assert.ok(html.includes(`id="${id}"`), id);
   assert.match(html, /id="serieOv"[^>]*role="dialog"[^>]*aria-/);
 });
+test('aucun flou d’arrière-plan : il faisait sauter le haut de la 3D et alourdissait le défilement', () => {
+  const fin = css.slice(css.indexOf("/* plus aucun flou d'arrière-plan"));
+  const regle = fin.match(/([^{}]*)\{-webkit-backdrop-filter:none!important;backdrop-filter:none!important\}/); assert.ok(regle);
+  for (const k of ['.glass', '.ibtn.glass', '.xmsg', '.seekflash']) assert.ok(regle[1].includes(k), k);
+});

@@ -2198,3 +2198,12 @@ html.lf .lq p,html.lf .lx-l p,html.lf .jj-note,html.lf .pg-q,html.lf .pg-a{font-
 }
 @media (prefers-contrast:more){:root{--verre-net:#fff;--label2:rgba(20,28,48,.86);--label3:rgba(20,28,48,.66)}}
 @media (max-width:359px){.ac-b{display:none}.ac-moi{padding-right:13px}.ac-top .stk-pill{padding:0 12px 0 9px}.sem-j{gap:2px}}
+/* plus aucun flou d'arrière-plan : sur un fond uni il ne se voit pas mais coûte cher au défilement,
+   et devant la 3D il faisait sauter le haut du décor sur les écrans 1× */
+.glass,.ibtn.glass,.xbtn,.xmsg,.seekflash,.sheet,.pb-panel,.tabbar,.illu-card{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.ibtn.glass{background:var(--verre-net)}
+.hubcard{background:#FAFBFD}
+.tabbar{background:#fff}
+#s-entrainer .h-sec{margin-bottom:8px}
+.xmsg{background:rgba(255,255,255,.95)}
+.seekflash{background:rgba(255,255,255,.7)}
