@@ -6,6 +6,7 @@ import { Sound } from './sound.js';
 import { toast } from './nav.js';
 import { openSheet } from './planning.js';
 import { code, decode } from './duel-core.js';
+import { tete } from './nu.js';
 
 export const N_DEFI = 10;
 const SITE = 'https://elisabhty.github.io/pare-brise/';
@@ -23,22 +24,19 @@ export function lireLien(hash = location.hash) {
 export function proposeDefi(jouer) {
   if (store.get('defiKo', false)) { store.set('defiKo', null); toast('Ce lien de défi ne fonctionne pas : demande à ton ami de le renvoyer'); return; }
   const d = defiRecu(); if (!d || d.vu) return; d.vu = true; store.set('defiRecu', d);
-  openSheet(`<div class="bs-head"><h2>${esc(nomDe(d))} te lance un défi</h2><p>${d.total} questions, les mêmes que les siennes. Sans chrono, et tu peux t’arrêter quand tu veux. Son score s’affiche à la fin.</p></div>
-    <div class="bs-btns"><button class="btn" id="dfGo" data-close>Relever le défi</button><button class="btn ghost" data-close>Plus tard</button></div>
-    <p class="jj-note">« Plus tard » : le défi t’attend dans S’entraîner.</p>`, sh => $('#dfGo', sh).addEventListener('click', () => { haptic(); Sound.ui('tap'); jouer(d); }));
+  openSheet(`${tete(`${esc(nomDe(d))} te défie`, `${d.total} questions, les mêmes que les siennes.`)}<button class="btn" id="dfGo" data-close>Relever le défi</button><button class="lien" data-close>Plus tard</button>`, sh => $('#dfGo', sh).addEventListener('click', () => { haptic(); Sound.ui('tap'); jouer(d); }));
 }
 
 /* ---------- le bilan : les deux scores, puis le lien ---------- */
 export function bilanDefi(cfg, n, total) {
-  const r = cfg.duel || {}, a = r.n !== undefined, mot = !a ? '' : n > r.n ? 'Tu passes devant.' : n === r.n ? 'Égalité.' : `${r.n - n} de moins : tes erreurs sont expliquées plus bas.`;
-  return `<section class="df-b glass">${a ? `<div class="df-s"><div><small>Toi</small><b class="num">${n}</b></div><i aria-hidden="true">/ ${total}</i><div><small>${esc(nomDe(r))}</small><b class="num">${r.n}</b></div></div><p>${mot}</p>` : '<p><b>À ton ami de jouer.</b> Il aura les mêmes questions, et verra ton score à la fin.</p>'}
-    <button class="btn" id="dfEnvoi">${a ? 'Renvoyer mon score' : 'Envoyer le défi'}</button><small class="df-q">Dans le lien : les questions, ${moi() ? `ton pseudo (@${esc(moi())}) ` : ''}et ton score, ${n} sur ${total}. Rien d’autre.</small></section>`;
+  const r = cfg.duel || {}, a = r.n !== undefined;
+  return `${a ? `<p class="df-s"><b>${n > r.n ? 'Tu passes devant' : n === r.n ? 'Égalité' : `${esc(nomDe(r))} garde la tête`}</b><span class="num">${esc(nomDe(r))} : ${r.n} sur ${total}</span></p>` : ''}<button class="btn" id="dfEnvoi">${a ? 'Renvoyer mon score' : 'Envoyer le défi'}</button><p class="note">Dans le lien : les questions, ${moi() ? `ton pseudo (@${esc(moi())}) ` : ''}et ton score. Rien d’autre.</p>`;
 }
 export function lierBilan(root, cfg, n, total) {
   const b = $('#dfEnvoi', root); if (!b) return; if (cfg.duel && cfg.duel.n !== undefined) store.set('defiRecu', null);
   b.addEventListener('click', async () => {
     haptic(); Sound.ui('tap'); const url = lienDefi({ n, total, ids: cfg.ids, de: moi() }), text = `J’ai eu ${n} sur ${total} à ces questions du code de la route. À toi !`;
     try { if (navigator.share) { await navigator.share({ title: 'Défi Pare-Brise', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(`${text} ${url}`); toast('Lien copié : colle-le dans un message'); } catch (e) { openSheet(`<div class="bs-head"><h2>Ton lien de défi</h2><p>Copie-le et envoie-le à ton ami.</p></div><textarea class="df-l" readonly rows="4">${esc(url)}</textarea>`, sh => $('.df-l', sh).select()); }
+    try { await navigator.clipboard.writeText(`${text} ${url}`); toast('Lien copié : colle-le dans un message'); } catch (e) { openSheet(`${tete('Copie ce lien')}<textarea class="df-l" readonly rows="4">${esc(url)}</textarea>`, sh => $('.df-l', sh).select()); }
   });
 }

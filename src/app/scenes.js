@@ -3,7 +3,7 @@
    Ajouter un type = ajouter une entrée : { enter(scene, ctx) } ou { question: true, enter }. */
 import { $, esc, fr, wait } from './util.js';
 import { R, SIM, Engine, has3D } from './world.js';
-import { FAM, sign } from './signs.js';
+import { sign } from './signs.js';
 import { Labels } from './labels.js';
 import { Sound } from './sound.js';
 import { Illu } from './illu.js';
@@ -92,6 +92,8 @@ export const Frame = {
   // la bande suit la carte : tant que la liste est courte, le décor a plus de place ; elle glisse en douceur quand la carte grandit
   apply() {
     if (!has3D || !Engine.regionPx) return;
+    // la leçon est finie : Plot, sur son plateau, au-dessus de la feuille
+    if ($('#s-cours').classList.contains('finie')) { const v = $('#v-cours').getBoundingClientRect(), b = $('#endcard').getBoundingClientRect(); Engine.regionPx(v.top + 60, b.height > 60 ? b.top : v.bottom * 0.62); return; }
     const s = $('#s-cours'), o = $('#ovt').innerHTML ? $('#ovt') : $('#lower3'), v = $('#v-cours'), dock = $('#s-cours .dock');
     if (!this.on || !o || !o.innerHTML || !s || s.classList.contains('explore') || s.classList.contains('immersif')) {
       this.cur = null; cancelAnimationFrame(this.raf); const libre = s && (s.classList.contains('explore') || s.classList.contains('immersif'));

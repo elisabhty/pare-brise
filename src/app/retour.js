@@ -2,7 +2,7 @@
    l'app fait ce que fait le bouton Retour de l'écran.
    - Un doigt part du bord gauche et glisse vers la droite. Dans l'app installée, iOS ne le fait pas pour une page web : on le fait ici.
    - Dans un navigateur, l'historique garde une seule entrée d'avance, reposée après chaque retour. Depuis l'accueil, on quitte vraiment. */
-import { $, $$, haptic } from './util.js';
+import { $, haptic } from './util.js';
 import { currentScreen, show } from './nav.js';
 
 const la = e => (e && !e.hidden && e.getClientRects().length ? e : null);

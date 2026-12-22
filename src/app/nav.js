@@ -55,7 +55,7 @@ export async function show(name, opts = {}) {
   if (rideau) { slate(opts.slate); cur.classList.add('on'); enVol++; await wait(opts.slate ? 380 : 260); enVol--;
     // dépassée par une navigation plus récente : on s'arrête là ; si personne d'autre ne relèvera le rideau, on le relève
     if (tok !== navTok) { if (enVol) rideauOublie = true; else { await frames(2); if (!enVol) cur.classList.remove('on'); } return; } }
-  current = name;
+  current = name; rangeBandeau();
   passage(prev, name, !opts.noCurtain && !rideau);
   $$('.screen').forEach(s => s.classList.toggle('active', s.id === 's-' + name));
   $('#tabbar').classList.toggle('hide', !!def.noTab);
@@ -106,7 +106,7 @@ export function toast(t, ms = 1900, { bouton = '', fn = null, bas = false, suit 
 }
 /* effacé pour de bon : un message invisible ne prend jamais les touchers de l'écran qu'il recouvrait */
 export function rangeToast() { const el = $('#gToast'); if (!el) return; clearTimeout(tToast); el.classList.remove('on'); tToast = setTimeout(() => { if (!el.classList.contains('on')) { el.hidden = true; el.classList.remove('act'); } }, 320); }
-/* un bandeau de félicitations : il ne bloque rien, et reste jusqu'au prochain toucher (le temps de le lire) */
+/* un bandeau de félicitations : trois mots, il ne bloque rien ; il s'efface au toucher, en changeant d'écran, ou au bout de 6 secondes */
 let tBandeau = 0;
 export function bandeau({ titre, texte = '', image = '', action = null }) {
   const el = $('#gBandeau'); if (!el) return;
@@ -116,6 +116,7 @@ export function bandeau({ titre, texte = '', image = '', action = null }) {
   const dehors = e => { if (!el.contains(e.target)) range(); };
   el.onclick = () => { range(); if (action && action.fn) action.fn(); };
   setTimeout(() => { if (el.classList.contains('on')) document.addEventListener('pointerdown', dehors, true); }, 350);
+  tBandeau = setTimeout(range, 6000);
 }
 export const messageEnCours = () => { const el = $('#gToast'); return !!el && el.classList.contains('on') && el.classList.contains('act'); };
 export const rangeBandeau = () => { const el = $('#gBandeau'); if (el) el.classList.remove('on'); };

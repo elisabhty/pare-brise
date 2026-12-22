@@ -87,48 +87,23 @@ export function conseil(s = {}) {
   return { id: 'rien', humeur: '', texte: 'Je suis là si tu as besoin.', action: null };
 }
 
-/* ---------- ce que Plot ajoute sur un onglet (null : rien d'utile à ajouter, il se tait) ---------- */
-export function conseilEcran(ecran, s = {}) {
-  const rev = s.revoir || 0, p = s.plan;
-  if (ecran === 'planning') {
-    if (!p) return null;
-    if (p.examen && p.fin && p.fin > p.examen) return { id: 'rythme', humeur: 'oops', texte: `À ce rythme, tu finis le ${dateLongue(p.fin, s.date)}, après ton examen du ${dateLongue(p.examen, s.date)}. Ajoute un jour, ou du temps par séance.`, action: { label: 'Adapter mon rythme', adapter: true } };
-    if (p.late) return { id: 'retard', humeur: '', texte: `${pl(p.late, 'activité')} à replacer. Touche « Replacer » : je ${p.late > 1 ? 'les range' : 'la range'} sur tes prochaines séances, sans rien perdre.`, action: null };
-    if (s.serie >= 3 && s.actifAuj) return { id: 'serie', humeur: 'cheer', texte: `${s.serie} jours de suite, tu tiens le rythme. Continue comme ça !`, action: null };
-    return null;
-  }
-  if (ecran === 'questions') {
-    if (!s.coursVus) return { id: 'cours', humeur: '', texte: 'Les questions viennent des cours. Commence par le cours 1 : sa série t’attend juste après.', action: s.prochain && s.prochain.id ? { label: 'Voir le cours 1', go: 'fiche', arg: s.prochain.id } : { label: 'Voir les cours', go: 'parcours' } };
-    if (s.pret && s.but !== 'niveau') return { id: 'pret', humeur: 'cheer', texte: 'Trois examens blancs à 37 sur 40 ou plus : tu as le niveau. Tu peux réserver ta place.', action: { label: 'Réserver mon examen', go: 'jourj' } };
-    if (rev) return { id: 'revoir', humeur: '', texte: `Commence par ${tesQ(rev)} à revoir : ${rev > 1 ? 'ce sont tes erreurs' : 'c’est ton erreur'}${s.but === 'niveau' ? '.' : rev > 1 ? ', et chacune remise en place, c’est un point de plus à l’examen.' : ', et la remettre en place, c’est un point de plus à l’examen.'}`, action: null };
-    if (s.but === 'niveau') return null;
-    if (s.dernierBlanc != null) return { id: 'blanc', humeur: s.dernierBlanc >= 37 ? 'cheer' : '', texte: aVenir(s), action: null };
-    return { id: 'repere', humeur: '', texte: 'À l’examen, il faut 35 sur 40. Mon repère pour réserver : 37 sur 40 à trois examens blancs de suite.', action: null };
-  }
-  if (ecran === 'conduite') {
-    if (s.pratique) return { id: 'pratique', humeur: '', texte: `La pratique du cours ${s.pratique.num} t’attend : c’est en conduisant qu’on retient le mieux.`, action: { label: 'Lancer la pratique', exo: s.pratique.id } };
-    return null;
-  }
-  return null;
-}
-
 /* ---------- les étapes à fêter ---------- */
 /* dans l'ordre où Plot les fête quand plusieurs arrivent ensemble (la plus importante d'abord) */
 export const JALONS = [
-  { id: 'code', titre: 'Code en poche !', texte: p => `Bravo${p ? ` ${p}` : ''}, tu l’as ! Garde ton NEPH : il te suit jusqu’à l’examen de conduite.` },
-  { id: 'resa', titre: 'Place réservée !', texte: () => 'Je compte les jours avec toi. On garde le rythme jusqu’à l’examen.' },
-  { id: 'pret', titre: 'C’est le moment !', texte: () => 'Trois examens blancs de suite à 37 sur 40 ou plus. Il est temps de réserver ta place.', action: { label: 'Réserver mon examen', go: 'jourj' } },
-  { id: 'neph', titre: 'Ton NEPH est là !', texte: () => 'Une étape de moins. Plus qu’à atteindre le niveau, et à réserver.' },
-  { id: 'blanc', titre: 'Examen blanc réussi !', texte: () => '35 sur 40 ou plus, comme à l’examen. Vise 37 trois fois de suite pour avoir de la marge.' },
-  { id: 'cours-tous', titre: 'Tous les cours sont terminés !', texte: () => 'Place aux examens blancs : trois de suite à 37 sur 40, et ce sera le moment.', action: { label: 'Faire un examen blanc', exo: 'x-exam-blanc' } },
-  { id: 'cours-20', titre: '20 cours terminés !', texte: () => 'Tu as fait le plus dur. Garde le rythme, et pense à tes questions à revoir.' },
-  { id: 'cours-10', titre: '10 cours terminés !', texte: () => 'Tu as pris le rythme. Tes questions à revoir fixent ce que tu as vu.' },
-  { id: 'cours-5', titre: '5 cours terminés !', texte: () => 'Ça avance bien. Un peu chaque jour, c’est comme ça qu’on retient.' },
-  { id: 'cours-1', titre: 'Premier cours terminé !', texte: (p, s) => (s && s.pratique ? 'Bravo. Fais sa pratique tout de suite : on retient mieux.' : 'Bravo, et sa pratique aussi. Passe au suivant quand tu veux.') },
-  { id: 'serie-30', titre: '30 jours de suite !', texte: () => 'Un mois sans lâcher. Chapeau.' },
-  { id: 'serie-14', titre: '14 jours de suite !', texte: () => 'Deux semaines de suite. Tu es inarrêtable.' },
-  { id: 'serie-7', titre: '7 jours de suite !', texte: () => 'Une semaine entière. C’est la régularité qui fait réussir.' },
-  { id: 'serie-3', titre: '3 jours de suite !', texte: () => 'Un peu chaque jour : c’est comme ça qu’on retient le mieux.' }
+  { id: 'code', titre: 'Code en poche !' },
+  { id: 'resa', titre: 'Place réservée !' },
+  { id: 'pret', titre: 'C’est le moment !', action: { label: 'Réserver', go: 'jourj' } },
+  { id: 'neph', titre: 'Ton numéro est là !' },
+  { id: 'blanc', titre: 'Examen blanc réussi !' },
+  { id: 'cours-tous', titre: 'Tous les cours sont terminés !', action: { label: 'Faire un examen blanc', exo: 'x-exam-blanc' } },
+  { id: 'cours-20', titre: '20 cours terminés !' },
+  { id: 'cours-10', titre: '10 cours terminés !' },
+  { id: 'cours-5', titre: '5 cours terminés !' },
+  { id: 'cours-1', titre: 'Premier cours terminé !' },
+  { id: 'serie-30', titre: '30 jours de suite !' },
+  { id: 'serie-14', titre: '14 jours de suite !' },
+  { id: 'serie-7', titre: '7 jours de suite !' },
+  { id: 'serie-3', titre: '3 jours de suite !' }
 ];
 /* les étapes atteintes, d'après l'état */
 export function atteints(s = {}) {

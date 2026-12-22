@@ -24,92 +24,60 @@
   </div>
   <canvas id="gl" aria-hidden="true"></canvas>
 
-  <!-- ================= SALLE (accueil) ================= -->
+  <!-- ================= ACCUEIL : la route en 3D, ce qui vient, un bouton ================= -->
   <section class="screen ac" id="s-salle" aria-label="Accueil">
-    <div class="view3d" id="v-salle"><div class="fb" id="fb-salle"></div><span class="ac-touche" id="acTouche" hidden>Touche Plot</span></div>
+    <div class="view3d" id="v-salle"><div class="fb" id="fb-salle"></div></div>
     <header class="ac-top">
-      <button class="ac-moi" id="meBtn" aria-label="Mon profil"><span id="meAv"></span><span class="ac-n"><span class="ac-h" role="heading" aria-level="1" id="helloT">Bonjour</span><small id="helloP"></small></span></button>
-      <button class="ac-rond" id="soundBtn" aria-label="Couper le son"></button>
-      <button class="stk-pill" id="stkPill" data-serie></button>
+      <button class="rond ac-moi" id="meBtn" aria-label="Mon profil"><span id="meAv"></span></button>
+      <button class="rond" id="soundBtn" aria-label="Couper le son"></button>
+      <button class="rond stk-pill" id="stkPill" data-serie></button>
     </header>
-    <div class="hero">
-      <div id="homeCoach"></div>
-      <div id="homeToday"></div>
-      <div class="next-c" id="nextC">
-        <div class="nc-card">
-          <div class="nc-top"><span class="nc-num num" id="ncNum">1</span><div class="nc-t"><span class="nc-k" id="heroEyebrow">Ton prochain cours</span><b id="ncTitle"></b></div></div>
-          <p class="nc-lead" id="heroLead"></p>
-          <div class="nc-prog" id="ncProg" hidden><i id="ncBar"></i></div>
-          <span class="nc-meta" id="ncMeta"></span>
-          <button class="btn" id="takeSeat">Lancer le cours</button>
-          <button class="btn ghost" id="ncTest" data-test hidden>Me tester d’abord</button>
-        </div>
-      </div>
-      <button class="ac-route" data-go="parcours" id="acRoute"><span class="ac-r-t"><b class="num" id="acRn">0</b> <span id="acRm">cours vus sur</span> <span class="num" id="acRt">35</span></span><span class="ac-r-b" aria-hidden="true"><i id="acRb"></i></span></button>
-    </div>
-    <div class="below">
-      <div class="h-row"><h2 class="h-sec">Ma semaine</h2><button class="h-more" data-go="planning" id="weekGo">Mon planning</button></div>
-      <div id="homeStreak"></div>
-      <button class="review rv-nv" id="homeNv" data-go="nouveautes" hidden><span class="rv-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v5l3.2 2"/><path d="M4.6 14.5a8 8 0 1 0 .3-6"/><path d="M4 4.5v4.2h4.2"/></svg></span><div><strong>Ce qui a changé</strong><span>Les règles nouvelles depuis ton permis</span></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
-      <button class="review" id="reviewCard" hidden><b class="num" id="reviewN">0</b><div><strong>Questions à revoir</strong><span>Tes erreurs, jusqu’à ce que tu les maîtrises</span></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
-      <button class="glass ready" data-go="jourj" id="readyCard">
-        <div class="ready-top"><span class="eyebrow">Mon examen</span><b class="num" id="readyPct">0 %</b></div>
-        <div class="bar"><i id="readyBar"></i></div>
-        <span class="ready-go" id="readyGo">Réserver mon examen</span>
-      </button>
-      <div id="homePiege"></div>
+    <div class="ac-bulle" id="homeCoach" aria-live="polite" hidden></div>
+    <div class="pied">
+      <p class="sur" id="ncK"></p>
+      <h1 class="titre" id="ncTitle"></h1>
+      <div class="fil" id="ncProg" hidden><i id="ncBar"></i></div>
+      <button class="btn" id="takeSeat">Commencer</button>
+      <button class="lien" id="ncTest" data-test hidden>Me tester d’abord</button>
+      <ul class="rangs" id="homeRangs"></ul>
     </div>
   </section>
 
-  <!-- ================= PARCOURS (catalogue) ================= -->
-  <section class="screen pv" id="s-parcours" aria-label="Parcours">
+  <!-- ================= COURS : la route des 35 étapes, plein écran ================= -->
+  <section class="screen pv" id="s-parcours" aria-label="Cours">
     <div class="view3d" id="v-parcours"><div class="fb" id="fb-parcours"></div></div>
-    <header class="pv-top"><div class="pv-t0"><h1 class="d">Cours</h1><p>Fais glisser la route, touche une étape pour l’ouvrir.</p></div><button class="pv-ici" id="pvIci" hidden>Revenir à mon étape</button></header>
-    <button class="pv-carte" id="pvCarte" aria-live="polite"><span class="pv-n num" id="pvN">1</span><span class="pv-t"><small id="pvK"></small><b id="pvT"></b></span><span class="pv-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button>
-    <div class="pv-bas">
-      <div class="pstats" id="pStats"></div>
-      <div class="chips scroll" id="pChips" role="group" aria-label="Thèmes"></div>
-      <div id="pList" style="display:grid;gap:22px"></div>
+    <header class="ac-top"><button class="rond" id="pvIci" aria-label="Revenir à mon étape" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg></button><button class="rond" id="pvListe" aria-label="Tous les cours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor" stroke="none"/></svg></button></header>
+    <div class="pied" id="pvCarte" aria-live="polite">
+      <p class="sur" id="pvK"></p>
+      <h1 class="titre" id="pvT"></h1>
+      <button class="btn" id="pvGo">Commencer</button>
     </div>
   </section>
 
   <!-- ================= PLANNING ================= -->
   <section class="screen dimbg" id="s-planning" aria-label="Planning">
-    <div class="page-head"><button class="pg-back" data-go="salle" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg>Accueil</button><h1 class="d">Mon planning</h1><p class="pl-sub" id="plSub"></p></div>
-    <div id="plCoach" hidden></div>
-    <div id="plBody" class="pl-body"></div>
+    <div class="page-head"><button class="rond" data-go="salle" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button><h1 class="titre">Mon planning</h1><button class="rond" id="plRegle" aria-label="Mon rythme" hidden></button></div>
+    <div id="plBody"></div>
   </section>
 
   <!-- ================= ARRIVÉE (premier lancement) ================= -->
   <section class="screen ob" id="s-bienvenue" aria-label="Bienvenue">
     <div class="view3d" id="v-bienv"></div>
-    <div class="ob-card" id="obCard"></div>
-    <div class="ob-foot" id="obFoot"></div>
+    <header class="ac-top"><span></span><button class="rond" id="obEcoute" aria-label="Écouter cette page"></button></header>
+    <div class="pied ob-card" id="obCard"></div>
   </section>
 
-  <!-- ================= FICHE COURS ================= -->
+  <!-- ================= FICHE D'UN COURS ================= -->
   <section class="screen" id="s-fiche" aria-label="Fiche du cours">
-    <div class="view3d" id="v-fiche">
-      <button class="ibtn glass fback" data-go="parcours" aria-label="Retour au parcours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
+    <div class="view3d" id="v-fiche"><button class="rond fback" data-go="parcours" aria-label="Retour aux cours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button></div>
+    <div class="pied">
+      <p class="sur" id="fK"></p>
+      <h1 class="titre" id="fTitle"></h1>
+      <div class="fil" id="fFil" hidden><i></i></div>
+      <button class="btn" id="fPlay">Commencer</button>
+      <button class="lien" id="fTest" data-test hidden>Me tester d’abord</button>
+      <div class="rangs" id="fRangs"></div>
     </div>
-    <div class="fhead">
-      <div class="eyebrow" id="fEyebrow"></div>
-      <h1 class="d" id="fTitle"></h1>
-      <p class="lead" id="fResume"></p>
-    </div>
-    <div class="pstats" id="fFacts"></div>
-    <button class="btn" id="fPrat" hidden>Faire la pratique</button>
-    <button class="btn" id="fPlay">Lancer le cours</button>
-    <button class="f-test" id="fTest" data-test hidden><span><b>Tu connais déjà ? Me tester d’abord</b><small></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-    <h2 class="h-sec">Chapitres</h2>
-    <ol class="chapters glass" id="fChapters" style="padding:6px"></ol>
-    <h2 class="h-sec">Pratique<small>Après le cours</small></h2>
-    <ul class="srows" id="fSeries"></ul>
-    <h2 class="h-sec" id="fMemoT">Fiche mémo</h2>
-    <ul class="memo glass" id="fMemo"></ul>
-    <div id="fPiege"></div>
-    <h2 class="h-sec" id="fNotesT" hidden>Tes passages retenus</h2>
-    <ul class="fnotes" id="fNotes" hidden></ul>
   </section>
 
   <!-- ================= COURS (lecteur) ================= -->
@@ -125,29 +93,27 @@
       <div class="taphint" id="tapHint" hidden><i></i>Touche le bon panneau</div>
       <div id="verdictBox"></div>
     </div>
-    <header class="topbar">
-        <button class="ibtn glass" data-go="fiche" aria-label="Quitter la séance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
-        <div class="mid"><div class="eyebrow" id="cChap">Chapitre 1</div><div id="cTitle"></div></div>
-        <button class="ibtn glass" id="cChapBtn" aria-label="Chapitres" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor" stroke="none"/></svg></button>
-    </header>
+    <header class="topbar"><button class="rond" data-go="fiche" aria-label="Quitter la leçon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button><div class="mid vo"><span id="cChap"></span><span id="cTitle"></span></div></header>
     <div class="caption" id="caption" aria-live="polite"></div>
     <div class="explorebar" id="exploreBar"><div><b>Mode exploration</b><span id="exploreTip"></span></div><button class="ibtn glass sm" id="exploreHome" aria-label="Recentrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg></button><button class="btn sm" id="exploreGo">Reprendre</button></div>
     <div class="infocard" id="infoCard" role="dialog" aria-live="polite" hidden></div>
     <div class="ctoast" id="cToast" role="status" hidden></div>
     <div class="seekflash" id="seekFlash" hidden aria-hidden="true"></div>
-    <button class="playover" id="playOver"><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4 L20 12 L6 20 Z"/></svg></i><span id="playOverTxt">Commencer la séance</span></button>
+    <button class="playover" id="playOver"><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4 L20 12 L6 20 Z"/></svg></i><span id="playOverTxt" class="vo">Commencer</span></button>
     <div class="dock">
       <!-- outils du lecteur : angle de vue, exploration 3D, ralenti, passages retenus, texte -->
-      <nav class="ptools" id="cRail" aria-label="Outils du lecteur">
+      <nav class="ptools" id="cRail" aria-label="Outils du lecteur" hidden>
         <button class="rbtn" id="rView" aria-label="Changer l’angle de vue"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h2l1.6-2h5.8l1.6 2h2A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5Z"/><circle cx="12" cy="13" r="3.6"/></svg></i><span id="rViewT">Auto</span></button>
         <button class="rbtn" id="rExplore" aria-label="Explorer la scène en 3D"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="9" ry="3.6"/><path d="M12 3a3.6 9 0 0 1 0 18"/><path d="M12 3a3.6 9 0 0 0 0 18"/><path d="M18.5 15.6l2.4.6-.6 2.4"/></svg></i><span>360°</span></button>
         <button class="rbtn" id="rSlow" aria-label="Revoir la scène au ralenti"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.6 1.6"/><path d="M9.5 2.5h5"/></svg></i><span>Ralenti</span></button>
         <button class="rbtn" id="rNote" aria-label="Retenir ce passage" aria-pressed="false"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1 6L12 17l-5.4 2.85 1-6L3.3 9.6l6-.9Z"/></svg></i><span id="rNoteT">Retenir</span></button>
         <button class="rbtn" id="rText" aria-label="Le texte du cours"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 6h14M5 10.5h14M5 15h9M5 19.5h6"/></svg></i><span>Texte</span></button>
+        <button class="rbtn" id="cChapBtn" aria-label="Chapitres" aria-expanded="false"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor" stroke="none"/></svg></i><span>Chapitres</span></button>
+        <button class="rbtn" id="cRate" aria-label="Vitesse de lecture : 1"><i><b class="num" id="cRateN">1×</b></i><span>Vitesse</span></button>
       </nav>
       <div class="scrub"><div class="tracktip" id="trackTip" hidden></div><span class="tm num" id="tCur">0:00</span><div class="track" id="track"><div class="fill" id="trackFill"></div></div><span class="tm num" id="tTot">0:00</span></div>
       <div class="controls">
-        <button class="ibtn g rate" id="cRate" aria-label="Vitesse de lecture : 1"><b class="num" id="cRateN">1×</b><small>Vitesse</small></button>
+<button class="ibtn g" id="cPlus" aria-label="Outils" aria-expanded="false" aria-controls="cRail"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="19" cy="12" r="2.1"/></svg></button>
         <button class="ibtn g" id="cPrev" aria-label="Passage précédent"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5 h2.4 v14 H6 Z M20 5 L9.5 12 L20 19 Z"/></svg></button>
         <button class="play-main" id="cPlay" aria-label="Lecture"></button>
         <button class="ibtn g" id="cNext" aria-label="Passage suivant"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.6 5 H18 v14 h-2.4 Z M4 5 L14.5 12 L4 19 Z"/></svg></button>
@@ -158,12 +124,11 @@
     <div class="chapsheet" id="chapSheet" hidden>
       <div class="bs-grab" aria-hidden="true"></div>
       <div class="cs-head"><h2>Chapitres</h2><button class="cs-x" id="chapClose" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6 L18 18 M18 6 L6 18"/></svg></button></div>
-      <ol class="chapters" id="chapters"></ol>
+      <ol class="rangs" id="chapters"></ol>
     </div>
     <div class="chapsheet txtsheet" id="txtSheet" hidden>
       <div class="bs-grab" aria-hidden="true"></div>
       <div class="cs-head"><h2>Le texte du cours</h2><button class="cs-x" id="txtClose" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6 L18 18 M18 6 L6 18"/></svg></button></div>
-      <p class="tx-help">Touche une phrase pour y aller. L’étoile marque tes passages retenus.</p>
       <ol class="txlist" id="txtList"></ol>
       <div class="cs-pied"><button class="btn" id="txtFin">Revenir au cours</button></div>
     </div>
@@ -172,108 +137,75 @@
 
   <!-- ================= SÉRIE (exercices / examen) ================= -->
   <section class="screen" id="s-serie" aria-label="Exercices">
+    <div class="view3d" id="v-serie"><div class="fb" id="fb-serie"></div></div>
     <div class="shead">
-      <button class="ibtn glass" id="sQuit" aria-label="Quitter la série"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6 L18 18 M18 6 L6 18"/></svg></button>
-      <div style="min-width:0"><div class="eyebrow" id="sEyebrow"></div><h1 class="d" id="sTitle"></h1></div>
-      <button class="ibtn glass lf-aa" data-lf role="switch" aria-checked="false" aria-label="Lecture facile">Aa</button>
+      <button class="rond" id="sQuit" aria-label="Quitter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6 L18 18 M18 6 L6 18"/></svg></button>
+      <h1 class="vo" id="sTitle"></h1>
+      <div class="dots" id="sDots" aria-hidden="true"></div>
+      <button class="rond lf-aa" data-lf role="switch" aria-checked="false" aria-label="Lecture facile">Aa</button>
       <div class="timer" id="sTimer" hidden><svg viewBox="0 0 58 58"><circle class="bg" cx="29" cy="29" r="24"/><circle class="fg" id="sRing" cx="29" cy="29" r="24"/></svg><span class="num" id="sSec">20</span></div>
     </div>
-    <div class="view3d hole" id="v-serie"><div class="fb" id="fb-serie"></div></div>
-    <div id="sRun" style="display:grid;gap:14px">
-      <div class="dots" id="sDots"></div>
-      <p class="ex-text" id="sText"></p>
-      <div class="eyebrow" id="sHint"></div>
+    <div id="sRun">
+      <div class="s-corps" id="sCorps"><p class="ex-text" id="sText"></p>
+      <div class="sur" id="sHint"></div>
       <div class="ex-opts" id="sOpts"></div>
-      <div class="sfb" id="sFb" hidden></div>
-      <div class="s-act"><button class="btn ghost ic" id="sLire" aria-label="Écouter la question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h3.6L12.5 5v14l-4.9-4H4Z"/><path d="M16 9a4.4 4.4 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/></svg><small aria-hidden="true">Écouter</small></button><button class="btn" id="sOk" disabled>Valider</button></div>
+      <div class="sfb" id="sFb" hidden aria-live="polite"></div></div>
+      <div class="s-act"><button class="ecoute" id="sLire" aria-label="Écouter la question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h3.6L12.5 5v14l-4.9-4H4Z"/><path d="M16 9a4.4 4.4 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/></svg><small aria-hidden="true">Écouter</small></button><button class="btn" id="sOk" disabled>Valider</button></div>
     </div>
-    <div id="sRes" hidden style="display:grid;gap:16px"></div>
+    <div id="sRes" hidden></div>
   </section>
 
-  <!-- ================= LES PIÈGES DE L'EXAMEN ================= -->
-  <section class="screen dimbg" id="s-pieges" aria-label="Les pièges de l’examen">
-    <div class="page-head"><button class="pg-back" data-go="entrainer" aria-label="Retour : S’entraîner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg>S’entraîner</button><h1 class="d">Les pièges</h1><p class="pl-sub">Lire chaque question comme à l’examen.</p></div>
-    <h2 class="h-sec">Lire une question</h2>
-    <ol class="lq" id="pgLire"></ol>
-    <button class="feat feat-multi" data-multi><span class="feat-k">Entraînement</span><b>Une ou plusieurs réponses</b><span id="pgMultiN"></span><i>Commencer</i></button>
-    <h2 class="h-sec">Le piège de chaque cours<small id="pgCartesN"></small></h2>
-    <div class="pg-cartes" id="pgCartes"></div>
+  <!-- ================= LES PIÈGES ================= -->
+  <section class="screen dimbg" id="s-pieges" aria-label="Les pièges">
+    <div class="page-head"><button class="rond" data-go="entrainer" aria-label="Retour : S’entraîner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button><h1 class="titre">Les pièges</h1></div>
+    <div class="rf-seg" id="pgSeg" role="tablist"><button type="button" role="tab" data-pg="faux" aria-checked="true">Pièges</button><button type="button" role="tab" data-pg="lire" aria-checked="false">Conseils</button></div>
+    <div id="pgFaux"><p class="note">Toutes ces phrases sont fausses.</p><div class="rangs" id="pgCartes"></div></div>
+    <div id="pgLireB" hidden><div class="rangs" id="pgLire"></div><button class="btn" data-multi>M’entraîner</button></div>
   </section>
 
   <!-- ================= LEXIQUE ================= -->
   <section class="screen dimbg" id="s-lexique" aria-label="Lexique">
-    <div class="page-head"><button class="pg-back" data-go="entrainer" aria-label="Retour : S’entraîner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg>S’entraîner</button><h1 class="d">Lexique</h1><p class="pl-sub" id="lxN"></p></div>
-    <label class="lx-f glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="lxFiltre" type="search" placeholder="Chercher un mot" autocomplete="off" aria-label="Chercher un mot"></label>
-    <p class="small">Dans les séries, un mot souligné s’explique d’un toucher.</p>
-    <ul class="lx-l" id="lxListe"></ul>
+    <div class="page-head"><button class="rond" data-go="entrainer" aria-label="Retour : S’entraîner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button><h1 class="titre">Lexique</h1></div>
+    <label class="lx-f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="lxFiltre" type="search" placeholder="Chercher un mot" autocomplete="off" aria-label="Chercher un mot"></label>
+    <div class="rangs" id="lxListe"></div>
   </section>
 
-  <!-- ================= CE QUI A CHANGÉ (les règles récentes, datées) ================= -->
+  <!-- ================= CE QUI A CHANGÉ ================= -->
   <section class="screen dimbg" id="s-nouveautes" aria-label="Ce qui a changé">
-    <div class="page-head"><button class="pg-back" data-go="entrainer" id="nvRetour" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg><span id="nvRetourT">S’entraîner</span></button><h1 class="d">Ce qui a changé</h1><p class="pl-sub" id="nvN"></p></div>
-    <div class="nv-q" id="nvFiltre"><b>J’ai eu mon permis</b><div class="chips" id="nvChips" role="group" aria-label="Année du permis"></div></div>
-    <ul class="nv-l" id="nvListe"></ul>
-    <p class="small">Règles vérifiées en décembre 2026. En cas de doute : service-public.gouv.fr.</p>
+    <div class="page-head"><button class="rond" data-go="entrainer" id="nvRetour" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button><h1 class="titre">Ce qui a changé</h1></div>
+    <div class="chips" id="nvChips" role="group" aria-label="Année de ton permis" hidden></div>
+    <div id="nvListe"></div>
+    <p class="note">Vérifié en décembre 2026 · service-public.gouv.fr</p>
   </section>
 
-  <!-- ================= S'ENTRAÎNER (questions d'examen et conduite en 3D) ================= -->
-  <section class="screen dimbg" id="s-entrainer" aria-label="S’entraîner">
-    <div class="page-head"><div class="eyebrow">Questions et conduite en 3D</div><h1 class="d">S’entraîner</h1></div>
-    <div class="rf-seg ent-seg" id="entSeg" role="tablist" aria-label="Type d’entraînement"><button type="button" role="tab" data-volet="questions" aria-checked="true" aria-selected="true">Questions</button><button type="button" role="tab" data-volet="conduite" aria-checked="false" aria-selected="false">Conduite 3D</button></div>
-    <div id="entCoach" hidden></div>
-    <div class="ent-pan" id="entQ" role="tabpanel" aria-label="Questions">
-      <button class="defi glass" id="hubDefi"><span class="defi-i num" aria-hidden="true">5</span><span class="defi-t"><b>5 questions aujourd’hui</b><small id="hubDefiS"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 L16 12 L9 19"/></svg></button>
-      <button class="review" id="hubReview" hidden><b class="num" id="hubReviewN">0</b><div><strong>Questions à revoir</strong><span>Tes erreurs, jusqu’à ce que tu les maîtrises</span></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5 L16 12 L9 19"/></svg></button>
-      <button class="feat feat-exam" data-exo="x-exam-blanc"><span class="feat-k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8 9h8M8 13h5"/><path d="m14 16.5 1.6 1.6 3-3.2"/></svg>Comme à l’examen · en 3D</span><b>Examen blanc</b><span>40 questions, 20 secondes chacune. 35 bonnes réponses pour réussir.</span><i>Commencer</i></button>
-      <div class="glass hubcard">
-        <div class="eyebrow">Entraînement</div>
-        <h2 class="d">Examen rapide</h2>
-        <p class="lead">20 questions de tous les thèmes, lues à voix haute.</p>
-        <div class="facts"><div><b class="num" id="hubExamN">20</b><span>questions</span></div><div><b>Limité</b><span>temps par question</span></div><div><b class="num" id="hubExamOk">18/20</b><span>pour réussir</span></div></div>
-        <p class="small" id="hubLast"></p>
-        <button class="btn" id="hubExam">Commencer l’examen rapide</button>
-      </div>
-      <button class="defi duel glass" id="hubDuel"><span class="defi-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8.5" r="3.2"/><path d="M2.8 19c.4-3.6 2.4-5.4 5.2-5.4s4.8 1.8 5.2 5.4"/><path d="M15 5.6a3.2 3.2 0 0 1 0 5.9M16.6 13.9c2.6.3 4.2 2 4.6 5.1"/></svg></span><span class="defi-t"><b id="hubDuelT">Défier un ami</b><small id="hubDuelS"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 L16 12 L9 19"/></svg></button>
-      <div id="hubThemes"></div>
-      <h2 class="h-sec">Bien lire les questions</h2>
-      <div class="tiles2">
-        <button class="tile glass" data-go="pieges"><b class="d">Les pièges</b><span>Les formulations qui font perdre des points</span></button>
-        <button class="tile glass" data-go="lexique"><b class="d">Lexique</b><span>Les mots du code, en mots simples</span></button>
-        <button class="tile glass large" data-go="nouveautes"><b class="d">Ce qui a changé</b><span>Les règles nouvelles, avec leur date</span></button>
-      </div>
-      <button class="lf-row glass" data-lf role="switch" aria-checked="false"><span><b>Lecture facile</b><small>Texte plus grand et plus aéré</small></span><i aria-hidden="true"></i></button>
-      <h2 class="h-sec">Séries par cours<small id="hubSeriesN"></small></h2>
-      <ul class="srows" id="hubSeries"></ul>
-      <button class="more" id="hubSeriesMore" hidden>Voir toutes les séries</button>
-    </div>
-    <div class="ent-pan" id="entC" role="tabpanel" aria-label="Conduite 3D" hidden>
-      <div class="pstats" id="xHubStats"></div>
-      <div id="xFeat"></div>
-      <div id="xHubList"></div>
-      <h2 class="h-sec">Outils</h2>
-      <div class="tools">
-        <button class="tile glass" data-go="decodeur"><b class="d">Décodeur</b><span>Forme + couleur = sens</span></button>
-      </div>
+  <!-- ================= S'ENTRAÎNER : la prochaine pratique en 3D, puis des lignes ================= -->
+  <section class="screen" id="s-entrainer" aria-label="S’entraîner">
+    <div class="view3d" id="v-ent"><div class="fb"></div></div>
+    <div class="pied">
+      <p class="sur" id="eK"></p>
+      <h1 class="titre" id="eT"></h1>
+      <div class="fil" id="eFil" hidden><i></i></div>
+      <button class="btn" id="eGo">Conduire</button>
+      <ul class="rangs" id="eRangs"></ul>
     </div>
   </section>
 
   <!-- ================= RÉSERVER (le vrai examen : NEPH, niveau, réservation, session, jour J) ================= -->
-  <section class="screen dimbg" id="s-jourj" aria-label="Mon examen">
-    <div class="page-head"><h1 class="d" id="jjTitre">Mon examen</h1></div>
-    <div id="jjBody" class="jj"></div>
+  <section class="screen" id="s-jourj" aria-label="Mon examen">
+    <div class="view3d" id="v-jourj"><div class="fb" id="fb-jourj"></div></div>
+    <div class="pied" id="jjBody"></div>
   </section>
 
   <!-- ================= DÉCODEUR ================= -->
   <section class="screen" id="s-decodeur" aria-label="Décodeur">
-    <div class="page-head"><div class="eyebrow">Labo des formes</div><h1 class="d" style="font-size:44px">Décodeur</h1></div>
-    <div class="view3d hole" id="v-dec" style="aspect-ratio:1/.54"><div class="fb" id="fb-dec"></div></div>
-    <div class="glass dec-res" id="decRes" aria-live="polite"></div>
-    <h2 class="h-sec">Forme</h2>
-    <div class="chips" id="decShapes" role="group" aria-label="Forme"></div>
-    <h2 class="h-sec">Couleur</h2>
-    <div class="chips" id="decStyles" role="group" aria-label="Couleur"></div>
-    <h2 class="h-sec" id="decExT">Exemples réels</h2>
-    <div class="ex-row" id="decEx"></div>
+    <div class="view3d" id="v-dec"><div class="fb" id="fb-dec"></div></div>
+    <button class="rond fback" data-go="entrainer" aria-label="Retour : S’entraîner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>
+    <div class="pied">
+      <div class="dec-f" id="decShapes" role="group" aria-label="Forme"></div>
+      <div class="dec-f" id="decStyles" role="group" aria-label="Couleur"></div>
+      <div id="decRes" aria-live="polite"></div>
+      <div class="dec-ex" id="decEx"></div>
+    </div>
   </section>
 
   <!-- ================= EXERCICE (simulateur) ================= -->
@@ -282,10 +214,12 @@
     <div class="xvignette" aria-hidden="true"></div>
     <div class="xwet" id="xWet" hidden aria-hidden="true"><i class="xw-g"></i><i class="wiper"></i></div>
     <header class="xtop">
-      <button class="xbtn" id="xQuit" aria-label="Quitter l’exercice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-      <div class="xtitle"><b id="xTitle"></b><span id="xStep"></span><span class="xt-obs" aria-live="polite">Observe la situation</span><i class="xt-bar" aria-hidden="true"><b id="xObsBar"></b></i></div>
-      <button class="xbtn" id="xVoix" aria-label="Couper la voix"></button>
+      <button class="rond" id="xQuit" aria-label="Quitter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6 L18 18 M18 6 L6 18"/></svg></button>
+      <div class="xtitle vo"><h1 id="xTitle"></h1><span id="xStep"></span></div>
       <div class="xprog" id="xProg" hidden aria-hidden="true"></div>
+      <button class="rond" id="xRej" aria-label="Revoir la scène" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button>
+      <button class="rond" id="xVoix" aria-label="Couper la voix"></button>
+      <i class="xt-bar" aria-hidden="true"><b id="xObsBar"></b></i>
     </header>
     <div class="xspeed" id="xSpeed" hidden><b class="num" id="xKmh">0</b><span>km/h</span><i id="xLimit" hidden></i></div>
     <div class="xgap" id="xGap" hidden><b class="num" id="xGapV">—</b><span>d’écart</span></div>

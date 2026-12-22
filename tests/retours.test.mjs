@@ -43,8 +43,9 @@ test('l’image montre ce dont parle la voix', () => {
 test('chaque question dit s’il y a une seule réponse ou plusieurs (comme la banque officielle depuis 2023), sans dire combien', () => {
   const src = fs.readFileSync('src/app/exos.js', 'utf8'), se = fs.readFileSync('src/app/serie.js', 'utf8');
   assert.match(src, /muet = blanc \|\| test/);
-  assert.match(src, /sc\.bonnes\.length > 1 \? \(blanc \? 'Plusieurs réponses' : 'Plusieurs réponses : coche-les toutes'\) : 'Une seule réponse'/);
-  assert.match(se, /q\.bonnes\.length > 1 \? 'Plusieurs réponses : coche-les toutes' : 'Une seule réponse'/);
+  // deux mots, et seulement quand il faut en cocher plusieurs (à l'examen, on le dit toujours)
+  assert.match(src, /'Plusieurs réponses'/);
+  assert.match(se, /q\.bonnes\.length > 1 \? 'Plusieurs réponses' : this\.cfg\.mode === 'examen' \? '1 réponse' : ''/);
   assert.ok(!/réponses attendues`/.test(se), 'le nombre de bonnes réponses n’est pas donné');
   assert.match(src, /if \(seule\) \{ const avant = chosen\.has\(k\); chosen\.clear\(\)/);   // une seule réponse : en choisir une autre remplace
 });

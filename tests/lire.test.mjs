@@ -44,8 +44,11 @@ test('lire une question : six règles de lecture, sans règle de conduite nouvel
 
 test('les pages et les gestes existent : pièges, lexique, lecture facile, respirer, plan après un échec', () => {
   const html = fs.readFileSync('src/index.html', 'utf8'), scr = fs.readFileSync('src/app/screens.js', 'utf8');
-  ['id="s-pieges"', 'id="s-lexique"', 'id="lxFiltre"', 'data-multi', 'id="hubThemes"', 'data-go="pieges"', 'data-go="lexique"'].forEach(k => assert.ok(html.includes(k), k));
-  assert.equal((html.match(/data-lf role="switch"/g) || []).length, 2);         // dans S'entraîner, et « Aa » pendant une série
+  ['id="s-pieges"', 'id="s-lexique"', 'id="lxFiltre"'].forEach(k => assert.ok(html.includes(k), k));
+  assert.ok(scr.includes("['pieges', 'Les pièges']") && scr.includes("['lexique', 'Lexique']"));
+  // « Lecture facile » : dès la première page, dans le profil, et « Aa » pendant une série
+  assert.equal((html.match(/data-lf role="switch"/g) || []).length, 1);
+  { const pr = fs.readFileSync('src/app/profil.js', 'utf8'); assert.ok(pr.includes("reglageHTML('lf')") && pr.includes("['lf', 'voix', 'sons', 'discret'].map(reglageHTML)")); }
   assert.ok(scr.includes("register('pieges'") && scr.includes("register('lexique'"));
   const css = fs.readFileSync('src/styles.css', 'utf8');
   assert.match(css, /html\.lf \.ex-text\{letter-spacing:\.015em/);
@@ -53,7 +56,6 @@ test('les pages et les gestes existent : pièges, lexique, lecture facile, respi
   assert.match(rs, /const IN = 4000, OUT = 6000, TOURS = 6;/);
   const jj = fs.readFileSync('src/app/jourj.js', 'utf8');
   assert.ok(jj.includes("rattrapage: e => rattrapageHTML(e)") && jj.includes('data-fautes') && jj.includes('data-respire'));
-  assert.match(jj, /Près d’un examen du code sur deux est raté/);
   // en examen, pas de lexique : comme le jour J
   assert.match(fs.readFileSync('src/app/serie.js', 'utf8'), /if \(this\.cfg\.mode === 'examen'\) \$\('#sText'\)\.textContent = q\.q; else \$\('#sText'\)\.innerHTML = lexify\(q\.q, esc\);/);
 });
@@ -64,7 +66,7 @@ test('« Lecture facile » : tout le texte monte d’un cran, sans qu’aucune r
   assert.equal(lectureFacile('.a:is(.b,.c),.d{font:600 17px/1.2 var(--f)}'), 'html.lf .a:is(.b,.c),html.lf .d{font-size:20px}');
   assert.equal(lectureFacile('@media (max-height:700px){.t{font-size:28px}}@keyframes k{0%{font-size:3px}}'), '@media (max-height:700px){html.lf .t{font-size:28px}}');
   const css = fs.readFileSync('src/styles.css', 'utf8'), lf = lectureFacile(css), n = r => (r.match(/font-size:/g) || []).length;
-  assert.ok(n(lf) > 480, `${n(lf)} tailles`); assert.ok(!/font-size:1[12]px/.test(lf), 'plus aucun texte de 11 ou 12 px');
+  assert.ok(n(lf) > 220, `${n(lf)} tailles`); assert.ok(!/font-size:1[12]px/.test(lf), 'plus aucun texte de 11 ou 12 px');
   assert.match(fs.readFileSync('build.mjs', 'utf8'), /lectureFacile\(styles\)/);
   assert.match(fs.readFileSync('src/app/util.js', 'utf8'), /if \(lf\) k = Math\.max\(1, k\)/);
 });

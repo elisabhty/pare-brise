@@ -121,8 +121,8 @@ export function buildMonde(K) {
     const corps = [], tete = { fait: [], cours: [], todo: [] }, coches = [], at6 = 6, cs = 160, tx = new THREE.CanvasTexture(canvas(at6 * cs, at6 * cs, (x, w) => { x.clearRect(0, 0, w, w); for (let i = 0; i < Math.min(36, N); i++) { const X = (i % at6) * cs, Y = Math.floor(i / at6) * cs; x.fillStyle = etapes[i].etat === 'todo' ? '#5C6980' : '#101B33'; x.font = '800 104px ui-rounded, "SF Pro Rounded", -apple-system, "Inter Variable", Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(i + 1), X + cs / 2, Y + cs / 2 + 6, cs - 22); } })); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
     const pv = [], uv = [], ix = []; toucher = []; etiq = [];
     for (let i = 0; i < N; i++) {
-      at(aS[i]); tan(aS[i]); const l = Math.hypot(T0.x, T0.z), nx = -T0.z / l, nz = T0.x / l, sd = -1, x = P0.x + nx * sd * 3.65, z = P0.z + nz * sd * 3.65, y = P0.y - 0.02, a = Math.atan2(0.62, 0.78), e = etapes[i].etat, k = e === 'cours' ? 1.28 : 1;
-      const ang = a; corps.push([x, y, z, k, k, k, ang]); tete[e].push([x, y, z, k, k, k, ang]); if (e === 'fait') coches.push([x, y + 1.72, z, 1, 1, 1, ang]);
+      at(aS[i]); tan(aS[i]); const l = Math.hypot(T0.x, T0.z), nx = -T0.z / l, nz = T0.x / l, sd = -1, x = P0.x + nx * sd * 3.95, z = P0.z + nz * sd * 3.95, y = P0.y - 0.02, a = Math.atan2(0.3, 0.95), e = etapes[i].etat, k = e === 'cours' ? 2 : 1.65;
+      const ang = a; corps.push([x, y, z, k, k, k, ang]); tete[e].push([x, y, z, k, k, k, ang]); if (e === 'fait') coches.push([x, y + 1.72 * k, z, k, k, k, ang]);
       for (const face of [0, Math.PI]) { const c = Math.cos(ang + face), q = Math.sin(ang + face), b = pv.length / 3, U = (i % at6) / at6, W1 = 1 - Math.floor(i / at6) / at6; for (const [px, py] of [[-0.33, 0.3], [0.33, 0.3], [0.33, 0.94], [-0.33, 0.94]]) { pv.push(x + (px * c + 0.162 * q) * k, y + py * k, z + (-px * q + 0.162 * c) * k); uv.push(U + (px + 0.33) / 0.66 / at6, W1 - (0.94 - py) / 0.64 / at6); } ix.push(b, b + 1, b + 2, b, b + 2, b + 3); }
       toucher.push({ i, p: V(x, y + 0.9 * k, z) }); etiq.push(V(x, y + (e === 'fait' ? 2.1 : 1.6) * k, z));
     }
@@ -145,7 +145,8 @@ export function buildMonde(K) {
     // première rencontre : plus près, à hauteur de phares, dans une fenêtre haute
     salut() { const q = POSE.face(), c = Math.atan2(-T0.x, -T0.z), a = c + Math.PI + 0.36 + orb, r = 6.3, o = P0; q.p.set(o.x + Math.sin(a) * r, o.y + 1.75, o.z + Math.cos(a) * r); q.t.set(o.x + Math.sin(c + 1.2) * 0.2, o.y + 1.3, o.z + Math.cos(c + 1.2) * 0.2); q.f = 46; return q; },
     // en survol : la route file vers l'horizon, borne après borne ; on glisse pour la parcourir
-    survol() { const d = clamp(pos + glis, 6, LONG - 12), B = at(d + 1.5).clone(); return { p: V(B.x * 0.4 + 18.5, B.y + 19.5, B.z + 19), t: V(B.x * 0.8 + 0.4, B.y + 0.4, B.z - 0.4), f: 37 }; },
+    // vue de haut, plein écran : la route monte vers l'horizon comme sur une carte, et la borne au centre garde la même place
+    survol() { const d = clamp(pos + glis, 6, LONG - 12), B = at(d + 1.5).clone(), asp = K.fenetre ? K.fenetre().asp : 0.6, r = clamp(0.62 / Math.max(0.35, asp), 0.8, 1.35); const x = B.x * 0.86 - 0.9; return { p: V(x, B.y + 19.5 * r, B.z + 16.5 * r), t: V(x, B.y + 0.6, B.z - 5.4), f: 46 }; },
     // au départ : la caméra passe derrière la voiture et regarde la route
     depart() { const A = at(pos - 7).clone(), B = at(pos + 8).clone(); return { p: V(A.x, A.y + 2.9, A.z), t: V(B.x, B.y + 1.35, B.z), f: 54 }; }
   };

@@ -33,7 +33,7 @@ const woff = fs.readFileSync('node_modules/@fontsource-variable/inter/files/inte
 const font = `@font-face{font-family:'Inter Variable';font-style:normal;font-weight:100 900;font-display:swap;src:url(data:font/woff2;base64,${woff}) format('woff2')}`;
 const barlow = [600, 700].map(w => `@font-face{font-family:'Barlow';font-style:normal;font-weight:${w === 700 ? '700 900' : '600'};font-display:block;src:url(data:font/woff2;base64,${fs.readFileSync(`src/assets/polices/barlow-latin-${w}-normal.woff2`).toString('base64')}) format('woff2')}`).join('');
 const asset = f => fs.readFileSync(path.join('src/assets', f)).toString('base64');
-const styles = fs.readFileSync('src/styles.css', 'utf8');
+const styles = fs.readFileSync('src/styles.css', 'utf8') + '\n' + fs.readFileSync('src/nu.css', 'utf8');
 const css = `:root{--plot-sprite:url(data:image/webp;base64,${asset('plot-sprite.webp')});--plot-scene:url(data:image/webp;base64,${asset('plot-scene.webp')})}\n` + styles + `\n/* lecture facile (scripts/lecture-facile.mjs) */\n` + lectureFacile(styles);
 const html = fs.readFileSync('src/index.html', 'utf8')
   .replace('/*@FONTS@*/', () => barlow + font).replace('/*@CSS@*/', () => css)

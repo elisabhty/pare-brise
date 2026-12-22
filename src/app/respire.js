@@ -2,16 +2,17 @@
    Pour le stress d'avant l'examen (ou d'avant un examen blanc). Pas de son obligatoire : le cercle guide. */
 import { $, haptic } from './util.js';
 import { openSheet } from './planning.js';
+import { tete } from './nu.js';
 import { plot } from './mascot.js';
 
 const IN = 4000, OUT = 6000, TOURS = 6;
 export function respirer() {
   let t0 = 0, raf = 0, fin = false;
   const close = openSheet(`<div class="rs">
-    <div class="bs-head"><h2>Une minute pour respirer</h2><p>Suis le cercle : il grandit, tu inspires ; il rétrécit, tu souffles.</p></div>
+    ${tete('Respire une minute')}
     <div class="rs-zone"><i class="rs-o" id="rsO"></i><div class="rs-p">${plot({ size: 64, pose: 'pensif' })}</div></div>
     <b class="rs-t" id="rsT" aria-live="polite">On y va ?</b><span class="rs-n num" id="rsN"></span>
-    <div class="bs-btns"><button class="btn" id="rsGo">Commencer</button><button class="btn ghost" data-close>Plus tard</button></div>
+    <button class="btn" id="rsGo">Commencer</button>
   </div>`, (sh, cl) => {
     const go = $('#rsGo', sh), o = $('#rsO', sh), tx = $('#rsT', sh), n = $('#rsN', sh);
     const ov = $('#sheetOv'); const stop = () => { fin = true; cancelAnimationFrame(raf); };

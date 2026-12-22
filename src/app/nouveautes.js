@@ -2,7 +2,7 @@
    Pensée pour qui a le permis depuis longtemps (il choisit l'année du sien et ne voit que ce qui a changé depuis) et pour qui
    veut vérifier qu'il révise la bonne règle. Vérifiées en décembre 2026 : gen/retours-testeurs/regles-verifiees.md. */
 import { $, $$, esc, fr, haptic, store, but } from './util.js';
-import { course, courseNumber } from './content.js';
+import { course,  } from './content.js';
 import { Sound } from './sound.js';
 
 /* [année, date, titre, ce qui change, source, cours] */
@@ -42,11 +42,10 @@ export const depuis = an => CHANGEMENTS.filter(c => c.an >= an);
 export function renderNouveautes() {
   const host = $('#nvListe'); if (!host) return;
   const permis = ['niveau', 'annule'].includes(but()), an = permis ? store.get('permisAn', 0) : 0, l = depuis(an);   // sans permis, on voit tout
-  $('#nvFiltre').hidden = !permis;
+  $('#nvChips').hidden = !permis;
   $('#nvChips').innerHTML = TRANCHES.map(([t, a]) => `<button type="button" class="chipb sm" data-an="${a}" aria-pressed="${a === an}">${esc(t)}</button>`).join('');
   $$('#nvChips [data-an]').forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tick'); store.set('permisAn', +b.dataset.an); renderNouveautes(); }));
-  $('#nvN').textContent = `${l.length} règles, de la plus récente à la plus ancienne`;
-  let vu = null;
-  host.innerHTML = l.map(c => { const k = c.cours && course(c.cours), t = c.an !== vu ? `<li class="nv-an num">${c.an}</li>` : ''; vu = c.an;
-    return `${t}<li class="nv"><span class="nv-d">${esc(c.date)}</span><b>${esc(c.titre)}</b><p>${fr(c.texte)}</p><span class="nv-s">${esc(c.source)}</span>${k ? `<button class="lx-c" data-go="fiche" data-arg="${esc(k.id)}">Cours ${courseNumber(k)} · ${esc(k.titre)}</button>` : ''}</li>`; }).join('');
+  const ans = [...new Set(l.map(c => c.an))], auj = new Date(), aVenir = c => { const [jr, m, a] = [parseInt(c.date, 10) || 1, ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'].findIndex(x => c.date.includes(x)), c.an]; return new Date(a, Math.max(0, m), jr) > auj; };
+  host.innerHTML = ans.map(a => `<h3 class="an num">${a}</h3><div class="rangs">${l.filter(c => c.an === a).map(c => { const k = c.cours && course(c.cours);
+    return `<details class="pli"><summary class="rang"><b>${esc(c.titre)}</b>${aVenir(c) ? '<span>Bientôt</span>' : ''}<svg class="rg-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary><div class="pli-c"><p>${fr(c.texte)}</p><p class="note">${esc(c.date)} · ${esc(c.source)}</p>${k ? `<button class="lien" data-go="fiche" data-arg="${esc(k.id)}">Voir le cours</button>` : ''}</div></details>`; }).join('')}</div>`).join('');
 }

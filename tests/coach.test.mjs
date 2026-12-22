@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { conseil, conseilEcran, JALONS, atteints, aFeter } from '../src/app/coach-core.js';
+import { conseil, JALONS, atteints, aFeter } from '../src/app/coach-core.js';
 
 const BASE = { prenom: 'Elisa', heure: 10, jour: 0, serie: 0, record: 0, actifAuj: false, absence: null, coursVus: 0, coursTotal: 35,
   prochain: { num: 1, titre: 'Reconnaître les panneaux', min: 6, enCours: false, chapitre: 1, nCh: 5 },
@@ -76,21 +76,6 @@ test('pratique oubliée, planning proposé', () => {
   assert.notEqual(conseil(S({ coursVus: 2, plan: PLAN(), jj: { neph: 'oui' } })).id, 'planning');
 });
 
-test('sur les onglets, Plot se tait quand il n’a rien d’utile à ajouter', () => {
-  assert.equal(conseilEcran('planning', S()), null);                                   // pas de planning : la page explique déjà
-  assert.equal(conseilEcran('planning', S({ plan: PLAN() })), null);
-  assert.equal(conseilEcran('planning', S({ plan: PLAN({ late: 2 }) })).id, 'retard');
-  assert.equal(conseilEcran('planning', S({ plan: PLAN({ examen: '2026-12-01' }) })).id, 'rythme');
-  assert.equal(conseilEcran('questions', S()).id, 'cours');
-  assert.deepEqual(conseilEcran('questions', S({ prochain: { id: 'panneaux' } })).action, { label: 'Voir le cours 1', go: 'fiche', arg: 'panneaux' });
-  assert.equal(conseilEcran('questions', S({ coursVus: 3, revoir: 4 })).id, 'revoir');
-  assert.equal(conseilEcran('questions', S({ coursVus: 3, pret: true })).action.go, 'jourj');
-  assert.match(conseilEcran('questions', S({ coursVus: 3, dernierBlanc: 33 })).texte, /33 sur 40/);
-  assert.equal(conseilEcran('conduite', S()), null);
-  assert.equal(conseilEcran('conduite', S({ pratique: { id: 'p-c02', num: 2 } })).action.exo, 'p-c02');
-  assert.equal(conseilEcran('jourj', S()), null);
-});
-
 test('chaque phrase de Plot est courte, et n’annonce rien pour plus tard', () => {
   const etats = [S(), S({ heure: 22 }), S({ prochain: { enCours: true } }), S({ coursVus: 3 }), S({ coursVus: 2, jj: { neph: 'oui' } }),
     S({ revoir: 9, coursVus: 4 }), S({ absence: 6, revoir: 2 }), S({ absence: 6 }), S({ serie: 12, heure: 23, revoir: 3 }),
@@ -100,8 +85,8 @@ test('chaque phrase de Plot est courte, et n’annonce rien pour plus tard', () 
     S({ jj: { etape: 'attente', j: 1 } }), S({ jj: { etape: 'attente', j: 2 } }), S({ coursVus: 1, pratique: { id: 'p', num: 1 } })];
   const textes = [];
   etats.forEach(s => { for (let j = 0; j < 3; j++) { const c = conseil({ ...s, jour: j }); textes.push(c.texte); if (c.action) assert.ok(c.action.label.length <= 28, c.action.label); } });
-  ['planning', 'questions', 'conduite'].forEach(e => etats.forEach(s => { const c = conseilEcran(e, s); if (c) textes.push(c.texte); }));
-  JALONS.forEach(j => textes.push(j.titre, j.texte('Elisa'), j.texte('')));
+  // les fêtes : un titre, rien d'autre
+  JALONS.forEach(j => { textes.push(j.titre); assert.ok(!j.texte && j.titre.split(' ').length <= 6, j.titre); });
   textes.forEach(t => {
     assert.ok(t.length >= 12 && t.length <= 160, `${t.length} : ${t}`);
     assert.ok(!/\.\.|  | ,|\s$/.test(t), `ponctuation : ${t}`);
@@ -133,14 +118,17 @@ test('les étapes à fêter : atteintes une fois, fêtées une fois, la plus imp
   assert.equal(aFeter(S({ coursVus: 6 }), ['cours-5']).id, 'cours-1');
   assert.equal(aFeter(S({ coursVus: 6 }), ['cours-5', 'cours-1']), null);
   assert.equal(aFeter(S({ coursVus: 6, jj: { neph: 'oui' } }), ['cours-5', 'cours-1']).id, 'neph');
-  assert.deepEqual(JALONS.find(j => j.id === 'pret').action, { label: 'Réserver mon examen', go: 'jourj' });
+  assert.deepEqual(JALONS.find(j => j.id === 'pret').action, { label: 'Réserver', go: 'jourj' });
   assert.equal(new Set(JALONS.map(j => j.id)).size, JALONS.length);
 });
 
-test('Plot est présent à l’accueil et sur les onglets, et l’app ne fête pas deux fois ce qui était déjà acquis', () => {
+test('Plot se tait, sauf si quelque chose presse ; l’app ne fête pas deux fois ce qui était déjà acquis', () => {
   const html = fs.readFileSync('src/index.html', 'utf8'), coach = fs.readFileSync('src/app/coach.js', 'utf8'), scr = fs.readFileSync('src/app/screens.js', 'utf8');
-  ['id="homeCoach"', 'id="plCoach"', 'id="entCoach"'].forEach(k => assert.ok(html.includes(k), k));
-  assert.ok(scr.includes('renderCoachAccueil(') && scr.includes("renderCoachEcran(volet, '#entCoach'") && scr.includes('setupCoach('));
+  assert.ok(html.includes('id="homeCoach"') && !html.includes('id="plCoach"') && !html.includes('id="entCoach"'), 'une seule bulle, à l’accueil');
+  assert.ok(scr.includes('renderCoachAccueil(') && scr.includes('setupCoach(') && scr.includes('lierAccueil(() => rappelAccueil())'));
+  // ses phrases d'accueil tiennent en huit mots
+  const court = coach.slice(coach.indexOf('const COURT = {'), coach.indexOf('export function renderCoachAccueil'));
+  [...court.matchAll(/'([^']{6,})'/g)].map(m => m[1]).filter(t => /[.!?]$/.test(t)).forEach(t => assert.ok(t.split(/\s+/).filter(m => /\p{L}/u.test(m)).length <= 8, t));
   assert.ok(coach.includes("if (store.get('plotFetes', null) === null) store.set('plotFetes', atteints(etat()));"));
   assert.ok(/jamais par-dessus une autre feuille/.test(coach));
 });

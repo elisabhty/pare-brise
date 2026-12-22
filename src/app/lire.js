@@ -1,9 +1,8 @@
 /* Bien lire les questions : les pièges de formulation, le lexique des mots du code, et la lecture facile
    (tout le texte un cran plus grand, et plus aéré, pour les lecteurs dys ou qui apprennent le français). */
 import { $, $$, esc, fr, haptic, store, shuffle, tailleTexte } from './util.js';
-import { COURSES, QUESTIONS, course, courseNumber } from './content.js';
+import { COURSES, QUESTIONS, course } from './content.js';
 import { courseState } from './progress.js';
-import { piegeHTML, bindPieges } from './piege.js';
 import { LEXIQUE, LIRE, motDe } from './lexique.js';
 import { openSheet } from './planning.js';
 import { Sound } from './sound.js';
@@ -44,7 +43,7 @@ export function ouvrirMot(nom) {
   const l = LEXIQUE.find(x => x.mot === nom) || motDe(nom); if (!l) return;
   const c = l.cours && course(l.cours);
   openSheet(`<div class="bs-head"><h2>${esc(l.mot)}</h2></div><div class="lx-lu"><p class="lx-def">${fr(l.def)}</p>${ecouterHTML(l.def, 'Écouter la définition')}</div>
-    <div class="bs-btns">${c ? `<button class="btn ghost" data-go="fiche" data-arg="${esc(c.id)}" data-close>Cours ${courseNumber(c)} · ${esc(c.titre)}</button>` : ''}<button class="btn" data-close>Compris</button></div>`);
+    <button class="btn" data-close>Compris</button>${c ? `<button class="lien" data-go="fiche" data-arg="${esc(c.id)}" data-close>Voir le cours</button>` : ''}`);
   if (Voice.on) lire(l.def);
 }
 
@@ -55,14 +54,21 @@ export function serieMulti() {
   const multi = all.filter(q => q.bonnes.length > 1), seules = shuffle(all.filter(q => q.bonnes.length === 1)).slice(0, Math.max(4, 20 - multi.length));
   return { titre: 'Une ou plusieurs réponses', ids: shuffle(multi.concat(seules).map(q => q.id)).slice(0, 20), mode: 'entrainement', retour: 'pieges' };
 }
+const CHEV = '<svg class="rg-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+/* une ligne : on la touche, elle s'ouvre sur place (une à la fois) et la voix lit, si elle est active */
+const pliLu = (tete, corps, dit) => `<details class="pli" data-lit="${esc(dit)}"><summary class="rang">${tete}${CHEV}</summary><div class="pli-c">${corps}</div></details>`;
+const coursLien = c => (c ? `<button class="lien" data-go="fiche" data-arg="${esc(c.id)}">Voir le cours</button>` : '');
+function lierPlis(host) {
+  $$('.pli', host).forEach(d => d.addEventListener('toggle', () => { if (!d.open) return; $$('.pli[open]', host).forEach(x => { if (x !== d) x.open = false; }); haptic(); if (Voice.on) lire(d.dataset.lit); }));
+}
+let voletPg = 'faux';
 export function renderPieges() {
-  $('#pgLire').innerHTML = LIRE.map(([t, s], k) => `<li><span class="lq-n num">${k + 1}</span><div><b>${esc(t)}</b><p>${fr(s)}</p></div>${ecouterHTML(`${t} ${s}`)}</li>`).join('');
-  const n = [...QUESTIONS.values()].filter(q => q.bonnes && q.bonnes.length > 1).length;
-  $('#pgMultiN').textContent = `${n} questions à plusieurs réponses, mêlées à d’autres`;
+  $$('#pgSeg [data-pg]').forEach(b => { b.setAttribute('aria-checked', b.dataset.pg === voletPg); b.onclick = () => { haptic(); Sound.ui('tick'); voletPg = b.dataset.pg; renderPieges(); }; });
+  $('#pgFaux').hidden = voletPg !== 'faux'; $('#pgLireB').hidden = voletPg !== 'lire';
+  $('#pgLire').innerHTML = LIRE.map(([t, x]) => pliLu(`<b>${esc(t)}</b>`, `<p>${fr(x)}</p>${ecouterHTML(`${t} ${x}`)}`, `${t} ${x}`)).join('');
   const vus = COURSES.filter(c => c.piege && courseState(c.id).done), autres = COURSES.filter(c => c.piege && !courseState(c.id).done);
-  $('#pgCartesN').textContent = vus.length ? `${vus.length} cours vus d’abord` : `${autres.length} cours`;
-  $('#pgCartes').innerHTML = vus.concat(autres).map(c => piegeHTML(c, { lien: true })).join('');
-  bindPieges($('#pgCartes'));
+  $('#pgCartes').innerHTML = vus.concat(autres).map(c => pliLu(`<i class="rg-x" aria-hidden="true">✕</i><b><span class="vo">Faux : </span>${fr(c.piege[0])}</b>`, `<p>${fr(c.piege[1])}</p>${ecouterHTML(`${c.piege[0]} C’est faux. ${c.piege[1]}`)}${coursLien(c)}`, `${c.piege[0]} C’est faux. ${c.piege[1]}`)).join('');
+  lierPlis($('#s-pieges'));
 }
 
 /* ---------- le lexique ---------- */
@@ -70,8 +76,6 @@ const sansAccent = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLow
 export function renderLexique(filtre = '') {
   const f = sansAccent(filtre.trim());
   const liste = LEXIQUE.filter(l => !f || sansAccent(l.mot).includes(f) || sansAccent(l.def).includes(f) || l.formes.some(x => sansAccent(x).includes(f)));
-  $('#lxListe').innerHTML = liste.length ? liste.map(l => { const c = l.cours && course(l.cours);
-    return `<li><b>${esc(l.mot)}</b><p>${fr(l.def)}</p>${ecouterHTML(`${l.mot}. ${l.def}`, `Écouter la définition de ${l.mot}`)}${c ? `<button class="lx-c" data-go="fiche" data-arg="${esc(c.id)}">Cours ${courseNumber(c)} · ${esc(c.titre)}</button>` : ''}</li>`; }).join('')
-    : '<li class="lx-vide"><p>Aucun mot ne correspond. Essaie un autre mot, sans accent si tu veux.</p></li>';
-  $('#lxN').textContent = `${LEXIQUE.length} mots`;
+  $('#lxListe').innerHTML = liste.length ? liste.map(l => pliLu(`<b>${esc(l.mot)}</b>`, `<p>${fr(l.def)}</p>${ecouterHTML(`${l.mot}. ${l.def}`, `Écouter la définition de ${l.mot}`)}${coursLien(l.cours && course(l.cours))}`, `${l.mot}. ${l.def}`)).join('') : '<p class="note">Aucun mot trouvé.</p>';
+  lierPlis($('#lxListe'));
 }

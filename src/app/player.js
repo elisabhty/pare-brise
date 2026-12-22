@@ -1,10 +1,8 @@
 /* Lecteur de cours générique : lit n'importe quel cours JSON, scène par scène. */
-import { $, $$, esc, fr, wait, fmt, haptic, store, ordreChoix, discret } from './util.js';
+import { $, $$, esc, fr, wait, fmt, haptic, store, ordreChoix, discret, calme } from './util.js';
 import { has3D, Engine, R, SIM } from './world.js';
-import { sign, FAM } from './signs.js';
+import { sign,  } from './signs.js';
 import { course, courseNumber, COURSES, EXOS } from './content.js';
-import { piegeHTML, bindPieges } from './piege.js';
-import { memoLi } from './memo.js';
 import { souligne } from './lexique.js';
 import { coupe } from './planning.js';
 import { saveCourse, courseState } from './progress.js';
@@ -54,7 +52,7 @@ export const Player = {
     this.clearImg();
     this.entered = -1; this.frozen = false; this.mode = null; $('#s-cours').classList.remove('explore', 'ralenti', 'immersif');
     $('#cTitle').textContent = c.titre; $('#cTitle').style.fontSize = '';
-    $('#endcard').hidden = true;
+    $('#endcard').hidden = true; this.fete(false);
     this.renderChapters(); this.renderText();
     if (!quiet) { this.enterScene(this.i); this.setPlaying(false); }
   },
@@ -66,7 +64,7 @@ export const Player = {
   cum() { let t = 0; for (let k = 0; k < this.i; k++) t += est(this.scenes[k]); return t; },
   renderChapters() {
     const ch = this.c.chapitres || ['Cours'];
-    $('#chapters').innerHTML = ch.map((n, k) => { const d = this.scenes.filter(s => (s.ch || 0) === k).reduce((a, s) => a + est(s), 0); return `<li><button data-ch="${k}"><span class="cn">${k + 1}</span><b>${esc(n)}</b><small class="num">${fmt(d)}</small></button></li>`; }).join('');
+    $('#chapters').innerHTML = ch.map((n, k) => { const d = this.scenes.filter(s => (s.ch || 0) === k).reduce((a, s) => a + est(s), 0); return `<li><button class="rang" data-ch="${k}"><i class="rg-n num">${k + 1}</i><b>${esc(n)}</b><span class="num">${fmt(d)}</span></button></li>`; }).join('');
     $$('#chapters button').forEach(b => b.addEventListener('click', () => { Voice.unlock(); Sound.ui('tap'); this.go(this.scenes.findIndex(s => (s.ch || 0) === +b.dataset.ch), true); }));
     const total = this.total(); let acc = 0, html = '<div class="fill" id="trackFill"></div>';
     this.scenes.forEach((s, k) => { if (k > 0) html += `<i class="${(s.ch || 0) !== (this.scenes[k - 1].ch || 0) ? 'tick' : 'sep'}" style="left:${(acc / total * 100).toFixed(2)}%"></i>`; acc += est(s); });
@@ -165,11 +163,11 @@ export const Player = {
     $('#cPlay').innerHTML = p ? '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1.2"/><rect x="14" y="4" width="5" height="16" rx="1.2"/></svg>' : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4 L20 12 L7 20 Z"/></svg>';
     $('#cPlay').setAttribute('aria-label', p ? 'Pause' : 'Lecture');
     $('#playOver').hidden = p || !!this.mode || isQuestion(this.scenes[this.i]);
-    $('#playOverTxt').textContent = this.started ? 'Reprendre' : 'Commencer la séance';
+    $('#playOverTxt').textContent = this.started ? 'Reprendre' : 'Commencer';
   },
   /* Lecture : reprend là où l'on s'était arrêté (même scène, même phrase, la 3D repart), sinon démarre la scène */
   play(gate) {
-    this.started = true; $('#endcard').hidden = true; this.closeInfo(false);
+    this.started = true; $('#endcard').hidden = true; this.fete(false); this.closeInfo(false);
     if (this.mode === 'explore') this.explore(false, false);
     const resume = this.frozen && this.entered === this.i && this.mode !== 'ralenti';
     this.mode = null; $('#s-cours').classList.remove('ralenti');
@@ -192,7 +190,7 @@ export const Player = {
   },
   /* aller à une phrase précise d'une scène (texte du cours, double toucher) */
   goTo(i, k = 0, gate) {
-    this.tok++; Voice.stop(); $('#endcard').hidden = true; this.started = true; this.closeInfo(false);
+    this.tok++; Voice.stop(); $('#endcard').hidden = true; this.fete(false); this.started = true; this.closeInfo(false);
     if (this.mode === 'explore') this.explore(false, false);
     this.mode = null; $('#s-cours').classList.remove('ralenti');
     this.i = Math.max(0, Math.min(this.scenes.length - 1, i));
@@ -211,7 +209,7 @@ export const Player = {
   go(i, autoplay = this.playing) {
     this.tok++; Voice.stop(); this.frozen = false;
     this.i = Math.max(0, Math.min(this.scenes.length - 1, i));
-    $('#endcard').hidden = true;
+    $('#endcard').hidden = true; this.fete(false);
     if (autoplay) this.play(); else { this.enterScene(this.i); this.setPlaying(false); }
   },
   async run(tok, from = 0) {
@@ -278,22 +276,22 @@ export const Player = {
     R.drive(70); ov.clear(); Labels.clear();
     const nxt = COURSES[COURSES.indexOf(c) + 1];
     const pr = EXOS.find(x => x.id === 'p-' + c.id);
-    const memo = (c.memo || []).map(memoLi).join('');
-    const e = $('#endcard'); e.hidden = false;
-    e.innerHTML = `<div class="plot-hero">${plot({ size: 96, pose: 'joie', bubble: discret() ? '' : 'Bravo !' })}<div><span class="eyebrow">Cours ${courseNumber(c)} terminé</span><h3 class="d">${esc(c.titre)}</h3></div></div>${memo ? `<ul class="memo">${memo}</ul>` : ''}
-      ${piegeHTML(c)}
-      ${pr ? `<div class="end-pr"><span class="eyebrow">Deuxième partie</span><b>Passe à la pratique</b><p>${pr.sous}, pour appliquer ce que tu viens de voir.</p><button class="btn" id="endSerie">Lancer la pratique</button></div>` : ''}
-      ${this.notesHTML()}
-      ${nxt ? `<button class="btn ghost sm" id="endNext">Cours suivant</button>` : ''}
-      <button class="btn ghost sm" id="endHome">Retour au parcours</button>`;
-    bindPieges(e);
+    const e = $('#endcard'); e.hidden = false; this.fete(true);
+    e.innerHTML = `<p class="sur">Cours ${courseNumber(c)} · Terminé ✓</p><h1 class="titre">${esc(c.titre)}</h1>
+      ${pr ? '<button class="btn" id="endSerie">Faire la pratique</button>' : ''}${nxt ? `<button class="${pr ? 'lien' : 'btn'}" id="endNext">Cours suivant</button>` : ''}<button class="lien" id="endHome">À retenir</button>`;
     if (pr) $('#endSerie').addEventListener('click', () => onSerie(pr.id));
     if (nxt) $('#endNext').addEventListener('click', () => { Voice.unlock(); this.load(nxt.id); this.play(); });
-    $('#endHome').addEventListener('click', () => onHome());
-    $$('#endcard [data-note]').forEach(b => b.addEventListener('click', () => { Voice.unlock(); this.goTo(+b.dataset.note, +b.dataset.k || 0); }));
+    $('#endHome').addEventListener('click', () => onHome(c.id));
     e.scrollTop = 0; $('#caption').hidden = true;
-    setTimeout(() => react(e, true), 500);
     Sound.ui('ok');
+  },
+  /* la fin d'une leçon : Plot fête ça sur son plateau, au-dessus du bouton */
+  fete(on) {
+    if (this.enFete === on || (!on && !this.enFete)) return; this.enFete = on; $('#s-cours').classList.toggle('finie', on);
+    if (!has3D || !Engine.scenePlot) return; if (Engine.xfade) Engine.xfade(520); Engine.scenePlot(on); if (Engine.hidden) Engine.hidden(on); if (!on) return;
+    const P = Engine.plateau; P.ton(discret() ? 'calme' : 'fete'); P.cadre(0.86); P.plot.humeur('content'); P.plot.regarde(0, 0);
+    Frame.apply(); requestAnimationFrame(() => Frame.apply()); setTimeout(() => Frame.apply(), 120);
+    if (!discret()) setTimeout(() => { if (!this.enFete) return; P.plot.joue('joie'); if (!calme()) P.confettis(); }, 420);
   },
   /* ---------- le texte du cours : toutes les phrases, la phrase dite en surbrillance, toucher pour y aller ---------- */
   renderText() {
@@ -499,7 +497,11 @@ export const Player = {
     };
     v.addEventListener('pointerup', up); v.addEventListener('pointercancel', up);
     v.addEventListener('wheel', e => { if (currentScreen() !== 'cours') return; e.preventDefault(); if (this.mode !== 'explore') this.explore(true); this.zoom(1 + Math.max(-0.4, Math.min(0.4, e.deltaY * 0.0015))); }, { passive: false });
-    // la barre d'outils
+    // les outils : rangés derrière « ··· », une rangée d'icônes avec leur nom
+    const outils = on => { const r = $('#cRail'); r.hidden = !on; $('#cPlus').setAttribute('aria-expanded', on); };
+    $('#cPlus').addEventListener('click', () => { haptic(); Sound.ui('tap'); outils($('#cRail').hidden); });
+    $('#cRail').addEventListener('click', e => { if (e.target.closest('.rbtn') && !e.target.closest('#cRate,#rView,#rNote')) outils(false); });
+    v.addEventListener('pointerdown', () => outils(false)); this.closeTools = () => outils(false);
     View.cam = store.get('vue', null);
     $('#rView').addEventListener('click', () => this.cycleView());
     $('#rExplore').addEventListener('click', () => { if (this.mode === 'explore') { Voice.unlock(); this.explore(false, true); } else this.explore(true); });

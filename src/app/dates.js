@@ -7,7 +7,6 @@ export const wd = d => (d.getDay() + 6) % 7;
 export const diffD = (a, b) => Math.round((fromIso(iso(b)) - fromIso(iso(a))) / 86400000);
 export const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
 export const JL = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
-export const JC = ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'];
 const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const MC = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 /* « jeudi 18 décembre » */

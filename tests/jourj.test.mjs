@@ -13,21 +13,20 @@ const tabs = [...html.match(/<nav class="tabbar"[\s\S]*?<\/nav>/)[0].matchAll(/d
 test('quatre onglets pensés pour réussir : Accueil, Cours, S’entraîner, Mon examen', () => {
   assert.deepEqual(tabs, [['salle', 'Accueil'], ['parcours', 'Cours'], ['entrainer', 'S’entraîner'], ['jourj', 'Mon examen']]);
   tabs.forEach(([id]) => { assert.ok(html.includes(`id="s-${id}"`), `écran ${id}`); assert.ok(src.includes(`register('${id}'`), `écran ${id} enregistré`); });
-  // le planning devient une page de l'accueil : ouverte depuis « Ma semaine », avec un retour, et l'onglet Accueil allumé
-  assert.ok(html.includes('id="weekGo"') && /data-go="planning"[^>]*id="weekGo"/.test(html));
-  assert.ok(/id="s-planning"[\s\S]*?class="pg-back" data-go="salle"/.test(html));
+  // le planning est une page de l'accueil : une ligne y mène, un rond en ramène, et l'onglet Accueil reste allumé
+  assert.ok(src.includes(`attr: 'data-go="planning"'`));
+  assert.ok(/id="s-planning"[\s\S]*?data-go="salle" aria-label="Retour à l’accueil"/.test(html));
   assert.ok(src.includes("register('planning', { world: 'monde', amb: 'salle', still: true, tab: 'salle'"));
   // le compteur d'activités du jour passe sur l'onglet Accueil
   assert.ok(/<button data-go="salle">[\s\S]*?id="plBadge"/.test(html.match(/<nav class="tabbar"[\s\S]*?<\/nav>/)[0]));
 });
-test('l’onglet Exercices a disparu : questions et conduite 3D sont les deux volets de S’entraîner', () => {
+test('S’entraîner : la prochaine pratique et son bouton, puis une ligne par façon de s’entraîner', () => {
   assert.ok(!html.includes('id="s-exos"') && !html.includes('id="s-examen"'));
   assert.ok(!src.includes("register('exos'") && !src.includes("register('examen'"));
-  const ent = html.match(/id="s-entrainer"[\s\S]*?<\/section>/)[0];
-  assert.deepEqual([...ent.matchAll(/data-volet="(\w+)"/g)].map(m => m[1]), ['questions', 'conduite']);
-  // rien n'est perdu : examen blanc, examen rapide, à revoir, séries d'un côté ; pratiques, défis et outils de l'autre
-  ['data-exo="x-exam-blanc"', 'id="hubExam"', 'id="hubReview"', 'id="hubSeries"'].forEach(k => assert.ok(ent.split('id="entC"')[0].includes(k), k));
-  ['id="xHubStats"', 'id="xFeat"', 'id="xHubList"', 'data-go="decodeur"'].forEach(k => assert.ok(ent.split('id="entC"')[1].includes(k), k));
+  const ent = html.match(/id="s-entrainer"[\s\S]*?<\/section>/)[0]; assert.equal((ent.match(/class="btn"/g) || []).length, 1, 'un seul bouton plein');
+  // rien n'est perdu : examen blanc, examen rapide, erreurs, thèmes, défis, défi à un ami, aide-mémoire (pièges, lexique, nouveautés, décodeur)
+  ['data-exo="x-exam-blanc"', 'data-e="rapide"', 'data-erreurs', 'data-e="themes"', 'data-e="defis"', 'data-e="duel"', 'data-e="aide"', 'data-e="defi"'].forEach(k => assert.ok(src.includes(k), k));
+  ["['pieges', ", "['lexique', ", "['nouveautes', ", "['decodeur', "].forEach(k => assert.ok(src.includes(k), k));
 });
 test('les anciens chemins mènent au bon volet (retour d’une série, d’un exercice, vieux liens)', () => {
   assert.ok(nav.includes("examen: ['entrainer', 'questions']") && nav.includes("exos: ['entrainer', 'conduite']"));
@@ -97,8 +96,8 @@ test('l’attente du NEPH : une fourchette de 2 à 6 semaines, donnée comme un 
 test('la réservation dit ce qu’il faut avoir sous la main, et les règles publiées par La Poste', () => {
   const jj = fs.readFileSync('src/app/jourj.js', 'utf8');
   assert.deepEqual(REGLES, { moisAvance: 3, annulation: 'la veille, 23 h 59', remboursementH: 48, centresLaPoste: 1600, ageMin: 16, ageMinAac: 15 });
-  ['Ton numéro de candidat</b> (NEPH)', 'Ton nom, ton prénom, ta date de naissance', 'Une adresse e-mail', 'Une carte bancaire'].forEach(k => assert.ok(jj.includes(k), k));
-  assert.ok(jj.includes('ants.gouv.fr') && /gratuite sur le site officiel/.test(jj), 'mise en garde sur les sites payants');
+  ['Ton numéro de candidat (NEPH)', 'Ton nom, ton prénom et ta date de naissance', 'Une adresse e-mail', 'Une carte bancaire'].forEach(k => assert.ok(jj.includes(k), k));
+  assert.ok(jj.includes('ants.gouv.fr') && /Gratuit, seulement sur <b>ants\.gouv\.fr<\/b> : d’autres sites font payer/.test(jj), 'mise en garde sur les sites payants');
   assert.ok(/imprimée ou sur ton téléphone/.test(jj) && /photocopie[^.]*refusée/.test(jj), 'convocation et pièce d’identité, comme La Poste les demande');
 });
 

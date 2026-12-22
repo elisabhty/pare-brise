@@ -7,7 +7,6 @@ import { esc } from './util.js';
 export const hasImg = k => !!k && IMAGES.has(k);
 export const imgSrc = k => `img/${k}.webp`;
 /* la balise, ou '' si l'image n'existe pas (l'appelant garde alors ce qu'il affichait avant) */
-export const imgTag = (k, cls = '', alt = '') => (hasImg(k) ? `<img class="${esc(cls)}" src="${imgSrc(k)}" alt="${esc(alt)}" decoding="async" draggable="false">` : '');
 /* Plot dans une humeur : son image dédiée si elle existe (p1 coucou, p2 joie, p3 pouce, p4 déçu, p5 pensif, p6 inquiet,
    p7 endormi, p8 trophée), sinon null : l'appelant garde le sprite animé */
 const HUMEURS = { coucou: 'p1', joie: 'p2', pouce: 'p3', decu: 'p4', pensif: 'p5', inquiet: 'p6', dort: 'p7', trophee: 'p8' };
@@ -30,4 +29,3 @@ export function sceneImg(c, i, sc) {
   const r = (REPRISES[c.id] || {})[i];
   return [r, p + i, sc.type === 'titre' || sc.type === 'fin' ? p + '0' : null].find(hasImg) || null;
 }
-export const coursAvecImages = () => Object.keys(COURS_IMG);

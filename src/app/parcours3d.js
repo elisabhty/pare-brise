@@ -31,9 +31,9 @@ export function majMonde({ roule = false } = {}) {
 
 /* glisser sur la 3D sans bloquer le défilement de la page : à l'horizontale, on tourne (ou on avance) ; à la verticale, la page défile */
 function geste(v, { debut, bouge, fin, touche }) {
-  let x0 = 0, y0 = 0, px = 0, id = null, loin = false;
-  v.addEventListener('pointerdown', e => { if (e.target.closest('button,a,input')) return; id = e.pointerId; x0 = px = e.clientX; y0 = e.clientY; loin = false; debut && debut(); });
-  v.addEventListener('pointermove', e => { if (e.pointerId !== id) return; if (!loin && Math.hypot(e.clientX - x0, e.clientY - y0) > 7) { loin = true; try { v.setPointerCapture(id); } catch (x) {} } if (loin) bouge(e.clientX - px); px = e.clientX; });
+  let x0 = 0, y0 = 0, px = 0, py = 0, id = null, loin = false;
+  v.addEventListener('pointerdown', e => { if (e.target.closest('button,a,input')) return; id = e.pointerId; x0 = px = e.clientX; y0 = py = e.clientY; loin = false; debut && debut(); });
+  v.addEventListener('pointermove', e => { if (e.pointerId !== id) return; if (!loin && Math.hypot(e.clientX - x0, e.clientY - y0) > 7) { loin = true; try { v.setPointerCapture(id); } catch (x) {} } if (loin) bouge(e.clientX - px, e.clientY - py); px = e.clientX; py = e.clientY; });
   const up = e => { if (e.pointerId !== id) return; id = null; fin && fin(); if (!loin && e.type === 'pointerup') touche(e.clientX, e.clientY); };
   v.addEventListener('pointerup', up); v.addEventListener('pointercancel', up);
 }
@@ -46,11 +46,11 @@ export function lierAccueil(surPlot) {
     haptic(); Sound.ui('tick'); MONDE.plot.joue(['joie', 'pouce', 'surprise', 'coucou'][Math.floor(Math.random() * 4)]); surPlot && surPlot();
   } });
 }
-/* l'onglet Cours : la route défile de gauche à droite, une étape au centre ; toucher une borne y va, la toucher encore l'ouvre */
+/* l'onglet Cours : la route défile de haut en bas sous le doigt, une étape au centre ; toucher une borne y va, la toucher encore l'ouvre */
 export function lierSurvol({ choisir, ouvrir }) {
   const v = $('#v-parcours'); if (!v || !MONDE) return;
   let i0 = -1;
   MONDE.auBord = i => { if (i === i0) return; const premier = i0 < 0; i0 = i; if (!premier) { haptic(); Sound.ui('tick'); } choisir(i); };
-  geste(v, { debut: () => MONDE.tire(true), bouge: dx => MONDE.glisse(dx), fin: () => MONDE.tire(false), touche(x, y) { const i = MONDE.borneA(x, y, Engine.projette); if (i < 0) return; if (i === i0) { ouvrir(i); return; } haptic(); MONDE.versBorne(i); } });
+  geste(v, { debut: () => MONDE.tire(true), bouge: (dx, dy) => MONDE.glisse(-dy), fin: () => MONDE.tire(false), touche(x, y) { const i = MONDE.borneA(x, y, Engine.projette); if (i < 0) return; if (i === i0) { ouvrir(i); return; } haptic(); MONDE.versBorne(i); } });
   return { oublie() { i0 = -1; } };
 }

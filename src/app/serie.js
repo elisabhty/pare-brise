@@ -1,21 +1,22 @@
 /* Moteur de séries : entraînement (correction immédiate) ou examen (chrono 20 s, correction à la fin).
    Types de questions : qcm (une ou plusieurs bonnes réponses, avec ou sans panneaux) et association. */
-import { $, $$, esc, fr, shuffle, ordreChoix, haptic, store, discret } from './util.js';
+import { $, $$, esc, fr, shuffle, ordreChoix, haptic, store, discret, calme } from './util.js';
 import { iso, today } from './dates.js';
 import { R, Engine, SIM, has3D } from './world.js';
 import { sign, meta } from './signs.js';
-import { QUESTIONS, question, sceneDe, course, courseNumber, questionTheme } from './content.js';
-import { imageDe, marque } from './exos.js';
+import { QUESTIONS, question, sceneDe, questionTheme } from './content.js';
+import { imageDe, marque, explique, correctionHTML, scoreHTML } from './exos.js';
 import { openSheet } from './planning.js';
 import { answer as leitner, saveSeries, saveExam, vues } from './progress.js';
-import { diagHTML } from './diagnostic.js';
+
 import { bilanDefi, lierBilan } from './duel.js';
+import { tete } from './nu.js';
 import { lexify } from './lexique.js';
-import { bindPieges } from './piege.js';
+
 import { Voice, lire, taire, questionLue } from './voice.js';
 import { Sound } from './sound.js';
 import { show, syncRegion, toast } from './nav.js';
-import { plot, react, line } from './mascot.js';
+import { plot, react,  } from './mascot.js';
 
 let onDone = () => {};
 export const setSerieDone = f => { onDone = f; };
@@ -30,14 +31,10 @@ export function drawExam(n = 20) {
   return shuffle(out);
 }
 
-/* la correction d'une question : ce que l'élève a répondu et la bonne réponse, en toutes lettres (A, B, C ne disent plus rien une fois l'écran passé) */
-const corr = l => `<ul class="corr">${l.map(([a, k]) => {
-  const q = question(a.id), pa = q.type === 'association';
-  const mini = pa ? q.paires.map(p => sign(p[0])).join('') : (q.panneaux || []).map(id => sign(id)).join('');
-  const txt = ids => ids.map(j => (q.panneauxChoix ? `<span class="corr-sg">${sign(q.panneauxChoix[j])}<em>${esc(meta(q.panneauxChoix[j]).n)}</em></span>` : fr(q.choix[j]))).join(' + ');
-  const ans = pa ? '' : a.ok ? `<div class="ans ok">${txt(q.bonnes)}</div>` : `<div class="ans ko">${a.given.length ? txt(a.given) : 'Pas de réponse'}</div><div class="ans ok">${txt(q.bonnes)}</div>`;
-  return `<li class="glass ${a.ok ? 'ok' : 'ko'}${mini ? '' : ' sans'}">${mini ? `<div class="mini ${(q.paires || q.panneaux || []).length > 1 ? 'pair' : ''}">${mini}</div>` : ''}<div><b>${k + 1}. ${fr(q.q)}</b>${ans}<p>${fr(q.explication || '')}</p></div></li>`;
-}).join('')}</ul>`;
+/* une réponse, telle qu'on la relit à la fin */
+const relue = a => { const q = question(a.id), pa = q.type === 'association', txt = ids => ids.map(j => (q.panneauxChoix ? `<span class="corr-sg">${sign(q.panneauxChoix[j])}<em>${esc(meta(q.panneauxChoix[j]).n)}</em></span>` : fr(q.choix[j]))).join(' + ');
+  const mini = (pa ? q.paires.map(p => p[0]) : q.panneaux || []).map(id => sign(id)).join('');
+  return { q: `${mini ? `<span class="mini">${mini}</span>` : ''}${fr(q.q)}`, ok: a.ok, donne: pa ? '' : a.given.length ? txt(a.given) : 'Pas de réponse', attendu: pa ? '' : txt(q.bonnes), exp: fr(q.explication || ''), cours: q.cours }; };
 
 /* « Faire le point » ou un défi, commencé il y a moins de deux semaines : { ids, i, answers } */
 export function enCours(cle) { const g = store.get(cle, null); return g && g.i > 0 && g.ids && g.i < g.ids.length && g.ids.every(id => question(id)) && Date.now() - g.t < 14 * 86400000 ? g : null; }
@@ -79,8 +76,7 @@ export const Serie = {
   showQ() {
     const q = this.q, n = this.cfg.ids.length;
     this.sel = []; this.locked = false; this.pairs = {}; this.pick = null; this.tShow = performance.now();
-    $('#sEyebrow').textContent = `${this.cfg.mode === 'examen' ? 'Examen' : 'Entraînement'} · ${this.cfg.titre}`;
-    $('#sTitle').innerHTML = `<span class="ex-q num">Question ${this.i + 1}</span><span class="ex-of num">/ ${n}</span>`;
+    $('#sTitle').textContent = `${this.cfg.titre} : question ${this.i + 1} sur ${n}`;
     $$('#sDots i').forEach((d, k) => { d.className = k < this.i ? 'past' : k === this.i ? 'cur' : ''; });
     // en entraînement, les mots du lexique sont soulignés : un toucher les explique (pas à l'examen, comme le jour J)
     if (this.cfg.mode === 'examen') $('#sText').textContent = q.q; else $('#sText').innerHTML = lexify(q.q, esc);
@@ -91,7 +87,7 @@ export const Serie = {
     $('#s-serie').classList.toggle('flat', q.type === 'association');
     requestAnimationFrame(syncRegion);
     this.montre(q);
-    $('#s-serie').scrollTop = 0;
+    $('#s-serie').scrollTop = 0; $('#sCorps').scrollTop = 0;
     clearInterval(this.timer);
     // la question et ses réponses sont lues ; à l'examen, les 20 secondes ne partent qu'une fois la question lue, comme le jour J
     const i = this.i, ordre = this.ordres[i], ex = this.cfg.mode === 'examen';
@@ -112,7 +108,7 @@ export const Serie = {
     });
   },
   renderQcm(q) {
-    $('#sHint').textContent = q.bonnes.length > 1 ? 'Plusieurs réponses : coche-les toutes' : 'Une seule réponse';
+    $('#sHint').textContent = q.bonnes.length > 1 ? 'Plusieurs réponses' : this.cfg.mode === 'examen' ? '1 réponse' : '';
     $('#sOpts').className = 'ex-opts';
     // choix mélangés à l'affichage, ordre figé pour la session : la lettre est celle de la position, data-k l'index du contenu
     const pc = q.panneauxChoix, ordre = this.ordres[this.i] || (this.ordres[this.i] = ordreChoix((pc || q.choix).length));
@@ -185,15 +181,15 @@ export const Serie = {
     } else {
       $$('#sOpts .ex-opt').forEach(b => { const j = +b.dataset.k; if (q.bonnes.includes(j)) b.classList.add('good'); else if (given.includes(j)) b.classList.add('bad'); b.insertAdjacentHTML('beforeend', marque(q.bonnes.includes(j), given.includes(j), q.bonnes.length > 1)); });
     }
-    const right = q.type === 'association' ? q.paires.map(p => `${meta(p[0]).code} → ${p[1]}`).join(' · ') : '';
-    $('#sFb').hidden = false;
-    const cq = !ok && q.cours && course(q.cours);
-    $('#sFb').innerHTML = `<div class="fbrow">${plot({ size: 62, pose: ok ? 'pouce' : 'decu' })}<div><b style="color:${ok ? 'var(--vert)' : 'var(--rouge-t)'}">${line(ok)}</b> ${esc(q.explication || '')}${!ok && right ? `<br><span class="small">${esc(right)}</span>` : ''}${cq ? `<button class="fb-cours" data-go="fiche" data-arg="${esc(cq.id)}">Revoir le cours ${courseNumber(cq)} · ${esc(cq.titre)}</button>` : ''}</div></div>`;
-    react($('#sFb'), ok);
+    const right = q.type === 'association' && !ok ? q.paires.map(p => `${meta(p[0]).n} : ${p[1]}`).join(' · ') : '', fb = $('#sFb');
+    fb.hidden = false; fb.innerHTML = `<div class="xexp"><span class="vo">${ok ? 'Juste.' : 'Faux.'}</span>${explique(`${q.explication || ''}${right ? ` ${right}.` : ''}`, q.type === 'qcm' && !q.panneauxChoix ? q.bonnes.map(k => q.choix[k]) : [])}</div>`;
+    { const p = $('.xe-plus', fb); if (p) p.addEventListener('click', () => { haptic(); p.previousElementSibling.hidden = false; p.remove(); }, { once: true }); }
+    $$('#sOpts .ex-opt').forEach(b => { if (!b.classList.contains('good') && !b.classList.contains('bad')) b.classList.add('dim'); });
     if (this.plot3 && Engine.plateau) { const P = Engine.plateau; P.ton(ok ? 'juste' : 'faux'); P.plot.regarde(0, 0); P.plot.joue(ok ? 'pouce' : 'decu'); P.plot.humeur(ok ? 'content' : 'neutre'); }
     if (Voice.on) lire(ok ? 'Bonne réponse.' : (q.explication || 'Raté.'));
-    const btn = $('#sOk'); btn.disabled = false; btn.textContent = this.i < this.cfg.ids.length - 1 ? 'Question suivante' : 'Voir mon score'; btn.onclick = () => this.advance();
-    $('#sFb').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    const btn = $('#sOk'); btn.disabled = false; btn.textContent = this.i < this.cfg.ids.length - 1 ? 'Suivant' : 'Résultat'; btn.onclick = () => this.advance();
+    // l'explication se lit sans chercher : on n'y descend que si elle dépasse de l'écran
+    requestAnimationFrame(() => { const e = $('#sCorps'), trop = fb.getBoundingClientRect().bottom - e.getBoundingClientRect().bottom; if (trop > 4) e.scrollTo({ top: e.scrollTop + trop + 4, behavior: calme() ? 'auto' : 'smooth' }); });
   },
   advance() {
     this.i++; if (this.cfg.point || this.cfg.duel) store.set(this.cfg.point ? 'pointEnCours' : 'duelEnCours', this.i < this.cfg.ids.length ? { t: Date.now(), ids: this.cfg.ids, i: this.i, answers: this.answers, ordres: this.ordres, duel: this.cfg.duel || null } : null);
@@ -212,26 +208,19 @@ export const Serie = {
     if (this.cfg.point) store.set('points', (store.get('points', []) || []).concat({ t: Date.now(), lignes: this.answers.map(a => ({ ok: a.ok, cours: (question(a.id) || {}).cours || null })) }).slice(-10));
     haptic(pass ? 'ok' : 'ko'); Sound.ui(pass ? 'ok' : 'ko');
     Voice.say(`${n} sur ${total}.`);
-    $('#sEyebrow').textContent = `Résultat · ${this.cfg.titre}`;
-    const point = !!this.cfg.point;
-    $('#sTitle').textContent = point ? 'Ton point' : pass ? (exam ? 'Reçu' : 'Réussi') : 'À refaire';
-    const wrong = this.answers.filter(a => !a.ok).map(a => a.id);
-    const r = $('#sRes'); r.hidden = false;
-    r.innerHTML = `<div class="plot-hero"><div class="score"><b class="num">${n}</b><span class="num">/ ${total}</span></div>${plot({ size: 92, pose: pass ? (exam ? 'trophee' : 'joie') : 'decu', bubble: discret() ? '' : pass ? (exam ? 'Tu as le niveau !' : 'Bien joué !') : point ? 'Voilà où on en est.' : 'On s’y remet ensemble ?' })}</div>
-      <span class="vpill ${pass ? 'ok' : 'ko'}">${exam || point ? (pass ? 'Niveau de l’examen atteint' : 'Pas encore le niveau de l’examen') : (pass ? 'Série réussie' : `${total - n} erreur${total - n > 1 ? 's' : ''} à revoir`)}</span>
-      <p class="small">${exam || point ? `À l’examen, il faut 35 bonnes réponses sur 40. Ici, il en fallait ${Math.ceil(total * 35 / 40)} sur ${total}.${point ? ' Ce point reste dans « Mon niveau ».' : ''}` : 'Tes erreurs rejoignent la pile « À revoir » : elles reviendront jusqu’à ce que tu les maîtrises.'}</p>
+    const point = !!this.cfg.point, exige = Math.ceil(total * 35 / 40), wrong = this.answers.filter(a => !a.ok).map(a => a.id), r = $('#sRes'); r.hidden = false;
+    $('#sTitle').textContent = `Résultat : ${n} sur ${total}`;
+    const mot = exam || point ? (pass ? 'Tu as le niveau !' : `Il en fallait ${exige}.`) : n === total ? 'Sans faute !' : pass ? 'Réussi !' : 'On les refait ?';
+    r.innerHTML = `<div class="score-p">${plot({ size: 120, pose: pass ? (exam ? 'trophee' : 'joie') : 'decu' })}</div>${scoreHTML(n, total, mot)}
       ${this.cfg.duel ? bilanDefi(this.cfg, n, total) : ''}
-      ${diagHTML(this.answers.map(a => ({ ok: a.ok, cours: (question(a.id) || {}).cours })))}
-      <div class="res-b">${wrong.length ? `<button class="btn" id="sRetry">Refaire ${wrong.length > 1 ? `mes ${wrong.length} erreurs` : 'mon erreur'}</button>` : ''}
-        <div class="res-2"><button class="btn ${wrong.length ? 'ghost' : ''}" id="sAgain">Recommencer</button><button class="btn ghost" id="sBack">Terminer</button></div></div>
-      ${wrong.length ? `<h2 class="h-sec">La correction</h2>${corr(this.answers.map((a, k) => [a, k]).filter(([a]) => !a.ok))}` : ''}
-      ${n ? `<details class="lot corr-ok"${wrong.length ? '' : ' open'}><summary><b>${n > 1 ? `Mes ${n} bonnes réponses` : 'Ma bonne réponse'}</b><svg class="lot-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>${corr(this.answers.map((a, k) => [a, k]).filter(([a]) => a.ok))}</details>` : ''}`;
+      ${wrong.length ? `<button class="btn${this.cfg.duel ? ' ghost' : ''}" id="sRetry">Refaire ${wrong.length > 1 ? 'mes erreurs' : 'mon erreur'}</button><button class="lien" id="sBack">Terminer</button>` : `<button class="btn${this.cfg.duel ? ' ghost' : ''}" id="sBack">Continuer</button>`}
+      ${correctionHTML(this.answers.map(relue))}
+      <button class="lien" id="sAgain">Recommencer</button>`;
     if (wrong.length) $('#sRetry').addEventListener('click', () => this.start(Object.assign({}, this.cfg, { ids: wrong, titre: 'Mes erreurs', serieId: null, examen: false, point: false, defi: false, duel: null, mode: 'entrainement' })));
     if (this.cfg.duel) lierBilan(r, this.cfg, n, total);
     $('#sAgain').addEventListener('click', () => this.start(Object.assign({}, this.cfg, { ids: this.cfg.examen || this.cfg.point || this.cfg.duel ? drawExam(this.cfg.ids.length) : shuffle(this.cfg.ids), duel: this.cfg.duel ? {} : null })));
     $('#sBack').addEventListener('click', () => onDone(this.cfg));
     $('#s-serie').scrollTop = 0;
-    bindPieges(r);
     react(r, pass);
   },
   stop() { clearInterval(this.timer); taire(); this.range(); },
@@ -239,7 +228,7 @@ export const Serie = {
   quitter(part) {
     const n = this.answers.length; if (!this.cfg || this.cfg.mode !== 'examen' || !n || !$('#sRes').hidden) return part();
     clearInterval(this.timer); const reste = this.deadline - performance.now();
-    openSheet(`<div class="bs-head"><h2>Quitter l’examen ?</h2><p>Comme au vrai examen, il ne se met pas en pause. ${n > 1 ? `Tes ${n} réponses ne seront pas comptées` : 'Ta réponse ne sera pas comptée'} dans ton score.</p></div><div class="bs-btns"><button class="btn" id="sReste" data-close>Continuer l’examen</button><button class="btn ghost" id="sPart" data-close>Quitter quand même</button></div>`, sh => {
+    openSheet(`${tete('Quitter l’examen ?', 'Il ne se met pas en pause : ton score sera perdu.')}<button class="btn" id="sReste" data-close>Continuer l’examen</button><button class="lien rouge" id="sPart" data-close>Quitter</button>`, sh => {
       $('#sPart', sh).addEventListener('click', part);
       $('#sReste', sh).addEventListener('click', () => { this.deadline = performance.now() + Math.max(4000, Math.min(20000, reste)); clearInterval(this.timer); this.timer = setInterval(() => this.tick(), 100); });
     });

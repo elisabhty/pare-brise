@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { validate } from '../scripts/validate.mjs';
 import { buildOrder, refDe, partieDe } from '../src/app/planning-core.js';
 import { lire, etape, AVANT, avantOk } from '../src/app/jourj-core.js';
-import { conseil, conseilEcran } from '../src/app/coach-core.js';
+import { conseil } from '../src/app/coach-core.js';
 import { LEXIQUE } from '../src/app/lexique.js';
 
 const { data } = validate('.'), lis = f => fs.readFileSync(f, 'utf8'), cours = new Map(data.cours.map(c => [c.id, c]));
@@ -28,8 +28,7 @@ test('qui a déjà le permis : un point d’abord, jamais de NEPH ni de réserva
   const s = { but: 'niveau', heure: 10, jour: 1, coursVus: 12, coursTotal: 35, pret: true, jj: { etape: 'neph', neph: 'non' }, prochain: { id: 'x', num: 1, titre: 'T', min: 3, nCh: 2 } };
   assert.equal(conseil(s).id, 'point'); assert.match(conseil(s).texte, /20 questions, sans chrono/);
   for (const p of [{ n: 14, total: 20, cours: { id: 'alcool', num: 5, titre: 'Alcool et conduite' } }, { n: 19, total: 20, cours: null }]) for (const revoir of [0, 4, 12]) {
-    const c = conseil({ ...s, point: p, revoir }), q = conseilEcran('questions', { ...s, point: p, revoir });
-    [c, q].filter(Boolean).forEach(x => assert.ok(!/NEPH|réserve|jour J/i.test(x.texte), x.texte));
+    const c = conseil({ ...s, point: p, revoir }); assert.ok(!/NEPH|réserve|jour J/i.test(c.texte), c.texte);
   }
 });
 test('« Ce qui a changé » : daté, du plus récent au plus ancien, avec sa source et un cours qui existe', async () => {
@@ -53,8 +52,8 @@ test('des réponses crédibles : la plus longue n’est pas toujours la bonne', 
 test('trois étoiles valent le niveau de l’examen, et le résultat le dit en mots', () => {
   const x = lis('src/app/exos.js');
   assert.match(lis('src/app/progress.js'), /NIVEAU = 87\.5/); assert.match(x, /sc >= NIVEAU \? 3/);
-  assert.ok(/'Réussi' : 'À refaire'/.test(x) && !/>\/ 100</.test(x) && !/<span>record/i.test(x), 'ni note sur 100, ni record');
-  assert.match(x, /3 étoiles à partir de \$\{vise\} sur \$\{sur\}\$\{questions \? ' : le niveau de l’examen' : ''\}/);
+  assert.ok(!/>\/ 100</.test(x) && !/<span>record/i.test(x), 'ni note sur 100, ni record');
+  assert.match(x, /Il en fallait \$\{/);
 });
 test('« Me tester d’abord » : sans correction en route, et le cours est validé au niveau de l’examen', () => {
   const x = lis('src/app/exos.js');
@@ -62,7 +61,7 @@ test('« Me tester d’abord » : sans correction en route, et le cours est vali
   assert.ok(lis('src/index.html').includes('id="fTest"'));
 });
 test('le piège : l’erreur porte une croix avant d’être lue', () => {
-  const p = lis('src/app/piege.js'); assert.ok(p.includes('C’est faux. Touche pour voir la règle.') && p.indexOf('${NON}') < p.indexOf('${fr(piege)}'));
+  const p = lis('src/app/lire.js'); assert.match(p, /<i class="rg-x" aria-hidden="true">✕<\/i><b><span class="vo">Faux : <\/span>\$\{fr\(c\.piege\[0\]\)\}/); assert.ok(lis('src/index.html').includes('Toutes ces phrases sont fausses.'));
 });
 test('les mots de Plot : ni « Tu gères », ni « Pile ça », ni « Presque ! », et des phrases neutres si on le veut discret', () => {
   const m = lis('src/app/mascot.js'); ['Tu gères', 'Pile ça', 'Presque !'].forEach(w => assert.ok(!m.includes(w), w)); assert.match(m, /discret\(\)/);

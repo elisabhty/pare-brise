@@ -33,18 +33,18 @@ test('chaque geste demandé à Plot existe', () => {
   gestes.forEach(g => assert.ok(new RegExp(`\\b${g}\\b`).test(p3), g));
   for (const src of [exos, fete, parcours, profil, moteur, monde]) for (const m of src.matchAll(/plot\.joue\('(\w+)'\)/g)) assert.ok(gestes.includes(m[1]), m[1]);
 });
-test('la série : une fête par jour, un calendrier, un prochain palier', () => {
-  assert.match(fete, /serieFetee/); assert.match(fete, /PALIERS/);
+test('la série : une fête par jour, la semaine en sept ronds, le mois replié', () => {
+  assert.match(fete, /serieFetee/); assert.match(fete, /class="sr-sem"/); assert.match(fete, /pli\(cap\(mois/);
   assert.ok(html.includes('id="serieOv"') && html.includes('data-serie'));
 });
 test('tout mouvement se calme si l’iPhone le demande', () => {
   // tous les blocs « réduire les animations » de la feuille de style, réunis
   const calme = css.split('@media (prefers-reduced-motion:reduce)').slice(1).map(b => { let n = 0; for (let k = 0; k < b.length; k++) { if (b[k] === '{') n++; else if (b[k] === '}' && --n === 0) return b.slice(0, k); } return b; }).join('\n');
-  for (const k of ['.screen.entre', '.tabbar::before', '.coach.nu', '.sr-fl', '.xcombo', '.sr-sem .neuf', '.bandeau']) assert.ok(calme.includes(k), k);
+  for (const k of ['.screen.entre', '.sr-fl', '.xcombo', '.bandeau']) assert.ok(calme.includes(k), k);
   assert.match(lis('src/app/util.js'), /prefers-reduced-motion/);
 });
 test('chaque écran nouveau a un nom pour VoiceOver', () => {
-  for (const id of ['acTouche', 'serieOv', 'pvCarte', 'stkPill', 'meBtn']) assert.ok(html.includes(`id="${id}"`), id);
+  for (const id of ['serieOv', 'pvCarte', 'stkPill', 'meBtn', 'pvListe', 'cPlus', 'xQuit', 'sQuit']) assert.ok(html.includes(`id="${id}"`), id);
   assert.match(html, /id="serieOv"[^>]*role="dialog"[^>]*aria-/);
 });
 test('aucun flou d’arrière-plan : il faisait sauter le haut de la 3D et alourdissait le défilement', () => {

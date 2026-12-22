@@ -1,15 +1,13 @@
 /* Profil : prénom (pour saluer), pseudo (ton nom dans la salle de code) et personnage (ton avatar).
-   Premier lancement : une courte arrivée (bienvenue → prénom et pseudo → pour quoi tu es là → personnage → rythme → prêt).
-   Ensuite, le profil se modifie d'un appui sur l'avatar de l'accueil. */
+   Premier lancement : trois pages (Plot → pour quoi tu viens → ton prénom), puis l'accueil. Le pseudo se crée tout seul, le personnage se
+   choisit dans le profil, le rythme dans le planning. Le profil s'ouvre d'un appui sur l'avatar de l'accueil. */
 import { $, $$, esc, store, haptic, discret, poseDiscret, but } from './util.js';
-import { register, show, syncRegion, toast } from './nav.js';
+import { register, syncRegion } from './nav.js';
 import { MONDE, majMonde } from './parcours3d.js';
 import { Sound } from './sound.js';
 import { Voice, lire, taire } from './voice.js';
 import { plot } from './mascot.js';
-import { streak, best, activeCount, FLAME } from './streak.js';
-import { draftFrom, rythmeHTML, bindRythme, draftOut, createPlan, todayInfo, stats } from './planning.js';
-import { relJour, fromIso } from './dates.js';
+import { COCHE, ligne, tete } from './nu.js';
 import { poseBut } from './jourj.js';
 
 export const getProfil = () => store.get('profil', null);
@@ -19,10 +17,8 @@ export const salut = (h = new Date().getHours()) => (h >= 5 && h < 18 ? 'Bonjour
 /* ---------- pseudo ---------- */
 export const pseudoForme = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/^@+/, '').replace(/\s+/g, '_').replace(/[^a-z0-9_.]/g, '').slice(0, 15);
 export const pseudoOk = s => /^[a-z0-9][a-z0-9_.]{2,14}$/.test(s);
-export function pseudoIdees(prenom) {
-  const b = (pseudoForme(prenom).replace(/[._]/g, '') || 'eleve').slice(0, 8), n = 10 + Math.floor(Math.random() * 89);
-  return [`${b}_2027`, `${b}.auvolant`, `${b}_${n}`, `${b}.code`].filter(pseudoOk).slice(0, 3);
-}
+/* le pseudo se crée tout seul à partir du prénom */
+export const pseudoAuto = prenom => { const v = pseudoForme(prenom).replace(/[._]/g, '').slice(0, 10); return pseudoForme((v.length > 1 ? v : 'eleve') + '_2027'); };
 
 /* ---------- personnages ---------- */
 export const PERSOS = [
@@ -97,93 +93,57 @@ export function persoSvg(id) {
     ${moust}${front}${lunettes}${boucles}</g></svg>`;
 }
 export const avatarHTML = (id, cls = '') => `<span class="av ${cls}">${persoSvg(id)}</span>`;
+/* le personnage choisi, ou l'initiale tant qu'il n'y en a pas */
+export const moiHTML = (p, cls = '') => (p && p.perso ? avatarHTML(p.perso, cls) : `<b class="ini ${cls}">${esc(((p && p.prenom) || 'P')[0].toUpperCase())}</b>`);
 
 /* ---------- arrivée (premier lancement) ---------- */
-const STEPS = ['bienvenue', 'qui', 'but', 'perso', 'rythme', 'pret'];
+const STEPS = ['bienvenue', 'but', 'qui'];
 /* pour quoi tu es là : chacun a son parcours (l'accueil et « Mon examen » s'y adaptent) */
 const pic = d => `<svg viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 export const BUTS = [
-  { id: 'code', t: 'Je prépare le code', s: 'Pour la première fois', c: '#E6F0FF', ic: pic('<rect x="10" y="7" width="28" height="34" rx="6" fill="#0A66FF"/><rect x="14" y="12" width="20" height="13" rx="3" fill="#fff"/><path d="m19 18.5 3.4 3.4 6.6-7" stroke="#1A9E54" stroke-width="3.4"/><path d="M15 31h18M15 36h11" stroke="#fff" stroke-width="3"/>') },
-  { id: 'rate', t: 'J’ai déjà raté le code', s: 'On cible ce qui a coincé', c: '#FFF1E2', ic: pic('<circle cx="24" cy="24" r="16" fill="#FF8A2A"/><path d="M32.5 24a8.6 8.6 0 1 1-2.8-6.3" stroke="#fff" stroke-width="3.8"/><path d="M31.6 11.6v6.8h-6.8" stroke="#fff" stroke-width="3.8"/>') },
-  { id: 'annule', t: 'Je repasse mon permis', s: 'Annulé, ou plus de points', c: '#FFE9EC', ic: pic('<rect x="5" y="11" width="38" height="26" rx="6" fill="#F08CA6"/><circle cx="15" cy="21" r="4.6" fill="#fff"/><path d="M8.6 31.6q6.4-7 12.8 0" fill="#fff"/><path d="M27 19h10M27 25h10M27 31h6" stroke="#fff" stroke-width="3"/><path d="M8 41 40 7" stroke="#fff" stroke-width="8"/><path d="M8 41 40 7" stroke="#E5263F" stroke-width="4.4"/>') },
-  { id: 'niveau', t: 'J’ai déjà le permis', s: 'Je me remets à niveau', c: '#E3F8EE', ic: pic('<path d="M7 31v-6.6l5.2-2 4-7.4q1-1.9 3.2-1.9h9.2q2.2 0 3.2 1.9l4 7.4 5.2 2V31Z" fill="#1A9E54"/><path d="M18 21.6h12l-2.6-5h-6.8Z" fill="#fff"/><circle cx="15" cy="32" r="4.8" fill="#1B212B"/><circle cx="33" cy="32" r="4.8" fill="#1B212B"/>') },
-  { id: 'etranger', t: 'J’ai un permis étranger', s: 'Échange, ou examen', c: '#F2EBFF', ic: pic('<circle cx="24" cy="24" r="16.4" fill="#8B5CF6"/><path d="M7.6 24h32.8M24 7.6c-11 10.4-11 22.4 0 32.8M24 7.6c11 10.4 11 22.4 0 32.8" stroke="#fff" stroke-width="2.8"/>') }
+  { id: 'code', t: 'Je prépare le code', c: '#E6F0FF', ic: pic('<rect x="10" y="7" width="28" height="34" rx="6" fill="#0A66FF"/><rect x="14" y="12" width="20" height="13" rx="3" fill="#fff"/><path d="m19 18.5 3.4 3.4 6.6-7" stroke="#1A9E54" stroke-width="3.4"/><path d="M15 31h18M15 36h11" stroke="#fff" stroke-width="3"/>') },
+  { id: 'rate', t: 'J’ai déjà raté le code', c: '#FFF1E2', ic: pic('<circle cx="24" cy="24" r="16" fill="#FF8A2A"/><path d="M32.5 24a8.6 8.6 0 1 1-2.8-6.3" stroke="#fff" stroke-width="3.8"/><path d="M31.6 11.6v6.8h-6.8" stroke="#fff" stroke-width="3.8"/>') },
+  { id: 'annule', t: 'Je repasse mon permis', c: '#FFE9EC', ic: pic('<rect x="5" y="11" width="38" height="26" rx="6" fill="#F08CA6"/><circle cx="15" cy="21" r="4.6" fill="#fff"/><path d="M8.6 31.6q6.4-7 12.8 0" fill="#fff"/><path d="M27 19h10M27 25h10M27 31h6" stroke="#fff" stroke-width="3"/><path d="M8 41 40 7" stroke="#fff" stroke-width="8"/><path d="M8 41 40 7" stroke="#E5263F" stroke-width="4.4"/>') },
+  { id: 'niveau', t: 'J’ai déjà le permis', c: '#E3F8EE', ic: pic('<path d="M7 31v-6.6l5.2-2 4-7.4q1-1.9 3.2-1.9h9.2q2.2 0 3.2 1.9l4 7.4 5.2 2V31Z" fill="#1A9E54"/><path d="M18 21.6h12l-2.6-5h-6.8Z" fill="#fff"/><circle cx="15" cy="32" r="4.8" fill="#1B212B"/><circle cx="33" cy="32" r="4.8" fill="#1B212B"/>') },
+  { id: 'etranger', t: 'J’ai un permis étranger', c: '#F2EBFF', ic: pic('<circle cx="24" cy="24" r="16.4" fill="#8B5CF6"/><path d="M7.6 24h32.8M24 7.6c-11 10.4-11 22.4 0 32.8M24 7.6c11 10.4 11 22.4 0 32.8" stroke="#fff" stroke-width="2.8"/>') }
 ];
-export const butsHTML = sel => `<div class="buts" role="radiogroup" aria-label="Pour quoi tu es là">${BUTS.map(b => `<button type="button" role="radio" class="but" data-but="${b.id}" aria-checked="${b.id === sel}"><span class="but-i" style="background:${b.c}">${b.ic}</span><span class="but-t"><b>${esc(b.t)}</b><small>${esc(b.s)}</small></span></button>`).join('')}</div>`;
+export const butsHTML = sel => `<ul class="rangs" role="radiogroup" aria-label="Pour quoi tu viens">${BUTS.map(b => `<li><button type="button" role="radio" class="rang but" data-but="${b.id}" aria-checked="${b.id === sel}"><span class="but-i" style="background:${b.c}">${b.ic}</span><b>${esc(b.t)}</b><i class="but-c">${COCHE}</i></button></li>`).join('')}</ul>`;
 export function bindButs(root, onPick) { $$('[data-but]', root).forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tick'); $$('[data-but]', root).forEach(x => x.setAttribute('aria-checked', x === b)); onPick(b.dataset.but); })); }
-let step = 0, draft = null, rDraft = null, onDone = () => {};
-function footer(label, fn, { off = false, second = null, hint = '' } = {}) {
-  const f = $('#obFoot');
-  f.innerHTML = `${hint ? `<p class="small" id="obHint" style="text-align:center"${off ? '' : ' hidden'}>${esc(hint)}</p>` : ''}<button class="btn" id="obGo"${off ? ' disabled' : ''}>${esc(label)}</button>${second ? `<button class="ob-skip" id="obSkip">${esc(second[0])}</button>` : ''}`;
-  $('#obGo').addEventListener('click', () => { haptic(); Sound.ui('tap'); fn(); });
-  if (second) $('#obSkip').addEventListener('click', () => { haptic(); second[1](); });
-}
+let step = 0, draft = null, onDone = () => {};
 const goto = k => { step = k; paint(); };
 /* la fenêtre 3D change de hauteur d'une étape à l'autre : Plot reste cadré pendant tout le mouvement */
 let suivi = null;
 function suisCadre() { if (suivi || !('ResizeObserver' in window)) return; suivi = new ResizeObserver(syncRegion); suivi.observe($('#v-bienv')); }
-function dots() { return `<div class="ob-dots" aria-hidden="true">${STEPS.slice(1, 5).map((_, k) => `<i class="${k < step ? 'on' : ''}${k === step - 1 ? ' cur' : ''}"></i>`).join('')}</div>`; }
 function paint() {
   const c = $('#obCard'), k = STEPS[step];
   c.classList.remove('in'); void c.offsetWidth; c.classList.add('in');
   c.dataset.step = k; $('#s-bienvenue').dataset.step = k; $('#s-bienvenue').scrollTop = 0; suisCadre(); taire();
   if (MONDE && step === 1) MONDE.vue('face', 520);
-  if (MONDE && step) MONDE.plot.joue({ qui: 'pouce', but: 'montre', perso: 'joie', rythme: 'montre', pret: 'joie' }[k]);
+  if (MONDE && step) MONDE.plot.joue({ but: 'montre', qui: 'pouce' }[k]);
+  const btn = (mot, fn) => { c.insertAdjacentHTML('beforeend', `<button class="btn" id="obGo">${mot}</button>`); $('#obGo').addEventListener('click', () => { haptic(); Sound.ui('tap'); fn(); }); };
   if (k === 'bienvenue') {
-    c.innerHTML = `${MONDE ? '' : `<div class="ob-hero">${plot({ size: 112, pose: 'coucou', bubble: 'Salut !' })}</div>`}<h1 class="ob-t">Salut, moi c’est <em>Plot</em></h1><p class="ob-p">35 cours courts, et tu auras le niveau pour le code. On fait connaissance&nbsp;?</p>
-      ${reglageHTML('lf')}`;
-    footer('C’est parti', () => goto(1));
-  } else if (k === 'qui') {
-    c.innerHTML = `${dots()}<h1 class="ob-t">Comment tu t’appelles&nbsp;?</h1><p class="ob-p">Ton prénom, pour te saluer. Ton pseudo s’affichera à côté de ton personnage.</p>
-      <label class="ob-field"><span>Ton prénom</span><input id="obPrenom" type="text" maxlength="24" autocomplete="given-name" autocapitalize="words" enterkeyhint="done" placeholder="Ex. Léa" value="${esc(draft.prenom || '')}"></label>
-      <label class="ob-field ob-at"><span>Ton pseudo</span><span class="ob-at-box"><b aria-hidden="true">@</b><input id="obPseudo" type="text" maxlength="15" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="lea_2027" value="${esc(draft.pseudo || '')}"></span></label>
-      <p class="ob-ps" id="obPs" aria-live="polite"></p>`;
-    const inp = $('#obPrenom'), ps = $('#obPseudo');
-    // le pseudo se propose tout seul à partir du prénom, tant qu'on n'y a pas touché
-    const upd = () => {
-      draft.prenom = inp.value.trim().replace(/\s+/g, ' ');
-      if (!draft.pseudoMain) { const v = pseudoForme(draft.prenom).replace(/[._]/g, '').slice(0, 10); draft.pseudo = v ? pseudoForme(v + '_2027') : ''; if (ps.value !== draft.pseudo) ps.value = draft.pseudo; }
-      const ok = pseudoOk(draft.pseudo || ''), p = $('#obPs');
-      p.textContent = !draft.prenom ? '' : ok ? `Enchanté, ${draft.prenom} ! @${draft.pseudo} est à toi.` : 'Pseudo : 3 à 15 caractères, lettres, chiffres, point ou tiret bas.'; p.className = 'ob-ps ' + (ok && draft.prenom ? 'ok' : draft.prenom ? 'ko' : '');
-      $('#obGo').disabled = !(draft.prenom && ok); const hint = $('#obHint'); if (hint) hint.hidden = !!draft.prenom;
-    };
-    footer('Continuer', () => { if (draft.prenom && pseudoOk(draft.pseudo || '')) goto(2); }, { off: true, hint: 'Écris ton prénom pour continuer' });
-    inp.addEventListener('input', upd);
-    ps.addEventListener('input', () => { const v = pseudoForme(ps.value); if (ps.value !== v) ps.value = v; draft.pseudo = v; draft.pseudoMain = !!v; upd(); });
-    [inp, ps].forEach(x => x.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (!$('#obGo').disabled) $('#obGo').click(); } }));
-    upd(); setTimeout(() => inp.focus({ preventScroll: true }), 350);
+    c.innerHTML = `${MONDE ? '' : `<div class="ob-hero">${plot({ size: 160, pose: 'coucou' })}</div>`}<h1 class="titre">Salut, moi c’est Plot</h1>`;
+    btn('C’est parti', () => goto(1)); c.insertAdjacentHTML('beforeend', reglageHTML('lf'));
   } else if (k === 'but') {
-    c.innerHTML = `${dots()}<h1 class="ob-t">Pour quoi tu es <em>là</em>&nbsp;?</h1><p class="ob-p">L’appli s’adapte à toi. Tu pourras changer dans ton profil.</p>${butsHTML(draft.but)}`;
-    bindButs(c, id => { draft.but = id; $('#obGo').disabled = false; });
-    footer('Continuer', () => goto(3), { off: !draft.but });
-  } else if (k === 'perso') {
-    c.innerHTML = `${dots()}<h1 class="ob-t">Choisis ton <em>personnage</em></h1><p class="ob-p">C’est toi, dans la salle et sur ton profil.</p>
-      <div class="ob-me" id="obMe">${avatarHTML(draft.perso, 'xl')}<div><b>${esc(draft.prenom)}</b><span>@${esc(draft.pseudo)}</span></div></div>
-      ${persoGrid(draft.perso)}`;
-    bindGrid(c, id => { draft.perso = id; const m = $('#obMe .av'); m.outerHTML = avatarHTML(id, 'xl pop'); });
-    footer('Continuer', () => goto(4));
-  } else if (k === 'rythme') {
-    c.innerHTML = `${dots()}<h1 class="ob-t">Ton <em>rythme</em></h1><p class="ob-p">${draft.but === 'niveau' ? 'Je répartis les cours et leurs pratiques sur tes jours.' : 'Je répartis les cours, leurs pratiques et les examens blancs sur tes jours, jusqu’à l’examen.'}</p>${rythmeHTML(rDraft, { sansDate: draft.but === 'niveau' })}`;
-    bindRythme(c, rDraft, () => { $('#obGo').disabled = !rDraft.jours.length; const hint = $('#obHint'); if (hint) hint.hidden = !!rDraft.jours.length; });
-    footer('Créer mon planning', () => { if (!rDraft.jours.length) return; createPlan(draftOut(rDraft)); finish(); }, { off: !rDraft.jours.length, hint: 'Choisis au moins un jour', second: ['Plus tard', finish] });
-  } else if (k === 'pret') {
-    const i = todayInfo(), nx = i && (i.s ? i.s : i.next), nd = nx ? fromIso(nx.d) : null;
-    c.innerHTML = `<div class="ob-hero">${avatarHTML(draft.perso, 'xxl pop')}</div><h1 class="ob-t">Ta place t’attend, <em>${esc(draft.prenom)}</em></h1>
-      <p class="ob-p">${nd ? `Première séance ${relJour(nd).toLowerCase()} : ${nx.items.length} activité${nx.items.length > 1 ? 's' : ''}. Tout t’attend à l’accueil.` : 'Tu pourras créer ton planning quand tu veux, depuis l’accueil.'}</p>`;
-    footer('Prendre la route', () => { onDone(); });
-    Sound.ui('ok'); haptic('ok');
+    c.innerHTML = `<h1 class="titre">Tu viens pour quoi&nbsp;?</h1>${butsHTML(draft.but)}`;
+    // toucher suffit : la ligne se coche, et la page suivante arrive
+    let vu = false; bindButs(c, id => { draft.but = id; if (vu) return; vu = true; setTimeout(() => goto(2), 260); });
+  } else {
+    c.innerHTML = `<h1 class="titre">Comment tu t’appelles&nbsp;?</h1><input class="champ" id="obPrenom" type="text" maxlength="24" autocomplete="given-name" autocapitalize="words" enterkeyhint="go" placeholder="Ton prénom" aria-label="Ton prénom" value="${esc(draft.prenom || '')}">`;
+    const inp = $('#obPrenom'); btn('Commencer', finish);
+    inp.addEventListener('input', () => { draft.prenom = inp.value.trim().replace(/\s+/g, ' '); });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#obGo').click(); } });
+    setTimeout(() => inp.focus({ preventScroll: true }), 350);
   }
-  // chaque étape peut s'écouter ; avec la lecture facile, elle se lit toute seule
-  c.insertAdjacentHTML('beforeend', `<button type="button" class="ob-ec" data-ecoute aria-label="Écouter cette page">${HP}</button>`);
-  $('[data-ecoute]', c).addEventListener('click', () => { haptic(); lireEtape(c); });
+  // chaque page peut s'écouter ; avec la lecture facile, elle se lit toute seule
   if (step && store.get('lf', false)) setTimeout(() => { if (c.dataset.step === k) lireEtape(c); }, 420);
 }
 const HP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h3.6L12.5 5v14l-4.9-4H4Z"/><path d="M16 9a4.4 4.4 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/></svg>';
-const lireEtape = c => { const t = $$('.ob-t, .ob-p, .ob-field>span:first-child, .but-t b, .rf-q>b', c).map(x => x.textContent.trim()).filter(Boolean).map(x => (/[.!?:;,…]$/.test(x) ? x : x + '.')).join(' '); lire(t, true); };
+const lireEtape = c => { const t = $$('.titre, .rang>b', c).map(x => x.textContent.trim()).filter(Boolean).map(x => (/[.!?:;,…]$/.test(x) ? x : x + '.')).join(' '); lire(t, true); };
 function finish() {
-  taire(); saveProfil({ prenom: draft.prenom, pseudo: draft.pseudo, perso: draft.perso, but: draft.but || 'code', cree: Date.now() });
-  poseBut(draft.but || 'code');
-  goto(5);
+  taire(); const p = getProfil() || {};
+  saveProfil(Object.assign({}, p, { prenom: draft.prenom || '', pseudo: draft.pseudo || pseudoAuto(draft.prenom), but: draft.but || 'code', cree: Date.now() }));
+  poseBut(draft.but || 'code'); Sound.ui('ok'); haptic('ok'); onDone();
 }
 export const persoGrid = sel => `<div class="pg-grid" role="radiogroup" aria-label="Personnages">${PERSOS.map((p, k) => `<button type="button" role="radio" class="pg-it" data-perso="${p.id}" aria-checked="${p.id === sel}" aria-label="Personnage : ${esc(p.nom)}" style="--i:${k}">${persoSvg(p.id)}</button>`).join('')}</div>`;
 export function bindGrid(root, onPick) {
@@ -192,49 +152,45 @@ export function bindGrid(root, onPick) {
 
 /* ---------- réglages : la voix, les sons, la lecture facile ---------- */
 const REGLAGES = {
-  lf: ['Lecture facile', 'Texte plus grand et plus aéré', () => !!store.get('lf', false)],
-  voix: ['Voix', 'Les cours et les questions sont lus', () => Voice.on],
-  sons: ['Sons et ambiance', 'Moteur, réponses, notifications', () => Sound.on],
-  discret: ['Plot discret', 'Des phrases neutres, sans félicitations animées', () => discret()]
+  lf: ['Lecture facile', () => !!store.get('lf', false)],
+  voix: ['Lire à voix haute', () => Voice.on],
+  sons: ['Sons', () => Sound.on],
+  discret: ['Sans félicitations', () => discret()]
 };
-export const reglageHTML = k => { const [t, s, on] = REGLAGES[k]; return `<button type="button" class="lf-row glass" role="switch" aria-checked="${on()}" ${k === 'lf' ? 'data-lf' : `data-reg="${k}"`}><span><b>${t}</b><small>${s}</small></span><i aria-hidden="true"></i></button>`; };
+export const reglageHTML = k => { const [t, on] = REGLAGES[k]; return `<button type="button" class="rang lf-row" role="switch" aria-checked="${on()}" ${k === 'lf' ? 'data-lf' : `data-reg="${k}"`}><b>${t}</b><i aria-hidden="true"></i></button>`; };
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-reg]'); if (!b) return; haptic(); Sound.init(); const k = b.dataset.reg, on = !REGLAGES[k][2]();
+  const b = e.target.closest('[data-reg]'); if (!b) return; haptic(); Sound.init(); const k = b.dataset.reg, on = !REGLAGES[k][1]();
   if (k === 'voix') Voice.setOn(on); else if (k === 'discret') { store.set('discret', on); poseDiscret(); } else { Sound.setOn(on); try { document.dispatchEvent(new CustomEvent('pb:voix')); } catch (x) {} }
   $$(`[data-reg="${k}"]`).forEach(x => x.setAttribute('aria-checked', String(on))); Sound.ui('tick');
 });
-/* ---------- feuille « Mon profil » ---------- */
+/* ---------- feuille « Mon profil » : qui je suis, pour quoi je viens, quatre interrupteurs. Tout s'applique aussitôt. ---------- */
 export function openProfil(openSheet, after) {
-  const p = Object.assign({}, getProfil() || { prenom: '', pseudo: '', perso: PERSOS[0].id });
-  const n = streak(), rec = best(), st = stats();
-  openSheet(`<div class="pf-head" id="pfHead">${avatarHTML(p.perso, 'xl')}<div><b id="pfName">${esc(p.prenom)}</b><span id="pfPs">@${esc(p.pseudo)}</span></div></div>
-    <div class="pf-stats"><div><b class="num pf-n">${FLAME}${n}</b><small>série</small></div><div><b class="num">${rec}</b><small>record</small></div><div><b class="num">${activeCount()}</b><small>jours actifs</small></div><div><b class="num">${st.done}</b><small>activités</small></div></div>
-    <h3 class="pf-h">Réglages</h3><div class="pf-reg">${['lf', 'voix', 'sons', 'discret'].map(reglageHTML).join('')}</div>
-    <h3 class="pf-h">Pour quoi je suis là</h3>${butsHTML(but())}
-    <h3 class="pf-h">Personnage</h3>${persoGrid(p.perso)}
-    <h3 class="pf-h">Identité</h3>
-    <label class="ob-field"><span>Prénom</span><input id="pfPrenom" type="text" maxlength="24" autocomplete="given-name" autocapitalize="words" value="${esc(p.prenom)}"></label>
-    <label class="ob-field ob-at"><span>Pseudo</span><span class="ob-at-box"><b aria-hidden="true">@</b><input id="pfPseudo" type="text" maxlength="15" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(p.pseudo)}"></span></label>
-    <p class="ob-ps" id="pfPs2" aria-live="polite"></p>
-    <div class="bs-btns"><button class="btn" id="pfSave">Enregistrer</button><button class="btn ghost" data-close>Fermer</button></div>`, (sh, close) => {
+  const p = Object.assign({ prenom: '', pseudo: '' }, getProfil() || {}), b = BUTS.find(x => x.id === but()) || BUTS[0], encore = () => { after && after(); openProfil(openSheet, after); };
+  openSheet(`<div class="pf-moi" id="pfHead">${moiHTML(p, 'xxl')}<h2>${esc(p.prenom || 'Mon profil')}</h2><button class="lien" id="pfMod">Modifier</button></div>
+    ${ligne('Mon objectif', { droite: b.t.replace(/^(Je |J’ai )/, x => x), attr: 'id="pfBut"' })}${['lf', 'voix', 'sons', 'discret'].map(reglageHTML).join('')}`, sh => {
+    $('#pfMod', sh).addEventListener('click', () => { haptic(); Sound.ui('tap'); modifier(openSheet, encore); });
+    $('#pfBut', sh).addEventListener('click', () => { haptic(); Sound.ui('tap');
+      openSheet(`${tete('Mon objectif')}${butsHTML(but())}`, s2 => bindButs(s2, id => { if (id !== but()) { saveProfil(Object.assign({}, getProfil(), { but: id })); poseBut(id); } setTimeout(encore, 260); })); });
+  });
+}
+/* le prénom, le pseudo, le personnage */
+function modifier(openSheet, fini) {
+  const p = Object.assign({ prenom: '', pseudo: '' }, getProfil() || {});
+  openSheet(`${tete('Modifier')}<label class="rang"><b>Prénom</b><input id="pfPrenom" type="text" maxlength="24" autocomplete="given-name" autocapitalize="words" value="${esc(p.prenom)}"></label>
+    <label class="rang"><b>Pseudo</b><input id="pfPseudo" type="text" maxlength="15" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(p.pseudo)}"></label>
+    <p class="rf-warn" id="pfPs2" aria-live="polite" hidden>3 à 15 caractères : lettres, chiffres, point ou tiret bas.</p>
+    ${persoGrid(p.perso)}<button class="btn" id="pfSave">Enregistrer</button>`, sh => {
     const pr = $('#pfPrenom', sh), ps = $('#pfPseudo', sh), save = $('#pfSave', sh);
-    const upd = () => {
-      p.prenom = pr.value.trim().replace(/\s+/g, ' '); const v = pseudoForme(ps.value); if (ps.value !== v) ps.value = v; p.pseudo = v;
-      const ok = !!p.prenom && pseudoOk(v); save.disabled = !ok;
-      $('#pfName', sh).textContent = p.prenom || '—'; $('#pfPs', sh).textContent = '@' + v;
-      $('#pfPs2', sh).textContent = v && !pseudoOk(v) ? '3 à 15 caractères : lettres, chiffres, point ou tiret bas.' : ''; $('#pfPs2', sh).className = 'ob-ps ' + (v && !pseudoOk(v) ? 'ko' : '');
-    };
-    pr.addEventListener('input', upd); ps.addEventListener('input', upd);
-    bindGrid(sh, id => { p.perso = id; $('#pfHead .av', sh).outerHTML = avatarHTML(id, 'xl pop'); });
-    // ce choix compte dès qu'on le touche : fermer avec la croix ne le perd pas
-    bindButs(sh, id => { if (id === but()) return; p.but = id; saveProfil(Object.assign({}, getProfil(), { but: id })); poseBut(id); after && after(); toast('C’est noté : l’app s’adapte à ton choix'); });
-    save.addEventListener('click', () => { haptic('ok'); Sound.ui('ok'); saveProfil(Object.assign({}, getProfil(), p)); close(); after && after(); });
+    const upd = () => { p.prenom = pr.value.trim().replace(/\s+/g, ' '); const v = pseudoForme(ps.value); if (ps.value !== v) ps.value = v; p.pseudo = v; save.disabled = !pseudoOk(v); $('#pfPs2', sh).hidden = !v || pseudoOk(v); };
+    pr.addEventListener('input', upd); ps.addEventListener('input', upd); bindGrid(sh, id => { p.perso = id; });
+    save.addEventListener('click', () => { haptic('ok'); Sound.ui('ok'); saveProfil(Object.assign({}, getProfil(), p)); fini(); });
   });
 }
 
 export function setupProfil({ done, enter }) {
   onDone = done;
   register('bienvenue', { world: MONDE ? 'monde' : 'salle', amb: 'salle', noTab: true, region: () => $('#v-bienv'),
-    enter() { if (enter) enter(); draft = Object.assign({ prenom: '', pseudo: '', perso: PERSOS[0].id, but: null }, getProfil() || {}); draft.pseudoMain = !!draft.pseudo; rDraft = draftFrom(null); step = 0; if (MONDE) { majMonde(); MONDE.arriver(); } paint(); } });
+    enter() { if (enter) enter(); draft = Object.assign({ prenom: '', pseudo: '', but: null }, getProfil() || {}); step = 0; if (MONDE) { majMonde(); MONDE.arriver(); } paint(); } });
+  $('#obEcoute').innerHTML = HP; $('#obEcoute').addEventListener('click', () => { haptic(); lireEtape($('#obCard')); });
 }
-export const needsOnboarding = () => { const p = getProfil(); return !p || !p.prenom; };
+export const needsOnboarding = () => { const p = getProfil(); return !p || !(p.prenom || p.cree); };

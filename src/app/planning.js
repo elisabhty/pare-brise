@@ -1,12 +1,12 @@
-/* Planning : le parcours (cours, séries, exercices 3D, examens blancs) réparti sur les jours choisis, jusqu'au jour J.
-   Comme dans Requête : la séance du jour, la semaine (6 jours à partir d'aujourd'hui), l'avancement global, « Adapter mon rythme »,
-   les retards à replacer et la bulle de l'onglet (activités restantes aujourd'hui). */
+/* Planning : le parcours (cours, pratiques, examens blancs) réparti sur les jours choisis, jusqu'au jour J.
+   L'écran : les jours en une bande qu'on fait glisser, les activités du jour choisi, un bouton. « Mon rythme » se règle dans une feuille.
+   La bulle de l'onglet compte les activités qui restent aujourd'hui. */
 import { $, $$, esc, store, haptic, but } from './util.js';
 import { COURSES, EXOS, SERIES, course, courseNumber } from './content.js';
 import { courseState, seriesBest, NIVEAU } from './progress.js';
-import { iso, fromIso, today, addD, wd, diffD, JL, JC, court, longJour, relJour } from './dates.js';
+import { iso, fromIso, today, addD, wd, diffD, JL, longJour, relJour } from './dates.js';
 import { buildOrder, replan, lateItems, sessionOf, lastDay, preview, refDe, partieDe } from './planning-core.js';
-import { weekHTML } from './streak.js';
+import { CHEV, COCHE, CROIX, tete } from './nu.js';
 import { Sound } from './sound.js';
 import { rangeBandeau } from './nav.js';
 
@@ -100,53 +100,47 @@ export function refreshBadge() {
   b.hidden = !i || !n; b.textContent = n > 99 ? '99+' : String(n);
   b.setAttribute('aria-label', n ? `${n} activité${n > 1 ? 's' : ''} à faire aujourd’hui` : '');
 }
-export const plannedDays = () => new Set(((getPlan() || {}).sessions || []).map(s => s.d));
 
 /* ---------- formulaire « Ton rythme » (onboarding, planning, feuille Adapter) ---------- */
 export const MINUTES = [10, 20, 30, 45];
 const sessionNotee = () => { const r = (store.get('jourj', null) || {}).resa; return r && r.d > iso(today()) ? r.d : null; };   // la session de l'onglet « Réserver »
 export const draftFrom = p => { const ex = p ? p.examen : sessionNotee(); return { jours: p ? p.jours.slice() : [0, 1, 3, 4], minutes: p ? p.minutes : 20, examen: ex, avecDate: !!ex }; };
+const jourMois = d => longJour(d).replace(/^\S+ /, '');
 export function rythmeHTML(d, { sansDate = false } = {}) {
   if (sansDate) { d.avecDate = false; d.examen = null; }
   const t = iso(today()), max = iso(addD(today(), 365));
   return `<div class="rf">
-    <div class="rf-q"><b>Quels jours tu révises&nbsp;?</b><div class="rf-days" role="group" aria-label="Jours de révision">${JL.map((l, i) => `<button type="button" class="rf-day" data-j="${i}" aria-pressed="${d.jours.includes(i)}" aria-label="${['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'][i]}">${l}</button>`).join('')}</div></div>
-    <div class="rf-q"><b>Combien de temps par séance&nbsp;?</b><div class="rf-mins" role="radiogroup" aria-label="Durée d’une séance">${MINUTES.map(m => `<button type="button" role="radio" class="rf-min" data-m="${m}" aria-checked="${d.minutes === m}"><b class="num">${m}</b><span>min</span></button>`).join('')}</div></div>
-    ${sansDate ? '' : `<div class="rf-q"><b>Ta date d’examen</b><div class="rf-seg" role="radiogroup" aria-label="Date d’examen"><button type="button" role="radio" data-e="0" aria-checked="${!d.avecDate}">Pas encore fixée</button><button type="button" role="radio" data-e="1" aria-checked="${d.avecDate}">Je la connais</button></div>
-      <label class="rf-date"${d.avecDate ? '' : ' hidden'}><span>Le jour de l’examen</span><input type="date" id="rfDate" min="${t}" max="${max}" value="${esc(d.examen || '')}"></label></div>`}
+    <div class="rf-q"><b>Tes jours</b><div class="rf-days" role="group" aria-label="Jours de révision">${JL.map((l, i) => `<button type="button" class="rf-day" data-j="${i}" aria-pressed="${d.jours.includes(i)}" aria-label="${['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'][i]}">${l}</button>`).join('')}</div></div>
+    <div class="rf-q"><b>Par jour</b><div class="rf-seg rf-mins" role="radiogroup" aria-label="Durée d’une séance">${MINUTES.map(m => `<button type="button" role="radio" class="rf-min num" data-m="${m}" aria-checked="${d.minutes === m}">${m} min</button>`).join('')}</div></div>
+    ${sansDate ? '' : `<label class="rang rf-ex"><b>Mon examen</b><span id="rfDateT">${dateTxt(d)}</span>${CHEV}<input type="date" id="rfDate" aria-label="Le jour de mon examen" min="${t}" max="${max}" value="${esc(d.examen || '')}"></label>`}
     <div class="rf-prev" id="rfPrev" aria-live="polite">${previewHTML(d)}</div>
   </div>`;
 }
+const dateTxt = d => (d.examen ? jourMois(fromIso(d.examen)) : 'Pas de date');
+/* la seule chose qu'on veut savoir : quand ce sera fini, et si c'est avant l'examen */
 export function previewHTML(d) {
-  if (!d.jours.length) return '<p class="rf-warn">Choisis au moins un jour.</p>';
+  if (!d.jours.length) return '<p class="rf-warn">Choisis un jour.</p>';
   const pv = preview(order(), isDone, d, today());
-  if (!pv.activites) return '<p><b>Tout le parcours est fait.</b> Les examens blancs restent dans S’entraîner.</p>';
+  if (!pv.activites) return '<p class="rf-fin">Tout est fait</p>';
   let ex = '';
-  if (d.avecDate && d.examen && d.examen < iso(today())) ex = '<p class="rf-warn">Cette date est passée : choisis-en une à venir.</p>';
-  else if (d.avecDate && d.examen) {
-    const marge = diffD(pv.fin, fromIso(d.examen));
-    ex = marge >= 0 ? `<p class="rf-ok">Parcours terminé ${marge ? `${marge} jour${marge > 1 ? 's' : ''} avant` : 'la veille de'} ton examen : de quoi faire tes examens blancs.</p>` : `<p class="rf-warn">À ce rythme, tu finis ${-marge} jour${marge < -1 ? 's' : ''} après ton examen : ajoute un jour ou allonge tes séances.</p>`;
-  }
-  return `<div class="rf-nums"><div><b class="num">${pv.seances}</b><span>séances</span></div><div><b class="num">${pv.activites}</b><span>activités</span></div><div><b>${court(pv.fin)}</b><span>fin prévue</span></div></div>${ex}`;
+  if (d.examen && d.examen < iso(today())) ex = '<p class="rf-warn">Cette date est passée.</p>';
+  else if (d.examen) { const marge = diffD(pv.fin, fromIso(d.examen)); ex = marge >= 0 ? `<p class="rf-ok">${marge ? `${marge} jour${marge > 1 ? 's' : ''} avant ton examen` : 'La veille de ton examen'}</p>` : '<p class="rf-warn">Après ton examen : ajoute un jour, ou du temps.</p>'; }
+  return `<p class="rf-fin">Fini le ${jourMois(pv.fin)}</p>${ex}`;
 }
 export function bindRythme(root, d, onChange = () => {}) {
   const upd = () => { const p = $('#rfPrev', root); if (p) p.innerHTML = previewHTML(d); onChange(d); };
   $$('.rf-day', root).forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tick'); const j = +b.dataset.j; d.jours = d.jours.includes(j) ? d.jours.filter(x => x !== j) : d.jours.concat(j).sort(); b.setAttribute('aria-pressed', d.jours.includes(j)); upd(); }));
   $$('.rf-min', root).forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tick'); d.minutes = +b.dataset.m; $$('.rf-min', root).forEach(x => x.setAttribute('aria-checked', x === b)); upd(); }));
-  $$('.rf-seg [data-e]', root).forEach(b => b.addEventListener('click', () => {
-    haptic(); Sound.ui('tick'); d.avecDate = b.dataset.e === '1'; $$('.rf-seg [data-e]', root).forEach(x => x.setAttribute('aria-checked', x === b));
-    const l = $('.rf-date', root); l.hidden = !d.avecDate; const inp = $('#rfDate', root);
-    if (d.avecDate && !inp.value) { inp.value = iso(addD(today(), 42)); d.examen = inp.value; }
-    upd();
-  }));
-  const inp = $('#rfDate', root); if (inp) inp.addEventListener('change', () => { d.examen = inp.value || null; upd(); });
+  const inp = $('#rfDate', root); if (!inp) return;
+  inp.addEventListener('click', () => { try { inp.showPicker(); } catch (e) {} });
+  inp.addEventListener('change', () => { d.examen = inp.value || null; d.avecDate = !!d.examen; $('#rfDateT', root).textContent = dateTxt(d); upd(); });
 }
 export const draftOut = d => ({ jours: d.jours, minutes: d.minutes, examen: d.avecDate && d.examen && d.examen >= iso(today()) ? d.examen : null });
 
 /* ---------- feuille (bas de l'écran) ---------- */
 export function openSheet(html, bind) {
   const ov = $('#sheetOv'), sh = $('#bsheet');
-  sh.innerHTML = `<div class="bs-grab" aria-hidden="true"></div><div class="bs-xw"><button type="button" class="bs-x" data-close aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>${html}`; sh.scrollTop = 0;
+  sh.innerHTML = `<div class="bs-grab" aria-hidden="true"></div><div class="bs-xw"><button type="button" class="bs-x" data-close aria-label="Fermer">${CROIX}</button></div>${html}`; sh.scrollTop = 0;
   rangeBandeau(); ov.hidden = false; sh.scrollTop = 0;   // une feuille cachée garde l'ancien défilement : on la remonte une fois visible (Gérard)
   requestAnimationFrame(() => { sh.scrollTop = 0; ov.classList.add('on'); });
   const close = () => { ov.classList.remove('on'); setTimeout(() => { if (!ov.classList.contains('on')) ov.hidden = true; }, 320); };
@@ -158,112 +152,67 @@ export function openSheet(html, bind) {
 }
 export function openAdapt(after) {
   const d = draftFrom(getPlan());
-  openSheet(`<div class="bs-head"><h2>Adapter mon rythme</h2><p>Tes activités sont réparties à nouveau à partir d’aujourd’hui, dans l’ordre du parcours.</p></div>${rythmeHTML(d, { sansDate: but() === 'niveau' })}
-    <div class="bs-btns"><button class="btn" id="rfApply">Appliquer</button><button class="btn ghost" data-close>Annuler</button></div>
-    <button class="bs-danger" id="rfDel">Supprimer mon planning</button>`, (sh, close) => {
+  openSheet(`${tete('Mon rythme')}${rythmeHTML(d, { sansDate: but() === 'niveau' })}
+    <button class="btn" id="rfApply">Enregistrer</button><button class="lien rouge" id="rfDel">Supprimer mon planning</button>`, (sh, close) => {
     bindRythme(sh, d, () => { $('#rfApply', sh).disabled = !d.jours.length; });
     $('#rfApply', sh).addEventListener('click', () => { haptic('ok'); Sound.ui('ok'); adaptPlan(draftOut(d)); close(); after && after(); });
     $('#rfDel', sh).addEventListener('click', () => { if ($('#rfDel', sh).dataset.sure) { deletePlan(); close(); after && after(); return; } $('#rfDel', sh).dataset.sure = '1'; $('#rfDel', sh).textContent = 'Toucher encore pour confirmer'; });
   });
 }
 
-/* ---------- lignes d'activité ---------- */
-function rowHTML(id, { late = false } = {}) {
-  // une pratique faite mais ratée n'est pas « cochée » : elle est à refaire, et le dit
-  const m = meta(id), ok = isDone(id), b = id[0] === 'x' && exoBest(refDe(id)), rate = !!b && b.score < NIVEAU;
-  const signe = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
-  return `<li><button class="pl-row ${rate ? 'refaire' : ok ? 'ok' : ''} k-${m.kind}${late && !ok ? ' late' : ''}" data-item="${id}"><span class="pl-ic">${ico(m.kind)}</span><span class="pl-t"><b>${esc(m.titre)}</b><small>${rate ? `Faite à ${b.score} %, à refaire` : esc(m.sous)}${late && !ok ? ' · à replacer' : ''}</small></span><span class="pl-ck" aria-label="${rate ? 'À refaire' : ok ? 'Fait' : 'À faire'}">${rate ? signe('M19 12a7 7 0 1 1-2.2-5.1M17.2 3.4v3.8h-3.8') : ok ? signe('m6 12.5 4 4 8-9') : ''}</span></button></li>`;
+/* une pratique faite sous le niveau : elle est à refaire */
+const ratee = id => { const b = id[0] === 'x' && exoBest(refDe(id)); return !!b && b.score < NIVEAU; };
+/* ---------- une activité : son dessin, son nom, et une seule chose à droite ---------- */
+function rowHTML(id) {
+  const m = meta(id), ok = isDone(id), rate = ratee(id), pt = id[0] === 'c' ? partieDe(id) : 0;
+  const nom = m.titre.replace(/^Pratique : /, '') + (pt === 2 ? ' (suite)' : '');
+  return `<li><button class="rang ${rate ? 'refaire' : ok ? 'ok' : ''}" data-item="${id}"><i class="rg-i" aria-hidden="true">${ico(m.kind)}</i><b>${m.kind === 'exo' ? '<span class="vo">Pratique : </span>' : ''}${esc(nom)}</b>${rate ? '<span class="fort">À refaire</span>' : ok ? `<span class="rg-ok" aria-label="Fait">${COCHE}</span>` : `<span>${m.min} min</span>`}</button></li>`;
 }
-const minsLeft = ids => ids.filter(id => !isDone(id)).reduce((a, id) => a + minOf(id), 0);
 document.addEventListener('click', e => { const b = e.target.closest('[data-item]'); if (b) launch(b.dataset.item); });
 
-/* ---------- carte « Séance du jour » (accueil et planning) ---------- */
-export function todayCardHTML({ home = false } = {}) {
-  const i = todayInfo();
-  if (!i) return '';
-  const lateL = i.late.length ? `<button class="pl-late" data-replacer><span>${i.late.length} activité${i.late.length > 1 ? 's' : ''} à replacer</span><b>Replacer</b></button>` : '';
-  if (i.s && i.reste.length) {
-    const tot = i.items.length, faites = tot - i.reste.length, pctv = Math.round(faites / tot * 100);
-    // la prochaine activité en grand, son bouton juste dessous ; la suite de la séance en liste (à l'accueil seulement :
-    // sur la page Planning, la semaine juste en dessous montre déjà toute la liste)
-    const nx = nextItem(), m = meta(nx), suite = home ? i.items.filter(id => id !== nx) : [];
-    return `<div class="tdc">
-      <div class="td-top"><span class="eyebrow">Aujourd’hui · ${i.reste.length} à faire · ~${minsLeft(i.items)} min</span>${faites ? `<span class="td-n num">${faites}/${tot}</span>` : ''}</div>
-      <div class="td-bar"><i style="width:${pctv}%"></i></div>
-      <div class="td-next k-${m.kind}"><span class="pl-ic">${ico(m.kind)}</span><div><b>${esc(m.titre)}</b><small>${esc(m.sous)}</small></div></div>
-      <button class="btn" data-seance>${faites ? 'Continuer la séance' : 'Commencer la séance'}</button>${lateL}
-      ${suite.length ? `<div class="td-suite">${[['Ensuite', suite.filter(id => !isDone(id))], ['Déjà fait', suite.filter(isDone)]].filter(([, l]) => l.length).map(([t, l]) => `<span class="td-k">${t}</span><ul class="pl-list">${l.slice(0, 3).map(id => rowHTML(id)).join('')}</ul>`).join('')}${suite.length > 3 ? `<button class="more" data-go="planning">Voir les ${i.items.length} activités</button>` : ''}</div>` : ''}</div>`;
-  }
-  const nx = i.next, nd = nx ? fromIso(nx.d) : null;
-  const titre = i.s ? 'Séance terminée' : 'Journée libre', sous = i.s ? `Tes ${i.items.length} activités du jour sont faites.` : 'Rien de prévu aujourd’hui.';
-  return `<div class="tdc ${i.s ? 'fini' : 'libre'}">
-    <div class="td-top"><span class="eyebrow">Aujourd’hui</span></div>
-    <div class="td-rest"><span class="td-ic">${i.s ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 12.5 4 4 8-9"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>'}</span><div><b>${titre}</b><p>${sous}${nd ? ` Prochaine séance ${relJour(nd).toLowerCase()} : ${nx.items.length} activité${nx.items.length > 1 ? 's' : ''}.` : ''}</p></div></div>
-    ${lateL}${nd || i.late.length ? `<button class="btn ${i.late.length ? '' : 'ghost'}" data-seance>${i.late.length ? 'Reprendre où j’en étais' : 'Prendre de l’avance'}</button>` : ''}</div>`;
-}
-
 /* ---------- écran Planning ---------- */
-let weekOff = 0, daySel = null;
-const NB = 6;
+let daySel = null, glisse = null;
+const REGLE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.4"/><circle cx="8" cy="17" r="2.4"/></svg>';
 export function renderPlanning() {
-  const host = $('#plBody'); if (!host) return;
-  const p = getPlan();
-  $('#plSub').textContent = p ? 'Ta semaine, jour par jour.' : 'Tes cours et leurs pratiques, sur les jours qui t’arrangent.';
+  const host = $('#plBody'), outil = $('#plRegle'); if (!host) return;
+  const p = getPlan(); outil.hidden = !p; outil.innerHTML = REGLE;
   if (!p) {
     const d = draftFrom(null);
-    host.innerHTML = `<div class="pl-setup"><div class="pl-intro"><span class="pl-intro-ic">${ico('cours')}</span><div><b>Ton planning personnalisé</b><p>${COURSES.length} cours, chacun suivi de sa pratique, et 4 examens blancs, dans l’ordre. Tu pourras tout changer ensuite.</p></div></div>${rythmeHTML(d, { sansDate: but() === 'niveau' })}<button class="btn" id="plCreate">Créer mon planning</button></div>`;
+    host.innerHTML = `${rythmeHTML(d, { sansDate: but() === 'niveau' })}<button class="btn" id="plCreate">Créer mon planning</button>`;
     bindRythme(host, d, () => { $('#plCreate').disabled = !d.jours.length; });
-    $('#plCreate').addEventListener('click', () => { haptic('ok'); Sound.ui('ok'); createPlan(draftOut(d)); weekOff = 0; daySel = null; renderPlanning(); });
+    $('#plCreate').addEventListener('click', () => { haptic('ok'); Sound.ui('ok'); createPlan(draftOut(d)); daySel = null; renderPlanning(); $('#s-planning').scrollTop = 0; });
     try { document.dispatchEvent(new CustomEvent('pb:planning')); } catch (e) {}
     return;
   }
-  const t = today(), tIso = iso(t), st = stats(), fin = lastDay(p);
-  const d0 = addD(t, weekOff * NB), daysV = Array.from({ length: NB }, (_, k) => addD(d0, k));
-  if (!daySel || !daysV.some(d => iso(d) === daySel)) daySel = iso(daysV.find(d => sessionOf(p, d)) || daysV[0]);
-  const stateOf = d => { const s = sessionOf(p, d); if (!s) return 'rest'; const n = s.items.filter(isDone).length; return n === s.items.length ? 'done' : iso(d) < tIso ? 'late' : n ? 'part' : 'todo'; };
-  const sel = fromIso(daySel), ss = sessionOf(p, sel);
-  const exD = p.examen ? fromIso(p.examen) : null, jj = exD ? diffD(t, exD) : null;
-  const pctv = st.total ? Math.round(st.done / st.total * 100) : 0;
-  host.innerHTML = `
-    <div class="pl-tools"><button class="chipb" data-today>Aujourd’hui</button><button class="chipb" data-adapt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Adapter mon rythme</button></div>
-    ${todayCardHTML()}
-    <section class="pl-week glass">
-      <div class="wk-head"><button class="wk-arrow" data-wk="-1" aria-label="Jours précédents"${weekOff <= 0 && !(p.sessions || []).some(s => s.d < tIso) ? ' disabled' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg></button><b>${court(daysV[0])} – ${court(daysV[NB - 1])}</b><button class="wk-arrow" data-wk="1" aria-label="Jours suivants"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button></div>
-      <div class="wk-days">${daysV.map(d => { const k = iso(d), s = stateOf(d); return `<button class="wk-day ${s}${k === daySel ? ' sel' : ''}${k === tIso ? ' auj' : ''}" data-day="${k}" aria-pressed="${k === daySel}"><span>${JC[wd(d)]}</span><b class="num">${d.getDate()}</b><i></i></button>`; }).join('')}</div>
-      <div class="wk-sel"><div class="wk-sel-h"><b>${relJour(sel)}</b><span>${ss ? `${ss.items.length} activité${ss.items.length > 1 ? 's' : ''} · ~${ss.items.reduce((a, id) => a + minOf(id), 0)} min` : 'Pas de séance'}</span></div>
-        ${ss ? `<ul class="pl-list">${ss.items.map(id => rowHTML(id, { late: daySel < tIso })).join('')}</ul>${daySel > tIso && ss.items.some(id => !isDone(id)) ? '<button class="more" data-avance="' + daySel + '">Prendre de l’avance sur cette séance →</button>' : ''}` : `<p class="wk-empty">${daySel < tIso ? 'Aucune séance ce jour-là.' : 'Jour de repos : profite, ou fais une activité de plus.'}</p>`}
-      </div>
-    </section>
-    <h2 class="h-sec">Ta série</h2>
-    ${weekHTML(plannedDays())}
-    <h2 class="h-sec">Avancement</h2>
-    <div class="pl-glob glass">
-      <div class="pg-top"><b class="num">${st.done} sur ${st.total}</b><span>activités faites</span></div>
-      <div class="bar"><i style="width:${pctv}%"></i></div>
-      <ul class="pg-facts">
-        <li><span>Fin prévue</span><b>${fin ? longJour(fin) : '—'}</b></li>
-        <li><span>Rythme</span><b>${p.jours.map(j => JC[j].replace('.', '')).join(', ')} · ${p.minutes} min</b></li>
-        ${exD ? `<li><span>Jour J</span><b>${longJour(exD)}${jj >= 0 ? ` · ${jj ? `dans ${jj} jour${jj > 1 ? 's' : ''}` : 'aujourd’hui'}` : ''}</b></li>` : ''}
-      </ul>
-      ${exD && fin && fin > exD ? `<p class="rf-warn">À ce rythme, tu finis après ton examen. <button class="lnk" data-adapt>Adapter mon rythme</button></p>` : ''}
-    </div>`;
+  const t = today(), tIso = iso(t), i = todayInfo(), fin = lastDay(p), exD = p.examen ? fromIso(p.examen) : null;
+  // la bande des jours : du premier jour en retard (ou d'aujourd'hui) à la dernière séance
+  const j0 = (p.sessions || []).filter(s => s.d < tIso && s.items.some(id => !isDone(id))).map(s => s.d).sort()[0] || tIso;
+  const n = Math.min(120, Math.max(7, diffD(fromIso(j0), fin && fin > t ? fin : t) + 1)), jours = Array.from({ length: n }, (_, k) => addD(fromIso(j0), k));
+  if (!daySel || !jours.some(d => iso(d) === daySel)) daySel = tIso;
+  const etatJ = d => { const s = sessionOf(p, d); return !s ? '' : s.items.every(id => isDone(id) && !ratee(id)) ? 'fait' : iso(d) < tIso && !s.items.every(isDone) ? 'tard' : 'prevu'; };
+  const sel = fromIso(daySel), ss = sessionOf(p, sel), reste = ss ? ss.items.filter(id => !isDone(id)) : [], mins = reste.reduce((a, id) => a + minOf(id), 0), auj = daySel === tIso, rates = ss ? ss.items.filter(ratee) : [];
+  const DIT = { fait: 'fait', tard: 'en retard', prevu: 'prévu', '': 'repos' };
+  host.innerHTML = `${fin ? `<p class="sur">Fini le ${jourMois(fin)}${exD && diffD(t, exD) >= 0 ? ` · examen le ${jourMois(exD)}` : ''}</p>` : ''}
+    <div class="bande" id="plBande" role="group" aria-label="Mes jours">${jours.map(d => { const k = iso(d), e = etatJ(d); return `<button class="wk-day ${e}${k === daySel ? ' sel' : ''}" data-day="${k}" aria-pressed="${k === daySel}" aria-label="${relJour(d)}, ${DIT[e]}"><span>${JL[wd(d)]}</span><b class="num">${d.getDate()}</b><i>${e === 'fait' ? COCHE : e === 'tard' ? '!' : ''}</i></button>`; }).join('')}</div>
+    <div class="pl-jour"><h2>${relJour(sel)}</h2>${mins ? `<span class="num">${mins} min</span>` : ''}</div>
+    ${ss ? `<ul class="rangs">${ss.items.map(rowHTML).join('')}</ul>` : '<p class="note">Repos.</p>'}
+    ${reste.length ? (auj ? `<button class="btn" data-seance>${reste.length < ss.items.length ? 'Continuer' : 'Commencer'}</button>` : daySel > tIso ? `<button class="btn" data-avance="${daySel}">Prendre de l’avance</button>` : '') : auj && rates.length ? `<button class="btn" data-refaire>Refaire</button>` : ''}
+    ${i.late.length ? `<button class="${reste.length && daySel >= tIso ? 'lien' : 'btn'}" data-replacer>Replacer ${i.late.length > 1 ? `mes ${i.late.length} activités` : 'mon activité'} en retard</button>` : ''}
+    ${exD && fin && fin > exD ? '<button class="lien rouge" data-adapt>Tu finis après ton examen : changer</button>' : ''}`;
+  const bande = $('#plBande'), s = $('.sel', bande); if (glisse === null) bande.scrollLeft = s ? Math.max(0, s.offsetLeft - 20) : 0; else bande.scrollLeft = glisse; glisse = null;
+  $$('[data-day]', host).forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tick'); daySel = b.dataset.day; glisse = bande.scrollLeft; renderPlanning(); }));
+  $$('[data-avance]', host).forEach(b => b.addEventListener('click', () => launch(reste[0])));
+  $$('[data-refaire]', host).forEach(b => b.addEventListener('click', () => launch(rates[0])));
+  $$('[data-seance]', host).forEach(b => b.addEventListener('click', () => launch(reste[0])));
+  $$('[data-replacer]', host).forEach(b => b.addEventListener('click', () => { haptic('ok'); Sound.ui('ok'); adaptPlan({}); daySel = null; renderPlanning(); }));
   $$('[data-adapt]', host).forEach(b => b.addEventListener('click', () => openAdapt(renderPlanning)));
-  $('[data-today]', host).addEventListener('click', () => { haptic(); weekOff = 0; daySel = tIso; renderPlanning(); });
-  $$('[data-wk]', host).forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tick'); weekOff += +b.dataset.wk; daySel = null; renderPlanning(); }));
-  $$('[data-day]', host).forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tick'); daySel = b.dataset.day; renderPlanning(); }));
-  $$('[data-avance]', host).forEach(b => b.addEventListener('click', () => { const s = sessionOf(p, b.dataset.avance); const id = s && s.items.find(x => !isDone(x)); if (id) launch(id); }));
-  bindToday(host, renderPlanning);
   try { document.dispatchEvent(new CustomEvent('pb:planning')); } catch (e) {}
-}
-/* boutons communs de la carte du jour : « Commencer la séance », « Replacer » */
-export function bindToday(root, after, startFn = launch) {
-  $$('[data-replacer]', root).forEach(b => b.addEventListener('click', () => { haptic('ok'); Sound.ui('ok'); adaptPlan({}); after && after(); }));
-  $$('[data-seance]', root).forEach(b => b.addEventListener('click', () => { const id = nextItem(); if (id) startFn(id); }));
 }
 
 export function setupPlanning(o) {
   cfg = Object.assign(cfg, o);
   document.addEventListener('pb:actif', refreshBadge);
   document.addEventListener('pb:ecran', refreshBadge);
+  $('#plRegle').addEventListener('click', () => { haptic(); Sound.ui('tap'); openAdapt(renderPlanning); });
   refreshBadge();
 }
