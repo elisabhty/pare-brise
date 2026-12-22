@@ -189,7 +189,7 @@
    "type": "panneaux",
    "ch": 0,
    "eyebrow": "Où commence la ville ?",
-   "titre": "Le panneau d'entrée",
+   "titre": "Le panneau d’entrée",
    "panneaux": [
     "EB10",
     "EB20",

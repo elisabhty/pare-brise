@@ -170,7 +170,7 @@
   <section class="screen" id="s-serie" aria-label="Exercices">
     <div class="shead">
       <button class="ibtn glass" id="sQuit" aria-label="Quitter la série"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6 L18 18 M18 6 L6 18"/></svg></button>
-      <div style="min-width:0"><div class="eyebrow" id="sEyebrow"></div><h1 class="d" id="sTitle" style="font-size:40px"></h1></div>
+      <div style="min-width:0"><div class="eyebrow" id="sEyebrow"></div><h1 class="d" id="sTitle"></h1></div>
       <button class="ibtn glass lf-aa" data-lf role="switch" aria-checked="false" aria-label="Lecture facile">Aa</button>
       <div class="timer" id="sTimer" hidden><svg viewBox="0 0 58 58"><circle class="bg" cx="29" cy="29" r="24"/><circle class="fg" id="sRing" cx="29" cy="29" r="24"/></svg><span class="num" id="sSec">20</span></div>
     </div>
@@ -181,7 +181,7 @@
       <div class="eyebrow" id="sHint"></div>
       <div class="ex-opts" id="sOpts"></div>
       <div class="sfb" id="sFb" hidden></div>
-      <button class="btn" id="sOk" disabled>Valider</button>
+      <div class="s-act"><button class="btn" id="sOk" disabled>Valider</button></div>
     </div>
     <div id="sRes" hidden style="display:grid;gap:16px"></div>
   </section>
@@ -216,7 +216,7 @@
         <div class="eyebrow">Entraînement</div>
         <h2 class="d">Examen rapide</h2>
         <p class="lead">20 questions de tous les thèmes, lues à voix haute.</p>
-        <div class="facts"><div><b class="num" id="hubExamN">20</b><span>questions</span></div><div><b>Limité</b><span>temps par question</span></div><div><b class="num">87,5 %</b><span>pour réussir</span></div></div>
+        <div class="facts"><div><b class="num" id="hubExamN">20</b><span>questions</span></div><div><b>Limité</b><span>temps par question</span></div><div><b class="num" id="hubExamOk">18/20</b><span>pour réussir</span></div></div>
         <p class="small" id="hubLast"></p>
         <button class="btn ghost" id="hubExam">Commencer l’examen rapide</button>
       </div>

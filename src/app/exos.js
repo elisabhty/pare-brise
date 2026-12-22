@@ -4,7 +4,7 @@
 import { $, $$, esc, fr, wait, store, haptic } from './util.js';
 import { has3D, Engine, SIM } from './world.js';
 import { sign } from './signs.js';
-import { EXOS, COURSES, THEMES, course, courseNumber } from './content.js';
+import { EXOS, COURSES, course, courseNumber } from './content.js';
 import { Sound } from './sound.js';
 import { Labels } from './labels.js';
 import { register, show, syncRegion, currentScreen } from './nav.js';
@@ -872,6 +872,7 @@ function results(ex, out) {
 function stopRun() { sub(null); if (Engine && Engine.hidden) Engine.hidden(false); { const se = $('#s-exo'); if (se) se.classList.remove('qcm'); } { const pg = $('#xProg'); if (pg) { pg.hidden = true; pg.innerHTML = ''; } } if (Engine && Engine.hiRes) Engine.hiRes(false); { const d = $('#v-exo .dash'); if (d) d.hidden = true; } const v3 = $('#v-exo'); if (v3 && v3.style.bottom) { v3.style.bottom = ''; syncRegion(); } { const z = $('#xZoom'); if (z) z.classList.remove('on'); const t = $('#s-exo .xtitle'); if (t) t.classList.remove('obs'); } { const f = $('#xFade'); if (f) f.classList.remove('on', 'txt'); } if (X) X.stop(); X = null; if (SIM) { SIM.slow(1, 0); SIM.guide(0); SIM.setPick([]); SIM.setAnchors([]); } Labels.clear(); }
 
 /* ======================= Hub « Exercices » ======================= */
+let lotsOuverts = null;
 export function renderExos() {
   const P = EXOS.filter(e => e.meca === 'examen'), done = P.filter(e => best(e.id)).length;
   $('#xHubStats').innerHTML = `<div><b class="num">${done}/${P.length}</b><span>pratiques faites</span></div><div><b class="num">${P.reduce((a, e) => a + e.situations.length, 0)}</b><span>situations</span></div><div><b class="num">${EXOS.reduce((a, e) => a + stars((best(e.id) || {}).score || 0), 0)}</b><span>étoiles</span></div>`;
@@ -879,13 +880,19 @@ export function renderExos() {
   const nx = COURSES.find(c => courseState(c.id).done && !best('p-' + c.id)) || COURSES.find(c => !best('p-' + c.id)) || COURSES[0];
   const feat = practiceOf(nx.id) || P[0];
   $('#xFeat').innerHTML = `<button class="feat" data-exo="${feat.id}"><span class="feat-k">${icon('examen')}Pratique · Cours ${courseNumber(nx)}</span><b>${esc(feat.titre)}</b><span>${esc(feat.sous || '')}</span><i>Jouer</i></button>`;
-  $('#xHubList').innerHTML = THEMES.map(t => {
-    const list = COURSES.filter(c => c.theme === t.id && practiceOf(c.id)); if (!list.length) return '';
-    return `<h2 class="h-sec">${esc(t.nom)}<small>${list.length} leçon${list.length > 1 ? 's' : ''}</small></h2><ul class="cells">${list.map(c => {
+  // dans l'ordre des cours, par dizaines : seule celle de la prochaine pratique est ouverte, les autres se déplient au toucher
+  const LOT = 10, chev = '<svg class="lot-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+  const avec = COURSES.filter(c => practiceOf(c.id)), lots = [];
+  for (let k = 0; k < avec.length; k += LOT) lots.push(avec.slice(k, k + LOT));
+  if (!lotsOuverts) lotsOuverts = new Set([Math.max(0, lots.findIndex(l => l.includes(nx)))]);
+  $('#xHubList').innerHTML = `<h2 class="h-sec">Toutes les pratiques</h2>` + lots.map((list, k) => {
+    const faits = list.filter(c => best('p-' + c.id)).length;
+    return `<details class="lot" data-lot="${k}"${lotsOuverts.has(k) ? ' open' : ''}><summary><b>Cours ${courseNumber(list[0])} à ${courseNumber(list[list.length - 1])}</b><span class="num">${faits}/${list.length}</span>${chev}</summary><ul class="cells">${list.map(c => {
       const e = practiceOf(c.id), b = best(e.id), d = defisOf(c.id);
       return `<li><button class="cell" data-exo="${e.id}"><span class="cell-ic m-examen"><b class="num">${courseNumber(c)}</b></span><span class="cell-t"><b>${esc(c.titre)}</b><small>${esc(e.sous || `${e.situations.length} situations`)}${d.length ? ` · ${d.length} défi${d.length > 1 ? 's' : ''}` : ''}</small></span><span class="cell-r">${b ? starsHtml(b.score) : `<em>${esc(e.duree || '')}</em>`}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button></li>${d.map(x => { const bx = best(x.id); return `<li><button class="cell sub" data-exo="${x.id}"><span class="cell-ic m-${x.meca}">${icon(x.meca)}</span><span class="cell-t"><b>${esc(x.titre)}</b><small>Défi 3D · ${esc(x.sous || '')}</small></span><span class="cell-r">${bx ? starsHtml(bx.score) : `<em>${esc(x.duree || '')}</em>`}</span></button></li>`; }).join('')}`;
-    }).join('')}</ul>`;
+    }).join('')}</ul></details>`;
   }).join('');
+  $$('#xHubList .lot').forEach(d => d.addEventListener('toggle', () => { lotsOuverts[d.open ? 'add' : 'delete'](+d.dataset.lot); }));
 }
 export function renderHomeExos() {
   const el = $('#homeExos'); if (!el) return;

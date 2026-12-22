@@ -45,8 +45,8 @@ export function conseil(s = {}) {
   if (p && p.late) return { id: 'retard', humeur: '', texte: `${pl(p.late, 'activité')} en retard. Pas de panique : je les replace sur tes prochaines séances.`, action: { label: 'Voir mon planning', go: 'planning' } };
   if (p && p.examen && p.fin && p.fin > p.examen) return { id: 'rythme', humeur: 'oops', texte: `À ce rythme, tu finis le ${dateLongue(p.fin)}, après ton examen du ${dateLongue(p.examen)}. Ajoute un jour, ou du temps par séance.`, action: { label: 'Adapter mon rythme', adapter: true } };
 
-  // 3. la journée est faite
-  if (s.actifAuj && (!p || p.seanceFaite || p.libre)) return { id: 'fait', humeur: 'cheer', texte: `${un(['C’est fait pour aujourd’hui', 'Belle séance', 'Journée validée'], jour)}${nom} !${s.serie >= 2 ? ` ${s.serie} jours d’affilée.` : ''}${rev >= 3 ? ` Encore 5 minutes ? ${pl(rev, 'question')} à revoir.` : ' Reviens demain pour continuer.'}`, action: rev >= 3 ? allerRevoir : null };
+  // 3. la journée est faite (sans planning, un cours commencé reste à finir : Plot ne dit pas « à demain » à côté de « Reprendre »)
+  if (s.actifAuj && (p ? p.seanceFaite || p.libre : !(s.prochain && s.prochain.enCours))) return { id: 'fait', humeur: 'cheer', texte: `${un(['C’est fait pour aujourd’hui', 'Belle séance', 'Journée validée'], jour)}${nom} !${s.serie >= 2 ? ` ${s.serie} jours d’affilée.` : ''}${rev >= 3 ? ` Encore 5 minutes ? ${pl(rev, 'question')} à revoir.` : ' Reviens demain pour continuer.'}`, action: rev >= 3 ? allerRevoir : null };
 
   // 4. ce qui fait gagner le plus de points
   if (rev >= 8) return { id: 'revoir', humeur: '', texte: `${pl(rev, 'question')} à revoir. Ce sont tes erreurs : les remettre en place, c’est gagner des points le jour J.`, action: allerRevoir };

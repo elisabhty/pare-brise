@@ -1,6 +1,6 @@
 /* Moteur de séries : entraînement (correction immédiate) ou examen (chrono 20 s, correction à la fin).
    Types de questions : qcm (une ou plusieurs bonnes réponses, avec ou sans panneaux) et association. */
-import { $, $$, esc, shuffle, haptic } from './util.js';
+import { $, $$, esc, fr, shuffle, haptic } from './util.js';
 import { R } from './world.js';
 import { sign, meta } from './signs.js';
 import { QUESTIONS, SERIES, course, courseNumber, questionTheme, THEMES } from './content.js';
@@ -25,6 +25,15 @@ export function drawExam(n = 20) {
   while (out.length < n && lists.some(l => l.length)) lists.forEach(l => { if (l.length && out.length < n) out.push(l.shift()); });
   return shuffle(out);
 }
+
+/* la correction d'une question : ce que l'élève a répondu et la bonne réponse, en toutes lettres (A, B, C ne disent plus rien une fois l'écran passé) */
+const corr = l => `<ul class="corr">${l.map(([a, k]) => {
+  const q = QUESTIONS.get(a.id), pa = q.type === 'association';
+  const mini = pa ? q.paires.map(p => sign(p[0])).join('') : (q.panneaux || []).map(id => sign(id)).join('');
+  const txt = ids => ids.map(j => fr(q.choix[j])).join(' + ');
+  const ans = pa ? '' : a.ok ? `<div class="ans ok">${txt(q.bonnes)}</div>` : `<div class="ans ko">${a.given.length ? txt(a.given) : 'Pas de réponse'}</div><div class="ans ok">${txt(q.bonnes)}</div>`;
+  return `<li class="glass ${a.ok ? 'ok' : 'ko'}${mini ? '' : ' sans'}">${mini ? `<div class="mini ${(q.paires || q.panneaux || []).length > 1 ? 'pair' : ''}">${mini}</div>` : ''}<div><b>${k + 1}. ${fr(q.q)}</b>${ans}<p>${fr(q.explication || '')}</p></div></li>`;
+}).join('')}</ul>`;
 
 export const Serie = {
   cfg: null, i: 0, answers: [], sel: [], timer: null, deadline: 0, lastTick: 0, locked: false, pairs: null, pick: null,
@@ -164,12 +173,12 @@ export const Serie = {
     const r = $('#sRes'); r.hidden = false;
     r.innerHTML = `<div class="plot-hero"><div class="score"><b class="num">${n}</b><span class="num">/ ${total}</span></div>${plot({ size: 92, pose: pass ? (exam ? 'trophee' : 'joie') : 'decu', bubble: pass ? (exam ? 'Niveau jour J !' : 'Série en poche !') : 'On s’y remet ensemble ?' })}</div>
       <span class="vpill ${pass ? 'ok' : 'ko'}">${exam ? (pass ? 'Niveau jour J atteint' : 'Pas encore le niveau jour J') : (pass ? 'Série réussie' : `${total - n} erreur${total - n > 1 ? 's' : ''} à revoir`)}</span>
-      <p class="small">${exam ? `Le jour J, il faut 87,5 % de bonnes réponses (35/40). Ici : ${Math.round(n / total * 100)} %.` : 'Tes erreurs rejoignent la pile « À revoir » : elles reviendront jusqu’à ce que tu les maîtrises.'}</p>
+      <p class="small">${exam ? `Le jour J, il faut 35 bonnes réponses sur 40. Ici, il en fallait ${Math.ceil(total * 35 / 40)} sur ${total}.` : 'Tes erreurs rejoignent la pile « À revoir » : elles reviendront jusqu’à ce que tu les maîtrises.'}</p>
       ${diagHTML(this.answers.map(a => ({ ok: a.ok, cours: (QUESTIONS.get(a.id) || {}).cours })))}
-      <ul class="corr">${this.answers.map((a, k) => { const q = QUESTIONS.get(a.id); const mini = q.type === 'association' ? q.paires.map(p => sign(p[0])).join('') : (q.panneaux || []).map(id => sign(id)).join(''); const ans = q.type === 'association' ? '' : `<div class="ans">Ta réponse : ${a.given.length ? a.given.map(j => 'ABCD'[j]).join(' + ') : 'aucune'} · Bonne réponse : ${q.bonnes.map(j => 'ABCD'[j]).join(' + ')}</div>`; return `<li class="glass ${a.ok ? 'ok' : 'ko'}"><div class="mini ${(q.paires || q.panneaux || []).length > 1 ? 'pair' : ''}">${mini || '<i class="memo-dot"></i>'}</div><div><b>${k + 1}. ${esc(q.q)}</b>${ans}<p>${esc(q.explication || '')}</p></div></li>`; }).join('')}</ul>
-      ${wrong.length ? `<button class="btn" id="sRetry">Refaire mes ${wrong.length} erreur${wrong.length > 1 ? 's' : ''}</button>` : ''}
-      <button class="btn ${wrong.length ? 'ghost sm' : ''}" id="sAgain">Recommencer</button>
-      <button class="btn ghost sm" id="sBack">Terminer</button>`;
+      <div class="res-b">${wrong.length ? `<button class="btn" id="sRetry">Refaire ${wrong.length > 1 ? `mes ${wrong.length} erreurs` : 'mon erreur'}</button>` : ''}
+        <div class="res-2"><button class="btn ${wrong.length ? 'ghost' : ''}" id="sAgain">Recommencer</button><button class="btn ghost" id="sBack">Terminer</button></div></div>
+      ${wrong.length ? `<h2 class="h-sec">La correction</h2>${corr(this.answers.map((a, k) => [a, k]).filter(([a]) => !a.ok))}` : ''}
+      ${n ? `<details class="lot corr-ok"${wrong.length ? '' : ' open'}><summary><b>${n > 1 ? `Mes ${n} bonnes réponses` : 'Ma bonne réponse'}</b><svg class="lot-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>${corr(this.answers.map((a, k) => [a, k]).filter(([a]) => a.ok))}</details>` : ''}`;
     if (wrong.length) $('#sRetry').addEventListener('click', () => this.start(Object.assign({}, this.cfg, { ids: wrong, titre: 'Mes erreurs', serieId: null, examen: false, mode: 'entrainement' })));
     $('#sAgain').addEventListener('click', () => this.start(Object.assign({}, this.cfg, { ids: this.cfg.examen ? drawExam(this.cfg.ids.length) : shuffle(this.cfg.ids) })));
     $('#sBack').addEventListener('click', () => onDone(this.cfg));

@@ -2,7 +2,7 @@
 import { $, $$, esc, wait, haptic, store, shuffle } from './util.js';
 import { has3D, R, SALLE, STUDIO, Engine } from './world.js';
 import { sign } from './signs.js';
-import { THEMES, COURSES, SERIES, QUESTIONS, questionTheme, course, theme, coursesOf, courseNumber, seriesOfCourse, signsOfCourse, allQuestionIds } from './content.js';
+import { THEMES, COURSES, SERIES, QUESTIONS, questionTheme, course, theme, coursesOf, courseNumber, etapes, seriesOfCourse, signsOfCourse, allQuestionIds } from './content.js';
 import { piegeHTML, bindPieges, piegeDuJour } from './piege.js';
 import { courseState, seriesBest, seriesTotal, toReview, mastered, nextCourse, doneCount, readiness, exams, maitrise, vuesSur, aTravailler } from './progress.js';
 import { Voice, splitSentences, estimate } from './voice.js';
@@ -122,11 +122,14 @@ function renderParcours() {
   $('#pStats').innerHTML = `<div><b class="num">${done}/${total}</b><span>cours vus</span></div><div><b class="num">${mastered()}</b><span>questions maîtrisées</span></div><div><b class="num">${toReview().length}</b><span>à revoir</span></div>`;
   $('#pChips').innerHTML = [['tous', 'Tous']].concat(THEMES.map(t => [t.id, t.nom])).map(([id, n]) => { const k = id === 'tous' ? total : coursesOf(id).length; return `<button class="chipb sm" data-f="${id}" aria-pressed="${filter === id}">${esc(n)}<i class="num">${k}</i></button>`; }).join('');
   $$('#pChips .chipb').forEach(b => b.addEventListener('click', () => { Sound.ui('tap'); filter = b.dataset.f; renderParcours(); }));
-  const themes = filter === 'tous' ? THEMES : THEMES.filter(t => t.id === filter);
-  const rows = [];
-  themes.forEach(t => {
-    const list = coursesOf(t.id);
-    rows.push({ type: 'theme', num: String(THEMES.indexOf(t) + 1).padStart(2, '0'), title: t.nom, sub: list.length ? `${list.length} cours` : 'Travaux en cours · bientôt', empty: !list.length });
+  // « Tous » : la route suit les numéros, du cours 1 au dernier, avec un panneau à chaque changement de thème ;
+  // un thème choisi : ses cours seulement
+  const rows = [], n = c => courseNumber(c);
+  const blocs = filter === 'tous' ? etapes() : [{ theme: filter, cours: coursesOf(filter) }];
+  blocs.forEach(({ theme: id, cours: list }) => {
+    const a = list[0], z = list[list.length - 1];
+    const sub = !list.length ? 'Travaux en cours · bientôt' : filter !== 'tous' ? `${list.length} cours` : list.length > 1 ? `Cours ${n(a)} à ${n(z)}` : `Cours ${n(a)}`;
+    rows.push({ type: 'theme', title: theme(id).nom, sub, empty: !list.length });
     list.forEach(c => rows.push(courseRowData(c)));
   });
   roadmap($('#pList'), rows);
@@ -146,7 +149,7 @@ function renderFiche(id) {
   $('#fChapters').innerHTML = (c.chapitres || []).map((n, k) => `<li><button data-ch="${k}"><span class="cn">${k + 1}</span><b>${esc(n)}</b><small>${(n => `${n} scène${n > 1 ? 's' : ''}`)(c.scenes.filter(s => (s.ch || 0) === k).length)}</small></button></li>`).join('');
   $$('#fChapters button').forEach(b => b.addEventListener('click', () => { Voice.unlock(); Sound.init(); show('cours', { course: c.id, at: c.scenes.findIndex(s => (s.ch || 0) === +b.dataset.ch), play: true, slate: slateOf(c.id) }); }));
   const pr = practiceOf(c.id), pb = pr && exoBest(pr.id), defis = defisOf(c.id);
-  $('#fSeries').innerHTML = (pr ? `<li><button class="pr-card" data-exo="${pr.id}"><span class="pr-ic">${icon('examen')}</span><div><b>Pratique : ${esc(c.titre)}</b><small>${pr.situations.length} situations en 3D · ${esc(pr.duree)}</small></div><span class="pr-r">${pb ? starsHtml(pb.score) : '<i>Jouer</i>'}</span></button></li>` : '')
+  $('#fSeries').innerHTML = (pr ? `<li><button class="pr-card" data-exo="${pr.id}"><span class="pr-ic">${icon('examen')}</span><div><b>Pratique : ${esc(c.titre)}</b><small>${esc(pr.sous || `${pr.situations.length} situations`)}</small></div><span class="pr-r">${pb ? starsHtml(pb.score) : '<i>Jouer</i>'}</span></button></li>` : '')
     + defis.map(x => { const b = exoBest(x.id); return `<li><button class="cell sub" data-exo="${x.id}"><span class="cell-ic m-${x.meca}">${icon(x.meca)}</span><span class="cell-t"><b>${esc(x.titre)}</b><small>Défi 3D · ${esc(x.sous || '')}</small></span><span class="cell-r">${b ? starsHtml(b.score) : `<em>${esc(x.duree || '')}</em>`}</span></button></li>`; }).join('');
   $('#fMemo').innerHTML = (c.memo || []).map(m => `<li>${m.panneau ? sign(m.panneau) : '<i class="memo-dot"></i>'}<b>${esc(m.texte)}</b><span>${esc(m.tag || '')}</span></li>`).join('');
   $('#fMemoT').hidden = !(c.memo || []).length;
@@ -173,7 +176,7 @@ function renderEntrainer(v) {
 }
 function renderHub() {
   const n = Math.min(20, allQuestionIds().length), rev = toReview();
-  $('#hubExamN').textContent = n;
+  $('#hubExamN').textContent = n; $('#hubExamOk').textContent = `${Math.ceil(n * 35 / 40)}/${n}`;
   $('#hubReview').hidden = !rev.length; $('#hubReviewN').textContent = rev.length;
   const last = exams().slice(-1)[0];
   $('#hubLast').textContent = last ? `Dernier examen rapide : ${last.score}/${last.total}` : '';
@@ -201,6 +204,8 @@ function renderThemes() {
 
 /* ---------- Enregistrement des écrans ---------- */
 export function setupScreens() {
+  // le choix du volet est collé en haut : un fond plein apparaît derrière lui seulement à ce moment-là
+  { const e = $('#s-entrainer'), seg = $('#entSeg'); let seuil = 0; e.addEventListener('scroll', () => { if (!seg.classList.contains('colle')) seuil = seg.offsetTop - parseFloat(getComputedStyle(e).paddingTop); seg.classList.toggle('colle', e.scrollTop > Math.max(4, seuil - 1)); }, { passive: true }); }
   register('salle', { world: 'salle', amb: 'salle', enter(prev) { renderHome(); drawPoster(nextCourse()); if (prev && prev !== 'bienvenue') SALLE.reset(1200); } });
   register('planning', { world: 'salle', amb: 'salle', still: true, tab: 'salle', region: () => $('#s-planning'), enter() { renderPlanning(); SALLE.reset(900); } });
   document.addEventListener('pb:replanifie', () => renderPlanning());

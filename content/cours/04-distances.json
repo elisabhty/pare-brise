@@ -2,7 +2,7 @@
  "id": "distances",
  "ordre": 4,
  "theme": "conducteur",
- "titre": "Distances d'arrêt et de sécurité",
+ "titre": "Distances d’arrêt et de sécurité",
  "accroche": "voir les mètres sur la route",
  "resume": "Temps de réaction, distance de freinage, sol mouillé et distance de sécurité, mesurés directement sur la route.",
  "affiche": [
@@ -12,7 +12,7 @@
  ],
  "chapitres": [
   "Réagir",
-  "S'arrêter",
+  "S’arrêter",
   "Garder ses distances"
  ],
  "series": [
@@ -28,7 +28,7 @@
    "tag": "vitesse sans le zéro, au carré"
   },
   {
-   "texte": "Distance d'arrêt, sol mouillé",
+   "texte": "Distance d’arrêt, sol mouillé",
    "tag": "× 1,5"
   },
   {
@@ -41,7 +41,7 @@
    "type": "titre",
    "ch": 0,
    "eyebrow": "Cours 4 · Le conducteur",
-   "titre": "Distances d'arrêt",
+   "titre": "Distances d’arrêt",
    "sous": "voir les mètres sur la route",
    "vitesse": 90,
    "dire": "Tu roules à 50 kilomètres heure, toujours à la même vitesse. Un obstacle apparaît au loin : il te faut de la place pour t’arrêter. Cours numéro 4 : les distances d’arrêt. Combien de mètres ? Ça dépend de ta vitesse : on les mesure sur la route, devant toi.",

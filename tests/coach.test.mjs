@@ -50,6 +50,7 @@ test('retour après une absence, série en danger le soir, retard du planning', 
 test('journée faite, erreurs à revoir, prêt à réserver, NEPH à demander', () => {
   const f = conseil(S({ actifAuj: true, serie: 3, coursVus: 2 }));
   assert.equal(f.id, 'fait'); assert.equal(f.humeur, 'cheer'); assert.match(f.texte, /3 jours d’affilée/);
+  assert.equal(conseil(S({ actifAuj: true, prochain: { enCours: true } })).id, 'cours');   // cours commencé, pas fini : pas de « reviens demain »
   assert.equal(conseil(S({ actifAuj: true, coursVus: 2, plan: PLAN() })).id === 'fait', false);   // séance du jour pas finie
   assert.equal(conseil(S({ actifAuj: true, coursVus: 2, plan: PLAN({ reste: 0, seanceFaite: true }) })).id, 'fait');
   assert.equal(conseil(S({ revoir: 9, coursVus: 4 })).id, 'revoir');

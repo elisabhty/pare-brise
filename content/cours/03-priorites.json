@@ -171,7 +171,7 @@
     "AB6",
     "AB7"
    ],
-   "puce": "Jusqu'au panneau de fin",
+   "puce": "Jusqu’au panneau de fin",
    "dire": "Le losange jaune, lui, te rend prioritaire à toutes les intersections. Ça dure jusqu’au panneau de fin : le même losange, barré de noir.",
    "sync": [
     0.01,
@@ -219,7 +219,7 @@
     ],
     [
      "AB3a",
-     "À l'entrée"
+     "À l’entrée"
     ]
    ],
    "dire": "Ce triangle avec trois flèches en cercle annonce un carrefour giratoire : un rond-point. À l’entrée, il y a presque toujours un cédez le passage. Sans lui, c’est la priorité à droite, mais c’est très rare. Avec lui, tu laisses passer ceux qui sont déjà dans le rond-point : ils arrivent de ta gauche. Ton réflexe à l’entrée ? Un regard à gauche.",

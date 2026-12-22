@@ -106,9 +106,9 @@ function dots() { return `<div class="ob-dots" aria-hidden="true">${STEPS.slice(
 function paint() {
   const c = $('#obCard'), k = STEPS[step];
   c.classList.remove('in'); void c.offsetWidth; c.classList.add('in');
-  c.dataset.step = k;
+  c.dataset.step = k; $('#s-bienvenue').dataset.step = k; $('#s-bienvenue').scrollTop = 0;
   if (k === 'bienvenue') {
-    c.innerHTML = `<div class="ob-hero">${plot({ size: 112, pose: 'coucou', bubble: 'Salut !' })}</div><h1 class="ob-t">Bienvenue dans ta <em>salle de code</em></h1><p class="ob-p">Je suis Plot, ton moniteur. Faisons connaissance : trois questions, et ton planning est prêt.</p>`;
+    c.innerHTML = `<div class="ob-hero">${plot({ size: 112, pose: 'coucou', bubble: 'Salut !' })}</div><h1 class="ob-t">Bienvenue dans ta <em>salle de code</em></h1><p class="ob-p">Je suis Plot, ton moniteur. Faisons connaissance : une minute, et ton planning est prêt.</p>`;
     footer('C’est parti', () => goto(1));
   } else if (k === 'prenom') {
     c.innerHTML = `${dots()}<h1 class="ob-t">Comment tu t’appelles&nbsp;?</h1><p class="ob-p">Je l’utiliserai pour te saluer.</p>
@@ -137,13 +137,13 @@ function paint() {
     bindGrid(c, id => { draft.perso = id; const m = $('#obMe .av'); m.outerHTML = avatarHTML(id, 'xl pop'); });
     footer('Continuer', () => goto(4));
   } else if (k === 'rythme') {
-    c.innerHTML = `${dots()}<h1 class="ob-t">Ton <em>rythme</em></h1><p class="ob-p">Je répartis les leçons, leurs pratiques en 3D et les examens blancs sur tes jours, jusqu’au jour J.</p>${rythmeHTML(rDraft)}`;
+    c.innerHTML = `${dots()}<h1 class="ob-t">Ton <em>rythme</em></h1><p class="ob-p">Je répartis les leçons, leurs pratiques en 3D et les examens blancs sur tes jours, jusqu’au jour&nbsp;J.</p>${rythmeHTML(rDraft)}`;
     bindRythme(c, rDraft, () => { $('#obGo').disabled = !rDraft.jours.length; });
     footer('Créer mon planning', () => { if (!rDraft.jours.length) return; createPlan(draftOut(rDraft)); finish(); }, { second: ['Plus tard', finish] });
   } else if (k === 'pret') {
     const i = todayInfo(), nx = i && (i.s ? i.s : i.next), nd = nx ? fromIso(nx.d) : null;
     c.innerHTML = `<div class="ob-hero">${avatarHTML(draft.perso, 'xxl pop')}</div><h1 class="ob-t">Ta place t’attend, <em>${esc(draft.prenom)}</em></h1>
-      <p class="ob-p">${nd ? `Première séance ${relJour(nd).toLowerCase()} : ${nx.items.length} activité${nx.items.length > 1 ? 's' : ''}. Ton planning est dans l’onglet Planning.` : 'Tu pourras créer ton planning quand tu veux, dans l’onglet Planning.'}</p>`;
+      <p class="ob-p">${nd ? `Première séance ${relJour(nd).toLowerCase()} : ${nx.items.length} activité${nx.items.length > 1 ? 's' : ''}. Tout t’attend à l’accueil.` : 'Tu pourras créer ton planning quand tu veux, depuis l’accueil.'}</p>`;
     footer('Entrer dans la salle', () => { onDone(); });
     Sound.ui('ok'); haptic('ok');
   }

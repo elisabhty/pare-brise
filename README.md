@@ -95,9 +95,10 @@ La scène animée de l'accueil est `src/assets/plot-scene.webp`. Pour changer de
 
 ## Ce qui se branche tout seul
 
-- **Carte du parcours** : une route sinueuse générée à partir du contenu. Chaque cours est une étape numérotée, chaque thème un panneau de direction vert, et les thèmes sans cours apparaissent en « travaux » (panneau jaune). Le tracé déjà parcouru s'allume.
+- **Carte du parcours** : une route sinueuse générée à partir du contenu. Elle suit l'ordre des cours (1, 2, 3… jusqu'au dernier), avec un panneau de direction vert à chaque changement de thème ; un thème choisi dans les filtres montre ses cours seulement, et un thème sans cours apparaît en « travaux » (panneau jaune). Le tracé déjà parcouru s'allume.
 
-- **Parcours** : les cours se rangent par thème. Un thème sans cours s'affiche « en préparation ».
+- **Conduite 3D** : les pratiques suivent le même ordre, par dizaines repliables ; seule la dizaine en cours est ouverte.
+- **Durée d'une pratique** : calculée une seule fois (`content.js`), la même sur la fiche, dans le planning et dans la liste.
 - **Fiche cours** : durée calculée à partir du texte, chapitres, séries liées et fiche mémo. L'affiche du cours s'affiche sur l'écran de la salle 3D.
 - **Salle** : « Prendre place » lance le prochain cours non terminé, et reprend à la scène où tu t'étais arrêté.
 - **Fin de cours** : fiche mémo, puis « Faire la série » et « Cours suivant ».
@@ -109,8 +110,8 @@ La scène animée de l'accueil est `src/assets/plot-scene.webp`. Pour changer de
 
 Au premier lancement, Plot accueille l'élève : prénom, pseudo, personnage, puis son rythme (jours, minutes par séance, date
 d'examen). Le planning range ensuite tout le parcours dans l'ordre : chaque cours, sa série de questions, ses exercices 3D,
-et 4 examens blancs (à 60 %, à 85 %, puis deux à la fin). L'accueil salue l'élève par son prénom et montre la séance du jour ;
-l'onglet Planning montre 6 jours à partir d'aujourd'hui, l'avancement et la date de fin prévue. Les activités en retard se
+et 4 examens blancs (à 60 %, à 85 %, puis deux à la fin). L'accueil salue l'élève par son prénom et montre la prochaine activité
+en grand, avec son bouton dans le premier écran, puis la suite de la séance ; la page Mon planning montre 6 jours à partir d'aujourd'hui, l'avancement et la date de fin prévue. Les activités en retard se
 replacent d'un appui. La série compte les jours où l'élève a fait au moins une activité (cours terminé, série, exercice 3D,
 examen, ou une question répondue). Le profil se modifie d'un appui sur l'avatar de l'accueil.
 

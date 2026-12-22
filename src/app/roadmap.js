@@ -1,9 +1,10 @@
 /* Le parcours dessiné comme une route sinueuse : une étape par cours, un panneau de direction par thème.
-   rows : [{ type: 'theme', num, title, sub, empty }, { type: 'course', id, num, title, sub, status, tag }] */
+   rows : [{ type: 'theme', title, sub, empty }, { type: 'course', id, num, title, sub, status, tag }] */
 import { esc } from './util.js';
 import { plot } from './mascot.js';
 
 const ROW = { course: 124, theme: 100 };
+const flecheIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6M6.5 11 12 5.5 17.5 11"/></svg>';
 const coneIcon = '<svg viewBox="0 0 24 24"><path d="M10 3 h4 l5 16 H5 Z" fill="#FF7A1A"/><path d="M8.6 8 h6.8 l1 3.2 H7.6 Z M7 13.5 h10 l.9 2.8 H6.1 Z" fill="#fff"/><rect x="3" y="19" width="18" height="2.4" rx="1" fill="#E5640F"/></svg>';
 
 export function roadmap(el, rows, opts = {}) {
@@ -45,8 +46,8 @@ function draw(el) {
     const r = p.r, cardSide = p.side === 'L' ? 'right' : 'left';
     const cardPos = p.side === 'L' ? `left:${p.x + 34}px;right:12px` : `left:12px;right:${w - p.x + 34}px`;
     if (r.type === 'theme') {
-      return `<span class="rm-sign ${r.empty ? 'works' : ''}" style="left:${p.x}px;top:${p.y}px">${r.empty ? coneIcon : esc(r.num)}</span>
-        <div class="rm-panel ${r.empty ? 'works' : 'dir'} ${cardSide}" style="top:${p.y}px;${cardPos}"><b>${esc(r.num)} · ${esc(r.title)}</b><span>${esc(r.sub)}</span></div>`;
+      return `<span class="rm-sign ${r.empty ? 'works' : ''}" style="left:${p.x}px;top:${p.y}px">${r.empty ? coneIcon : flecheIcon}</span>
+        <div class="rm-panel ${r.empty ? 'works' : 'dir'} ${cardSide}" style="top:${p.y}px;${cardPos}"><b>${esc(r.title)}</b><span>${esc(r.sub)}</span></div>`;
     }
     const mark = r.status === 'done' ? '✓' : esc(r.num);
     const me = r.status === 'now' && opts.mascot !== false

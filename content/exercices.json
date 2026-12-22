@@ -85,7 +85,7 @@
     "mode": "video"
    },
    {
-    "q": "Lequel t'oblige à faire quelque chose ?",
+    "q": "Lequel t’oblige à faire quelque chose ?",
     "choix": [
      "Panneau A",
      "Panneau B",
@@ -112,7 +112,7 @@
     "bonnes": [
      1
     ],
-    "explication": "Les trois sont jaunes : c'est la forme qui tranche. Le losange, c'est la route prioritaire.",
+    "explication": "Les trois sont jaunes : c’est la forme qui tranche. Le losange, c’est la route prioritaire.",
     "panneauxChoix": [
      "AK5",
      "AB6",
@@ -145,7 +145,7 @@
     "mode": "image"
    },
    {
-    "q": "Ici, je peux m'arrêter quelques instants pour déposer un passager.",
+    "q": "Ici, je peux m’arrêter quelques instants pour déposer un passager.",
     "choix": [
      "Oui",
      "Non"
@@ -169,14 +169,14 @@
    {
     "q": "À ce panneau, je dois :",
     "choix": [
-     "m'arrêter dans tous les cas",
+     "m’arrêter dans tous les cas",
      "céder le passage",
-     "accélérer pour m'insérer"
+     "accélérer pour m’insérer"
     ],
     "bonnes": [
      1
     ],
-    "explication": "Triangle pointe en bas : cédez le passage. Tu ne t'arrêtes que si quelqu'un arrive.",
+    "explication": "Triangle pointe en bas : cédez le passage. Tu ne t’arrêtes que si quelqu’un arrive.",
     "qid": "p04",
     "env": "ville",
     "kmh": 30,
@@ -190,7 +190,7 @@
     "mode": "image"
    },
    {
-    "q": "Si personne n'arrive, je peux passer sans marquer l'arrêt.",
+    "q": "Si personne n’arrive, je peux passer sans marquer l’arrêt.",
     "choix": [
      "Oui",
      "Non"
@@ -198,7 +198,7 @@
     "bonnes": [
      1
     ],
-    "explication": "Au stop, l'arrêt est obligatoire dans tous les cas, même si la voie est libre.",
+    "explication": "Au stop, l’arrêt est obligatoire dans tous les cas, même si la voie est libre.",
     "qid": "p05",
     "env": "ville",
     "kmh": 30,
@@ -241,7 +241,7 @@
     "choix": [
      "la limitation à 50 km/h prend fin",
      "je roule à 50 km/h au maximum",
-     "j'entre en agglomération"
+     "j’entre en agglomération"
     ],
     "bonnes": [
      0
@@ -260,7 +260,7 @@
     "mode": "image"
    },
    {
-    "q": "Lequel de ces panneaux m'oblige à tourner à droite ?",
+    "q": "Lequel de ces panneaux m’oblige à tourner à droite ?",
     "choix": [
      "Panneau A",
      "Panneau B"
@@ -285,7 +285,7 @@
     "bonnes": [
      0
     ],
-    "explication": "Losange jaune : route prioritaire. Barré de noir, la priorité s'arrête.",
+    "explication": "Losange jaune : route prioritaire. Barré de noir, la priorité s’arrête.",
     "qid": "p09",
     "env": "ville",
     "kmh": 30,
@@ -534,11 +534,11 @@
     "bonnes": [
      1
     ],
-    "explication": "Sous la pluie, l'autoroute passe à 110. C'est 20 de moins que par temps sec.",
+    "explication": "Sous la pluie, l’autoroute passe à 110. C’est 20 de moins que par temps sec.",
     "mode": "qcm"
    },
    {
-    "q": "Lequel marque l'entrée en agglomération ?",
+    "q": "Lequel marque l’entrée en agglomération ?",
     "choix": [
      "Panneau A",
      "Panneau B",
@@ -565,7 +565,7 @@
     "bonnes": [
      1
     ],
-    "explication": "Entrée d'agglomération : 50 km/h, sauf panneau contraire.",
+    "explication": "Entrée d’agglomération : 50 km/h, sauf panneau contraire.",
     "qid": "v01",
     "env": "route",
     "kmh": 70,
@@ -950,7 +950,7 @@
     "bonnes": [
      0
     ],
-    "explication": "Sans panneau ni feu, c'est toujours la priorité à droite.",
+    "explication": "Sans panneau ni feu, c’est toujours la priorité à droite.",
     "mode": "qcm"
    },
    {
@@ -980,7 +980,7 @@
     "q": "Ce panneau me rend prioritaire :",
     "choix": [
      "à la prochaine intersection seulement",
-     "jusqu'à un panneau de fin"
+     "jusqu’à un panneau de fin"
     ],
     "bonnes": [
      0
@@ -1044,11 +1044,11 @@
   "famille": "Pratique",
   "niveau": 1,
   "cours": "distances",
-  "titre": "Distances d'arrêt et de sécurité",
+  "titre": "Distances d’arrêt et de sécurité",
   "sous": "8 situations en 3D · 3 questions",
   "duree": "6 min",
   "consigne": "Les situations en 3D se jouent quelques secondes puis se figent ; les questions de cours s’affichent directement. Réponds comme le jour de l’examen.",
-  "astuce": "Tout ce que tu as vu dans le cours « Distances d'arrêt et de sécurité », tu le retrouves ici, sur la route.",
+  "astuce": "Tout ce que tu as vu dans le cours « Distances d’arrêt et de sécurité », tu le retrouves ici, sur la route.",
   "env": "ville",
   "situations": [
    {
@@ -1160,7 +1160,7 @@
     "mode": "image"
    },
    {
-    "q": "À 70 km/h sur sol sec, distance d'arrêt ?",
+    "q": "À 70 km/h sur sol sec, distance d’arrêt ?",
     "choix": [
      "21 m",
      "49 m",
@@ -1173,7 +1173,7 @@
     "mode": "qcm"
    },
    {
-    "q": "La distance d'arrêt, c'est :",
+    "q": "La distance d’arrêt, c’est :",
     "choix": [
      "la distance de réaction + la distance de freinage",
      "la distance de freinage seule",
@@ -1236,7 +1236,7 @@
     "mode": "image"
    },
    {
-    "q": "Sur sol mouillé, la distance d'arrêt est multipliée par environ :",
+    "q": "Sur sol mouillé, la distance d’arrêt est multipliée par environ :",
     "choix": [
      "1,5",
      "3",
@@ -1276,10 +1276,10 @@
     "mode": "image"
    },
    {
-    "q": "Ma distance de réaction s'allonge si :",
+    "q": "Ma distance de réaction s’allonge si :",
     "choix": [
      "je suis fatigué",
-     "j'ai bu de l'alcool",
+     "j’ai bu de l’alcool",
      "la route est mouillée"
     ],
     "bonnes": [
@@ -1349,7 +1349,7 @@
     "mode": "qcm"
    },
    {
-    "q": "Avec un permis définitif, le taux d'alcool maximal dans le sang est de :",
+    "q": "Avec un permis définitif, le taux d’alcool maximal dans le sang est de :",
     "choix": [
      "0,2 g/L",
      "0,5 g/L",
@@ -1358,12 +1358,12 @@
     "bonnes": [
      1
     ],
-    "explication": "0,5 g/L de sang, soit 0,25 mg/L d'air expiré.",
+    "explication": "0,5 g/L de sang, soit 0,25 mg/L d’air expiré.",
     "qid": "a01",
     "mode": "qcm"
    },
    {
-    "q": "En permis probatoire, le taux d'alcool maximal dans le sang est de :",
+    "q": "En permis probatoire, le taux d’alcool maximal dans le sang est de :",
     "choix": [
      "0,2 g/L",
      "0,5 g/L"
@@ -1376,7 +1376,7 @@
     "mode": "qcm"
    },
    {
-    "q": "L'alcool :",
+    "q": "L’alcool :",
     "choix": [
      "allonge le temps de réaction",
      "réduit le champ visuel",
@@ -1391,7 +1391,7 @@
     "mode": "qcm"
    },
    {
-    "q": "0,5 g/L de sang correspond, dans l'air expiré, à :",
+    "q": "0,5 g/L de sang correspond, dans l’air expiré, à :",
     "choix": [
      "0,10 mg/L",
      "0,25 mg/L",

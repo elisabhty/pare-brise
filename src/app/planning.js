@@ -16,7 +16,7 @@ let cfg = { minutesCours: () => 3, ouvrir: () => {} };
 let ORDER = null;
 export const order = () => ORDER || (ORDER = buildOrder(COURSES, {
   seriesOf: () => [], exosOf,
-  minCours: c => cfg.minutesCours(c), minSerie: s => Math.max(3, Math.round(s.questions.length * 0.45)), minExo: e => Math.max(3, Math.round((e.situations || []).length * 0.6) + 1)
+  minCours: c => cfg.minutesCours(c), minSerie: s => Math.max(3, Math.round(s.questions.length * 0.45)), minExo: e => parseInt(e.duree, 10) || 3
 }));
 const minOf = id => (order().find(o => o.id === id) || { min: 0 }).min;
 const exoRuns = () => store.get('exoRuns', {}) || {};
@@ -41,7 +41,7 @@ export function meta(id) {
   const k = id[0], ref = id.slice(2), min = minOf(id);
   if (k === 'c') { const c = course(ref); return { kind: 'cours', titre: c ? c.titre : ref, sous: c ? `Cours ${courseNumber(c)} · ${min} min` : '', min }; }
   if (k === 's') { const s = SERIES.get(ref); return { kind: 'serie', titre: s ? s.titre : ref, sous: `Série · ${s ? s.questions.length : ''} questions`, min }; }
-  if (k === 'x') { const e = EXOS.find(x => x.id === ref); const pr = e && e.meca === 'examen'; return { kind: 'exo', titre: e ? (pr ? `Pratique : ${e.titre}` : e.titre) : ref, sous: pr ? `${e.situations.length} situations en 3D · ${min} min` : `Défi 3D · ${e ? e.duree : ''}`, min }; }
+  if (k === 'x') { const e = EXOS.find(x => x.id === ref); const pr = e && e.meca === 'examen'; return { kind: 'exo', titre: e ? (pr ? `Pratique : ${e.titre}` : e.titre) : ref, sous: pr ? `${e.situations.length} situations · ${min} min` : `Défi 3D · ${e ? e.duree : ''}`, min }; }
   return { kind: 'blanc', titre: `Examen blanc n°${ref}`, sous: '40 questions, comme le jour J', min };
 }
 export function launch(id) {
@@ -167,12 +167,15 @@ export function todayCardHTML({ home = false } = {}) {
   const lateL = i.late.length ? `<button class="pl-late" data-replacer><span>${i.late.length} activité${i.late.length > 1 ? 's' : ''} en retard</span><b>Replacer</b></button>` : '';
   if (i.s && i.reste.length) {
     const tot = i.items.length, faites = tot - i.reste.length, pctv = Math.round(faites / tot * 100);
-    const list = i.items.slice(0, home ? 4 : 12);
+    // la prochaine activité en grand, son bouton juste dessous ; la suite de la séance en liste (à l'accueil seulement :
+    // sur la page Planning, la semaine juste en dessous montre déjà toute la liste)
+    const nx = nextItem(), m = meta(nx), suite = home ? i.items.filter(id => id !== nx) : [];
     return `<div class="tdc">
       <div class="td-top"><span class="eyebrow">Aujourd’hui · ${i.reste.length} à faire · ~${minsLeft(i.items)} min</span>${faites ? `<span class="td-n num">${faites}/${tot}</span>` : ''}</div>
       <div class="td-bar"><i style="width:${pctv}%"></i></div>
-      <ul class="pl-list">${list.map(id => rowHTML(id)).join('')}</ul>${home && i.items.length > 4 ? `<button class="more" data-go="planning">Voir les ${i.items.length} activités →</button>` : ''}
-      ${lateL}<button class="btn" data-seance>${faites ? 'Continuer la séance' : 'Commencer la séance'}</button></div>`;
+      <div class="td-next k-${m.kind}"><span class="pl-ic">${ico(m.kind)}</span><div><b>${esc(m.titre)}</b><small>${esc(m.sous)}</small></div></div>
+      <button class="btn" data-seance>${faites ? 'Continuer la séance' : 'Commencer la séance'}</button>${lateL}
+      ${suite.length ? `<div class="td-suite"><span class="td-k">${suite.every(isDone) ? 'Déjà fait' : 'Ensuite'}</span><ul class="pl-list">${suite.slice(0, 3).map(id => rowHTML(id)).join('')}</ul>${suite.length > 3 ? `<button class="more" data-go="planning">Voir les ${i.items.length} activités →</button>` : ''}</div>` : ''}</div>`;
   }
   const nx = i.next, nd = nx ? fromIso(nx.d) : null;
   const titre = i.s ? 'Séance terminée' : 'Journée libre', sous = i.s ? `Tes ${i.items.length} activités du jour sont faites.` : 'Rien de prévu aujourd’hui.';
