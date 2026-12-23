@@ -13,7 +13,7 @@ import { N_DEFI, defiRecu, lireLien, proposeDefi } from './duel.js';
 import { Decoder } from './decoder.js';
 import { Labels } from './labels.js';
 import { Frame, prewarm } from './scenes.js';
-import { Exos, practiceOf, defisOf, best as exoBest, stars, icon, reprise, cleTest, NIVEAU, pratiqueEnRoute, vitrine } from './exos.js';
+import { Exos, practiceOf, defisOf, best as exoBest, stars, icon, reprise, cleTest, NIVEAU, pratiqueEnRoute, vitrine, trajetDe } from './exos.js';
 import { setupJourJ, entreJourJ, quitteJourJ, coursDuPoint, points } from './jourj.js';
 import { renderNouveautes } from './nouveautes.js';
 import { iso, today } from './dates.js';
@@ -29,7 +29,6 @@ import { ouvrirSerie, semaine } from './fete.js';
 import { memoLi } from './memo.js';
 import { CHEV, rang, ligne, cmd, tete, poseJauge } from './nu.js';
 import { ICO } from './icones.js';
-import { vivreDe } from './content.js';
 
 /* ---------- utilitaires d'affichage ---------- */
 export const courseMinutes = c => Math.max(1, Math.round(c.scenes.reduce((a, s) => a + splitSentences(s.dire || '').reduce((b, t) => b + estimate(t) + 180, 0) + 450, 0) / 60000));
@@ -54,12 +53,12 @@ function gesteDe(c) {
   const st = courseState(c.id), n = courseNumber(c), px = practiceOf(c.id), enR = px && reprise(px.id), min = courseMinutes(c), exo = () => Exos.run(px.id, currentScreen());
   if (enR) return { sur: `Pratique · ${Math.min(enR.rep.length + 1, enR.n)} sur ${enR.n}`, titre: c.titre, mot: 'Reprendre la pratique', fait: exo, part: enR.rep.length / enR.n };
   if (st.done && aPratiquer(c)) return { sur: `Pratique · Cours ${n}`, titre: c.titre, mot: aPratiquer(c) === 'refaire' ? 'Refaire la pratique' : 'Faire la pratique', fait: exo };
-  // un cours qui se conduit : pas de film, on prend le volant (la vidéo reste sur la fiche)
-  const vv = has3D && vivreDe(c.id), rv = vv && reprise(vv.id); if (vv) return { sur: rv ? `Cours ${n} · ${rv.rep.length + 1} sur ${rv.n}` : `Cours ${n} sur ${COURSES.length} · ${Math.max(2, Math.round(vv.etapes.length / 4))} min`, titre: c.titre, mot: rv ? 'Reprendre le volant' : 'Prendre le volant', fait: () => lancer(c.id), cours: true, part: rv ? rv.rep.length / rv.n : undefined };
+  // un cours qui se conduit : pas de film, un trajet (la vidéo reste sur la fiche)
+  const vv = has3D && trajetDe(c.id), rv = vv && reprise(vv.id); if (vv) return { sur: rv ? `Cours ${n} · ${Math.round(rv.rep.length / rv.n * 100)} % de la route` : `Cours ${n} sur ${COURSES.length} · ${vv.minutes} min`, titre: c.titre, mot: rv ? 'Reprendre le volant' : 'Prendre le volant', fait: () => lancer(c.id), cours: true, part: rv ? rv.rep.length / rv.n : undefined };
   if (st.scene > 0 && !st.done) return { sur: `Cours ${n} sur ${COURSES.length} · ${min} min`, titre: c.titre, mot: 'Reprendre le cours', fait: () => lancer(c.id), cours: true };
   return { sur: `Cours ${n} sur ${COURSES.length} · ${min} min`, titre: c.titre, mot: st.done ? 'Revoir le cours' : 'Voir le cours', fait: () => lancer(c.id), cours: true };
 }
-const lancer = id => { const vv = has3D && vivreDe(id); if (currentScreen() === 'salle') return seatAndPlay(id); if (vv) return Exos.run(vv.id, currentScreen()); Voice.unlock(); Sound.init(); const st = courseState(id); show('cours', { course: id, at: st.done ? 0 : undefined, play: true, slate: slateOf(id) }); };
+const lancer = id => { const vv = has3D && trajetDe(id); if (currentScreen() === 'salle') return seatAndPlay(id); if (vv) return Exos.run(vv.id, currentScreen()); Voice.unlock(); Sound.init(); const st = courseState(id); show('cours', { course: id, at: st.done ? 0 : undefined, play: true, slate: slateOf(id) }); };
 /* la suite, tous parcours confondus : ce qui est commencé, puis la séance du jour, puis la pratique d'un cours vu, puis le prochain cours */
 function laSuite() {
   const er = pratiqueEnRoute(), cEr = er && COURSES.find(x => practiceOf(x.id) && practiceOf(x.id).id === er.id); if (cEr) return Object.assign(gesteDe(cEr), { c: cEr });
@@ -109,7 +108,7 @@ async function seatAndPlay(id) {
   ec.removeEventListener('pointerdown', passe);
   await curtain('Les lumières s’éteignent', async () => {
     ec.classList.remove('depart'); $('#tabbar').classList.remove('depart'); seating = false; if (MONDE) MONDE.net('face');
-    const vv = vivreDe(id); if (vv) await Exos.run(vv.id, 'salle'); else await show('cours', { noCurtain: true, course: id, play: true });
+    const vv = trajetDe(id); if (vv) await Exos.run(vv.id, 'salle'); else await show('cours', { noCurtain: true, course: id, play: true });
   }, slateOf(id));
 }
 
@@ -140,8 +139,8 @@ function renderFiche(id) {
   // le cours ouvre une feuille pour ce qui se lit ; ce qui se fait part tout de suite
   const rt = pr && reprise(cleTest(pr.id)), test = pr && !st.done && !(st.scene > 0) && !aPrat;
   $('#fCmds').innerHTML = [
-    has3D && vivreDe(c.id) ? cmd('La vidéo', ICO.film, { attr: 'data-revoir' }) : '',
-    aPrat && !(has3D && vivreDe(c.id)) ? cmd('Le cours', ICO.film, { attr: 'data-revoir' }) : aPrat ? cmd('Reconduire', ICO.volant, { attr: `data-exo="${vivreDe(c.id).id}"` }) : pr ? cmd('Pratique', ICO.volant, { sous: pb ? etoilesTxt(pb) : '', attr: `data-exo="${pr.id}"` }) : '',
+    has3D && trajetDe(c.id) ? cmd('La vidéo', ICO.film, { attr: 'data-revoir' }) : '',
+    aPrat && !(has3D && trajetDe(c.id)) ? cmd('Le cours', ICO.film, { attr: 'data-revoir' }) : aPrat ? cmd('Reconduire', ICO.volant, { attr: `data-exo="${trajetDe(c.id).id}"` }) : pr ? cmd('Pratique', ICO.volant, { sous: pb ? etoilesTxt(pb) : '', attr: `data-exo="${pr.id}"` }) : '',
     test ? cmd('Me tester', ICO.test, { attr: `data-exo="${pr.id}" data-test`, sous: rt ? `${Math.min(rt.rep.length + 1, rt.n)} sur ${rt.n}` : '' }) : '',
     sr ? cmd('Questions', ICO.questions, { sous: sb !== undefined ? `${sb} sur ${seriesTotal(sr.id)}` : '', attr: `data-serie-c="${sr.id}"` }) : '',
     ...defisOf(c.id).map(x => { const b = exoBest(x.id); return cmd('Défi 3D', icon(x.meca), { sous: b ? etoilesTxt(b) : '', attr: `data-exo="${x.id}" aria-label="Défi 3D : ${esc(x.titre)}"` }); }),

@@ -13,7 +13,6 @@ export function validate(root = '.') {
   const questions = dir(P('content/questions')).flatMap(f => read(f).map(q => Object.assign(q, { _file: path.relative(root, f) })));
   const series = read(P('content/series.json'));
   const exercices = fs.existsSync(P('content/exercices.json')) ? read(P('content/exercices.json')) : [];
-  const vivre = fs.existsSync(P('content/vivre')) ? dir(P('content/vivre')).map(f => Object.assign(read(f), { _file: path.relative(root, f) })) : [];
   const TYPES = [...fs.readFileSync(P('src/app/scenes.js'), 'utf8').matchAll(/^  (\w+): \{$/gm)].map(m => m[1]);
   const ACTEURS = ['voiture', 'trottinette', 'velo', 'pieton', 'enfant', 'bus', 'camion', 'tracteur', 'tram', 'train', 'moto', 'biche', 'ambulance', 'police', 'pompiers', 'samu', 'vsav', 'gendarmerie', 'fourgon', 'depanneuse', 'triangle', 'portiere', 'feu', 'ballon'];
   const MARQUES = ['tout-droit', 'gauche', 'droite', 'tout-droit-gauche', 'tout-droit-droite', 'rabat-droite', 'rabat-gauche', 'bus', 'handicape', 'velo', 'zebras', 'livraison'];
@@ -110,20 +109,6 @@ export function validate(root = '.') {
   const HZ = ['pieton', 'enfant', 'ballon', 'portiere', 'sortie', 'biche', 'bouchon', 'faux-pieton', 'freine-devant', 'bus'];
   const PERC = ['ballon', 'portiere', 'bus', 'telephone', 'velo', 'recul', 'camion', 'enfants', 'pietonNuit', 'veloNuit', 'biche', 'passant', 'garee', 'face', 'tracteur', 'panne', 'joggeur'];
   const FEUX = ['position', 'croisement', 'route', 'brouillardAv', 'brouillardAr', 'detresse'];
-  // les cours qui se conduisent : une étape = un geste
-  for (const x of vivre) {
-    if (!cours.some(c => c.id === x.cours)) warn(`${x._file} : cours « ${x.cours} » inconnu`);
-    (x.etapes || []).forEach((e, i) => {
-      const w = `${x._file} étape ${i + 1}`;
-      if (!['vitesse', 'trouve', 'frein'].includes(e.geste)) warn(`${w} : geste inconnu « ${e.geste} »`);
-      ['ctx', 'q', 'regle'].forEach(k => { if (!e[k]) warn(`${w} : « ${k} » manque`); });
-      if (!e.decor || !e.decor.env) warn(`${w} : décor manquant`);
-      if (e.geste === 'vitesse' && !(e.bon >= 30 && e.bon <= 130 && e.bon % 10 === 0)) warn(`${w} : vitesse de 30 à 130, par 10`);
-      if (e.geste === 'trouve' && !((e.decor || {}).signaux || []).some(s => s[0] === e.bon)) warn(`${w} : le bon panneau n'est pas dans le décor`);
-      if (e.geste === 'frein' && !(e.S > 0 && e.bon && e.de)) warn(`${w} : « frein » a besoin de S, de et bon`);
-      ((e.decor || {}).signaux || []).forEach(s => { if (!isSign(s[0])) warn(`${w} : panneau inconnu ${s[0]}`); });
-    });
-  }
   uniq(exercices, 'Exercice');
   for (const x of exercices) {
     const w = `exercices.json ${x.id}`;
@@ -156,6 +141,6 @@ export function validate(root = '.') {
     });
   }
   const strip = o => JSON.parse(JSON.stringify(o, (k, v) => (k === '_file' ? undefined : v)));
-  return { errors, types: TYPES, data: strip({ themes, cours, questions, series, exercices, vivre }),
+  return { errors, types: TYPES, data: strip({ themes, cours, questions, series, exercices }),
     stats: { themes: themes.length, cours: cours.length, scenes: cours.reduce((a, c) => a + c.scenes.length, 0), questions: questions.length, series: series.length, exercices: exercices.length } };
 }

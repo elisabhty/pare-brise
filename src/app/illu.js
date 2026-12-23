@@ -267,9 +267,11 @@ export const Illu = {
      et s'il n'y a vraiment pas la place (longue liste), elle s'efface plutôt que de cacher le texte */
   place(top, bottom) {
     if (!this.el) this.el = $('#illu'); if (!this.el) return;
+    // le dessin prend la place de la route, en plein écran : il part de sous la barre du haut (le titre s'efface)
+    const barre = $('#s-cours .topbar'); if (barre && this.sp) top = Math.min(top, barre.getBoundingClientRect().bottom + 12);
     const room = bottom - top;
-    this.el.style.top = top + 'px'; this.el.style.height = Math.max(0, room) + 'px';
-    const ih = Math.max(64, Math.min(330, room - 10));      // l'image d'abord : elle prend toute la place libre
+    this.el.style.setProperty('--haut', top + 'px'); this.el.style.top = top + 'px'; this.el.style.height = Math.max(0, room) + 'px';
+    const ih = Math.max(64, Math.min(420, room - 10));      // l'image d'abord : elle prend toute la place libre
     this.el.style.setProperty('--ih', ih + 'px');
     this.el.classList.toggle('tight', room < 74); this.el.classList.toggle('small', ih < 116);
   },

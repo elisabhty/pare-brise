@@ -25,7 +25,8 @@ const FEUX = { rouge: 'Rouge', orange: 'Orange', vert: 'Vert', clignotant: 'Oran
 export const Loupe = {
   cle: '',
   montre(q) {
-    const el = $('#cLoupe'); if (!el) return; const cle = q ? JSON.stringify(q) : ''; if (cle === this.cle) return; this.cle = cle;
+    const el = $('#cLoupe'); if (!el) return; if (!this.ro && typeof ResizeObserver === 'function') { this.ro = new ResizeObserver(() => { if (!$('#ovt').innerHTML) poseLoupe($('#lower3')); }); this.ro.observe($('#lower3')); }   // le nom du panneau passe sur deux lignes : la loupe descend avec lui
+    const cle = q ? JSON.stringify(q) : ''; if (cle === this.cle) return; this.cle = cle;
     if (!q) { el.classList.remove('on'); clearTimeout(this.t); this.t = setTimeout(() => { if (!this.cle) el.hidden = true; }, 300); return; }
     el.innerHTML = (q.feu ? `<span class="cl-feu"><span class="feu3 ${q.feu}"><i></i><i></i><i></i></span>${q.fleche ? `<svg class="cl-fl${q.fleche === 'g' ? ' g' : ''}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#0D1512"/><path d="M6 12h11M12.5 7l5 5-5 5" fill="none" stroke="#3BF08A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>` : ''}</span>${q.velo ? M12 : ''}` : '')
       + (q.dessin ? `<span class="cl-d">${DESSINS[q.dessin] || ''}</span>` : '')

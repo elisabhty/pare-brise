@@ -297,36 +297,59 @@ html:not(.grand) .xcard .xan:not(.xsg),html:not(.grand) .ex-opts:not(.sg) .ex-op
 .xcard .xan.xsg.good,.ex-opts.sg .ex-opt.good{background:#fff!important}.xcard .xan.xsg.bad i,.ex-opts.sg .ex-opt.bad i{color:#fff!important}.xcard .xan.xsg.good i,.ex-opts.sg .ex-opt.good i{color:var(--bleu)!important}
 .xan.xsg.good>.xan-e,.ex-opts.sg .ex-opt.good>.xan-e{background:#E7F6EC}
 
-/* ============================== LE COURS SE CONDUIT (app/vivre.js) ============================== */
-.xviv{overflow:visible}.xviv .xc-in{gap:8px;padding-top:24px}
-.vv-n{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:auto 0;min-height:84px;color:#fff}
-.vv-n b{font-family:var(--fd);font-size:84px;font-weight:700;line-height:1;letter-spacing:-.01em}.vv-n small{font-size:17px;font-weight:600;color:var(--second)}
-.vv-s{display:block;width:84px;height:84px;align-self:center}.vv-s svg{width:100%;height:100%}.vv-n.on .vv-s{animation:vvPose .42s var(--ressort,cubic-bezier(.3,1.5,.5,1)) both}
-/* le bord est l'accélérateur : un pouce de 44 px, et toute la bande se touche */
-.vv-arc{position:absolute;left:0;right:0;top:-52px;height:96px;z-index:5;touch-action:none;cursor:grab}
-.xviv.g-vitesse .j-p{width:46px;height:46px;margin:0 0 -23px -23px;box-shadow:0 0 0 4px #fff,0 6px 16px rgba(10,22,54,.35);transition:scale .16s;z-index:4;background:var(--orange) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230A1636' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 8-4 4 4 4M15 8l4 4-4 4'/%3E%3C/svg%3E") center/26px no-repeat}
-.xviv.tient .j-p{scale:1.14}
-.xviv.g-vitesse .jauge .j-f{stroke-width:9}
-.xviv:not(.g-vitesse) :is(.jauge,.j-p){display:none}
-.vv-g i{position:absolute;top:51px;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#fff;opacity:.75;transform:translateY(var(--y,0))}
-.vv-r{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.vv-arc:focus-within{outline:3px solid #fff;outline-offset:-26px;border-radius:30px}
-/* le bon panneau, posé sur le bord à sa place */
-.vv-c{position:absolute;top:0;width:52px;height:52px;margin:-92px 0 0 -26px;z-index:6;pointer-events:none;transform:translateY(var(--y,0));animation:vvPose .42s cubic-bezier(.3,1.5,.5,1) both}
-.vv-c svg{width:100%;height:100%;filter:drop-shadow(0 3px 6px rgba(10,22,54,.3))}.vv-c::after{content:"";position:absolute;left:50%;top:100%;width:3px;height:26px;margin-left:-1.5px;background:#fff;border-radius:2px}
-.vv-c.ok::after{height:12px}
-@keyframes vvPose{from{opacity:0;scale:.4}to{opacity:1;scale:1}}
-.xviv.vise .vv-c{animation:vvPose .42s cubic-bezier(.3,1.5,.5,1) both,vvAppel 1.1s .5s ease-in-out infinite alternate}@keyframes vvAppel{to{transform:translateY(calc(var(--y,0px) - 7px))}}
-/* la première fois, on montre le geste */
-.vv-main{position:absolute;left:24%;top:-26px;width:46px;height:46px;border-radius:50%;border:3px solid #fff;z-index:6;pointer-events:none;animation:vvGeste 1.7s ease-in-out infinite}@keyframes vvGeste{0%{left:12%;opacity:0}20%{opacity:1}80%{opacity:1}100%{left:48%;opacity:0}}
-/* ce qu'on peut toucher dans la scène */
-.vv-t{position:absolute;left:0;top:0;width:68px;height:68px;margin:-34px 0 0 -34px;padding:0;border:0;border-radius:50%;background:none;z-index:3;pointer-events:auto}.vv-t[hidden]{display:none}
-.vv-t::before{content:"";position:absolute;inset:2px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px rgba(10,22,54,.25);animation:vvAnneau 1s ease-in-out infinite alternate}@keyframes vvAnneau{from{scale:.86}to{scale:1.04}}
-.vv-t.non::before{border-color:#C81E36;animation:none}
-/* la pédale : on la tient */
-.vv-ped{touch-action:none;-webkit-user-select:none;user-select:none}.vv-ped svg{width:26px;height:26px;margin-right:10px;vertical-align:-6px}.vv-ped.down{transform:scale(.97)}.vv-ped.down::before,.vv-ped.down::after{background:var(--orange)}
-#s-exo.vivre .xtop #xVoix{display:grid}
-@media(max-height:640px){.vv-n{min-height:60px}.vv-n b{font-size:60px}.vv-s{width:60px;height:60px}}
-@media(prefers-reduced-motion:reduce){.vv-main,.vv-t::before,.xviv.vise .vv-c{animation:none}}
+/* ============================== AUCUN CADRE SUR LA ROUTE ==============================
+   Le panneau dont on parle, les repères, la loupe : posés sur l'image, sans carte blanche. Un liseré sombre les garde lisibles sur le ciel comme sur une voiture blanche. */
+:root{--lisere:0 0 2px rgba(8,16,32,.95),0 0 3px rgba(8,16,32,.9),0 1px 5px rgba(8,16,32,.8),0 0 12px rgba(8,16,32,.55)}
+#s-cours .lower3:has(.pc){top:calc(env(safe-area-inset-top) + 72px);background:none!important;box-shadow:none;border-radius:0;overflow:visible}
+#s-cours:has(.lower3 .pc)::before{height:270px;background:linear-gradient(to bottom,rgba(8,16,32,.66),rgba(8,16,32,.48) 58%,rgba(8,16,32,0))}
+.pc{padding:0}.pc-vue svg{filter:drop-shadow(0 3px 8px rgba(8,16,32,.45))}
+.pc :is(.pc-sur,.pc-nom,.pc-sous,.pc-faits dt,.pc-faits dd),.pc-txt.famille .pc-nom{color:#fff;text-shadow:var(--lisere)}.pc-sous{font-weight:600}
+.pc-pied{border:0;margin-top:6px;padding-top:0}
+/* les petits panneaux de la liste : au début seulement, avant que la voix ne nomme le premier */
+.pc:not(:has(.pc-txt.famille)) .pc-suite{display:none}
+.lab,.lab.on.dim,.lab.cote,.lab.hot{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;padding:2px 4px}
+.lab :is(code,span),.lab.cote :is(code,span),.lab.on.dim span{color:#fff;font-size:15px;font-weight:700;line-height:1.2;text-shadow:var(--lisere)}.lab code{color:#FFD9A8}.lab.cote code{font-size:19px}
+.lab.up.bec::after{bottom:-7px;width:0;height:0;margin-left:-6px;transform:none;border-radius:0;border:6px solid transparent;border-top-color:#fff;border-bottom:0;background:none;filter:drop-shadow(0 1px 2px rgba(8,16,32,.8))}
+.cloupe{padding:0;background:none!important;box-shadow:none!important}.cloupe svg{filter:drop-shadow(0 3px 8px rgba(8,16,32,.45))}.cloupe em{color:#fff;font-size:14px;font-weight:700;text-shadow:var(--lisere)}
+#s-cours .ovt .nums b{color:#fff!important;opacity:1}
+#s-cours .lower3{background:none!important;box-shadow:none!important;border-radius:0;padding:0;left:var(--marge);right:var(--marge);max-width:none}
+#s-cours .lower3:not(:has(.pc)){top:calc(env(safe-area-inset-top) + 10px);min-height:48px;padding-left:64px;align-content:center}
+#s-cours:has(.lower3:not(:empty))::before{height:200px;background:linear-gradient(to bottom,rgba(8,16,32,.62),rgba(8,16,32,.4) 45%,rgba(8,16,32,0))}
+.lower3 :is(.fam,.q,.chip,.eyebrow),.ovt .big7 :is(b,span){color:#fff!important;background:none;text-shadow:var(--lisere)}
+.lower3 .fam{font-size:24px;line-height:1.12;font-weight:700}.lower3 .q{font-size:22px}.lower3 .chip{padding:0;font-size:16px;font-weight:600;line-height:1.3;white-space:normal}
+.ovt .big7{min-height:48px;padding-left:64px;gap:10px}.ovt .big7 b{font-size:46px;font-weight:700}.ovt .big7 span{font-size:22px;font-weight:700}
+
+/* un dessin (permis, siège, pneu…) prend toute la place, sur le plateau clair de Plot : plus de carte posée sur la route */
+#illu::before{content:"";position:absolute;left:0;right:0;top:calc(var(--haut,80px)*-1);bottom:-70px;background:linear-gradient(to bottom,#CFE1FA,#EAF2FD 46%,#FBFDFF);opacity:0;transition:opacity .35s ease}#illu.on::before{opacity:1}
+#illu .illu-card,#illu.small .illu-card{position:relative;width:min(100%,460px);padding:0 var(--marge);background:none;box-shadow:none;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+#s-cours:has(#illu.on) :is(#lower3,.lab,.cloupe,#labels){visibility:hidden}
+.ovt .stats{gap:18px}.ovt .stats :is(b,span){color:#fff!important;text-shadow:var(--lisere)}.ovt .stats b{font-size:34px}.ovt .stats span{font-size:14px;font-weight:600;line-height:1.2}
+
+/* ============================== ON CONDUIT (app/conduite.js) ============================== */
+#s-exo .xcard.xcond{max-height:none}.xcond .xc-in{padding:14px var(--marge) calc(env(safe-area-inset-bottom) + 14px);overflow:visible}
+.cd{display:grid;gap:12px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.cd-dit{display:grid;grid-template-columns:46px 1fr;gap:12px;align-items:center;min-height:50px}.cd-dit p{margin:0;font-size:18px;font-weight:600;line-height:1.28;color:#fff;text-wrap:balance}.cd-dit p.neuf{animation:cdDit .32s ease both}@keyframes cdDit{from{opacity:0;transform:translateY(5px)}}
+.cd-plot{display:block;width:46px;height:46px}.cd-plot>*{margin:0}
+.cd-haut{display:grid;grid-template-columns:76px 1fr 76px;align-items:center}
+.cd-cl{width:76px;height:60px;display:grid;place-items:center;padding:0;border:0;border-radius:18px;background:var(--touche);color:#fff}.cd-cl svg{width:34px;height:34px}.cd-cl.d svg{transform:scaleX(-1)}
+.cd-cl.on{background:rgba(255,154,61,.28)}.cd-cl.lum{background:var(--orange);color:var(--encre-b)}
+.cd-v{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;align-items:center;justify-content:center;justify-items:center;column-gap:12px;height:62px}.cd-v b{font-family:var(--fd);font-size:52px;font-weight:700;line-height:.86;color:#fff;min-width:2ch;text-align:center}.cd-v small{grid-column:1;font-size:14px;font-weight:600;line-height:1;color:var(--second)}
+.cd-v i{grid-column:2;grid-row:1/3;width:50px;height:50px}.cd-v i:empty{display:none}.cd-v i svg{width:100%;height:100%}.cd-v i.neuf{animation:vvPose .42s cubic-bezier(.3,1.5,.5,1) both}@keyframes vvPose{from{opacity:0;scale:.4}to{opacity:1;scale:1}}
+.trop .cd-v b{color:var(--orange)}
+.cd-bas{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch;height:146px}
+.cd-vol{position:relative;display:grid;place-items:center;border-radius:50%;color:#fff;cursor:grab;outline-offset:2px}.cd-vol svg{width:100%;height:100%;max-height:146px;overflow:visible}
+.cd-ped{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding:14px 4px 12px;border:0;border-radius:20px;font-family:var(--fd);font-size:17px;font-weight:700;transition:transform .08s ease,background .12s}
+.cd-ped i{flex:1;width:44px;border-radius:9px;background:repeating-linear-gradient(0deg,currentColor 0 3px,transparent 3px 11px);opacity:.42}
+.cd-ped.frein{background:var(--touche);color:#fff}.cd-ped.gaz{background:#fff;color:var(--bleu)}
+.cd-ped.la{transform:translateY(4px) scale(.97)}.cd-ped.frein.la{background:#C81E36}.cd-ped.gaz.la{background:#CFE0FF}
+/* la commande dont Plot parle : elle appelle le doigt */
+.vise{animation:cdVise .8s ease-in-out infinite alternate}@keyframes cdVise{from{box-shadow:0 0 0 0 rgba(255,154,61,0)}to{box-shadow:0 0 0 5px var(--orange)}}
+#s-exo.route .xtop #xVoix{display:grid}#s-exo.route .xcard :is(.jauge,.j-p){pointer-events:none}
+.cd-fin .titre{margin:4px 0 2px}.cd-chif{display:flex;gap:36px;margin:8px 0 2px}.cd-chif p{margin:0;font-size:16px;font-weight:600;line-height:1.2;color:var(--second)}.cd-chif b{display:block;font-family:var(--fd);font-size:46px;font-weight:700;line-height:1;color:#fff}.cd-chif .ko b{color:var(--orange)}
+.cd-bilan{list-style:none;margin:6px 0 4px;padding:0;display:grid;gap:8px}.cd-bilan li{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:center;font-size:17px;font-weight:600;line-height:1.25;color:#fff}.cd-bilan svg{width:26px;height:26px;color:var(--orange)}
+@media(max-height:700px){.cd{gap:8px}.cd-dit{min-height:46px}.cd-dit p{font-size:16px}.cd-bas{height:112px;grid-template-columns:112px 1fr 1fr}.cd-vol svg{max-height:112px}.cd-cl{height:50px}.cd-v{height:50px}.cd-v b{font-size:42px}.cd-v i{width:42px;height:42px}.cd-ped{padding:10px 4px 8px;gap:6px}.xcond .xc-in{padding-top:12px}}
+html.grand .cd-dit{min-height:78px}html.grand .cd-ped{font-size:15px;min-width:0}html.grand .cd-v b{font-size:44px}
+@media(max-height:700px){html.grand .cd-dit{min-height:70px}html.grand .cd-dit p{font-size:15px}html.grand .cd-bas{height:100px;grid-template-columns:100px 1fr 1fr}html.grand .cd-vol svg{max-height:100px}html.grand .cd-v b{font-size:34px}html.grand .cd-v small{font-size:12px}html.grand .cd-ped{font-size:13px;padding:8px 2px 6px}html.grand .cd-cl{height:46px}}
+@media(prefers-reduced-motion:reduce){.vise{animation:none;box-shadow:0 0 0 5px var(--orange)}.cd-dit p.neuf{animation:none}}
 /* les gouttes du pare-brise n'existent que vues de la place du conducteur */
 #s-exo:not(.poste) .xwet{visibility:hidden}
-html.grand .xcard.xviv.fini:not(.xqcm){overflow:visible;max-height:none}

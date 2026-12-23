@@ -234,7 +234,7 @@ export function bleus(g, pos, l = 0.42, orange = false) {
 }
 const haloT = () => mat('haloT', () => { const t = new THREE.CanvasTexture(canvas(64, 64, (x, w) => { const r = x.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,.95)'); r.addColorStop(0.25, 'rgba(255,255,255,.4)'); r.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = r; x.fillRect(0, 0, w, w); })); return t; });
 /* un point de lumière qui fait un halo (phares pleins feux, flammes) : la même tache douce, teintée */
-export function halo(couleur, taille, opacite = 0.9) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloT(), color: couleur, transparent: true, opacity: opacite, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); s.scale.setScalar(taille); return s; }
+export function halo(couleur, taille, opacite = 0.9) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloT(), color: couleur, transparent: true, opacity: opacite, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); s.scale.setScalar(taille); s.raycast = () => {}; return s; }   // une lueur ne se touche pas : un rayon la traverse
 export const fumeeT = () => mat('fumeeT', () => { const t = new THREE.CanvasTexture(canvas(64, 64, (x, w) => { const r = x.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,.85)'); r.addColorStop(0.55, 'rgba(255,255,255,.4)'); r.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = r; x.fillRect(0, 0, w, w); })); return t; });
 export function fourgonMesh(sorte = 'fourgon', couleur) {
   const g = new THREE.Group(), W = 1.98, L = 5.4, N = 0x1B2028, c = couleur ?? (sorte === 'vsav' ? 0xD4202A : 0xF4F6FA);

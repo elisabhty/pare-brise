@@ -91,9 +91,24 @@ export function buildSim(K) {
   const hood = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 14, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: 0xF2F5FA, roughness: 0.25, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 0.9 }));
   hood.scale.set(1.0, 0.26, 1.0); s.add(hood);
   const me = carMesh(0xF4F6FA, { ecole: true }); me.visible = false; s.add(me);
-  const amber = new THREE.MeshStandardMaterial({ color: 0xffa21a, emissive: 0xff8a00, emissiveIntensity: 0.1 }), fogR = new THREE.MeshStandardMaterial({ color: 0x8a0d18, emissive: 0xff1020, emissiveIntensity: 0 });
-  const amberR = amber.clone();   // clignotants : gauche (x < 0) et droit séparés
-  for (const [x, z] of [[-0.74, -1.945], [0.74, -1.945], [-0.7, 1.945], [0.7, 1.945]]) { const b = new THREE.Mesh(geo('blink', () => new RoundedBoxGeometry(0.16, 0.1, 0.06, 2, 0.02)), x < 0 ? amber : amberR); b.position.set(x, z < 0 ? 0.48 : 0.62, z); b.rotation.y = Math.sign(x) * (z < 0 ? -0.75 : 0.7); me.add(b); }
+  /* Les clignotants : une lampe orange à l'arrière, une à l'avant, un répétiteur sur l'aile, et une lueur qu'on voit en plein jour.
+     Chaque lampe est posée SUR la tôle, quel que soit le modèle : avant, elles étaient dedans, et personne ne les voyait (décembre 2026). */
+  function lampesOranges(g, sx, { wid = 1.8, len = 4.2, haut = false, lueur = 1 } = {}) {
+    const m = new THREE.MeshStandardMaterial({ color: 0xB35A0C, emissive: 0xFF7A00, emissiveIntensity: 0.02, roughness: 0.35 }), tole = [], lueurs = []; g.updateWorldMatrix(true, true);
+    g.traverse(o => { if (o.isMesh && !o.userData.plat && !o.userData.orange) tole.push(o); });
+    const pose = (x, y, z, dir, l, h, r) => {
+      const o = g.localToWorld(V(x, y, z)), d = g.localToWorld(V(x + dir[0], y, z + dir[1])).sub(o).normalize(), q = new THREE.Raycaster(o, d, 0, 9).intersectObjects(tole, false).find(k => k.face); if (!q) return;
+      const p = g.worldToLocal(q.point.clone()), n = q.face.normal.clone().transformDirection(q.object.matrixWorld).transformDirection(g.matrixWorld.clone().invert());
+      const b = new THREE.Mesh(geo('orange' + l + h, () => new RoundedBoxGeometry(l, h, 0.07, 3, 0.03)), m); b.userData.orange = true; b.position.copy(p).addScaledVector(n, 0.012); b.rotation.y = Math.atan2(n.x, n.z); g.add(b);
+      const e = halo(0xFF7A00, r * 0.9 * lueur, 1); e.material.blending = THREE.NormalBlending; e.position.copy(p).addScaledVector(n, 0.16); e.visible = false; e.renderOrder = 4; g.add(e); lueurs.push(e);
+    };
+    const X = sx * (wid / 2 - (haut ? 0.2 : 0.27)), y = haut ? 1.0 : 0.6;
+    pose(X, y, len / 2 + 2, [0, -1], haut ? 0.34 : 0.4, haut ? 0.2 : 0.12, haut ? 1.3 : 1.05); pose(X, haut ? 1.05 : 0.52, -len / 2 - 2, [0, 1], haut ? 0.34 : 0.3, haut ? 0.2 : 0.11, haut ? 1.3 : 0.95);
+    if (!haut && wid > 1.4) pose(sx * 4, 0.74, -len / 2 + 0.86, [-sx, 0], 0.16, 0.06, 0.5);
+    return { m, lueurs, set(on) { m.emissiveIntensity = on ? 1.7 : 0.02; lueurs.forEach(e => { e.visible = on; }); } };
+  }
+  const orangeG = lampesOranges(me, -1), orangeD = lampesOranges(me, 1); let clT0 = 0, bat = false, tLu = 0;
+  const fogR = new THREE.MeshStandardMaterial({ color: 0x8a0d18, emissive: 0xff1020, emissiveIntensity: 0 });
   const fr = new THREE.Mesh(geo('fogR', () => new RoundedBoxGeometry(0.22, 0.08, 0.05, 2, 0.02)), fogR); fr.position.set(-0.42, 0.36, 2.115); me.add(fr);
 
   /* pluie / neige */
@@ -472,10 +487,8 @@ export function buildSim(K) {
     },
     /* le clignotant d'un autre véhicule : deux feux orange, à l'avant et à l'arrière, du côté où il veut aller */
     clignote(a, cote) {
-      const m = new THREE.MeshStandardMaterial({ color: 0xFFA21A, emissive: 0xFF8A00, emissiveIntensity: 0.1, roughness: 0.4 }); ownMats.push(m);
-      const haut = a.kind === 'bus' || a.kind === 'camion', x = (cote === 'g' ? -1 : 1) * ((a.wid || 1.8) / 2 - (haut ? 0.06 : 0.14)), L2 = (a.len || 4) / 2;
-      for (const [y, z] of haut ? [[1.05, L2 + 0.02], [1.05, -L2 - 0.02], [2.7, L2 + 0.02]] : [[0.66, L2 - 0.02], [0.6, -L2 + 0.05]]) { const b = new THREE.Mesh(geo('cube1', () => new THREE.BoxGeometry(1, 1, 1)), m); b.scale.set(haut ? 0.3 : 0.2, haut ? 0.2 : 0.11, 0.06); b.position.set(x, y, z); a.g.add(b); }
-      aideTicks.push((dt, t) => { m.emissiveIntensity = Math.sin(t * 8) > 0 ? 4.5 : 0.1; });
+      const o = lampesOranges(a.g, cote === 'g' ? -1 : 1, { wid: a.wid || 1.8, len: a.len || 4.2, haut: a.kind === 'bus' || a.kind === 'camion', lueur: 1.5 }); ownMats.push(o.m, ...o.lueurs.map(e => e.material));
+      aideTicks.push((dt, t) => o.set(Math.sin(t * 8) > 0));
     },
     /* les phares d'un autre véhicule : « route », pleins feux qui éblouissent ; sinon un halo discret */
     phares(a, sorte) {
@@ -1079,6 +1092,7 @@ export function buildSim(K) {
 
   /* ======================= Feux du véhicule ======================= */
   function lights(c) {
+    if (c && c.clignotant && c.clignotant !== lightsCfg.clignotant) { clT0 = tLu; bat = true; }
     Object.assign(lightsCfg, c);
     const night = cfg.meteo === 'nuit', murk = night || cfg.meteo === 'brouillard' || cfg.meteo === 'pluie';
     heads.forEach(l => {
@@ -1117,6 +1131,7 @@ export function buildSim(K) {
     load, clear: clearRun, pose, lights,
     aide(spec, acts) { const f = AIDES[spec.type]; return f ? f(spec, acts) : null; }, egoSet, AIDES_TYPES: () => Object.keys(AIDES),
     get lightsCfg() { return { ...lightsCfg }; },
+    get battement() { return bat; },   // le clignotant est-il allumé à cet instant : la flèche du tableau de bord bat avec la voiture
     tunnel,
     meteo(m) { cfg.meteo = m; applyWeather(m, cfg.env); lights(lightsCfg); },
     ...API,
@@ -1242,9 +1257,8 @@ export function buildSim(K) {
       const lit = lightsCfg.croisement || lightsCfg.route || lightsCfg.position;
       me.userData.tail.emissiveIntensity = (P.lastA < -1.5 || P.brake > 0 || lightsCfg.stop) ? 3.2 : lit ? 1.4 : 0.25;
       me.userData.head.emissiveIntensity = lightsCfg.route || lightsCfg.croisement ? 3 : lightsCfg.position ? 1.2 : 0.25;
-      const blink = Math.sin(t * 8) > 0;
-      amber.emissiveIntensity = (lightsCfg.detresse || lightsCfg.clignotant === 'g') && blink ? 4 : 0.1;
-      amberR.emissiveIntensity = (lightsCfg.detresse || lightsCfg.clignotant === 'd') && blink ? 4 : 0.1;
+      tLu = t; bat = Math.sin((t - clT0) * 8) >= 0;   // il s'allume tout de suite, puis bat 76 fois par minute
+      orangeG.set((lightsCfg.detresse || lightsCfg.clignotant === 'g') && bat); orangeD.set((lightsCfg.detresse || lightsCfg.clignotant === 'd') && bat);
       fogR.emissiveIntensity = lightsCfg.brouillardAr ? 4 : 0;
       { const d = dedans(camMode); heads.forEach(l => { l.position.set(P.x + l.userData.dx, d ? 1.0 : 0.72, d ? 0.7 : -2.0); l.target.position.set(P.x + l.userData.dx * 2, 0, l.userData.far || -28); }); }
       fogLamps.forEach(l => { l.position.set(P.x + l.userData.dx, 0.4, -2.1); l.target.position.set(P.x + l.userData.dx * 4, 0, -12); });
