@@ -5,12 +5,13 @@ import { iso, today } from './dates.js';
 import { R, Engine, SIM, has3D } from './world.js';
 import { sign, meta } from './signs.js';
 import { QUESTIONS, question, sceneDe, questionTheme } from './content.js';
-import { imageDe, marque, explique, correctionHTML, scoreHTML } from './exos.js';
+import { imageDe, marque, explique, verdict, montreBonne, lierLecture, scoreHTML } from './exos.js';
 import { openSheet } from './planning.js';
 import { answer as leitner, saveSeries, saveExam, vues } from './progress.js';
 
 import { bilanDefi, lierBilan } from './duel.js';
-import { tete } from './nu.js';
+import { tete, cmd, poseJauge } from './nu.js';
+import { ICO } from './icones.js';
 import { lexify } from './lexique.js';
 
 import { Voice, lire, taire, questionLue } from './voice.js';
@@ -32,7 +33,7 @@ export function drawExam(n = 20) {
 }
 
 /* une réponse, telle qu'on la relit à la fin */
-const relue = a => { const q = question(a.id), pa = q.type === 'association', txt = ids => ids.map(j => (q.panneauxChoix ? `<span class="corr-sg">${sign(q.panneauxChoix[j])}<em>${esc(meta(q.panneauxChoix[j]).n)}</em></span>` : fr(q.choix[j]))).join(' + ');
+const relue = a => { const q = question(a.id), pa = q.type === 'association', txt = ids => ids.map(j => (q.panneauxChoix ? `<span class="corr-sg">${sign(q.panneauxChoix[j])}<em>${esc(meta(q.panneauxChoix[j]).n)}</em></span>` : fr(q.choix[j]))).join(q.panneauxChoix ? ' + ' : ' et ');
   const mini = (pa ? q.paires.map(p => p[0]) : q.panneaux || []).map(id => sign(id)).join('');
   return { q: `${mini ? `<span class="mini">${mini}</span>` : ''}${fr(q.q)}`, ok: a.ok, donne: pa ? '' : a.given.length ? txt(a.given) : 'Pas de réponse', attendu: pa ? '' : txt(q.bonnes), exp: fr(q.explication || ''), cours: q.cours }; };
 
@@ -54,8 +55,6 @@ export const Serie = {
     await show('serie', { force: true });
     $('#sRes').hidden = true; $('#sRun').hidden = false; $('#v-serie').hidden = false;
     $('#s-serie').classList.remove('res');
-    $('#sDots').innerHTML = this.cfg.ids.map(() => '<i></i>').join('');
-    $('#sDots').style.gridTemplateColumns = `repeat(${this.cfg.ids.length},1fr)`;
     $('#sTimer').hidden = this.cfg.mode !== 'examen';
     this.showQ();
   },
@@ -77,15 +76,15 @@ export const Serie = {
     const q = this.q, n = this.cfg.ids.length;
     this.sel = []; this.locked = false; this.pairs = {}; this.pick = null; this.tShow = performance.now();
     $('#sTitle').textContent = `${this.cfg.titre} : question ${this.i + 1} sur ${n}`;
-    $('#sPas').innerHTML = `<span class="vo">Question </span>${this.i + 1} sur ${n}`;
-    $$('#sDots i').forEach((d, k) => { d.className = k < this.i ? 'past' : k === this.i ? 'cur' : ''; });
+    this.ou = `<span class="vo">Question </span>${this.i + 1} sur ${n}`; poseJauge($('#sRun'), this.i / n, { de: Math.max(0, this.i - 1) / n });
     // en entraînement, les mots du lexique sont soulignés : un toucher les explique (pas à l'examen, comme le jour J)
     if (this.cfg.mode === 'examen') $('#sText').textContent = q.q; else $('#sText').innerHTML = lexify(q.q, esc);
-    $('#sFb').hidden = true; $('#sFb').innerHTML = '';
+    $('#sText').hidden = false; $('#sFb').hidden = true; $('#sFb').innerHTML = ''; $('#sRun').classList.remove('fini'); $('#sRun').style.height = '';
     const ok = $('#sOk'); ok.textContent = 'Valider'; ok.disabled = true; ok.onclick = () => this.validate();
     if (q.type === 'association') this.renderAssoc(q); else this.renderQcm(q);
     $('#v-serie').hidden = q.type === 'association';
     $('#s-serie').classList.toggle('flat', q.type === 'association');
+    this.hauteur(q);
     requestAnimationFrame(syncRegion);
     this.montre(q);
     $('#s-serie').scrollTop = 0; $('#sCorps').scrollTop = 0;
@@ -98,6 +97,12 @@ export const Serie = {
       $('#sTimer').classList.remove('lit'); this.deadline = performance.now() + 20000; this.lastTick = 99; clearInterval(this.timer); this.timer = setInterval(() => this.tick(), 100); this.tick();
     });
   },
+  /* la planche est tout de suite assez haute pour la question et pour sa correction : elle ne bouge plus au verdict */
+  hauteur(q) {
+    const r = $('#sRun'); r.style.height = ''; if (q.type === 'association' || this.cfg.mode === 'examen') return;
+    const t = $('#sText'), f = $('#sFb'), h = r.offsetHeight; t.hidden = true; f.hidden = false; f.innerHTML = verdict(false, '', explique(q.explication || '', q.panneauxChoix ? [] : q.bonnes.map(k => q.choix[k])));
+    const h2 = r.offsetHeight; t.hidden = false; f.hidden = true; f.innerHTML = ''; r.style.height = Math.max(h, h2) + 'px';
+  },
   /* « Écouter » : la question une fois de plus (le chrono attend), ou l'explication une fois la réponse donnée */
   ecouter() {
     const q = this.q, ordre = this.ordres[this.i], court = this.cfg.mode === 'examen' && this.timer && !$('#sTimer').classList.contains('lit'), reste = this.deadline - performance.now(), i = this.i;
@@ -109,7 +114,7 @@ export const Serie = {
     });
   },
   renderQcm(q) {
-    $('#sHint').textContent = q.bonnes.length > 1 ? 'Plusieurs réponses' : this.cfg.mode === 'examen' ? '1 réponse' : '';
+    $('#sPas').innerHTML = this.ou + (q.bonnes.length > 1 ? ' · Plusieurs réponses' : this.cfg.mode === 'examen' ? ' · 1 réponse' : '');
     $('#sOpts').className = 'ex-opts';
     // choix mélangés à l'affichage, ordre figé pour la session : la lettre est celle de la position, data-k l'index du contenu
     const pc = q.panneauxChoix, ordre = this.ordres[this.i] || (this.ordres[this.i] = ordreChoix((pc || q.choix).length));
@@ -118,7 +123,7 @@ export const Serie = {
     $$('#sOpts .ex-opt').forEach(b => b.addEventListener('click', () => this.toggle(+b.dataset.k)));
   },
   renderAssoc(q) {
-    $('#sHint').textContent = 'Touche un panneau, puis son sens';
+    $('#sPas').innerHTML = `${this.ou} · Touche un panneau, puis son sens`;
     this.order = shuffle(q.paires.map((p, k) => k));
     $('#sOpts').className = 'assoc';
     $('#sOpts').innerHTML = `<div class="acol">${q.paires.map((p, k) => `<button class="aitem sign" data-l="${k}">${sign(p[0])}<code>${esc(meta(p[0]).code)}</code></button>`).join('')}</div>
@@ -182,15 +187,17 @@ export const Serie = {
     } else {
       $$('#sOpts .ex-opt').forEach(b => { const j = +b.dataset.k; if (q.bonnes.includes(j)) b.classList.add('good'); else if (given.includes(j)) b.classList.add('bad'); b.insertAdjacentHTML('beforeend', marque(q.bonnes.includes(j), given.includes(j), q.bonnes.length > 1)); });
     }
-    const right = q.type === 'association' && !ok ? q.paires.map(p => `${meta(p[0]).n} : ${p[1]}`).join(' · ') : '', fb = $('#sFb');
-    fb.hidden = false; fb.innerHTML = `<div class="xexp"><span class="vo">${ok ? 'Juste.' : 'Faux.'}</span>${explique(`${q.explication || ''}${right ? ` ${right}.` : ''}`, q.type === 'qcm' && !q.panneauxChoix ? q.bonnes.map(k => q.choix[k]) : [])}</div>`;
-    { const p = $('.xe-plus', fb); if (p) p.addEventListener('click', () => { haptic(); p.previousElementSibling.hidden = false; p.remove(); }, { once: true }); }
+    const h0 = $('#sRun').offsetHeight, right = q.type === 'association' && !ok ? q.paires.map(p => `${meta(p[0]).n} : ${p[1]}`).join(' · ') : '', fb = $('#sFb');
+    // les réponses ne bougent pas : l'explication prend la place de la question
+    $('#sText').hidden = true; $('#sRun').classList.add('fini'); poseJauge($('#sRun'), (this.i + 1) / this.cfg.ids.length, { de: this.i / this.cfg.ids.length });
+    fb.hidden = false; fb.innerHTML = `${verdict(ok, '', explique(`${q.explication || ''}${right ? ` ${right}.` : ''}`, q.type === 'qcm' && !q.panneauxChoix ? q.bonnes.map(k => q.choix[k]) : []))}`;
+    { const p = $('.xe-plus', fb); if (p) p.addEventListener('click', () => { haptic(); $('.xexp p[hidden]', fb).hidden = false; p.remove(); }, { once: true }); }
     $$('#sOpts .ex-opt').forEach(b => { if (!b.classList.contains('good') && !b.classList.contains('bad')) b.classList.add('dim'); });
     if (this.plot3 && Engine.plateau) { const P = Engine.plateau; P.ton(ok ? 'juste' : 'faux'); P.plot.regarde(0, 0); P.plot.joue(ok ? 'pouce' : 'decu'); P.plot.humeur(ok ? 'content' : 'neutre'); }
     if (Voice.on) lire(ok ? 'Bonne réponse.' : (q.explication || 'Raté.'));
     const btn = $('#sOk'); btn.disabled = false; btn.textContent = this.i < this.cfg.ids.length - 1 ? 'Suivant' : 'Résultat'; btn.onclick = () => this.advance();
-    // l'explication se lit sans chercher : on n'y descend que si elle dépasse de l'écran
-    requestAnimationFrame(() => { const e = $('#sCorps'), trop = fb.getBoundingClientRect().bottom - e.getBoundingClientRect().bottom; if (trop > 4) e.scrollTo({ top: e.scrollTop + trop + 4, behavior: calme() ? 'auto' : 'smooth' }); });
+    if ($('#sRun').offsetHeight < h0) $('#sRun').style.height = h0 + 'px';
+    $('#sCorps').scrollTop = 0; montreBonne($('#sCorps'));
   },
   advance() {
     this.i++; if (this.cfg.point || this.cfg.duel) store.set(this.cfg.point ? 'pointEnCours' : 'duelEnCours', this.i < this.cfg.ids.length ? { t: Date.now(), ids: this.cfg.ids, i: this.i, answers: this.answers, ordres: this.ordres, duel: this.cfg.duel || null } : null);
@@ -212,15 +219,16 @@ export const Serie = {
     const point = !!this.cfg.point, exige = Math.ceil(total * 35 / 40), wrong = this.answers.filter(a => !a.ok).map(a => a.id), r = $('#sRes'); r.hidden = false;
     $('#sTitle').textContent = `Résultat : ${n} sur ${total}`;
     const mot = exam || point ? (pass ? 'Tu as le niveau !' : `Il en fallait ${exige}.`) : n === total ? 'Sans faute !' : pass ? 'Réussi !' : 'On les refait ?';
+    const juste = this.answers.filter(a => a.ok), faux = this.answers.filter(a => !a.ok);
     r.innerHTML = `${has3D ? '' : `<div class="score-p">${plot({ size: 120, pose: pass ? (exam ? 'trophee' : 'joie') : 'decu' })}</div>`}${scoreHTML(n, total, mot)}
       ${this.cfg.duel ? bilanDefi(this.cfg, n, total) : ''}
-      ${wrong.length ? `<button class="btn${this.cfg.duel ? ' ghost' : ''}" id="sRetry">Refaire ${wrong.length > 1 ? 'mes erreurs' : 'mon erreur'}</button><button class="lien" id="sBack">Terminer</button>` : `<button class="btn${this.cfg.duel ? ' ghost' : ''}" id="sBack">Continuer</button>`}
-      ${correctionHTML(this.answers.map(relue))}
-      <button class="lien" id="sAgain">Recommencer</button>`;
+      <button class="btn${this.cfg.duel ? ' ghost' : ''}" id="${wrong.length ? 'sRetry' : 'sBack'}">${wrong.length ? `Refaire ${wrong.length > 1 ? `mes ${wrong.length} erreurs` : 'mon erreur'}` : 'Continuer'}</button>
+      <div class="cmds">${faux.length ? cmd('Erreurs', ICO.ko, { n: faux.length, attr: 'data-lis="ko"' }) : ''}${juste.length ? cmd('Réussies', ICO.ok, { n: juste.length, attr: 'data-lis="ok"' }) : ''}${cmd('Recommencer', ICO.refaire, { attr: 'id="sAgain"' })}</div>`;
+    poseJauge(r, n / total, { de: 0 }); lierLecture(r, { ko: faux.map(relue), ok: juste.map(relue) });
     if (wrong.length) $('#sRetry').addEventListener('click', () => this.start(Object.assign({}, this.cfg, { ids: wrong, titre: 'Mes erreurs', serieId: null, examen: false, point: false, defi: false, duel: null, mode: 'entrainement' })));
     if (this.cfg.duel) lierBilan(r, this.cfg, n, total);
     $('#sAgain').addEventListener('click', () => this.start(Object.assign({}, this.cfg, { ids: this.cfg.examen || this.cfg.point || this.cfg.duel ? drawExam(this.cfg.ids.length) : shuffle(this.cfg.ids), duel: this.cfg.duel ? {} : null })));
-    $('#sBack').addEventListener('click', () => onDone(this.cfg));
+    if ($('#sBack')) $('#sBack').addEventListener('click', () => onDone(this.cfg));
     $('#s-serie').scrollTop = 0;
     // le même Plot, sur le même plateau, qu'à la fin d'une pratique
     if (has3D && Engine.plateau) { const P = Engine.plateau; Engine.scenePlot(true); Engine.hidden(true); P.ton(pass && !discret() ? 'fete' : 'calme'); P.cadre(1); P.plot.regarde(0, 0); P.plot.humeur(pass ? 'content' : 'neutre'); if (!discret()) setTimeout(() => { if (!$('#s-serie').classList.contains('res')) return; P.plot.joue(pass ? 'joie' : 'pouce'); if (pass && !calme()) P.confettis(); }, 320); requestAnimationFrame(syncRegion); }

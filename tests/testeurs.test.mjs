@@ -58,7 +58,7 @@ test('trois étoiles valent le niveau de l’examen, et le résultat le dit en m
 test('« Me tester d’abord » : sans correction en route, et le cours est validé au niveau de l’examen', () => {
   const x = lis('src/app/exos.js');
   assert.match(x, /muet = blanc \|\| test/); assert.match(x, /ex\.mode === 'test' && ex\.cours && out\.score >= NIVEAU/);
-  assert.ok(lis('src/index.html').includes('id="fTest"'));
+  assert.ok(lis('src/app/screens.js').includes("cmd('Me tester', ICO.test"));
 });
 test('le piège : l’erreur porte une croix avant d’être lue', () => {
   const p = lis('src/app/lire.js'); assert.match(p, /<i class="rg-x" aria-hidden="true">✕<\/i><b><span class="vo">Faux : <\/span>\$\{fr\(c\.piege\[0\]\)\}/); assert.ok(lis('src/index.html').includes('Toutes ces phrases sont fausses.'));

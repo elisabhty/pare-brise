@@ -1,0 +1,204 @@
+[
+ {
+  "expert": "Inès Marchal",
+  "note_avant": 5,
+  "note_apres": 6.5,
+  "points": [
+   {
+    "ecran": "Accueil et Cours",
+    "gravite": "genant",
+    "constat": "Les deux onglets disent encore la même chose : même titre « Les marquages au sol », même bouton « Reprendre le cours ». L'accueil a même perdu « Mes erreurs » et « Mon planning », devenus une icône sans mot. La semaine demandée en première lecture n'y est pas.",
+    "correction": "Accueil : sous le bouton, ajouter la rangée de 7 points déjà dessinée pour Jours de suite (.sr-sem), qui ouvre le planning. Cours : « Tous les cours » passe du lien souligné à un second bouton, class=\"btn ghost\", pleine largeur, margin-top 10px."
+   },
+   {
+    "ecran": "Planning",
+    "gravite": "genant",
+    "constat": "On arrive par une icône de calendrier sans mot, sur une page sans titre : « Fini le 25 janvier » ou « Tes jours ». Le mot planning n'est écrit nulle part, sauf sur le bouton de création.",
+    "correction": "Planning créé, ligne .sur : « Mon planning · fini le 25 janvier ». Planning à créer : <h1 class=\"titre\">Mon planning</h1> au-dessus de « Tes jours »."
+   }
+  ]
+ },
+ {
+  "expert": "Paul Terrier",
+  "note_avant": 5,
+  "note_apres": 7,
+  "points": [
+   {
+    "ecran": "S'entraîner",
+    "gravite": "genant",
+    "constat": "Trois commandes ne disent pas ce qu'elles ouvrent : « Aide » se lit comme une assistance alors que c'est l'aide-mémoire, « Un ami » n'est pas une action, « Rapide » n'a plus son mot « examen ». Les aria-label, eux, sont justes.",
+    "correction": "Libellés visibles : « Aide » devient « Mémo », « Un ami » devient « Défier », « Rapide » devient « Examen rapide » (deux lignes, comme « Examen blanc »)."
+   },
+   {
+    "ecran": "Planning créé",
+    "gravite": "genant",
+    "constat": "« À refaire » est écrit trois fois à droite, en orange clair, et « Refaire la première » oblige à chercher de quelle première on parle.",
+    "correction": "Si toutes les activités du jour sont ratées : titre « À refaire aujourd'hui », supprimer les trois <span class=\"fort\">À refaire</span>, bouton « Refaire la pratique »."
+   },
+   {
+    "ecran": "Feuille Mes erreurs",
+    "gravite": "detail",
+    "constat": "« n'accélère pas + serre à droite » : un signe d'opération au milieu d'une phrase.",
+    "correction": "exos.js, relues() : join(' + ') devient join(' et ') pour les réponses en texte. Même chose dans serie.js, relue()."
+   }
+  ]
+ },
+ {
+  "expert": "Salomé Vidal",
+  "note_avant": 5,
+  "note_apres": 7,
+  "points": [
+   {
+    "ecran": "S'entraîner et fiche",
+    "gravite": "genant",
+    "constat": "La même pastille sert à deux choses : 8 erreurs à revoir et 1 étape à faire, mais aussi 40, 20 et 11 questions, qui sont une taille. « 40 » sur Examen blanc se lit comme 40 choses en attente.",
+    "correction": "Pastille réservée à ce qui attend l'élève. Retirer n: 40 et n: 20 (S'entraîner), n: pr.situations.length et n: sr.questions.length (fiche). Le nombre reste sur la page de départ de l'exercice."
+   },
+   {
+    "ecran": "Décodeur",
+    "gravite": "genant",
+    "constat": "Deux rangées de ronds sans aucun mot. Le rond rouge apparaît dans les deux, une fois comme forme, une fois comme couleur, en deux tailles (50 et 58 px). On ne devine pas qu'il faut choisir une forme, puis une couleur.",
+    "correction": "#s-decodeur .dec-f{position:relative;padding:26px 0 0 5px} #s-decodeur .dec-f::before{content:attr(aria-label);position:absolute;top:0;left:0;font-size:15px;font-weight:600;color:var(--second)} (les aria-label « Forme » et « Couleur » existent déjà). #s-decodeur .dec-f button{max-width:50px}. Le retrait de 5 px garde l'anneau dans la marge."
+   }
+  ]
+ },
+ {
+  "expert": "Karim Oualid",
+  "note_avant": 5,
+  "note_apres": 7.5,
+  "points": [
+   {
+    "ecran": "Arrivée, pages 1 à 3",
+    "gravite": "genant",
+    "constat": "Le zoom reste ici, sur les trois premiers écrans de l'appli : la planche passe de 26 % à 50 % puis 33 % de l'écran, et la voiture de 338 à 241 puis 319 px de large. C'est la gêne signalée par la propriétaire.",
+    "correction": ".pied.ob-card{min-height:50dvh;display:flex;flex-direction:column} .ob-card .btn{margin-top:auto}. Même hauteur sur les trois pages, donc une seule fenêtre 3D ; tenir aussi l'échelle avec Engine.tiens(true), comme en pratique."
+   },
+   {
+    "ecran": "Pratique, réponse",
+    "gravite": "detail",
+    "constat": "La loupe du panneau rétrécit entre la question et la réponse (84 puis 57 px) : un petit saut d'échelle sans raison.",
+    "correction": ".xzoom.petite span{width:84px}"
+   },
+   {
+    "ecran": "Leçon, 80 ou 90 ?",
+    "gravite": "detail",
+    "constat": "La loupe « 80 » est posée juste au-dessus du vrai panneau 80, presque aussi grand : deux fois le même signe, et un cadre de trop.",
+    "correction": "Ne pas afficher la loupe quand le panneau de la scène dépasse 60 px de large à l'écran."
+   }
+  ]
+ },
+ {
+  "expert": "Hélène Roc",
+  "note_avant": 4,
+  "note_apres": 7.5,
+  "points": [
+   {
+    "ecran": "Pratique, vidéo puis question",
+    "gravite": "genant",
+    "constat": "La vitesse est un indice et son affichage change d'une situation à l'autre. Tracteur : 40 km/h en grand pendant la vidéo, puis plus rien au moment de décider. Feu orange : 40 km/h affiché deux fois pendant la vidéo, sur la vitre et sur la planche.",
+    "correction": "Pendant la vidéo : #s-exo.enq:has(.xcard.regarde) .xspeed{display:none}. À la question : X.speedo(true) pour toute situation en vidéo, pas seulement quand sc.compteur est rempli."
+   },
+   {
+    "ecran": "Pratique et série, réponse",
+    "gravite": "genant",
+    "constat": "Les réponses écartées tombent à 3,1:1 de contraste (17 px, opacité 0,6 sur bleu). Or on relit justement ce qu'on aurait pu cocher pour comprendre.",
+    "correction": ".xcard .xan.dim,.ex-opt.dim{background:none;opacity:.85} : 5,9:1, et la ligne s'efface par l'absence de fond, pas par le gris."
+   },
+   {
+    "ecran": "Leçon, vitesses (1.1)",
+    "gravite": "detail",
+    "constat": "Les quatre vitesses sont montrées trois fois dans la même carte (pile, titre, petite rangée) pendant que la voix ne parle que du 50.",
+    "correction": "02-vitesses.json : titre « Quatre limites » à la place de « 50 · 80 · 110 · 130 ». Quand la voix dit 50, panneau 50 seul en grand et les autres éteints, comme en 8.2."
+   }
+  ]
+ },
+ {
+  "expert": "Inès Morel",
+  "note_avant": 4,
+  "note_apres": 7.5,
+  "points": [
+   {
+    "ecran": "S'entraîner et planning",
+    "gravite": "genant",
+    "constat": "Le bord-jauge est la signature, mais son repère change de sens sans le dire : 7 sur 35 à l'accueil, 5 pratiques sur 35 dans S'entraîner, 6 cours faits dans le planning. Le point orange recule et avance d'un onglet à l'autre, sans chiffre à côté dans ces deux derniers écrans.",
+    "correction": "Jauge seulement là où le chiffre est écrit. S'entraîner : poseJauge(el, enR ? enR.rep.length / enR.n : null). Planning : poseJauge($('#plCarte'), null)."
+   },
+   {
+    "ecran": "Tous les boutons",
+    "gravite": "detail",
+    "constat": "Un cran d'environ 1 px se voit en haut et en bas, là où le rectangle rejoint la pointe. Sur la forme qui signe l'appli, un jury le voit.",
+    "correction": ".btn::before{inset:0 30px 0 0} .btn::after{border-radius:0 9px 0 0}. Petit bouton : .explorebar .btn.sm::before{inset:0 22px 0 0}, même rayon pour ::after."
+   }
+  ]
+ },
+ {
+  "expert": "Karim Benali",
+  "note_avant": 5,
+  "note_apres": 7.5,
+  "points": [
+   {
+    "ecran": "Résultat sous le seuil",
+    "gravite": "genant",
+    "constat": "À 3 sur 11, la première image est Plot effondré, bras ballants, pendant environ 3 secondes. Avec « Il en fallait 10 », c'est la double peine, au moment où l'élève décide de continuer ou de fermer.",
+    "correction": "exos.js, fin de pratique : P.plot.joue(bien ? 'joie' : 'coucou') dès 420 ms, et supprimer 'decu' ici. Garder 'decu' hors du résultat."
+   },
+   {
+    "ecran": "Jours de suite et résultat",
+    "gravite": "detail",
+    "constat": "Le plus gros bouton de Jours de suite est « Fermer », qui double la croix. Dans le résultat, « Terminer » double aussi la croix.",
+    "correction": "Jours de suite, journée faite : bouton « Revoir mes 8 erreurs » s'il y en a, sinon aucun bouton. Résultat : retirer la commande « Terminer », il en reste quatre, sur une grille régulière."
+   }
+  ]
+ },
+ {
+  "expert": "Lou Castel",
+  "note_avant": 5,
+  "note_apres": 6.5,
+  "points": [
+   {
+    "ecran": "Accueil, cours, arrivée le soir",
+    "gravite": "genant",
+    "constat": "De 16 h 30 à 21 h, donc à l'heure où l'on révise, l'appli devient orange et brune : ciel à (254,171,101), route de cours tirée vers le brun (106,89,81). Plot se fond dans le ciel et l'orange n'est plus réservé au repère. On perd l'appli claire et bleue voulue, dès la première page d'arrivée.",
+    "correction": "monde.js, soir : m 0xBFD0F2, z 0xFFE3C4, c 0xFFDDB0, he 0xE8EEFF, hs 0xA8A29A, f 0xE6E4EC (à vérifier sur capture) : un ciel bleu pâle, doré seulement à l'horizon. Arrivée : toujours MONDE.heure(13)."
+   },
+   {
+    "ecran": "Pratique et série, question",
+    "gravite": "genant",
+    "constat": "La moitié basse est un bleu saturé plein et les réponses ne s'en détachent que de 1,4:1. Sur 40 questions, c'est lourd, et loin d'une appli claire.",
+    "correction": ".xan,.ex-opt{background:#E6EEFF} avec texte #0A1636 (15:1) et lettre var(--bleu). Cochée : background:#fff;box-shadow:0 0 0 2px var(--bleu),0 0 0 5px #fff, le même anneau que le décodeur. Écartée après réponse : fond retiré et texte blanc. La planche reste bleue."
+   }
+  ]
+ },
+ {
+  "expert": "Hélène Roux",
+  "note_avant": 5,
+  "note_apres": 8,
+  "points": [
+   {
+    "ecran": "Mon examen",
+    "gravite": "detail",
+    "constat": "Le site officiel n'est nommé que dans la feuille, après le bouton. Des sites payants copient cette démarche : le nom doit se voir avant d'agir.",
+    "correction": "Ligne .sur : « Gratuit · ants.gouv.fr · 2 à 6 semaines »."
+   }
+  ]
+ },
+ {
+  "expert": "Tom Keller",
+  "note_avant": 4,
+  "note_apres": 7,
+  "points": [
+   {
+    "ecran": "Série et pratique, réponse",
+    "gravite": "genant",
+    "constat": "Le tableau de bord bouge encore au moment du verdict : il monte de 22 px en série et de 10 px sur le tracteur. Le bord bombé rend ce saut très visible.",
+    "correction": "Mesurer aussi l'état réponse avant d'afficher la question : h = Math.max(mesure(question), mesure(réponse)), puis poser cette hauteur sur .xcard et sur #sRun, avec .s-act et .xbtns collés en bas."
+   },
+   {
+    "ecran": "Les quatre onglets",
+    "gravite": "genant",
+    "constat": "Quatre onglets, quatre hauteurs de planche (30, 37, 59 et 49 % de l'écran) : le bouton principal passe de 695 à 641, 484 puis 576 px du haut. À chaque onglet la fenêtre 3D change de taille, ce qui rappelle le zoom.",
+    "correction": "Deux hauteurs seulement. Accueil et Cours : même .pied, min-height:315px, bouton au même endroit. Mon examen et S'entraîner : min-height:min(490px,58dvh). Changement en fondu de 240 ms, sans glisser."
+   }
+  ]
+ }
+]

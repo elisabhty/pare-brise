@@ -8,7 +8,7 @@ import { COURSES, question,  } from './content.js';
 import { erreursParCours } from './diagnostic.js';
 import { has3D, Engine } from './world.js';
 import { currentScreen, syncRegion } from './nav.js';
-import { CHEV, COCHE, HP, ligne, pli, rang, tete } from './nu.js';
+import { CHEV, COCHE, HP, ligne, pli, rang, tete, poseJauge } from './nu.js';
 import { lire as dire } from './voice.js';
 import { respirer } from './respire.js';
 import { pointEnCours } from './serie.js';
@@ -53,6 +53,7 @@ const quand = r => `${longJour(fromIso(r.d))}${heureOk(r.h) ? ` à\u00a0${heureF
 /* ---------- l'écran : Plot, l'étape où l'on en est, un bouton ; les autres étapes en dessous, une ligne chacune ----------
    Le détail de chaque étape s'ouvre dans une feuille. */
 const ETAPES = [['neph', 'Mon numéro de candidat'], ['niveau', 'Être au niveau'], ['reserver', 'Réserver ma place'], ['jourj', 'Le jour de l’examen']];
+const COURT = { avant: 'Avant', etranger: 'Échange', neph: 'Numéro', niveau: 'Niveau', reserver: 'Place', jourj: 'Jour J' };
 const etapesDe = e => (e.annule ? [['avant', 'Avant de m’inscrire']] : e.etranger ? [['etranger', 'Échange, ou examen ?']] : []).concat(ETAPES);
 const courante = et => ({ avant: 'avant', echange: 'etranger', neph: 'neph', niveau: 'niveau', reserver: 'reserver', attente: 'jourj', jourj: 'jourj', resultat: 'jourj', reussi: null, rate: 'reserver' }[et]);
 const SAC = [
@@ -74,20 +75,21 @@ function etatHTML(e, et, n) {
     const a = e.neph === 'attente' ? attenteNeph(e.nephLe, today()) : null, recu = 'data-neph="oui"';
     if (a && a.etat === 'tard') return { sur: `Plus de ${NEPH_SEMAINES[1]} semaines`, titre: 'Ton numéro tarde', btn: lien(ANTS, 'Voir ma demande'), lien: l(recu, 'Je l’ai reçu'), humeur: 'triste' };
     if (a) return { sur: `Entre le ${esc(court(a.tot))} et le ${esc(court(a.tard))}`, titre: 'Ton numéro arrive', part: a.part, btn: `<button class="btn" ${recu}>Je l’ai reçu</button>`, lien: l('data-jx="neph"', 'Ma demande'), humeur: 'content' };
-    return { sur: `Gratuit · ${NEPH_SEMAINES[0]} à ${NEPH_SEMAINES[1]} semaines d’attente`, titre: e.annule ? 'Refais une demande de permis' : 'Demande ton numéro de candidat', btn: b('data-jx="neph"', 'Commencer'), humeur: 'content' };
+    return { sur: `Gratuit · ants.gouv.fr · ${NEPH_SEMAINES[0]} à ${NEPH_SEMAINES[1]} semaines`, titre: e.annule ? 'Refais une demande de permis' : 'Demande ton numéro de candidat', btn: b('data-jx="neph"', 'Demander mon numéro'), humeur: 'content' };
   }
-  if (et === 'reserver') return { sur: `${PRIX} €, en ligne`, titre: 'Réserve ta place', btn: b('data-jx="reserver"', 'Réserver'), humeur: 'joie', ton: 'fete' };
+  if (et === 'reserver') return { sur: `${PRIX} €, en ligne`, titre: 'Réserve ta place', btn: b('data-jx="reserver"', 'Réserver ma place'), humeur: 'joie', ton: 'fete' };
   const pct = pctPret(), reste = COURSES.length - doneCount();
   return { sur: reste > 0 ? `Encore ${reste} cours` : `${n.reussis} examen${n.reussis > 1 ? 's' : ''} blanc${n.reussis > 1 ? 's' : ''} sur 3 à 37`, titre: 'Être au niveau', part: pct / 100, btn: reste > 0 ? '<button class="btn" data-go="parcours">Continuer mes cours</button>' : '<button class="btn" data-exo="x-exam-blanc">Faire un examen blanc</button>', lien: l('data-jx="niveau"', 'Voir le détail'), humeur: 'content' };
 }
 /* le bas de l'écran, le même patron que partout : une ligne, un titre, un bouton */
-const patron = v => `${v.sur ? `<p class="sur">${v.sur}</p>` : ''}<h1 class="titre${v.grand ? ' num geant' : ''}">${v.titre}</h1>${v.part ? `<div class="fil"><i style="width:${Math.max(3, Math.min(100, Math.round(v.part * 100)))}%"></i></div>` : ''}${v.note ? `<p class="note">${v.note}</p>` : ''}${v.btn || ''}${v.lien || ''}`;
+const patron = v => `${v.sur ? `<p class="sur">${v.sur}</p>` : ''}<h1 class="titre${v.grand ? ' num geant' : ''}">${v.titre}</h1>${v.note ? `<p class="note">${v.note}</p>` : ''}${v.btn || ''}${v.lien || ''}`;
 /* les autres étapes : un numéro (ou une coche), un nom, une seule chose à droite */
 function etapesHTML(e, et, n) {
   const tient = !!e.resa && et !== 'rate', cur = courante(et);
   const faite = { avant: e.neph === 'oui' || avantOk(e), etranger: e.examen || e.neph !== 'non', neph: e.neph === 'oui', niveau: n.pret, reserver: tient, jourj: et === 'reussi' };
-  const droite = { neph: e.neph === 'attente' ? 'Demandé' : '', niveau: n.pret ? '' : `${n.reussis} sur 3`, reserver: tient ? court(fromIso(e.resa.d)) : `${PRIX} €` };
-  return `<ul class="rangs">${etapesDe(e).map(([id, t], k) => (id === cur ? '' : `<li><button class="rang ${faite[id] ? 'e-fait' : ''}" data-jx="${id}"><i class="rg-n num"${faite[id] ? ' aria-label="Fait"' : ''}>${faite[id] ? COCHE : k + 1}</i><b>${t}</b>${droite[id] && (!faite[id] || id === 'reserver') ? `<span>${esc(droite[id])}</span>` : ''}${CHEV}</button></li>`)).join('')}</ul>`;
+  const droite = { neph: e.neph === 'attente' ? 'En attente' : '', niveau: n.pret ? '' : `${n.reussis} sur 3`, reserver: tient ? court(fromIso(e.resa.d)) : `${PRIX} €` };
+  // les bornes de la route : un numéro, un mot, et où on en est
+  return `<div class="cmds bornes">${etapesDe(e).map(([id, t], k) => `<button class="cmd${faite[id] ? ' fait' : id === cur ? ' ici' : ''}" data-jx="${id}" aria-label="${esc(t)}${faite[id] ? ', fait' : id === cur ? ', à faire maintenant' : ''}"><i class="num" aria-hidden="true">${faite[id] ? COCHE : k + 1}</i><span>${COURT[id]}</span><small>${esc(faite[id] && id !== 'reserver' ? 'Fait' : droite[id] || (id === cur ? 'À faire' : ''))}</small></button>`).join('')}</div>`;
 }
 
 /* ---------- les feuilles de détail ---------- */
@@ -240,6 +242,7 @@ export function renderJourJ() {
   let v;
   if (dejaPermis()) { const p = pointEtat(); v = p.v; host.innerHTML = patron(v) + niveauRangs(p.revoir); }
   else { const e = getJJ(), n = niv(), et = etape(e, today(), n.pret); v = etatHTML(e, et, n); host.innerHTML = patron(v) + (et === 'reussi' ? '' : etapesHTML(e, et, n)); }
+  { const e = getJJ(), f = $$('.cmd.fait', host).length, t = $$('.bornes .cmd', host).length; poseJauge(host, dejaPermis() ? null : v.part && etape(e, today(), false) === 'neph' ? (f + v.part) / t : t ? f / t : 1); }
   bind(host); scene(v); refreshJJBadge();
 }
 /* Plot sur son plateau, dans l'humeur de l'étape */

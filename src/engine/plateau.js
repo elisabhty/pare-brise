@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { V, clamp, geo, mat, fusion } from './modeles.js';
 import { creerPlot } from './plot3d.js';
 
-const TONS = { calme: [0xF3F7FE, 0xD5E3FA], juste: [0xEFFBF3, 0xBFE9CF], faux: [0xFFF5EE, 0xFFDCC4], fete: [0xFFF8E6, 0xFFDDA1] };
+const TONS = { calme: [0xDCE9FF, 0xA9C6FA], juste: [0xEFFBF3, 0xBFE9CF], faux: [0xFFF5EE, 0xFFDCC4], fete: [0xE6F0FF, 0xAFCBFF] };
 
 export function buildPlateau(K) {
   const s = new THREE.Scene(), cHaut = new THREE.Color(TONS.calme[0]), cBas = new THREE.Color(TONS.calme[1]), bH = cHaut.clone(), bB = cBas.clone();

@@ -4,11 +4,13 @@
 import { $, $$, esc, store, haptic, discret, poseDiscret, but } from './util.js';
 import { register, syncRegion } from './nav.js';
 import { MONDE, majMonde } from './parcours3d.js';
+import { has3D, Engine } from './world.js';
 import { Sound } from './sound.js';
 import { Voice, lire, taire } from './voice.js';
 import { plot } from './mascot.js';
 import { COCHE, ligne, tete } from './nu.js';
 import { poseBut } from './jourj.js';
+import { ICO } from './icones.js';
 
 export const getProfil = () => store.get('profil', null);
 const saveProfil = p => { store.set('profil', p); try { document.dispatchEvent(new CustomEvent('pb:profil')); } catch (e) {} };
@@ -99,15 +101,14 @@ export const moiHTML = (p, cls = '') => (p && p.perso ? avatarHTML(p.perso, cls)
 /* ---------- arrivée (premier lancement) ---------- */
 const STEPS = ['bienvenue', 'but', 'qui'];
 /* pour quoi tu es là : chacun a son parcours (l'accueil et « Mon examen » s'y adaptent) */
-const pic = d => `<svg viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 export const BUTS = [
-  { id: 'code', t: 'Je prépare le code', c: '#E6F0FF', ic: pic('<rect x="10" y="7" width="28" height="34" rx="6" fill="#0A66FF"/><rect x="14" y="12" width="20" height="13" rx="3" fill="#fff"/><path d="m19 18.5 3.4 3.4 6.6-7" stroke="#1A9E54" stroke-width="3.4"/><path d="M15 31h18M15 36h11" stroke="#fff" stroke-width="3"/>') },
-  { id: 'rate', t: 'J’ai déjà raté le code', c: '#FFF1E2', ic: pic('<circle cx="24" cy="24" r="16" fill="#FF8A2A"/><path d="M32.5 24a8.6 8.6 0 1 1-2.8-6.3" stroke="#fff" stroke-width="3.8"/><path d="M31.6 11.6v6.8h-6.8" stroke="#fff" stroke-width="3.8"/>') },
-  { id: 'annule', t: 'Je repasse mon permis', c: '#FFE9EC', ic: pic('<rect x="5" y="11" width="38" height="26" rx="6" fill="#F08CA6"/><circle cx="15" cy="21" r="4.6" fill="#fff"/><path d="M8.6 31.6q6.4-7 12.8 0" fill="#fff"/><path d="M27 19h10M27 25h10M27 31h6" stroke="#fff" stroke-width="3"/><path d="M8 41 40 7" stroke="#fff" stroke-width="8"/><path d="M8 41 40 7" stroke="#E5263F" stroke-width="4.4"/>') },
-  { id: 'niveau', t: 'J’ai déjà le permis', c: '#E3F8EE', ic: pic('<path d="M7 31v-6.6l5.2-2 4-7.4q1-1.9 3.2-1.9h9.2q2.2 0 3.2 1.9l4 7.4 5.2 2V31Z" fill="#1A9E54"/><path d="M18 21.6h12l-2.6-5h-6.8Z" fill="#fff"/><circle cx="15" cy="32" r="4.8" fill="#1B212B"/><circle cx="33" cy="32" r="4.8" fill="#1B212B"/>') },
-  { id: 'etranger', t: 'J’ai un permis étranger', c: '#F2EBFF', ic: pic('<circle cx="24" cy="24" r="16.4" fill="#8B5CF6"/><path d="M7.6 24h32.8M24 7.6c-11 10.4-11 22.4 0 32.8M24 7.6c11 10.4 11 22.4 0 32.8" stroke="#fff" stroke-width="2.8"/>') }
+  { id: 'code', t: 'Je prépare le code', ic: ICO.examen },
+  { id: 'rate', t: 'J’ai déjà raté le code', ic: ICO.refaire },
+  { id: 'annule', t: 'Je repasse mon permis', ic: ICO.permis },
+  { id: 'niveau', t: 'J’ai déjà le permis', ic: ICO.auto },
+  { id: 'etranger', t: 'J’ai un permis étranger', ic: ICO.monde }
 ];
-export const butsHTML = sel => `<ul class="rangs" role="radiogroup" aria-label="Pour quoi tu viens">${BUTS.map(b => `<li><button type="button" role="radio" class="rang but" data-but="${b.id}" aria-checked="${b.id === sel}"><span class="but-i" style="background:${b.c}">${b.ic}</span><b>${esc(b.t)}</b><i class="but-c">${COCHE}</i></button></li>`).join('')}</ul>`;
+export const butsHTML = sel => `<ul class="rangs" role="radiogroup" aria-label="Pour quoi tu viens">${BUTS.map(b => `<li><button type="button" role="radio" class="rang but" data-but="${b.id}" aria-checked="${b.id === sel}"><span class="but-i">${b.ic}</span><b>${esc(b.t)}</b><i class="but-c">${COCHE}</i></button></li>`).join('')}</ul>`;
 export function bindButs(root, onPick) { $$('[data-but]', root).forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tick'); $$('[data-but]', root).forEach(x => x.setAttribute('aria-checked', x === b)); onPick(b.dataset.but); })); }
 let step = 0, draft = null, onDone = () => {};
 const goto = k => { step = k; paint(); };
@@ -116,9 +117,9 @@ let suivi = null;
 function suisCadre() { if (suivi || !('ResizeObserver' in window)) return; suivi = new ResizeObserver(syncRegion); suivi.observe($('#v-bienv')); }
 function paint() {
   const c = $('#obCard'), k = STEPS[step];
+  if (has3D && Engine.tiens && step === 1) Engine.tiens(true);   // la voiture garde sa taille d'une page à l'autre, elle se déplace seulement
   c.classList.remove('in'); void c.offsetWidth; c.classList.add('in');
   c.dataset.step = k; $('#s-bienvenue').dataset.step = k; $('#s-bienvenue').scrollTop = 0; suisCadre(); taire();
-  if (MONDE && step === 1) MONDE.vue('face', 520);
   if (MONDE && step) MONDE.plot.joue({ but: 'montre', qui: 'pouce' }[k]);
   $('#obRetour').hidden = !step;
   const btn = (mot, fn) => { c.insertAdjacentHTML('beforeend', `<button class="btn" id="obGo">${mot}</button>`); $('#obGo').addEventListener('click', () => { haptic(); Sound.ui('tap'); fn(); }); };
@@ -141,7 +142,7 @@ function paint() {
 }
 const lireEtape = c => { const t = $$('.titre, .rang>b', c).map(x => x.textContent.trim()).filter(Boolean).map(x => (/[.!?:;,…]$/.test(x) ? x : x + '.')).join(' '); lire(t, true); };
 function finish() {
-  taire(); const p = getProfil() || {};
+  taire(); if (has3D && Engine.tiens) Engine.tiens(false); const p = getProfil() || {};
   saveProfil(Object.assign({}, p, { prenom: draft.prenom || '', pseudo: draft.pseudo || pseudoAuto(draft.prenom), but: draft.but || 'code', cree: Date.now() }));
   poseBut(draft.but || 'code'); Sound.ui('ok'); haptic('ok'); onDone();
 }
@@ -155,12 +156,12 @@ const REGLAGES = {
   lf: ['Lecture facile', () => !!store.get('lf', false)],
   voix: ['Lire à voix haute', () => Voice.on],
   sons: ['Sons', () => Sound.on],
-  discret: ['Sans félicitations', () => discret()]
+  discret: ['Félicitations', () => !discret()]   // allumé : Plot fête ; on n'allume pas un bouton pour enlever quelque chose
 };
 export const reglageHTML = k => { const [t, on] = REGLAGES[k]; return `<button type="button" class="rang lf-row" role="switch" aria-checked="${on()}" ${k === 'lf' ? 'data-lf' : `data-reg="${k}"`}><b>${t}</b><i aria-hidden="true"></i></button>`; };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-reg]'); if (!b) return; haptic(); Sound.init(); const k = b.dataset.reg, on = !REGLAGES[k][1]();
-  if (k === 'voix') Voice.setOn(on); else if (k === 'discret') { store.set('discret', on); poseDiscret(); } else { Sound.setOn(on); try { document.dispatchEvent(new CustomEvent('pb:voix')); } catch (x) {} }
+  if (k === 'voix') Voice.setOn(on); else if (k === 'discret') { store.set('discret', !on); poseDiscret(); } else { Sound.setOn(on); try { document.dispatchEvent(new CustomEvent('pb:voix')); } catch (x) {} }
   $$(`[data-reg="${k}"]`).forEach(x => x.setAttribute('aria-checked', String(on))); Sound.ui('tick');
 });
 /* ---------- feuille « Mon profil » : qui je suis, pour quoi je viens, quatre interrupteurs. Tout s'applique aussitôt. ---------- */

@@ -19,7 +19,7 @@ window.Engine = E;
 
 let renderer, composer, renderPass, bloom, camera, canvas;
 let W = 1, H = 1, last = 0;
-let region = { top: 0, height: 1 }, regTw = null, cadence = 1 / 60;
+let region = { top: 0, height: 1 }, regTw = null, echelle = 0, cadence = 1 / 60;
 let worldName = null;
 const worlds = {};
 let signFactory = () => '', signShape = () => 'rond', signContours = { rond: { p: null, r: 49 } };
@@ -306,7 +306,8 @@ function buildSalle() {
       dir.applyAxisAngle(V(0, 1, 0), look.yaw);
       dir.y += look.pitch * dir.length();
       camera.lookAt(rig.pos.clone().add(drift.multiplyScalar(0.4)).add(dir));
-      setFov(rig.fov);
+      // la fiche d'un cours : tout l'écran de la salle tient dans la largeur, même quand la fenêtre est haute
+      { const asp = W / Math.max(1, region.height * H); setFov(mode === 'focus' && asp < 1.32 ? THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(rig.fov) / 2) * 1.32 / asp)) : rig.fov); }
     },
     look(dx, dy) { look.yaw = Math.max(-0.55, Math.min(0.55, look.yaw - dx * 0.0035)); look.pitch = Math.max(-0.18, Math.min(0.22, look.pitch - dy * 0.002)); },
     setDrag(v) { look.drag = v; },
@@ -548,13 +549,13 @@ function buildRoute() {
       this.setSpeed(0, 60); speed = 0;
       removeList(examSigns); await sinkShowcase(); removeList(moving);
       if (!ids || !ids.length) {
-        await poseTo({ pos: CAM.clone(), target: V(1.4, 1.1, -40), fov: 50 }, 700);
+        await poseTo({ pos: CAM.clone(), target: V(1.4, 1.1, -40), fov: 50 }, 0);
       } else if (ids.length === 1) {
         const g = makeSign(ids[0], 1.0, 1.4, 0.16); g.position.set(3.6, 0, -2); g.lookAt(CAM.x, g.position.y, CAM.z); s.add(g); examSigns.push(g);
-        await poseTo({ pos: CAM.clone(), target: V(2.55, 1.75, -2), fov: 36 }, 700);
+        await poseTo({ pos: CAM.clone(), target: V(2.55, 1.75, -2), fov: 36 }, 0);
       } else {
         ids.forEach((id, k) => { const g = makeSign(id, 1.0, 1.4, 0.16); g.position.set(k === 0 ? 3.0 : 4.35, 0, -2); g.lookAt(CAM.x, 0, CAM.z); s.add(g); examSigns.push(g); });
-        await poseTo({ pos: CAM.clone(), target: V(2.75, 1.75, -2), fov: 36 }, 700);
+        await poseTo({ pos: CAM.clone(), target: V(2.75, 1.75, -2), fov: 36 }, 0);
       }
     },
     clearExam() { removeList(examSigns); },
@@ -635,7 +636,9 @@ const projeter = v => { if (worldName !== 'sim' || !(courbe.x || courbe.y)) retu
 /* de combien le centre optique remonte, selon la forme de la fenêtre (au volant, le poste occupe le bas : l'horizon redescend) */
 function biais(asp) { const bk = worldName === 'sim' ? Math.max(0, Math.min(1, (0.95 - asp) / 0.23)) : 0; return lerp(0.13, 0.055, worldName === 'sim' && worlds.sim.posteK || 0) * bk * bk * (3 - 2 * bk); }
 /* la fenêtre utile telle qu'elle sera une fois posée (une carte qui arrive la fait glisser) : proportions, et centre optique */
-const fenetre = () => { const r = regTw ? regTw.b : region, asp = W / Math.max(1, r.height * H); return { asp, biais: biais(asp) }; };
+const fenetre = () => { const r = regTw ? regTw.b : region, asp = W / Math.max(1, (echelle || r.height) * H); return { asp, biais: biais(asp) }; };
+/* l'échelle tenue : pendant une question, la taille des choses à l'écran ne dépend plus de la carte qui monte ou qui grandit.
+   La fenêtre peut glisser, l'image ne grossit ni ne rapetisse jamais (Elisa : « un zoom brutal »). 0 : l'échelle suit la fenêtre. */
 function setFov(fovRegion, brut) {
   // écran très haut (portrait) : sur la route des leçons, on garde assez de champ en largeur pour voir les panneaux des deux côtés
   if (worldName === 'route' && region.height > 0) { const asp = W / Math.max(1, region.height * H); if (asp < 0.92) fovRegion = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(fovRegion) / 2) * 0.92 / asp)); }
@@ -643,9 +646,9 @@ function setFov(fovRegion, brut) {
   const rTop = region.top * H, rH = Math.max(1, region.height * H);
   // simulateur en portrait : le centre optique remonte (comme un objectif décentrable), l'horizon passe vers le tiers haut
   // (progressivement : quand la carte d'une question réduit la fenêtre, le passage de l'un à l'autre ne doit pas se voir)
-  const bias = brut ? 0 : biais(W / rH);
+  const rE = echelle && (worldName === 'sim' || worldName === 'monde' || brut) ? (brut || worldName === 'monde' ? Math.min(echelle * H, rH * (brut ? 1.25 : 1.6)) : echelle * H) : rH, bias = brut ? 0 : biais(W / rE);
   const yc = rTop + rH * (0.5 - bias);
-  const pxPerTan = rH / (2 * Math.tan(THREE.MathUtils.degToRad(fovRegion) / 2));
+  const pxPerTan = rE / (2 * Math.tan(THREE.MathUtils.degToRad(fovRegion) / 2));
   let Hf, y0;
   if (yc <= H / 2) { Hf = 2 * (H - yc); y0 = H - 2 * yc; } else { Hf = 2 * yc; y0 = 0; }
   const fovFull = THREE.MathUtils.radToDeg(2 * Math.atan((Hf / 2) / pxPerTan));
@@ -728,7 +731,7 @@ E.init = cv => {
     xfade: ms => { if (worldName === 'sim') E.xfade(ms); }, radial: () => RADIAL, busy: () => worldName !== 'salle' && worldName !== 'monde', setBloom: v => { if (worldName === 'sim') { bloom.strength = v; bloomOn = wantBloom(); } worlds.sim && (worlds.sim.bloom = v); }
   });
   plateau = buildPlateau({ camera: () => camera, setFov });
-  worlds.monde = buildMonde({ camera: () => camera, setFov, tween, ease });
+  worlds.monde = buildMonde({ camera: () => camera, setFov, tween, ease, fenetre });
   { const rf = worlds.sim.reflets('jour'); worlds.monde.reflets(rf); plateau.scene.environment = rf; plateau.scene.environmentIntensity = 0.55; worlds.route.scene.environment = rf; worlds.route.scene.environmentIntensity = 0.6; worlds.salle.scene.environment = rf; worlds.salle.scene.environmentIntensity = 0.35; }
   resize();
   if ('ResizeObserver' in window) new ResizeObserver(recadre).observe(canvas); else window.addEventListener('resize', recadre);
@@ -850,6 +853,8 @@ E.scenePlot = on => { scenePlot = !!on; }; Object.defineProperty(E, 'plateau', {
 E.projette = p => { const r = canvas.getBoundingClientRect(), v = projeter(p.clone()); return v.z < 1 ? { x: (v.x + 1) / 2 * r.width + r.left, y: (1 - v.y) / 2 * r.height + r.top } : null; };
 E.info = () => ({ frames: renderer.info.render.frame, hidden, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, programs: (renderer.info.programs || []).length, dpr: renderer.getPixelRatio(), bloom: bloomOn, paused });
 Object.defineProperty(E, 'current', { get: () => worldName });
+/* tient l'échelle de la fenêtre d'arrivée (true), ou la libère (false) */
+E.tiens = on => { echelle = typeof on === 'number' ? on / Math.max(1, H) : on ? (regTw ? regTw.b : region).height : 0; };
 E.region = (top, height) => { regTw = null; region = { top, height }; };
 E.hiRes = on => { if (hiRes === !!on) return; hiRes = !!on; redessine(); };
 E.regionPx = (top, bottom) => { if (!canvas) return; regTw = null; const c = canvas.getBoundingClientRect(); region = { top: (top - c.top) / c.height, height: Math.max(40, bottom - top) / c.height }; };

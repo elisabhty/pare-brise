@@ -50,7 +50,7 @@ test('les cours hors route montrent des images, pas la route ; la 3D ne se dessi
 test('dans les pratiques, la fenêtre 3D glisse et les situations s’enchaînent en fondu', () => {
   const ex = fs.readFileSync('src/app/exos.js', 'utf8'), sim = fs.readFileSync('src/engine/sim.js', 'utf8');
   const jeu = ex.slice(ex.indexOf('MECA.examen'), ex.indexOf('MECA.feu'));
-  assert.match(jeu, /glideRegion\(/); assert.ok(!/[^e]syncRegion\(\)/.test(jeu), 'syncRegion() pendant une pratique fait sauter l’image');
+  assert.match(jeu, /Engine\.xfade\(380\); fenetre\(h1, tenue\(\)\)/); assert.ok(!/[^e]syncRegion\(\)/.test(jeu), 'syncRegion() pendant une pratique fait sauter l’image');
   // toutes les situations s'ouvrent en fondu, la première comprise : ni écran blanc, ni numéro plein écran, ni flash rouge
   const ouvre = ex.slice(ex.indexOf('function ouvre('), ex.indexOf('/* Image figée'));
   assert.match(ouvre, /Engine\.xfade\(\d+\)/); assert.ok(!/setTimeout|wait\(/.test(ouvre));

@@ -1,0 +1,76 @@
+{
+ "experts": [
+  { "nom": "Inès Morel", "specialite": "Jury de prix de design d'applis", "diagnostic": "Propre, mais proche d'une page de réglages. Rien ne dit « Pare-Brise ».",
+   "decisions": [
+    "Sous la 3D, plus de blanc : tableau de bord #0B3FC4, bord haut bombé de 18 px.",
+    "Ce bord est la jauge : parcouru 6 px blanc, reste 2 px, repère orange 12 px, toujours doublée du texte « 7 sur 35 ».",
+    "Bouton principal : panneau de direction, pointe à droite 18 px.",
+    "Aucun dégradé, aucun trait de séparation."
+   ] },
+  { "nom": "Karim Benali", "specialite": "Produit, appli éducative par abonnement", "diagnostic": "Accueil identique chaque jour. À 2 sur 11, étoiles vides et neuf croix rouges découragent.",
+   "decisions": [
+    "Accueil : une fois par jour, la voiture roule jusqu'à la nouvelle borne, 1,2 s.",
+    "Résultat : note en 96 px, « Refaire mes 9 erreurs », liste à la demande.",
+    "Sous le seuil, Plot tend la main, sans grand sourire.",
+    "Bouton d'accueil : prochaine étape du planning."
+   ] },
+  { "nom": "Lou Castel", "specialite": "Couleur et lumière 3D", "diagnostic": "Le fondu vers le blanc salit la route. Ciel bleu, studio froid, fond crème : trois lumières.",
+   "decisions": [
+    "Bord net, ombre de contact 12 px à 18 %.",
+    "Même lumière partout : haut gauche, 35°, #FFF1DC ; rebond bleu #0B3FC4 à 25 %.",
+    "Accueil et cours suivent l'heure : jour, doré dès 17 h, nuit et phares dès 20 h.",
+    "Leçons et questions : plein jour, sauf situation de nuit.",
+    "Orange réservé à Plot et au repère."
+   ] },
+  { "nom": "Hélène Roux", "specialite": "Services publics et démarches", "diagnostic": "Dans Mon examen, l'étape 1 est un titre et la liste commence à 2 : on se perd. L'attente du numéro doit se suivre.",
+   "decisions": [
+    "Bornes 1 à 4 toujours visibles : Fait, À faire, En attente.",
+    "Après la demande : « Envoyée le 12 décembre. Réponse : 2 à 6 semaines. »",
+    "Prix, délai et ants.gouv.fr avant le bouton.",
+    "Planning : un jour raté se décale seul, « Décalé à demain ».",
+    "Point rouge de l'onglet remplacé par un « 1 » blanc."
+   ] },
+  { "nom": "Tom Keller", "specialite": "Tableaux de bord de voiture", "diagnostic": "Au moment de décider, vitesse, rétroviseur et horizon bougent. Une voiture ne déplace jamais ses cadrans.",
+   "decisions": [
+    "Pratique : tableau de bord à sa hauteur finale dès la première image (52 %, 62 % maximum).",
+    "Vitesse (28 px), clignotants, rétroviseur : même place pendant la question.",
+    "Listes d'onglets remplacées par des commandes rondes 64 px : icône, mot 13 px, quatre par rangée ; deux si texte agrandi."
+   ] }
+ ],
+ "direction": {
+  "nom": "Au volant",
+  "idee": "L'écran est un pare-brise : 3D dehors, tableau de bord bleu dessous. Son bord est la jauge, son bouton un panneau. Le dehors vit, le dedans ne bouge pas.",
+  "couleurs": { "tableau_de_bord": "#0B3FC4", "commande": "#2A5BDB", "texte_sur_bleu": "#FFFFFF", "texte_second_sur_bleu": "#D3E0FF", "jauge_vide": "#7FA0F5", "feuille_claire": "#F2F6FF", "encre": "#0A1633", "plot_et_repere": "#FF7A2E", "juste": "#0E7A45", "faux": "#C4212F" },
+  "typo": "Barlow 700 : titres 34/36, notes 96. Barlow 600 : boutons 19, commandes 13. Inter : question 20/26, réponses 17/22.",
+  "navigation": "Quatre onglets dans le tableau de bord. Actif : pastille blanche, icône bleue, mot en gras.",
+  "bouton": "Panneau blanc 60 px, texte bleu, filet bleu intérieur 2 px ; inversé sur feuille claire. Inactif : contour seul. Toujours en bas, même place.",
+  "mouvement": [
+   "Aucun changement de focale.",
+   "Changer d'angle : fondu 400 ms entre deux images fixes, sans vol de caméra.",
+   "Contenu : opacité 240 ms, sans glissement.",
+   "Onglet : monde en fondu 320 ms, reste immobile.",
+   "Mouvement réduit : coupes franches."
+  ],
+  "ce_qui_change_au_premier_regard": "Le bas blanc devient un tableau de bord bleu bombé ; le bouton, un panneau blanc."
+ },
+ "ecrans": {
+  "accueil": "Plot roule à l'heure réelle sur 62 % de l'écran. Dessous : jauge 7 sur 35, titre, panneau, onglets.",
+  "cours": "La route et ses bornes, sans fondu. Titre, « Reprendre », « Tous les cours » en feuille claire.",
+  "fiche": "Salle de code, titre, « Commencer », puis Me tester, Pratique 11, Défi, Chapitres 3, À retenir en commandes.",
+  "lecon": "Tableau de bord bas (26 %) : sous-titre 20 px, commandes de lecture. La jauge devient barre de lecture, chapitres marqués, zone tactile 44 px.",
+  "video_puis_question": "Avant la première image, mesurer la question cachée et fixer la hauteur du tableau de bord. Focale unique 56° sur la hauteur totale, horizon à 24 % par décalage de projection. La phrase « Je veux dépasser ce tracteur » est déjà à sa place ; le temps ralentit jusqu'à l'arrêt en 500 ms, puis les réponses remplacent le volant dessiné en 240 ms. Panneau lointain : loupe en fondu. Test : grossissement 1,00 et horizon 0 px, 46 sur 46.",
+  "reponse": "Même hauteur, même image : ✓ Juste ou ✕ Faux sur les lignes blanches, l'explication remplace les choix restants. Puis fondu vers la vue de dessus ; « Revoir » près d'« Écouter ».",
+  "resultat": "Plot, « 2 sur 11 », étoiles posées sur la jauge à leur seuil. Panneau, puis Erreurs 9, Réussies 2, Tout refaire, Terminer.",
+  "entrainer": "Carrefour, « Faire la pratique ». Huit commandes, sans défiler : 5 questions, Erreurs 8, Blanc 40, Rapide 20, Thèmes, Défis 3D, Ami, Mémo.",
+  "examen": "Plot devant quatre bornes. L'étape en cours donne titre, délai, prix, panneau ; chaque borne ouvre sa feuille.",
+  "planning": "Création : jours, durée, date d'examen, fin estimée. Ensuite, semaine sur bleu, « Fini le 25 janvier » en grand, puis aujourd'hui sur feuille claire.",
+  "profil": "Feuille claire, personnage, prénom. Mêmes réglages ; interrupteurs avec ✓.",
+  "arrivee": "Trois pages, même cadrage, tableau à 52 %. « C'est parti » allume la jauge en 600 ms ; icônes d'objectif blanches, ni rouge ni vert.",
+  "ma_serie": "Plot, sept pastilles : ✓ blanc si fait, anneau aujourd'hui. « Faire 5 questions », puis le mois et le record."
+ },
+ "risques": [
+  "Bleu fatigant sur 40 questions : réponses sur blanc, Lecture facile en feuille claire.",
+  "320 × 568 : garder 200 px de scène ; réponses défilantes, bouton fixe.",
+  "Focale unique : indices latéraux coupés ; revoir 46 situations."
+ ]
+}

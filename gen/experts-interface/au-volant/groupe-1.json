@@ -1,0 +1,104 @@
+{
+  "experts": [
+    {
+      "nom": "Inès",
+      "specialite": "Direction artistique d'applis primées",
+      "diagnostic": "À mi-hauteur, la 3D fond dans une page blanche : image en haut, formulaire en bas. L'appli s'appelle Pare-Brise et rien ne le montre.",
+      "decisions": [
+        "Supprimer fonds blancs et dégradés vers le blanc.",
+        "Accueil, cours, arrivée : 3D sur 100 % de l'écran.",
+        "Autres écrans : pare-brise en haut, tableau de bord #171B22 en bas, séparés par une courbe de 20 px, la même partout.",
+        "Accueil : lumière selon l'heure (matin, jour, soir, nuit)."
+      ]
+    },
+    {
+      "nom": "Marc",
+      "specialite": "Design de jeux mobiles 3D",
+      "diagnostic": "La focale change (médiane 587 → 746 px) pendant que la fenêtre rétrécit. Deux changements d'échelle ensemble font un choc.",
+      "decisions": [
+        "Focale en pixels : 1,7 × la largeur, réglable de 1,5 à 2,2 par situation, figée de la vidéo à la réponse.",
+        "Horizon à 26 % de la hauteur, posé une fois avec setViewOffset ; canvas jamais redimensionné.",
+        "Pour se rapprocher, la voiture roule. On ne zoome jamais.",
+        "Test bloquant sur les 46 situations : focale et horizon varient de moins de 1 %."
+      ]
+    },
+    {
+      "nom": "Sofia",
+      "specialite": "Design iOS senior (iOS 26)",
+      "diagnostic": "La barre blanche coupe l'image et date l'appli. Le point rouge ressemble à une faute.",
+      "decisions": [
+        "Barre flottante : 64 px de haut, 16 px des bords, rayon 32, verre #171B22 à 86 %, flou 20 px.",
+        "Onglet actif : icône pleine et tiret blanc 20 × 3 px. Noms toujours affichés, 12 px.",
+        "Boutons ronds du haut : 48 px, même verre à 72 %, icône blanche.",
+        "Point rouge remplacé par une pastille orange chiffrée."
+      ]
+    },
+    {
+      "nom": "Yann",
+      "specialite": "Typographie et identité routière",
+      "diagnostic": "Le bouton bleu en pilule existe partout. Barlow évoque la route mais on ne le voit pas.",
+      "decisions": [
+        "Bouton principal = panneau de direction : bleu #0B55C4, rayon 14, liseré blanc 2,5 px à 4 px du bord, flèche blanche 28 px à droite.",
+        "Accueil et cours : titre dans le panneau, Barlow 700 en 32/34 ; tout le panneau se touche.",
+        "Titres 34 px, scores 96 px ; textes en Inter, 17 px minimum.",
+        "Séparateurs : pointillés de marquage au sol, blancs à 30 %."
+      ]
+    },
+    {
+      "nom": "Léa",
+      "specialite": "Motion design",
+      "diagnostic": "Quatre choses bougent en 0,8 s avant la question. L'œil perd la route quand il doit l'analyser.",
+      "decisions": [
+        "Une seule chose bouge à la fois.",
+        "Changement de vue ou de monde : photo du canvas par-dessus, fondu de 350 ms, sans vol de caméra.",
+        "Fin de vidéo : la voiture freine en 900 ms, puis 300 ms de calme, puis la question.",
+        "« Réduire les animations » : fondus de 200 ms seulement."
+      ]
+    }
+  ],
+  "direction": {
+    "nom": "Derrière le pare-brise",
+    "idee": "Tu es au volant partout : la route devant, le tableau de bord sous le pouce. Un seul grand panneau bleu par écran : ta prochaine action. La limite entre route et tableau de bord ne bouge jamais pendant une question.",
+    "couleurs": {
+      "tableau_de_bord": "#171B22",
+      "surface_touchee": "#232933",
+      "panneau": "#0B55C4",
+      "texte_et_lisere": "#FFFFFF",
+      "texte_secondaire": "#B9C2CF",
+      "plot_serie_a_refaire": "#FF8A33",
+      "juste": "#1B7F45",
+      "faux": "#C4302B"
+    },
+    "typo": "Barlow 700 pour panneaux, titres, chiffres ; Inter pour lire.",
+    "navigation": "Barre de verre sombre flottante, quatre onglets nommés. Cachée pendant leçon, pratique et série.",
+    "bouton": "Un panneau bleu à liseré blanc et flèche, 64 px minimum, un seul par écran. Le reste : texte blanc et chevron, zone de 48 px.",
+    "mouvement": [
+      "Appui : échelle 0,98 en 90 ms, vibration légère.",
+      "Le tableau de bord glisse en 420 ms, courbe (.32,.72,0,1) ; la caméra ne le suit pas.",
+      "Juste ou faux : couleur et icône en 150 ms, vibration."
+    ],
+    "ce_qui_change_au_premier_regard": "La route remplit l'écran et un vrai panneau bleu t'indique où aller."
+  },
+  "ecrans": {
+    "accueil": "Plot roule plein écran ; profil, son et série en haut. En bas, un panneau : « Cours 1 · 6 min », « Reconnaître les panneaux », « Commencer » et la flèche, puis la barre.",
+    "cours": "Route vue du dessus, plein écran ; glisser avance de borne en borne et change le panneau (fondu 180 ms). Dessous, « Tous les cours · 35 ».",
+    "fiche": "Salle de code (38 %), lumières baissées, écran allumé. Sur le bord : titre, panneau « Commencer », « Me tester d'abord », les quatre lignes.",
+    "lecon": "Pare-brise 68 %, sans voile gris. Sous-titre (22 px) et commandes sur le bord, lecture en bouton de 72 px.",
+    "video_puis_question": "Hauteur du bord calculée avant la vidéo : 48 %, 62 % au plus, puis figée. Pendant la vidéo, il montre la phrase, le volant et le compteur ; la voiture freine, le volant s'efface en 250 ms, question et réponses apparaissent au même endroit en 300 ms. La phrase, la route, l'horizon et le rétroviseur ne bougent pas d'un pixel.",
+    "reponse": "Même image, même cadre : bonne ligne verte, ✓ « Juste » ; mauvaise ligne rouge, ✕ « Faux ». « Pourquoi ? » ouvre la vue extérieure et sa bulle, en fondu ; « Suivant » est le panneau.",
+    "resultat": "Plot au bord de la route, score en 96 px, étoiles, « Il en fallait 10. », panneau « Refaire mes erreurs ». Chaque erreur garde son texte et gagne une photo (96 × 72).",
+    "entrainer": "Carrefour vivant (40 %), panneau « Faire la pratique ». Dessous, « Mes erreurs », « 5 questions du jour », puis les autres lignes.",
+    "examen": "Le plateau devient un bord de route à quatre bornes ; Plot attend à la borne en cours. Panneau pour l'étape, puis lignes numérotées.",
+    "planning": "Bande de route (28 %) : sept bornes, sept jours, la voiture sur aujourd'hui. Réglages, date de fin et panneau sur le bord.",
+    "profil": "Le bord monte en feuille sombre : avatar, prénom, lignes. Interrupteurs bleus, « Oui » ou « Non » écrit.",
+    "arrivee": "Plot arrive et freine devant toi, panneau « C'est parti », « Lecture facile ». Puis cinq choix à icônes blanches et le prénom ; « Écouter » reste en haut.",
+    "ma_serie": "Sept cônes sur la route : fait = orange avec ✓, vide = contour. Panneau « Faire 5 questions », puis mois et record."
+  },
+  "risques": [
+    "Vidéo plus petite : vérifier les panneaux lointains, garder leur agrandi.",
+    "Fond sombre au soleil : textes en blanc pur.",
+    "320 × 568 et texte agrandi : le bord défile, « Valider » reste fixe.",
+    "Verre flou : fond plein si l'iPhone ralentit.",
+    "La vue extérieure passe derrière « Pourquoi ? » : certains ne la verront pas."
+  ]
+}

@@ -101,7 +101,7 @@ export function buildCockpit(K, monde) {
       k += (but - k) * (1 - Math.exp(-dt * 7)); if (Math.abs(but - k) < 0.002) k = but; if (k <= 0.004) return;
       const Pl = sim.player, L = sim.lightsCfg, u = 2 * DIST * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) / H, larg = Math.min(W, 560), e = larg / LARGE * u, e3 = k * k * (3 - 2 * k);
       cam.aspect = W / H; cam.updateProjectionMatrix();
-      if (but || basR === null) basR = region.top + region.height;   // il se range vers le bas de l'écran, sans suivre la carte qui monte
+      if (but || basR === null) basR = C.pied || region.top + region.height;   // il se range vers le bas de l'écran, sans suivre la carte qui monte
       const yBas = (H / 2 - basR * H) * u, yHaut = (H / 2 - region.top * H) * u;
       bas.scale.setScalar(e); bas.position.set(0, yBas + 0.85 * e - (1 - e3) * 5.6 * e + cadre.tang * 5 * e, 0); bas.rotation.z = cadre.roul * 0.5;
       // sous la barre du haut (titre, progression), à droite : les loupes des panneaux restent à gauche

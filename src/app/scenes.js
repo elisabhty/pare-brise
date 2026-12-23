@@ -80,11 +80,8 @@ const M12 = '<svg class="cl-m12" viewBox="0 0 80 72" aria-hidden="true"><path d=
 /* Cadrage : une carte de texte (titre, liste, chiffres) couvre le haut de l'écran. Pour un décor, la caméra vise
    la bande libre entre la carte (toute dépliée) et les sous-titres : le sujet n'est jamais caché derrière le texte. */
 /* le bas de la place de l'illustration : au-dessus d'un sous-titre de trois lignes (le sous-titre est ancré par le bas) */
-function illuBottom(s, bottom) {
-  const cap = $('#caption'); if (!cap) return bottom - 34;
-  const b = parseFloat(getComputedStyle(cap).bottom), host = (cap.offsetParent || s).getBoundingClientRect();
-  return isNaN(b) ? bottom - 34 : Math.min(bottom - 8, host.bottom - b - 124);
-}
+/* l'illustration se pose juste au-dessus du tableau de bord */
+function illuBottom(s, bottom) { return bottom - 8; }
 const poseLoupe = o => { const l = $('#cLoupe'), h = $('#s-cours'); if (l && h && o && o.innerHTML) l.style.top = Math.round(o.getBoundingClientRect().bottom - h.getBoundingClientRect().top + 10) + 'px'; };
 export const Frame = {
   on: false, cur: null, to: null, raf: 0,
@@ -93,16 +90,16 @@ export const Frame = {
   apply() {
     if (!has3D || !Engine.regionPx) return;
     // la leçon est finie : Plot, sur son plateau, au-dessus de la feuille
-    if ($('#s-cours').classList.contains('finie')) { const v = $('#v-cours').getBoundingClientRect(), b = $('#endcard').getBoundingClientRect(); Engine.regionPx(v.top + 60, (b.height > 60 ? b.top : v.bottom * 0.62) - 30); return; }
+    if ($('#s-cours').classList.contains('finie')) { const v = $('#s-cours').getBoundingClientRect(), h = $('#endcard').offsetHeight; Engine.regionPx(v.top + 60, v.bottom - (h > 60 ? h : v.height * 0.38) - 14); return; }   // la hauteur, pas la place : la planche est encore en train de monter
     const s = $('#s-cours'), o = $('#ovt').innerHTML ? $('#ovt') : $('#lower3'), v = $('#v-cours'), dock = $('#s-cours .dock');
     if (!this.on || !o || !o.innerHTML || !s || s.classList.contains('explore') || s.classList.contains('immersif')) {
       this.cur = null; cancelAnimationFrame(this.raf); const libre = s && (s.classList.contains('explore') || s.classList.contains('immersif'));
-      if (v && dock && Live.sc && SIM && Engine.current === 'sim' && !libre && !['cockpit', 'vue', 'lecture'].includes(SIM.camMode)) { const r = v.getBoundingClientRect(), t = o && o.innerHTML ? o.getBoundingClientRect().bottom - 34 : 0; Engine.regionPx(Math.max(r.top + 54, Math.min(t, r.top + r.height * 0.3)), dock.getBoundingClientRect().top - 74); } else if (v) Engine.regionFromEl(v);
+      if (v && dock && Live.sc && SIM && Engine.current === 'sim' && !libre && !['cockpit', 'vue', 'lecture'].includes(SIM.camMode)) { const r = v.getBoundingClientRect(), t = o && o.innerHTML ? o.getBoundingClientRect().bottom - 34 : 0; Engine.regionPx(Math.max(r.top + 54, Math.min(t, r.top + r.height * 0.3)), dock.getBoundingClientRect().top - 4); } else if (v && dock && !libre) Engine.regionPx(v.getBoundingClientRect().top, dock.getBoundingClientRect().top - 4); else if (v) Engine.regionFromEl(v);
       poseLoupe(o);
-      if (o && o.innerHTML && dock && s) { const bt = illuBottom(s, dock.getBoundingClientRect().top - 96); Illu.place(o.getBoundingClientRect().bottom + 8, bt); }
+      if (o && o.innerHTML && dock && s) { const bt = illuBottom(s, dock.getBoundingClientRect().top - 26); Illu.place(o.getBoundingClientRect().bottom + 8, bt); }
       return;
     }
-    let bottom = (dock ? dock.getBoundingClientRect().top : innerHeight) - 96;   // au-dessus des sous-titres
+    let bottom = (dock ? dock.getBoundingClientRect().top : innerHeight) - 14;   // au-dessus du tableau de bord
     const top = Math.min(o.getBoundingClientRect().bottom + 6, bottom - 150); poseLoupe(o);
     const ib = illuBottom(s, bottom);                                              // l'illustration se pose au-dessus d'un sous-titre de trois lignes
     Illu.place(o.getBoundingClientRect().bottom + 8, ib);                          // jamais sur la carte
@@ -156,6 +153,7 @@ function build(sc) {
   const cars = [].concat(sc.carrefour || []).map(c => (typeof c === 'object' ? c : { S: c, ligne: sc.ligneStop }));   // une intersection, ou plusieurs à la suite
   const ligne = typeof sc.ligne === 'string' ? [{ de: -200, a: 900, type: sc.ligne }] : sc.ligne && sc.ligne.map(g => (g.de <= 0 ? { ...g, de: -200 } : g));
   SIM.load({ env: sc.env || 'route', meteo: sc.meteo || 'jour', kmh: sc.kmh ?? 30, longueur: 900, ligne, camera: camOf(sc), cadre: sc.cadre, voie: sc.voie, depart: sc.depart, sansGarees: sc.sansGarees, virage: sc.virage, cote: sc.cote, chaussee: sc.chaussee, insertion: sc.insertion, sortie: sc.sortie, graine: sc.graine, relief: sc.relief,
+    montres: (sc.signaux || []).map(g => [g[1], g[2] ?? 5]),
     reserve: [0].concat((sc.acteurs || []).flatMap(a => (a.x > 2.4 ? [a.S || 0, (a.S || 0) - 10] : [a.S || 0])), sc.passage ? [sc.passage, sc.passage - 10] : [], sc.libre || []),
     carrefours: cars.map(c => c.S), zones: [].concat(sc.giratoire ? [{ de: sc.giratoire - 4, a: sc.giratoire + 34 }] : [], sc.tunnel ? [{ de: sc.tunnel - 10, a: 900 }] : [], sc.rails ? [{ de: sc.rails - 8, a: sc.rails + 8 }] : []) });
   SIM.slow(1, 0);
@@ -283,6 +281,8 @@ function revealAt(sc, k, ctx, dur, apply, chan = 'liste') {
 const revealList = sel => (shown, cur) => { [sel, '#ovt .lc-pas > i'].forEach(q => document.querySelectorAll(q).forEach((e, n) => { e.classList.toggle('in', !!shown[n]); e.classList.toggle('cur', n === cur); e.classList.toggle('past', !!shown[n] && cur >= 0 && n !== cur); })); Frame.apply(); };
 const tete = (sc, n) => `<div class="lc-tete rise"><div class="eyebrow">${esc(sc.eyebrow || '')}</div>${n > 1 && sc.sync ? `<span class="lc-pas" aria-hidden="true">${'<i></i>'.repeat(n)}</span>` : ''}</div>`;
 /* un écran s'ouvre : on repart de son premier plan */
+/* changer d'angle dans une leçon : un fondu entre deux plans posés, comme au cinéma. La caméra ne vole pas et ne zoome pas. */
+const coupe3 = () => { if (Engine.xfade) Engine.xfade(480); };
 export const ouvrePlans = () => { planCur = 0; planTok++; };
 /* décor 3D de l'écran (s'il en a un), sinon la route */
 function backdrop(sc, ctx, kmh) { if (sc.decor && has3D && SIM) { stage(sc.decor, ctx); return true; } useWorld('route'); R.drive(kmh); return false; }
@@ -443,12 +443,12 @@ async function playSteps(steps, actors, ctx, now) {
     else if (act === 'geste' && a) a.geste = p[1];
     else if (act === 'clignote' && a) SIM.clignote(a, p[1]);
     else if (act === 'sort' && a) a.sort = true;
-    else if (act === 'cadre') { if (!View.cam && SIM.camMode !== 'libre') { SIM.cadre(p[0]); SIM.pose('fixe', p[1] ?? 1200); paintDash('fixe'); } }
+    else if (act === 'cadre') { if (!View.cam && SIM.camMode !== 'libre') { coupe3(); SIM.cadre(p[0]); SIM.pose('fixe', 0); paintDash('fixe'); } }
     else if (act === 'ouvrir' && a && a.open) a.open(700);
     else if (act === 'feu' && a && a.set) { if (p[1] === 'clignotant') { if (!a.blink) clignote(a); } else { a.blink = false; a.set(p[1]); } }
     else if (act === 'depasser' && a) depasser(a, p[1]);
     else if (act === 'freiner' && a) freiner(a, p[1] || 0, p[2] || 4);
-    else if (act === 'camera') { if (!View.cam && SIM.camMode !== 'libre') { SIM.pose(p[0], p[1] || 1400); paintDash(p[0]); } }
+    else if (act === 'camera') { if (!View.cam && SIM.camMode !== 'libre') { if (SIM.camMode !== p[0]) coupe3(); SIM.pose(p[0], 0); paintDash(p[0]); } }
     else if (act === 'etiquettes') { SIM.setAnchors([]); Labels.clear(); }
     else if (act === 'montrer' && a) { a.hidden = false; K3.pop(a.g); }
     else if (act === 'cacher' && a) a.hidden = true;

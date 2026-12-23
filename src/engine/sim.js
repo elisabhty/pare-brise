@@ -341,10 +341,12 @@ export function buildSim(K) {
       for (let S = -220; S <= L; S += 2) { if (!free(S) || S >= L) { if (S - a > 2) for (const sd of [-1, 1]) { swalk.push([sd * 7.65, 0.075, local((a + S) / 2), 3.7, 0.15, S - a]); bord.push([sd * 5.72, 0.085, local((a + S) / 2), 0.2, 0.17, S - a]); } a = S + 2; } }
       // les façades, au bord du trottoir : des immeubles entiers, sans trou ni fenêtre étirée
       const IMM = [['pierre', 4, 5, 1], ['enduit', 3, 3, 1], ['moderne', 4, 5, 1], ['pierre', 5, 4, 2], ['enduit', 4, 4, 2]], murs = IMM.map(() => []);
+      /* un panneau dont on parle ne se cache pas derrière un arbre : ceux qui le précèdent, de son côté, ne sont pas plantés */
+      const masque = (S2, sd) => (spec.montres || []).some(([S, x]) => Math.sign(x) === sd && Math.abs(x) > 4.4 && S2 > S - 24 && S2 < S + 4);
       for (const sd of [-1, 1]) {
         let S = -210, avant = -1; while (S < L) { let k = (rb() * IMM.length) | 0; if (k === avant) k = (k + 1) % IMM.length; const w = K3.largeurDe(IMM[k][1]); if (free(S) && free(S + w) && free(S + w / 2)) { murs[k].push([sd * 9.5, 0, local(S + w / 2), 1, 1, 1, sd > 0 ? Math.PI : 0, TEINTE[(rb() * TEINTE.length) | 0]]); avant = k; S += w; } else S += free(S) ? 1 : 2; }
         for (let S2 = -190; S2 < L; S2 += 6 + r() * 7) { if (spec.sansGarees || !free(S2) || r() < 0.35 || reserve.some(q => Math.abs(q - S2) < 9)) continue; parked.push({ S: S2, x: sd * 4.6, c: [0x3A6DF0, 0xE84A4A, 0x2E3440, 0xF4F6FA, 0x9AA3AF, 0x2FA37A, 0xF2B233][(r() * 7) | 0], t: (r() * 3) | 0, sd }); S2 += 3; }
-        for (let S2 = -190; S2 < L; S2 += 18) if (free(S2)) { arbre(sd * 6.75, S2, 1.42 + rb() * 0.22, 2.75); fosses.push([sd * 6.75, 0.156, local(S2), 1.1, 1, 1.1]); }
+        for (let S2 = -190; S2 < L; S2 += 18) if (free(S2)) { const n0 = [arbres.h0, arbres.h1, arbres.t, taches].map(l => l.length); arbre(sd * 6.75, S2, 1.42 + rb() * 0.22, 2.75); if (masque(S2, sd)) [arbres.h0, arbres.h1, arbres.t, taches].forEach((l, i) => { l.length = n0[i]; }); else fosses.push([sd * 6.75, 0.156, local(S2), 1.1, 1, 1.1]); }
         for (let S2 = -208; S2 < L; S2 += 26) if (free(S2)) { lampP.push([sd * 6.15, 0.1, local(S2), 1, 1, 1, sd > 0 ? 0 : Math.PI]); lampH.push([sd * 6.15, 0.1, local(S2), 1, 1, 1, sd > 0 ? 0 : Math.PI]); pools.push([sd * 4.6, 0.03, local(S2), 10, 1, 10]); taches.push([sd * 6.15, 0.16, local(S2), 0.7, 1, 0.7]); }
         for (let S2 = -196; S2 < L; S2 += 18) { if (!calme(S2) || rb() < 0.3) continue; if (rb() < 0.5) bancs.push([sd * 8.45, 0.15, local(S2), 1, 1, 1, sd > 0 ? 0 : Math.PI]); else jard.push([sd * 8.75, 0.02, local(S2), 1, 1, 1, 0]); taches.push([sd * 8.5, 0.16, local(S2), 1.0, 1, 2.3]); }
       }
@@ -1004,7 +1006,7 @@ export function buildSim(K) {
     drone: () => ({ pos: V(P.x * 0.4, 19, 10), target: V(0.6, 0, -13), fov: 72 }),
     // décors sous une carte de texte (la caméra vise la bande libre de l'écran) : plan large sur la route devant toi,
     // ou plan rapproché sur ce qui se passe juste devant ta voiture arrêtée (feu, carrefour, passage piéton)
-    plan: () => ({ pos: V(P.x * 0.5 + 0.3, 5.0, 8), target: V(P.x * 0.4 + 0.3, 0.8, -18), fov: 34 }),
+    plan: () => ({ pos: V(P.x * 0.5 + 0.3, 5.4, 11.6), target: V(P.x * 0.4 + 0.3, 0.8, -18), fov: 34 }),
     garee: () => ({ pos: V(P.x + 2.9, 3.0, 8.6), target: V(P.x - 0.4, 0.7, -1.5), fov: 36 }),   // sur le trottoir, sans entrer dans les auvents des boutiques
     derriere: () => ({ pos: V(P.x + 0.9, 2.1, 7.4), target: V(P.x - 0.15, 0.95, -3), fov: 34 }),   // l'arrière de notre voiture : disque « A », feux, coffre de toit
     proche: () => ({ pos: V(P.x * 0.5 + 0.2, 8, 8), target: V(P.x * 0.3 + 0.6, 0.6, -12), fov: 44 }),
@@ -1016,6 +1018,9 @@ export function buildSim(K) {
     vue: () => ({ pos: V(P.x - 0.36, 1.28, 0.25), target: V(P.x + 0.4, 0.4, -30), fov: 72 }),
     // même place, le poste rangé : on regarde un peu plus haut et plus serré, la scène remplit la fenêtre au-dessus de la question
     lecture: () => ({ pos: V(P.x - 0.36, 1.28, 0.25), target: V(P.x + 0.4, 5.0, -30), fov: 52 }),
+    // la place du conducteur pendant une question : la même image, à la même échelle, de la vidéo jusqu'à la correction
+    // (l'angle se compte en largeur : un téléphone étroit ou une carte haute ne changent pas la taille des choses)
+    question: () => ({ pos: V(P.x - 0.36, 1.28, 0.25), target: V(P.x + 0.4, 2.7, -30), fov: 2 * Math.atan(0.37 / Math.max(0.5, K.fenetre ? K.fenetre().asp : 1)) * 180 / Math.PI }),
     arriere: () => ({ pos: V(Math.min(P.x + 2.6, 4.4), 4.2, -9), target: V(P.x - 0.4, 0.8, 9), fov: 56 }),
     /* un plan de cinéma : la caméra est posée dans le décor (« cadre » : oeil et vise en [S, x, hauteur]) et ne suit pas la voiture, ou
        la suit si « suit » est vrai (S compté depuis elle). « suitX » : elle la suit aussi sur le côté (une bretelle de sortie).
@@ -1026,7 +1031,7 @@ export function buildSim(K) {
   };
   /* entrer dans la voiture ou en sortir : la caméra ne traverse pas la carrosserie (et notre voiture n'apparaît pas d'un coup).
      Fondu enchaîné court, puis elle finit son mouvement de l'autre côté. */
-  const dedans = n => n === 'cockpit' || n === 'vue' || n === 'lecture';
+  const dedans = n => n === 'cockpit' || n === 'vue' || n === 'lecture' || n === 'question';
   /* vu d'en haut ou de derrière, un panneau à sa vraie taille fait 12 points de haut : il est agrandi et se tourne vers la caméra */
   const LOUPE = { drone: 2.7, haut: 2.5, bilan: 2, poursuite: 1.5, plan: 1.5, proche: 1.6 };
   const grossit = () => (camMode === 'fixe' ? (cfg.cadre && cfg.cadre.loupe) || 1.4 : LOUPE[camMode] || 1);
@@ -1104,7 +1109,7 @@ export function buildSim(K) {
     get actors() { return actors; },
     enter() {},
     /* on = montrer le poste de conduite ; net = sans animation (sous un fondu) */
-    poste(on, net) { poste = !!on; montrePoste(net); }, get posteVisible() { return !!cockpit && cockpit.actif(); }, get posteK() { return cockpit ? cockpit.k : 0; }, posteMarge(px) { cockpit.marge = px; }, retro(on) { cockpit.sansRetro = !on; },
+    poste(on, net, pied = 0) { poste = !!on; if (on) cockpit.pied = pied; montrePoste(net); }, get posteVisible() { return !!cockpit && cockpit.actif(); }, get posteK() { return cockpit ? cockpit.k : 0; }, posteMarge(px) { cockpit.marge = px; }, retro(on) { cockpit.sansRetro = !on; },
     apres(dt, r, w, h, region) { montrePoste(); cockpit.dessine(r, w, h, region, W, dt, { cap: corps.cap, tang: corps.tang, roul: corps.roul, virage: 0 }); },
     load, clear: clearRun, pose, lights,
     aide(spec, acts) { const f = AIDES[spec.type]; return f ? f(spec, acts) : null; }, egoSet, AIDES_TYPES: () => Object.keys(AIDES),
@@ -1176,15 +1181,15 @@ export function buildSim(K) {
     },
     /* zoom de la caméra sur un objet (panneau, acteur) sans la déplacer : k = part du regard tournée vers l'objet */
     // marge : écart maximal (radians, à l'horizontale) entre le centre de l'image et l'objet ; k augmente tant qu'il est trop près du bord
-    regarde(o, fov = 20, ms = 1000, k = 1, dy = 0, vue = null, marge = 0, leve = 0) {
+    regarde(o, fov = 20, ms = 1000, k = 1, dy = 0, vue = null, marge = 0, leve = 0, avance = 0) {
       if (vue && vue !== camMode) { if (ms) passe(vue); camMode = vue; }
-      const p = new THREE.Vector3(); const obj = o.isObject3D ? (o.userData.head || o) : o.g; obj.getWorldPosition(p); p.y += dy;
+      const p = new THREE.Vector3(); const obj = o.isObject3D ? (o.userData.head || o) : o.g; obj.getWorldPosition(p); p.y += dy; p.z += avance;   // là où il sera une fois la voiture arrêtée
       const base = (POSES[camMode] || POSES.vue)(), az = v => Math.atan2(v.x - base.pos.x, base.pos.z - v.z);
       if (marge) while (k < 1 && Math.abs(az(p) - az(base.target.clone().lerp(p, k))) > marge) k = Math.min(1, k + 0.03);
       const vise = base.target.clone().lerp(p, k);
       // « leve » (degrés) : on regarde au-dessus de l'objet, qui descend vers le bas de l'image ; moins de bitume, plus de scène
       if (leve) { const dz = Math.hypot(vise.x - base.pos.x, vise.z - base.pos.z), a = Math.atan2(vise.y - base.pos.y, dz) + leve * Math.PI / 180; vise.y = base.pos.y + Math.tan(a) * dz; }
-      return pose({ pos: base.pos, target: vise, fov }, ms);
+      return pose({ pos: base.pos, target: vise, fov: fov ?? base.fov }, ms);
     },
     eclaire(g, color = 0xffc629, ms = 1200) { if (g && g.userData && g.userData.halo && K.flashSign) return K.flashSign(g, color, ms); },
     hitbox(a, w = 1.2, h = 2, d = 1.2, dy = 0) { const m = new THREE.Mesh(geo('hit', () => new THREE.BoxGeometry(1, 1, 1)), mat('hitM', () => new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }))); m.scale.set(w, h, d); m.position.y = h / 2 + dy; (a.g || a).add(m); return m; },

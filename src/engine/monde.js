@@ -16,13 +16,22 @@ export function buildMonde(K) {
   const sky = ciel(300); s.add(sky); sky.userData.u.sunDir.value.set(0.5, 0.55, 0.7).normalize(); sky.userData.u.top.value.set(CIELS.jour[0]); sky.userData.u.mid.value.set(CIELS.jour[1]); sky.userData.u.hor.value.set(0xE6EFF5);
   const hemi = new THREE.HemisphereLight(0xF2F6FF, 0xB9C39A, 1.25); s.add(hemi);
   const sun = new THREE.DirectionalLight(0xFFF0DA, 2.9); sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.04; sun.shadow.radius = 2.5; sun.shadow.intensity = 0.8;
+  /* la lumière de l'heure qu'il est : matin doux, plein jour, fin d'après-midi dorée, nuit claire avec les phares */
+  const HEURES = {
+    matin: { h: 0x8FC4F2, m: 0xC9E3F6, z: 0xFCEBD6, c: 0xFFE9CF, i: 2.5, he: 0xF6F2FF, hs: 0xC7C39F, hi: 1.2, sol: [26, 22, 18], f: 0xF4ECE2, e: 0.6, n: 0xFFF6EC },
+    jour: { h: CIELS.jour[0], m: CIELS.jour[1], z: 0xE6EFF5, c: 0xFFF0DA, i: 2.9, he: 0xF2F6FF, hs: 0xB9C39A, hi: 1.25, sol: [16, 34, 22], f: 0xE6EFF5, e: 0.6, n: 0xFFFFFF },
+    soir: { h: 0x5F9BEE, m: 0xBFD4F4, z: 0xFFD9AE, c: 0xFFD9A6, i: 2.8, he: 0xEAF0FF, hs: 0xB4AC98, hi: 1.2, sol: [28, 19, 16], f: 0xF3E2D2, e: 0.58, n: 0xFFEBDA },
+    nuit: { h: 0x14265E, m: 0x2C4A96, z: 0x5B7AC2, c: 0xAFC4FF, i: 1.15, he: 0x8FA8F0, hs: 0x39466E, hi: 1.05, sol: [-14, 30, 20], f: 0x47639F, e: 0.4, n: 0x6E86C8 }
+  };
+  const SOLH = V(16, 34, 22); let heureN = '';
   Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 4, far: 110 }); s.add(sun, sun.target);
-  const SOL = V(16, 34, 22);
 
   let monde = new THREE.Group(), grB = new THREE.Group(); s.add(monde, grB);
   let etapes = [], N = 0, courbe = null, LONG = 1, aS = [], pos = 0, but = 0, ligne = null, lots = [], etiq = [];
   const voiture = K3.cabrioMesh(0x0A66FF), plot = creerPlot({ ombrePortee: false }), chassis = new THREE.Group(); chassis.add(voiture); s.add(chassis);
   { const [x, y, z] = voiture.userData.siege; plot.g.scale.setScalar(1.24); plot.g.position.set(x, y - 0.56, z); plot.g.rotation.y = Math.PI; plot.conduit(true); chassis.add(plot.g); }
+
+  const phares = new THREE.Group(); for (const x of [-0.62, 0.62]) { const l = new THREE.SpotLight(0xFFE9B8, 60, 26, 0.5, 0.9, 1.6); l.position.set(x, 0.7, -1.9); l.target.position.set(x * 1.6, 0, -12); phares.add(l, l.target); } phares.visible = false; chassis.add(phares);
 
   /* ---------- le tracé ---------- */
   const dessus = [];                                                  // hauteur de la route à chaque borne
@@ -139,14 +148,19 @@ export function buildMonde(K) {
   /* ---------- la caméra ---------- */
   let mode = 'face', glis = 0, vglis = 0, orb = 0, vorb = 0, tire = false, centre = -1, mel = 1, de = null, dv = 0, cap = null, halte = 4.4;
   const cam = { p: V(0, 4, 8), t: V(0, 1, 0), f: 40 };
+  /* fenêtre basse et large (petit iPhone, grand texte) : de l'autre côté de la voiture, la borne ne bouche pas l'image */
+  const evase = () => !!K.fenetre && K.fenetre().asp > 0.85;
   const POSE = {
     // de face, de trois quarts : le visage de Plot, sa voiture, la borne où il en est, et la route parcourue derrière lui
-    face() { at(pos); const c = Math.atan2(-tan(pos).x, -T0.z), a = c + Math.PI + 0.42 + orb, r = 7.4, o = P0.clone(); return { p: V(o.x + Math.sin(a) * r, o.y + 2.35, o.z + Math.cos(a) * r), t: V(o.x + Math.sin(c + 1.2) * 0.35, o.y + 1.12, o.z + Math.cos(c + 1.2) * 0.35), f: 40 }; },
+    face() { if (evase()) { at(pos); return POSE.large(); } return POSE.trois(); },
+    trois() { at(pos); const c = Math.atan2(-tan(pos).x, -T0.z), a = c + Math.PI + 0.42 + orb, r = 7.4, o = P0.clone(); return { p: V(o.x + Math.sin(a) * r, o.y + 2.35, o.z + Math.cos(a) * r), t: V(o.x + Math.sin(c + 1.2) * 0.35, o.y + 1.12, o.z + Math.cos(c + 1.2) * 0.35), f: Math.min(40, 2 * Math.atan(0.24 / Math.max(0.3, K.fenetre ? K.fenetre().asp : 0.7)) * 180 / Math.PI) }; },   // une fenêtre large se resserre : la borne ne passe pas devant
+    // une fenêtre basse et large (le planning) : de l'autre côté de la voiture, la borne ne passe pas devant
+    large() { const q = POSE.trois(), c = Math.atan2(-T0.x, -T0.z), a = c + Math.PI - 0.5 + orb, r = 6.6, o = P0; q.p.set(o.x + Math.sin(a) * r, o.y + 1.9, o.z + Math.cos(a) * r); q.t.set(o.x, o.y + 1.15, o.z); q.f = 34; return q; },
     // première rencontre : plus près, à hauteur de phares, dans une fenêtre haute
-    salut() { const q = POSE.face(), c = Math.atan2(-T0.x, -T0.z), a = c + Math.PI + 0.36 + orb, r = 6.3, o = P0; q.p.set(o.x + Math.sin(a) * r, o.y + 1.75, o.z + Math.cos(a) * r); q.t.set(o.x + Math.sin(c + 1.2) * 0.2, o.y + 1.3, o.z + Math.cos(c + 1.2) * 0.2); q.f = 46; return q; },
+    salut() { const q = POSE.trois(), c = Math.atan2(-T0.x, -T0.z), a = c + Math.PI + 0.36 + orb, r = 6.3, o = P0; q.p.set(o.x + Math.sin(a) * r, o.y + 1.75, o.z + Math.cos(a) * r); q.t.set(o.x + Math.sin(c + 1.2) * 0.2, o.y + 1.3, o.z + Math.cos(c + 1.2) * 0.2); q.f = 46; return q; },
     // en survol : la route file vers l'horizon, borne après borne ; on glisse pour la parcourir
     // vue de haut, plein écran : la route monte vers l'horizon comme sur une carte, et la borne au centre garde la même place
-    survol() { const d = clamp(pos + glis, 6, LONG - 12), B = at(d + 1.5).clone(), asp = K.fenetre ? K.fenetre().asp : 0.6, r = clamp(0.62 / Math.max(0.35, asp), 0.8, 1.35); const x = B.x * 0.86 - 0.9; return { p: V(x, B.y + 19.5 * r, B.z + 16.5 * r), t: V(x, B.y + 0.6, B.z - 5.4), f: 46 }; },
+    survol() { const d = clamp(pos + glis, 6, LONG - 12), B = at(d + 1.5).clone(), r = 1.03; const x = B.x * 0.86 - 0.9; return { p: V(x, B.y + 19.5 * r, B.z + 16.5 * r), t: V(x, B.y + 0.6, B.z - 5.4), f: 46 }; },
     // au départ : la caméra passe derrière la voiture et regarde la route
     depart() { const A = at(pos - 7).clone(), B = at(pos + 8).clone(); return { p: V(A.x, A.y + 2.9, A.z), t: V(B.x, B.y + 1.35, B.z), f: 54 }; }
   };
@@ -170,7 +184,7 @@ export function buildMonde(K) {
     arriver(d = 24) { pos = Math.max(0.6, but - d); dv = 6; cap = null; majLigne(true); W.net('salut'); plot.humeur('joie'); const f = () => (Math.abs(but - pos) < 0.05 ? (plot.joue('coucou'), plot.humeur('content')) : setTimeout(f, 60)); f(); },
     /* rouler jusqu'à une borne */
     async rouler(idx) { but = aS[clamp(idx, 0, N - 1)] - halte; plot.joue('joie'); return new Promise(r => { const f = () => (Math.abs(but - pos) < 0.05 ? r() : setTimeout(f, 60)); f(); }); },
-    async partir(ms = 1500) { W.vue('depart', ms * 0.7); const p0 = pos; await K.tween(ms, (e, k) => { pos = p0 + 16 * k * k; dv = 9 * k; }, x => x); pos = p0; dv = 0; },
+    async partir(ms = 1500) { W.net('depart'); const p0 = pos; await K.tween(ms, (e, k) => { pos = p0 + 16 * k * k; dv = 9 * k; }, x => x); pos = p0; dv = 0; },
     pickables: () => [], anchors: () => [],
     /* quelle borne est sous le doigt ? */
     borneA(x, y, proj) { let b = -1, bd = 46; toucher.forEach(q => { const s2 = proj(q.p); if (!s2) return; const d = Math.hypot(s2.x - x, s2.y - y); if (d < bd) { bd = d; b = q.i; } }); return b; },
@@ -182,19 +196,27 @@ export function buildMonde(K) {
       voiture.userData.wheels.forEach(w => { w.rotation.x -= dv * dt / 0.35; });
       plot.update(dt, t);
       // il se tourne vers nous quand on le regarde de face
-      plot.g.rotation.y = Math.PI + (mode === 'face' || mode === 'salut' ? 0.42 * mel : 0);
+      plot.g.rotation.y = Math.PI + (mode === 'large' || (mode === 'face' && evase()) ? -0.5 * mel : mode === 'face' || mode === 'salut' ? 0.42 * mel : 0);
       if (!tire) { glis += vglis; vglis *= Math.pow(0.02, dt); if (Math.abs(vglis) < 0.002) vglis = 0; if (mode === 'face') { orb *= Math.pow(0.12, dt); } } 
       if (mode === 'survol') { let n = 0, b = 1e9; for (let i = 0; i < N; i++) { const d = Math.abs(aS[i] - 1.5 - pos - glis); if (d < b) { b = d; n = i; } } if (!tire && Math.abs(vglis) < 0.04) { const c = aS[n] - 1.5 - pos; if (Math.abs(c - glis) > 0.01) glis += (c - glis) * (1 - Math.exp(-dt * 7)); vglis = 0; } if (W.auBord && n !== centre) { centre = n; W.auBord(n); } }
       glis = clamp(glis, aS[0] - 3 - pos, aS[N - 1] - pos);
       const q = POSE[mode](), C = K.camera(), sw = V(Math.sin(t * 0.31) * 0.1, Math.sin(t * 0.43) * 0.05, 0);
       if (mel < 1 && de) { cam.p.copy(de.p).lerp(q.p, mel); cam.t.copy(de.t).lerp(q.t, mel); cam.f = lerp(de.f, q.f, mel); } else { const k = mode === 'survol' && !tire ? 1 - Math.exp(-dt * 9) : 1; cam.p.lerp(q.p, k); cam.t.lerp(q.t, k); cam.f = q.f; }
       C.position.copy(cam.p).add(sw); C.lookAt(cam.t); K.setFov(cam.f);
-      const ce = mode === 'survol' ? cam.t : o; sun.target.position.set(Math.round(ce.x), ce.y, Math.round(ce.z)); sun.position.copy(sun.target.position).add(SOL);
+      const ce = mode === 'survol' ? cam.t : o; sun.target.position.set(Math.round(ce.x), ce.y, Math.round(ce.z)); sun.position.copy(sun.target.position).add(SOLH);
       const zc = -C.position.z; for (const l of lots) l[0].visible = l[2] > zc - 90 && l[1] < zc + 190;
       sky.position.set(C.position.x, 0, C.position.z);
     }
   };
   /* reflets : le ciel de jour, posé une fois */
-  W.reflets = tex => { s.environment = tex; s.environmentIntensity = 0.6; };
+  W.reflets = tex => { s.environment = tex; s.environmentIntensity = (HEURES[heureN] || HEURES.jour).e; };
+  /* h : l'heure (0 à 24). On ne repeint que si le moment de la journée change. */
+  W.heure = h => {
+    const n = h >= 21 || h < 6.5 ? 'nuit' : h < 9.5 ? 'matin' : h >= 17.5 ? 'soir' : 'jour'; if (n === heureN) return n; heureN = n; const q = HEURES[n], u = sky.userData.u;
+    u.top.value.set(q.h); u.mid.value.set(q.m); u.hor.value.set(q.z); u.cloudC.value.set(q.n); s.fog.color.set(q.f); sun.color.set(q.c); sun.intensity = q.i; hemi.color.set(q.he); hemi.groundColor.set(q.hs); hemi.intensity = q.hi; SOLH.set(...q.sol); s.environmentIntensity = q.e;
+    if (u.sunDir) u.sunDir.value.copy(SOLH).normalize();
+    const nuit = n === 'nuit'; if (voiture.userData.head) voiture.userData.head.emissiveIntensity = nuit ? 3 : n === 'soir' ? 1.2 : 0.25; phares.visible = nuit;
+    return n;
+  };
   return W;
 }

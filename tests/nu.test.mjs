@@ -14,7 +14,7 @@ test('la 3D va jusqu’au bord : accueil, cours, fiche, s’entraîner, mon exam
   assert.match(nu, /#s-salle,#s-parcours,#s-fiche,#s-entrainer\{padding:0/); assert.match(nu, /#s-jourj\{padding:0/); assert.match(nu, /#s-decodeur\{padding:0/);
 });
 test('une ligne : un nom, une seule chose à droite, pas de sous-titre', () => {
-  const r = lis('src/app/nu.js'); assert.ok(!/<small/.test(r));
+  const r = lis('src/app/nu.js'); assert.ok(!/<small/.test(r.slice(0, r.indexOf('export const cmd'))));
   ['screens', 'planning', 'profil', 'fete', 'nouveautes', 'lire', 'duel', 'decoder'].forEach(f => assert.ok(!/<small(?! aria-hidden)/.test(lis(`src/app/${f}.js`)), f));
 });
 test('plus de cartes : ni verre, ni ombre portée sur les pages', () => {

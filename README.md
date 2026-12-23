@@ -60,7 +60,20 @@ L'interface suit les codes d'iOS : police système (SF Pro sur iPhone, Inter en 
 - **Le texte retiré de l'écran reste lu** par VoiceOver quand il sert (classe `.vo`), et la voix lit les questions (« Écouter »).
 - **Sans 3D** : Plot en image, et une pratique devient la série de questions du même cours (`pb:sans3d`).
 
-`src/nu.css` passe après `src/styles.css` et a le dernier mot. « Lecture facile » est tirée des deux.
+`src/nu.css` passe après `src/styles.css`, et `src/volant.css` après `src/nu.css` : c'est lui qui a le dernier mot. « Lecture facile » est tirée des trois.
+
+## « Au volant » (23 décembre 2026)
+
+« Avant une question il y a comme un zoom brutal. » Vingt experts en interface, **simulés**, en quatre groupes qui ne se parlaient pas, sont arrivés à la même idée : l'écran est un pare-brise. Leurs fiches et les décisions sont dans `gen/experts-interface/au-volant/`. Les règles, gardées par `tests/volant.test.mjs` :
+
+- **La route en haut, le tableau de bord bleu en bas**, avec une seule courbe entre les deux (`.pied`, `.xcard`, `#sRun`, `.dock`, `.endcard` dans `src/volant.css`). Bleu : j'agis. Feuille blanche : je lis (lexique, pièges, démarches, corrections).
+- **Le bord est la jauge** (`poseJauge`, `app/nu.js`) : fin ce qui reste, épais ce qui est fait, un point orange là où on en est ; le chiffre est toujours écrit à côté. Dans une leçon, c'est la barre de lecture : on y glisse le doigt.
+- **Le bouton est un panneau de direction**, un seul par écran ; il dit ce qu'il fait (« Voir le cours », « Demander mon numéro »). Le reste est une commande ronde : un dessin, un mot (`cmd`, `app/icones.js`).
+- **Rien ne grossit, rien ne vole.** Avant une situation, la planche est mesurée (`mesure`, `app/exos.js`), la fenêtre 3D prend sa place définitive sous le fondu (`fenetre`) et l'échelle est tenue (`Engine.tiens`) : de la première image de la vidéo à la correction, les choses gardent leur taille. Une situation n'a qu'une caméra (`fixe`) ; changer d'angle, en pratique comme en leçon, est un fondu entre deux plans posés.
+- **Pendant la vidéo, la planche a déjà sa hauteur** : elle montre la phrase, le volant et la vitesse, puis la question prend leur place. Les réponses ne bougent plus : l'explication remplace la question, la planche est tout de suite assez haute pour les deux, et la place de la coche est gardée.
+- **Un panneau dont on parle se voit** : les arbres qui le cacheraient ne sont pas plantés (`montres`, `engine/sim.js`).
+- **Dehors, il est l'heure qu'il est** : matin, jour, soir, nuit avec les phares (`heure`, `engine/monde.js`), sur l'accueil, la route des cours et le planning.
+- **Rouge et vert ne disent que juste et faux**, toujours avec une marque et un mot.
 
 ## Vingt testeurs, deux réunions (décembre 2026)
 

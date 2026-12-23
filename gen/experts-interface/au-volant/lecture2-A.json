@@ -1,0 +1,228 @@
+[
+ {
+  "expert": "Inès",
+  "note_avant": 5,
+  "note_apres": 7.5,
+  "points": [
+   {
+    "ecran": "examen, résultat, fin de leçon, jours de suite",
+    "gravite": "genant",
+    "constat": "Quatre écrans quittent la route pour un podium dans le vide : 40 à 60 % de fond blanc ou crème. L'idée « au volant » s'arrête là, et le crème orangé sort des tons bleus demandés.",
+    "correction": "src/engine/plateau.js, TONS : calme [0xDCE9FF, 0xA9C6FA], fete [0xE6F0FF, 0xAFCBFF]. Le ciel devient bleu partout ; la fête se lit dans la pose de Plot et les confettis."
+   },
+   {
+    "ecran": "leçon (4.1 alcool, 8.1 arrêt)",
+    "gravite": "genant",
+    "constat": "La même information est écrite trois ou quatre fois sur une image : « 0,5 » dans le titre, en haut à gauche, dans la goutte et dans le sous-titre ; « Arrêt » dans le titre, en gros et dans la bulle.",
+    "correction": "Une seule écriture à la fois : #s-cours:has(#illu.on) #ovt{visibility:hidden} ; pour 8.1, retirer « Arrêt » de la bulle et garder « Tu restes au volant »."
+   },
+   {
+    "ecran": "pratique : vidéo",
+    "gravite": "detail",
+    "constat": "Le volant est un pictogramme plat de 340 px, coupé en bas : la moitié de l'écran ne vaut pas la 3D du dessus.",
+    "correction": ".xvol svg{width:420px;height:420px;margin-left:-210px;color:#0A3AB4} et trait du cercle de 21 à 14 : on ne voit plus que l'arc du haut, plus fin et plus discret."
+   }
+  ]
+ },
+ {
+  "expert": "Marc",
+  "note_avant": 4,
+  "note_apres": 7,
+  "points": [
+   {
+    "ecran": "pratique : questions de cours avec Plot",
+    "gravite": "bloquant",
+    "constat": "Il reste un zoom juste avant une question. Relevé tout-cam.json : quand une question de cours suit une réponse, l'échelle passe de 956 à 1216-1252 (+27 à +31 %), sans fondu. Au moins 8 enchaînements dans 5 cours (sécurité des passagers, entretien, infractions, véhicules propres, permis à points ; +13 % pour deux d'entre eux). Vu dans les mesures, pas sur les captures.",
+    "correction": "src/app/exos.js, showSheet : fondu aussi quand deja est vrai, Engine.xfade(deja ? 300 : 520), et remplacer glideRegion(380) par syncRegion() pour que le changement de taille se fasse sous le fondu. Même chose à la réponse, quand le dessin fait monter la planche."
+   },
+   {
+    "ecran": "leçon 1.1 (panneaux)",
+    "gravite": "genant",
+    "constat": "À 0:23, la voix dit « en ville : 50 », mais le vrai panneau est caché derrière un arbre.",
+    "correction": "Dans le décor de la scène, avancer le panneau devant l'arbre (environ 6 m) ou retirer cet arbre."
+   },
+   {
+    "ecran": "pratique : vidéo (feu orange)",
+    "gravite": "detail",
+    "constat": "« 40 km/h » est affiché deux fois : la pastille du haut et le tableau de bord.",
+    "correction": "#s-exo:has(.xcard.regarde) .xspeed{display:none} : la pastille n'apparaît qu'avec la question."
+   }
+  ]
+ },
+ {
+  "expert": "Sofia",
+  "note_avant": 6,
+  "note_apres": 8,
+  "points": [
+   {
+    "ecran": "s'entraîner, fiche",
+    "gravite": "genant",
+    "constat": "Les pastilles blanches 40, 20 et 11 ressemblent à des notifications (« 40 choses à faire »), à côté du vrai compteur orange des erreurs.",
+    "correction": "src/app/screens.js : retirer n: 40 et n: 20, écrire « Examen 40 » et « Examen 20 » ; retirer aussi le 11 de « Pratique ». Une pastille = quelque chose t'attend, rien d'autre."
+   },
+   {
+    "ecran": "cours, réponse",
+    "gravite": "detail",
+    "constat": "« Tous les cours » et « Pourquoi ? » soulignés font lien de page web, pas appli iPhone.",
+    "correction": ":is(.pied,.xcard,#sRes,.endcard) .lien,.xe-plus{text-decoration:none} et ajouter le chevron blanc déjà utilisé dans les lignes."
+   },
+   {
+    "ecran": "profil",
+    "gravite": "detail",
+    "constat": "« Sans félicitations » : il faut allumer l'interrupteur pour enlever quelque chose.",
+    "correction": "Écrire « Félicitations », allumé par défaut, et inverser la valeur enregistrée."
+   }
+  ]
+ },
+ {
+  "expert": "Yann",
+  "note_avant": 6,
+  "note_apres": 7.5,
+  "points": [
+   {
+    "ecran": "leçon 1.1 (carte des panneaux)",
+    "gravite": "genant",
+    "constat": "Dans la pile, le 80 est à moitié caché : on lit « 30 ». Et les quatre vitesses sont montrées trois fois dans la même carte (pile, texte, petits panneaux).",
+    "correction": "Une seule rangée lisible : .pc:has(.pc-pile){grid-template-columns:1fr} .pc:has(.pc-pile) :is(.pc-vue,.pc-nom){display:none} .pc:has(.pc-pile) .pc-suite li{width:56px;height:56px;opacity:1}"
+   },
+   {
+    "ecran": "leçon : sous-titre sur trois lignes",
+    "gravite": "genant",
+    "constat": "Le texte touche presque le bord : environ 5 px sous le point orange (« Regarde : ligne discontinue… »), alors qu'il reste 20 px au-dessus du bouton lecture.",
+    "correction": "#s-cours .caption,#s-cours .caption.long,#s-cours .caption.xlong{bottom:calc(env(safe-area-inset-bottom) + 76px);line-height:1.28}"
+   },
+   {
+    "ecran": "bouton principal, partout",
+    "gravite": "detail",
+    "constat": "Une petite encoche se voit là où la flèche rejoint le corps du panneau, et le texte est décalé de 10 px à gauche (visible au-dessus de « Tous les cours », qui est centré).",
+    "correction": ".btn::after{border-radius:0 9px 0 0} et .btn{padding:0 34px}"
+   }
+  ]
+ },
+ {
+  "expert": "Léa",
+  "note_avant": 4,
+  "note_apres": 7,
+  "points": [
+   {
+    "ecran": "pratique : vidéo puis question",
+    "gravite": "bloquant",
+    "constat": "Sur 80 vidéos mesurées, 77 sont stables, mais dans 3 la caméra tourne encore pendant environ 1 s, une fois la question affichée : intersections complexes n° 3 (191 px de côté, échelle mesurée +15 %), autoroute n° 1 (85 px de côté, 45 px de haut), priorités n° 1 (84 et 24 px). Deux de ces cas ouvrent leur cours.",
+    "correction": "src/app/exos.js : lancer st.cadrer(900) dans playScene en même temps que W.slow(0, 900), puis supprimer pose(1200) après la vidéo (et dans « Revoir »). La caméra est posée avant que la question apparaisse."
+   }
+  ]
+ },
+ {
+  "expert": "Inès Caron",
+  "note_avant": 5,
+  "note_apres": 7,
+  "points": [
+   {
+    "ecran": "résultat",
+    "gravite": "genant",
+    "constat": "À 3 sur 11, le grand bouton propose « Refaire mes 8 erreurs ». Sous la moitié, il faut réapprendre ; « Le cours » n'est qu'un petit rond parmi cinq.",
+    "correction": "src/app/exos.js, choix de « plein » : si juste / sur < 0.5 et que le cours existe, bouton « Revoir le cours » (xVoir), et « Refaire » passe dans les ronds."
+   },
+   {
+    "ecran": "décodeur",
+    "gravite": "genant",
+    "constat": "Deux rangées de ronds sans nom, de tailles différentes, avec deux sélections identiques : rien ne dit qu'on choisit une forme, puis une couleur.",
+    "correction": "Ajouter <p class=\"sur\">Forme</p> et <p class=\"sur\">Couleur</p> au-dessus de #decShapes et #decStyles, et donner 50 px à tous les ronds."
+   }
+  ]
+ },
+ {
+  "expert": "Marc Delorme",
+  "note_avant": 6,
+  "note_apres": 7.5,
+  "points": [
+   {
+    "ecran": "série de questions et pratique : réponse",
+    "gravite": "genant",
+    "constat": "Le bord ne bouge pas entre vidéo et question (0 px), mais il monte à la réponse : 19 px en série, 7 px en pratique. Avec la règle « 56 px minimum » ajoutée après les captures, la montée en pratique passerait à environ 20 px.",
+    "correction": "Réduire l'en-tête de la réponse : .xver-l{min-height:32px} .xver .xan-e{width:28px;height:28px} .xcard.fini .xc-in{gap:8px} ; même écart de 8 px dans .s-corps après la réponse. Puis remesurer."
+   },
+   {
+    "ecran": "question",
+    "gravite": "detail",
+    "constat": "« Valider » inactif a la même couleur que les réponses (1,01:1) : on croit voir une réponse de plus.",
+    "correction": ".btn[disabled]::before,.btn[disabled]::after{background:#0838AE!important} : un creux, pas une tuile (texte à 7,4:1)."
+   },
+   {
+    "ecran": "résultat",
+    "gravite": "detail",
+    "constat": "« Terminer » fait la même chose que la croix du haut, et cinq ronds serrés obligent « Tout refaire » à passer sur deux lignes.",
+    "correction": "Retirer « Terminer » des ronds : il en reste quatre."
+   }
+  ]
+ },
+ {
+  "expert": "Salomé Petit",
+  "note_avant": 6,
+  "note_apres": 7,
+  "points": [
+   {
+    "ecran": "réponse",
+    "gravite": "genant",
+    "constat": "Les réponses non choisies tombent à 3,1:1 (opacité 0,6) : illisibles en basse vision, alors qu'on les relit pour comprendre.",
+    "correction": ".xcard .xan.dim,.ex-opt.dim{opacity:1;background:rgba(255,255,255,.08)} .xan.dim span,.xan.dim i,.ex-opt.dim,.ex-opt.dim span,.ex-opt.dim i{color:#D6E2FF!important} : environ 5:1."
+   },
+   {
+    "ecran": "réponse fausse",
+    "gravite": "genant",
+    "constat": "La bonne ligne et la mauvaise sont deux tuiles blanches identiques ; seul un petit signe à droite les sépare. La lettre de la bonne réponse est verte quand on a faux, bleue quand on a juste.",
+    "correction": "Une seule ligne blanche, la bonne : .xan.bad,.ex-opt.bad{background:var(--touche)!important} .xan.bad span,.ex-opt.bad span{color:#fff!important}, croix rouge sur pastille blanche, et lettre bleue pour la bonne réponse dans les deux cas."
+   },
+   {
+    "ecran": "barre d'onglets",
+    "gravite": "detail",
+    "constat": "Les noms sont en 12 px ; nous avions demandé 13.",
+    "correction": ".tabbar button{font-size:13px}"
+   }
+  ]
+ },
+ {
+  "expert": "Yanis Roche",
+  "note_avant": 5,
+  "note_apres": 7,
+  "points": [
+   {
+    "ecran": "s'entraîner",
+    "gravite": "genant",
+    "constat": "Huit ronds de même poids : on lit huit mots avant de choisir. La liste est devenue une grille, le choix n'est pas plus simple.",
+    "correction": "Garder quatre ronds : « 5 du jour », « Mes erreurs », « Examen 40 », « Thèmes ». Les quatre autres vont dans une feuille ouverte par un lien « Plus »."
+   },
+   {
+    "ecran": "s'entraîner",
+    "gravite": "detail",
+    "constat": "« Aide » fait penser au service client, « Un ami » ne dit pas ce qui se passe.",
+    "correction": "« Aide » devient « Mémo », « Un ami » devient « Défier »."
+   }
+  ]
+ },
+ {
+  "expert": "Claire Vasseur",
+  "note_avant": 5.5,
+  "note_apres": 7,
+  "points": [
+   {
+    "ecran": "réponse (pratique et série)",
+    "gravite": "genant",
+    "constat": "La question disparaît à la réponse. En série, on lit « non, elle est peut-être dans mon angle mort » sans savoir à quoi « non » répond.",
+    "correction": "À la réponse, remplacer « 1 sur 11 » (la jauge le dit déjà) par la question sur une ligne : white-space:nowrap;overflow:hidden;text-overflow:ellipsis, 15 px, couleur --second ; toucher pour la relire."
+   },
+   {
+    "ecran": "réponse (tracteur)",
+    "gravite": "genant",
+    "constat": "La même phrase est écrite deux fois : bulle « le virage cache la route », tableau de bord « Le virage te cache la route. ».",
+    "correction": "À la réponse, la bulle garde seulement sa ligne bleue (« Tu restes derrière ») ; le pourquoi reste en bas."
+   },
+   {
+    "ecran": "réponse",
+    "gravite": "genant",
+    "constat": "Sur les captures, les réponses changent de place : les lignes non choisies passent d'environ 56 à 42 px et la bonne remonte de 26 px (feu orange). La règle « min-height:56px » de volant.css, écrite après les captures, corrige la taille ; la position reste à vérifier.",
+    "correction": "Ajouter .xcard .xans{margin-top:auto} : les réponses restent calées en bas, seul le texte du dessus change. Refaire la capture avant/après."
+   }
+  ]
+ }
+]

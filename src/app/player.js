@@ -15,6 +15,8 @@ import { actorInfo, signInfo } from './infos.js';
 import { show, currentScreen, settled, toast as annonce } from './nav.js';
 import { plot, react, line } from './mascot.js';
 import { sceneImg, imgSrc } from './images.js';
+import { cmd, poseJauge, trace, surBord } from './nu.js';
+import { ICO } from './icones.js';
 
 let onSerie = () => {}, onHome = () => {};
 export const setPlayerLinks = (serieFn, homeFn) => { onSerie = serieFn; onHome = homeFn; };
@@ -66,8 +68,9 @@ export const Player = {
     const ch = this.c.chapitres || ['Cours'];
     $('#chapters').innerHTML = ch.map((n, k) => { const d = this.scenes.filter(s => (s.ch || 0) === k).reduce((a, s) => a + est(s), 0); return `<li><button class="rang" data-ch="${k}"><i class="rg-n num">${k + 1}</i><b>${esc(n)}</b><span class="num">${fmt(d)}</span></button></li>`; }).join('');
     $$('#chapters button').forEach(b => b.addEventListener('click', () => { Voice.unlock(); Sound.ui('tap'); this.go(this.scenes.findIndex(s => (s.ch || 0) === +b.dataset.ch), true); }));
-    const total = this.total(); let acc = 0, html = '<div class="fill" id="trackFill"></div>';
-    this.scenes.forEach((s, k) => { if (k > 0) html += `<i class="${(s.ch || 0) !== (this.scenes[k - 1].ch || 0) ? 'tick' : 'sep'}" style="left:${(acc / total * 100).toFixed(2)}%"></i>`; acc += est(s); });
+    // la barre de lecture, c'est le bord du tableau de bord : un point par chapitre
+    const total = this.total(); let acc = 0, html = '';
+    this.scenes.forEach((s, k) => { if (k > 0 && (s.ch || 0) !== (this.scenes[k - 1].ch || 0)) html += `<i class="tick" style="left:${(acc / total * 100).toFixed(2)}%;--y:${surBord(acc / total)}px"></i>`; acc += est(s); });
     $('#track').innerHTML = html + '<span class="marks" id="trackMarks"></span>';
     this.renderMarks();
   },
@@ -75,7 +78,7 @@ export const Player = {
   renderMarks() {
     const m = $('#trackMarks'); if (!m || !this.c) return;
     const total = this.total(); const at = i => this.scenes.slice(0, i).reduce((a, s) => a + est(s), 0);
-    m.innerHTML = notes().filter(n => n.c === this.c.id && n.i < this.scenes.length).map(n => `<i style="left:${(at(n.i) / total * 100).toFixed(2)}%"></i>`).join('');
+    m.innerHTML = notes().filter(n => n.c === this.c.id && n.i < this.scenes.length).map(n => `<i style="left:${(at(n.i) / total * 100).toFixed(2)}%;--y:${surBord(at(n.i) / total)}px"></i>`).join('');
   },
   enterScene(i) {
     const sc = this.scenes[i];
@@ -279,7 +282,7 @@ export const Player = {
     const e = $('#endcard'); e.hidden = false; this.fete(true);
     e.innerHTML = discret() ? `<p class="sur">Cours ${courseNumber(c)} terminé ✓</p><h1 class="titre">${esc(c.titre)}</h1>` : `<p class="sur">Cours ${courseNumber(c)} terminé ✓</p><h1 class="titre">Bravo !</h1>`;
     e.innerHTML += `
-      ${pr ? '<button class="btn" id="endSerie">Faire la pratique</button>' : ''}${nxt ? `<button class="${pr ? 'lien' : 'btn'}" id="endNext">Cours suivant</button>` : ''}<button class="lien" id="endHome">À retenir</button>`;
+      ${pr ? '<button class="btn" id="endSerie">Faire la pratique</button>' : ''}<div class="cmds">${nxt ? cmd('Cours suivant', ICO.film, { attr: 'id="endNext"' }) : ''}${cmd('À retenir', ICO.memo, { attr: 'id="endHome"' })}</div>`; poseJauge(e, courseNumber(c) / COURSES.length, { de: (courseNumber(c) - 1) / COURSES.length });
     if (pr) $('#endSerie').addEventListener('click', () => onSerie(pr.id));
     if (nxt) $('#endNext').addEventListener('click', () => { Voice.unlock(); this.load(nxt.id); this.play(); });
     $('#endHome').addEventListener('click', () => onHome(c.id));
@@ -291,7 +294,7 @@ export const Player = {
     if (this.enFete === on || (!on && !this.enFete)) return; this.enFete = on; $('#s-cours').classList.toggle('finie', on);
     if (!has3D || !Engine.scenePlot) return; if (Engine.xfade) Engine.xfade(520); Engine.scenePlot(on); if (Engine.hidden) Engine.hidden(on); if (!on) return;
     const P = Engine.plateau; P.ton(discret() ? 'calme' : 'fete'); P.cadre(0.86); P.plot.humeur('content'); P.plot.regarde(0, 0);
-    Frame.apply(); requestAnimationFrame(() => Frame.apply()); setTimeout(() => Frame.apply(), 120);
+    Frame.apply(); requestAnimationFrame(() => Frame.apply());
     if (!discret()) setTimeout(() => { if (!this.enFete) return; P.plot.joue('joie'); if (!calme()) P.confettis(); }, 420);
   },
   /* ---------- le texte du cours : toutes les phrases, la phrase dite en surbrillance, toucher pour y aller ---------- */
@@ -336,7 +339,7 @@ export const Player = {
     const k = VUES.findIndex(x => x[0] === View.cam), v = VUES[(k + 1) % VUES.length];
     View.cam = v[0]; store.set('vue', View.cam);
     if (this.mode === 'explore') this.explore(false, false);
-    const cam = camOf(Live.sc); SIM.pose(cam, 900); paintDash(cam);
+    const cam = camOf(Live.sc); if (Engine.xfade) Engine.xfade(420); SIM.pose(cam, 0); paintDash(cam);
     haptic(); Sound.ui('tap'); this.toast(v[0] ? `Vue : ${v[1].toLowerCase()}` : 'Vue : celle du cours'); this.paintRail();
   },
   toggleNote() {
@@ -362,7 +365,7 @@ export const Player = {
     } else {
       if (this.mode !== 'explore') return;
       this.mode = null; s.classList.remove('explore'); this.closeInfo(false);
-      if (has3D) { if (inSim()) { const cam = camOf(Live.sc); SIM.pose(cam, 900); paintDash(cam); } if (R && R.explore) R.explore(false); }
+      if (has3D) { if (inSim()) { const cam = camOf(Live.sc); if (Engine.xfade) Engine.xfade(420); SIM.pose(cam, 0); paintDash(cam); } if (R && R.explore) R.explore(false); }
       if (resume) this.play(); else this.setPlaying(this.playing);
     }
     Frame.apply(); this.paintRail();
@@ -447,7 +450,7 @@ export const Player = {
     const total = this.total(), sc = this.scenes[this.i]; let cur = this.cum();
     if (sc) { cur += sc.sents.slice(0, Math.min(this.k, sc.sents.length)).reduce((a, x) => a + sEst(x), 0); if (this.playing && this.k < sc.sents.length) cur += Math.min(sEst(sc.sents[this.k]), performance.now() - this.kT0); }
     if (!$('#endcard').hidden) cur = total;
-    $('#trackFill').style.width = (cur / total * 100).toFixed(2) + '%';
+    { const d = $('#s-cours .dock'), t = Math.round(cur / total * 1000) / 1000; if (d._t !== t) { if (d._t === undefined) poseJauge(d, 0); d._t = t; trace(d, t); } }
     $('#tCur').textContent = fmt(cur); $('#tTot').textContent = fmt(total);
   },
   bindUI() {

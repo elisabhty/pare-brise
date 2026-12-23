@@ -20,6 +20,7 @@ const liste = () => { const i0 = rangActuel(); return COURSES.map((c, i) => ({ b
 /* Met le monde à jour. Si l'élève a terminé un cours depuis la dernière fois, Plot roule jusqu'à la nouvelle borne sous ses yeux. */
 export function majMonde({ roule = false } = {}) {
   if (!MONDE) return 0;
+  { const d = new Date(); MONDE.heure(!store.get('profil', null) ? 13 : typeof window !== 'undefined' && window.__heure !== undefined ? window.__heure : d.getHours() + d.getMinutes() / 60); }   // dehors, il est l'heure qu'il est
   const i = rangActuel(), vu = store.get('mondeVu', null), avance = roule && vu !== null && vu < i;
   MONDE.charger(liste(), i, avance ? vu : i);
   if (!roule) return 0;

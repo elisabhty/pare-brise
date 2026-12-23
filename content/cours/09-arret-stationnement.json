@@ -245,10 +245,7 @@
      {
       "type": "repere",
       "hauteur": 2.0,
-      "texte": [
-       "Arrêt",
-       "tu restes au volant"
-      ],
+      "texte": ["Tu restes au volant", ""],
       "ego": true,
       "p": 0,
       "fin": 1
@@ -256,10 +253,7 @@
      {
       "type": "repere",
       "hauteur": 2.0,
-      "texte": [
-       "Stationnement",
-       "tu t’éloignes"
-      ],
+      "texte": ["Tu t’éloignes", ""],
       "ego": true,
       "p": 1
      }

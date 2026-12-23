@@ -13,19 +13,19 @@ const tabs = [...html.match(/<nav class="tabbar"[\s\S]*?<\/nav>/)[0].matchAll(/d
 test('quatre onglets pensés pour réussir : Accueil, Cours, S’entraîner, Mon examen', () => {
   assert.deepEqual(tabs, [['salle', 'Accueil'], ['parcours', 'Cours'], ['entrainer', 'S’entraîner'], ['jourj', 'Mon examen']]);
   tabs.forEach(([id]) => { assert.ok(html.includes(`id="s-${id}"`), `écran ${id}`); assert.ok(src.includes(`register('${id}'`), `écran ${id} enregistré`); });
-  // le planning est une page de l'accueil : une ligne y mène, un rond en ramène, et l'onglet Accueil reste allumé
-  assert.ok(src.includes(`attr: 'data-go="planning"'`));
+  // le planning est une page de l'accueil : le calendrier de l'accueil y mène, un rond en ramène, et l'onglet Accueil reste allumé
+  assert.ok(html.includes('id="plBtn" data-go="planning"'));
   assert.ok(/id="s-planning"[\s\S]*?data-go="salle" aria-label="Retour à l’accueil"/.test(html));
-  assert.ok(src.includes("register('planning', { world: 'monde', amb: 'salle', still: true, tab: 'salle'"));
-  // le compteur d'activités du jour passe sur l'onglet Accueil
-  assert.ok(/<button data-go="salle">[\s\S]*?id="plBadge"/.test(html.match(/<nav class="tabbar"[\s\S]*?<\/nav>/)[0]));
+  assert.ok(src.includes("register('planning', { world: 'monde', amb: 'salle', tab: 'salle'"));
+  // le compteur d'activités du jour est sur le calendrier
+  assert.ok(/id="plBtn"[\s\S]*?id="plBadge"[\s\S]*?<\/button>/.test(html));
 });
-test('S’entraîner : la prochaine pratique et son bouton, puis une ligne par façon de s’entraîner', () => {
+test('S’entraîner : la prochaine pratique et son bouton, trois façons de s’entraîner, et le reste derrière « Plus »', () => {
   assert.ok(!html.includes('id="s-exos"') && !html.includes('id="s-examen"'));
   assert.ok(!src.includes("register('exos'") && !src.includes("register('examen'"));
   const ent = html.match(/id="s-entrainer"[\s\S]*?<\/section>/)[0]; assert.equal((ent.match(/class="btn"/g) || []).length, 1, 'un seul bouton plein');
   // rien n'est perdu : examen blanc, examen rapide, erreurs, thèmes, défis, défi à un ami, aide-mémoire (pièges, lexique, nouveautés, décodeur)
-  ['data-exo="x-exam-blanc"', 'data-e="rapide"', 'data-erreurs', 'data-e="themes"', 'data-e="defis"', 'data-e="duel"', 'data-e="aide"', 'data-e="defi"'].forEach(k => assert.ok(src.includes(k), k));
+  ['data-exo="x-exam-blanc"', 'data-erreurs', 'data-e="defi"', 'data-e="plus"', "['rapide', ", "['themes', ", "['defis', ", "['duel', ", "['aide', "].forEach(k => assert.ok(src.includes(k), k));
   ["['pieges', ", "['lexique', ", "['nouveautes', ", "['decodeur', "].forEach(k => assert.ok(src.includes(k), k));
 });
 test('les anciens chemins mènent au bon volet (retour d’une série, d’un exercice, vieux liens)', () => {

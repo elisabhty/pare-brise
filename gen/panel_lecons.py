@@ -9,7 +9,7 @@ ecran(1, 1, '', grandP=4,
 ecran(1, 13, 'Les 7 règles', entier=True)
 
 # ------------------------------------------------------------------ 2. Les vitesses
-ecran(2, 1, '50 · 80 · 110 · 130',
+ecran(2, 1, '50 · 80 · 110 · 130', titre='Quatre limites',
       decor=scene('ville', 'plan', 42, signaux=[['B14:50', 82, 6.2, 1.8]], acteurs=[auto(150, -1.75, BLEU, kmh=-36), usager('pieton', 60, 7.2, kmh=3.4)]),
       plans=[plan(2, scene('route', 'plan', 72, ligne='discontinue', signaux=[['B14:80', 104, 4.4, 1.8]], acteurs=[auto(190, -1.75, GRIS, kmh=-70)],
                            aides=[repere(['Rien au milieu', 'une voie par sens'], 40, 0, 0.4, p=2)])),
@@ -249,7 +249,7 @@ ecran(9, 1, 'Arrêt ou stationnement ?',
       decor=scene('ville', 'fixe', 22, cadre=TROTTOIR, depart=2, libre=[16, 24, 32, 40], acteurs=[usager('pieton', 28.4, 5.6, cache=True, haut=ROSE), usager('pieton', 40, 7.0, kmh=-3.2), usager('pieton', 27.4, 2.9, cache=True, haut=BLEU)],
                   script=[[0.2, 'clignotant', 'd'], [0.5, 'voie', 4.3, 2200], [0.7, 'arret', 30], [4.0, 'clignotant', None], ['p0+4.6', 'montrer', 0], ['p0+4.9', 'acteur', 0, 2.6, 0.75], ['p0+7.2', 'acteur', 0, 3.6, 0],
                           ['p1+0.6', 'montrer', 2], ['p1+0.8', 'acteur', 2, -3.4, 0], ['p1+2.3', 'acteur', 2, 0, 1.5], ['p1+5', 'acteur', 2, 3.6, 0]],
-                  aides=[texte_ego('Arrêt', 'tu restes au volant', p=0, fin=1), texte_ego('Stationnement', 'tu t’éloignes', p=1)]),
+                  aides=[texte_ego('Tu restes au volant', '', p=0, fin=1), texte_ego('Tu t’éloignes', '', p=1)]),
       plans=[plan(2, scene('ville', 'fixe', 0, cadre=TROTTOIR, depart=26, voie=4.3, libre=[16, 24, 32, 40], signaux=[['B6a1', 34, 6.3, 1.6]], acteurs=[usager('pieton', 28, 6.4, kmh=2.4, haut=ROSE)], loupes=[loupe(2, signe='B6a1')],
                            aides=[texte_ego('Un arrêt bref', 'permis ici', p=2, fin=3), texte_ego('Te garer', 'interdit ici', p=3)]))])
 ecran(9, 2, 'Deux interdictions',

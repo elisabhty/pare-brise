@@ -1,0 +1,103 @@
+{
+ "experts": [
+  {
+   "nom": "Inès Marchal",
+   "specialite": "Architecture de l'information",
+   "diagnostic": "Accueil et Cours proposent la même chose : un cours, un bouton. S'entraîner aligne huit lignes de même poids : rien ne guide.",
+   "decisions": [
+    "Accueil = aujourd'hui : l'étape du planning, puis la semaine en 7 points, qui ouvre planning et jours de suite.",
+    "S'entraîner : 4 portes de 64 px (Réviser, Examens, Défis, Aide-mémoire) rangent les 8 lignes.",
+    "Onglet Mon examen : la pastille rouge devient « 1/4 », l'étape en cours."
+   ]
+  },
+  {
+   "nom": "Paul Terrier",
+   "specialite": "Écriture d'interface",
+   "diagnostic": "« Commencer » désigne quatre actions différentes. « Série » veut dire à la fois jours de suite et paquet de questions.",
+   "decisions": [
+    "Bouton = verbe + objet, 3 mots maximum : « Voir le cours », « Demander mon numéro ».",
+    "« Ma série » devient « Jours de suite » ; « série » reste aux questions.",
+    "Résultat : chaque erreur affiche la bonne réponse, pas la question coupée (« Une voiture me dépasse. Je : »).",
+    "Planning : « À refaire » écrit une fois en titre, pas sur trois lignes."
+   ]
+  },
+  {
+   "nom": "Salomé Vidal",
+   "specialite": "Design system",
+   "diagnostic": "Pilules, ronds, cartes grises : trop de formes, aucune signature. Rouge et vert servent aussi à la pastille et aux icônes d'arrivée.",
+   "decisions": [
+    "Six composants : planche, touche, ligne, réponse, compteur, feuille.",
+    "Touche : 60 px de haut, rayon 16, Barlow 700 20 px. Une seule orange par écran.",
+    "Trois textes : 40, 20, 16 px ; espaces 8, 16, 24. Sur 320 px, titre à 32.",
+    "Icônes d'arrivée : toutes blanches."
+   ]
+  },
+  {
+   "nom": "Karim Oualid",
+   "specialite": "Interfaces sur 3D et vidéo",
+   "diagnostic": "Le dégradé gris vers blanc salit chaque image. En question, cinq boutons et étiquettes couvrent le ciel.",
+   "decisions": [
+    "Zéro voile, zéro texte sur l'image : la 3D s'arrête net sur la courbe de la planche (flèche 20 px).",
+    "Sur la vitre : un seul bouton, 48 px, fond #0B2C7A, icône blanche. Revoir, Écouter et Aa descendent sous le pouce.",
+    "Horizon à 22 % de l'écran partout, réglé par setViewOffset ; le canvas ne change jamais de taille."
+   ]
+  },
+  {
+   "nom": "Hélène Roc",
+   "specialite": "Psychologie cognitive",
+   "diagnostic": "Relevés : focale de 587 px en vidéo, souvent 750 à 1180 px en question. L'œil croit foncer sur l'obstacle et perd ses repères au moment de réfléchir.",
+   "decisions": [
+    "Même cadre du début à la réponse ; focale constante, 750 px maximum.",
+    "Ralenti de 1,2 s avant l'arrêt, jamais de gel sec.",
+    "La vitesse reste affichée pendant la question : c'est un indice.",
+    "Réduire les animations : fondu de 150 ms, sans ralenti."
+   ]
+  }
+ ],
+ "direction": {
+  "nom": "À bord",
+  "idee": "Pare-Brise devient un vrai pare-brise. En haut, la route ; en bas, la planche de bord bleue de Plot, qui porte textes et touches. Bleu : j'agis ; feuille blanche : je lis.",
+  "couleurs": {
+   "planche": "#0B2C7A",
+   "ligne_reponse": "#1F47A6",
+   "texte": "#FFFFFF",
+   "texte_second": "#C9D6F7",
+   "action": "#FF8A1F",
+   "encre": "#0A1636",
+   "feuille": "#FFFFFF",
+   "juste": "#0B7A3B",
+   "faux": "#C4122F"
+  },
+  "typo": "Barlow 700 pour titres, touches et chiffres (score 96 px) ; Inter pour lire, 17/26.",
+  "navigation": "Quatre onglets posés dans la planche, sans barre blanche. Actif : icône pleine et trait blanc de 3 px, comme un marquage. Cachés en leçon et en question.",
+  "bouton": "Touche orange, texte encre (7,5:1), enfoncée de 2 px en 100 ms. Secondaire : texte blanc souligné.",
+  "mouvement": [
+   "La caméra ne zoome jamais.",
+   "Changer d'écran : fondu de l'image 240 ms, contenu de la planche 200 ms.",
+   "Changer de vue : fondu 300 ms entre deux images fixes.",
+   "Planche : 46 % de l'écran, 34 % en leçon ; hauteur figée pendant une situation."
+  ],
+  "ce_qui_change_au_premier_regard": "Plus de moitié blanche : une planche bleue courbe, une touche orange, la route nette au-dessus."
+ },
+ "ecrans": {
+  "accueil": "Plot conduit, face à nous. Planche : titre du cours, Voir le cours, semaine en 7 points.",
+  "cours": "La route et ses bornes ; glisser fait avancer la voiture. Planche : « 7 sur 35 », titre, Reprendre, Tous les cours.",
+  "fiche": "Salle de code, panneaux au tableau. Planche : titre, Voir le cours, Me tester d'abord ; les quatre lignes dessous.",
+  "lecon": "Vue large, planche basse. Sous-titre blanc 20 px sur la planche, puis lecture et chapitres.",
+  "video_puis_question": "Mesurer d'abord la question cachée, fixer la planche (62 % maximum) et jouer la vidéo dans le cadrage de la question dès la première image. Pendant la vidéo, la planche montre volant, compteur et phrase ; à la fin, le monde ralentit en 1,2 s, puis la question remplace le volant par un fondu de 250 ms, sans glisser. Le compteur reste ; le panneau utile s'affiche en loupe de 72 px.",
+  "reponse": "Même image ; la bonne trajectoire se peint sur la route en 600 ms. La bonne et la mienne deviennent des plaques blanches, « Juste » avec coche, « Faux » avec croix ; la troisième reste. « Vu d'en haut » ouvre l'autre angle.",
+  "resultat": "Plot encourage, sans fêter un 2 sur 11. Planche : score 96 px, « Il en fallait 10 », Refaire mes erreurs ; trois erreurs visibles, puis « Tout voir ».",
+  "entrainer": "Le carrefour en grand. Planche : pratique conseillée, puis quatre portes, « 8 erreurs » sur Réviser.",
+  "examen": "Plot sur son plateau, quatre panneaux d'étape derrière lui. Planche : étape en cours, une touche, les autres en lignes.",
+  "planning": "Vitre réduite à 25 %, route bornée par jours. Planche : jours, durée, date de fin en 40 px, Créer mon planning.",
+  "profil": "Feuille blanche : avatar, prénom, puis Lecture facile et Lire à voix haute avant les autres réglages.",
+  "arrivee": "Plot nous salue, la planche monte une seule fois, en 400 ms. Mêmes trois pages, Écouter dans la planche.",
+  "ma_serie": "Plot au plateau. Planche : nombre de jours de suite, sept points avec coches, Faire 5 questions, mois et record."
+ },
+ "risques": [
+  "Focale limitée : petits panneaux moins lisibles, d'où la loupe. À vérifier sur les 46 situations.",
+  "L'orange évoque le feu orange : jamais sur une réponse ni un conseil de conduite.",
+  "Sur 320 × 568 en grand texte, les réponses défilent sous Valider, qui reste fixe.",
+  "Bleu partout : les textes longs doivent rester sur feuille blanche."
+ ]
+}

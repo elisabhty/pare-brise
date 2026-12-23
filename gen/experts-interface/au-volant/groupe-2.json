@@ -1,0 +1,104 @@
+{
+  "experts": [
+    {
+      "nom": "Inès Caron",
+      "specialite": "UX de l'apprentissage",
+      "diagnostic": "Accueil, cours, fiche et examen ont la même forme : on ne sent pas son avancée. Après 2 sur 11, on propose de refaire neuf erreurs au lieu de réapprendre.",
+      "decisions": [
+        "Partout, une seule ligne montre l'avancée, avec son texte (« 7 sur 35 »).",
+        "Résultat sous 50 % : bouton « Revoir la leçon » ; au-dessus : « Refaire mes erreurs ».",
+        "Erreurs par chapitre, trois visibles, puis « Voir les 9 »."
+      ]
+    },
+    {
+      "nom": "Marc Delorme",
+      "specialite": "Une main, petits écrans",
+      "diagnostic": "« Revoir » et « Aa » sont en haut, hors du pouce. Le haut de la carte bouge entre question et réponse.",
+      "decisions": [
+        "Trois hauteurs fixes pour le haut du tableau de bord : 66 % (regarder), 56 % (choisir), 44 % (répondre) ; sous 620 px de haut : 60, 46, 38 %.",
+        "Bouton principal de 60 px, toujours 12 px au-dessus des onglets ou du bord sûr.",
+        "« Écouter », « Revoir », « Aa » : 48 px, sur le tableau de bord.",
+        "Texte agrandi : le contenu défile, le bouton reste."
+      ]
+    },
+    {
+      "nom": "Salomé Petit",
+      "specialite": "Basse vision, dyslexie, daltonisme",
+      "diagnostic": "Le point rouge d'Examen et les icônes rouge et verte de l'arrivée brouillent juste/faux. Inter confond I, l et 1.",
+      "decisions": [
+        "Inter devient Atkinson Hyperlegible : 18/27 px, jamais sous 15 (onglets 13).",
+        "Blanc sur bleu : 8,5:1. Juste et faux toujours sur tuile blanche, avec signe et mot.",
+        "« Lecture facile » : tableau de bord crème #FFF6E5, encre #0B1533, texte 21 px.",
+        "Point rouge remplacé par une pastille orange chiffrée."
+      ]
+    },
+    {
+      "nom": "Yanis Roche",
+      "specialite": "Recherche avec les 16-25 ans",
+      "diagnostic": "Hypothèse à tester avec cinq jeunes : cinq minutes, sans son, « j'en suis où ? ». Huit lignes égales et trois étoiles grises n'y répondent pas.",
+      "decisions": [
+        "Accueil : une avancée, une action, rien d'autre.",
+        "S'entraîner : trois choix visibles, le reste dessous.",
+        "Étoiles affichées seulement si gagnées.",
+        "Plot change de pose selon l'écran : il conduit, montre, réfléchit, fête."
+      ]
+    },
+    {
+      "nom": "Claire Vasseur",
+      "specialite": "Quiz et retour immédiat",
+      "diagnostic": "À la réponse, une proposition disparaît, les autres sautent, la caméra change encore. L'œil cherche au lieu de comprendre.",
+      "decisions": [
+        "Les trois réponses restent en place, même taille : 60 px minimum, 8 px d'écart.",
+        "Verdict en moins de 100 ms : la lettre devient ✓ ou ✕, avec « Juste » ou « Faux » et une vibration légère.",
+        "L'explication prend la place de la question, réduite à une ligne (toucher pour relire).",
+        "« Valider » devient « Suivant » au même endroit, bloqué 400 ms contre le double appui."
+      ]
+    }
+  ],
+  "direction": {
+    "nom": "Derrière le pare-brise",
+    "idee": "Toute l'appli se vit au volant : le monde 3D en haut, un tableau de bord bleu en bas, une seule courbe entre les deux. Sur cette courbe, une ligne de route montre où tu en es. L'interface ne fait jamais bouger le monde ; seul le tableau de bord glisse.",
+    "couleurs": {
+      "tableau de bord": "#0A3DC2",
+      "texte, bouton, tuiles": "#FFFFFF",
+      "texte secondaire sur bleu": "#C9D8FF",
+      "ligne restante": "#8FA9F0",
+      "toi sur la ligne (et Plot)": "#FF9A3D",
+      "encre": "#0B1533",
+      "juste": "#0B7A3B",
+      "faux": "#C4162A"
+    },
+    "typo": "Barlow 700 : titres 34/38, scores 96. Atkinson Hyperlegible pour tout le reste.",
+    "navigation": "Quatre onglets dans le bleu, sans trait ; l'actif : icône pleine et barre orange. Cachés en leçon et en question.",
+    "bouton": "Un seul par écran : pilule blanche, 60 px, texte bleu 19 px gras. Appui : #DCE7FF, échelle 0,98, 90 ms.",
+    "mouvement": [
+      "Tableau de bord : glisse en 320 ms, sans rebond.",
+      "Changement de lieu ou d'angle : fondu de 300 ms, jamais de travelling.",
+      "Point orange : avance en 400 ms après chaque réponse.",
+      "Zoom : seulement si le doigt pince.",
+      "Animations réduites : fondus de 150 ms."
+    ],
+    "ce_qui_change_au_premier_regard": "Le bas blanc devient un tableau de bord bleu courbé (flèche de 22 px), avec bouton blanc et ligne de route."
+  },
+  "ecrans": {
+    "accueil": "Plot roule, à l'heure réelle du jour. Sur le bleu : ligne « 1 sur 35 », titre, « Commencer ».",
+    "cours": "La route et ses bornes, à faire défiler. Sur le bleu : cours choisi, « Reprendre », « Tous les cours ».",
+    "fiche": "La salle de code ; l'écran montre le sujet. Titre, « Commencer », « Me tester d'abord », puis quatre lignes blanches sur bleu.",
+    "lecon": "Monde sur 66 %, sous-titre blanc de 22 px sur le bleu. La ligne devient la barre de lecture (48 px de prise), chapitres en traits ; lecture au centre.",
+    "video_puis_question": "Dès la première image : une focale unique par situation (45 à 55°), horizon à 28 % du haut (setViewOffset), indice déjà dans la zone qui restera visible. La voiture ralentit en 600 ms, puis la question monte en 320 ms (de 66 à 44 %) par-dessus le tableau de bord 3D, peint du même bleu ; angle, focale, canevas et rétroviseur ne changent pas. Test sur les 46 situations : moins de 2 % d'écart de taille d'un objet.",
+    "reponse": "Même image, indice entouré de blanc, réponses immobiles. « Pourquoi ? » reste ; « Vu d'en haut » ouvre l'autre angle en fondu.",
+    "resultat": "Plot en haut, score de 96 px, ligne de 11 traits marqués ✓ ou ✕. Une phrase (« Il en fallait 10 »), un bouton, trois erreurs, puis le reste.",
+    "entrainer": "Le carrefour, « Faire la pratique », puis « Mes erreurs 8 » et « Examen blanc » (40 ou 20) en grand. Dessous : questions du jour, thèmes, défis 3D, ami, aide-mémoire.",
+    "examen": "Plot montre un panneau portant le numéro de l'étape. Quatre tronçons ; étape en cours avec bouton, les autres en lignes.",
+    "planning": "Sept bornes, une par jour, remplacent la page blanche. Sur le bleu : cours du jour, bouton ; réglages dans une feuille.",
+    "profil": "Feuille blanche, car on y lit et règle. « Lecture facile » et « Lire à voix haute » en premier.",
+    "arrivee": "Trois pages, un seul plan fixe : Plot conduit, la ligne a trois tronçons. Pictogrammes blancs, « Passer » visible pour le prénom.",
+    "ma_serie": "Sept bornes ; les jours faits portent ✓. Titre « 1 jour », puis « Faire 5 questions »."
+  },
+  "risques": [
+    "Trop de bleu fatigue : longs textes et formulaires sur feuille blanche.",
+    "Une focale unique peut rapetisser un indice : vérifier les 46 situations, garder le panneau agrandi.",
+    "À 320 px, les questions longues défilent : laisser dépasser la réponse suivante.",
+    "Vérifier « œ », « É » et l'espace fine dans Atkinson."
+  ]
+}
