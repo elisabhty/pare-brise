@@ -38,7 +38,6 @@ export function couper(s, max = 74) {
 /* dans un sous-titre, les nombres à retenir ressortent (150 mètres, 50 km/h, 3 points) */
 const nombres = h => h.replace(/-à-/g, '\u2011à\u2011').replace(/(\d[\d,\u00a0]*(?:\u00a0?[%€]|\u00a0(?:km\/h|mètres?|m|km|euros?|points?|secondes?|ans|mois|heures?|minutes?)))(?![\wà-ÿ])/g, '<b class="nb">$1</b>');
 const est = sc => sc.sents.reduce((a, s) => a + sEst(s), 0) + (isQuestion(sc) ? 0 : 450);
-const VUES = [[null, 'Auto'], ['cockpit', 'Conducteur'], ['poursuite', 'Derrière'], ['drone', 'Dessus']];
 export const notes = () => store.get('notes', []);
 const inSim = () => has3D && SIM && Engine.current === 'sim' && !!Live.sc && !Player.imgKey;
 
@@ -165,7 +164,7 @@ export const Player = {
     $('#s-cours').classList.toggle('enpause', !p);
     $('#cPlay').innerHTML = p ? '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1.2"/><rect x="14" y="4" width="5" height="16" rx="1.2"/></svg>' : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4 L20 12 L7 20 Z"/></svg>';
     $('#cPlay').setAttribute('aria-label', p ? 'Pause' : 'Lecture');
-    $('#playOver').hidden = p || !!this.mode || isQuestion(this.scenes[this.i]);
+    $('#playOver').hidden = p || this.started || !!this.mode || isQuestion(this.scenes[this.i]);
     $('#playOverTxt').textContent = this.started ? 'Reprendre' : 'Commencer';
   },
   /* Lecture : reprend là où l'on s'était arrêté (même scène, même phrase, la 3D repart), sinon démarre la scène */
@@ -318,9 +317,8 @@ export const Player = {
   },
   /* ---------- la barre d'outils à droite ---------- */
   paintRail() {
-    const sim = inSim(), v = VUES.find(x => x[0] === View.cam) || VUES[0];
-    $('#rView').classList.toggle('off', !sim); $('#rSlow').classList.toggle('off', !sim); $('#rExplore').classList.toggle('off', !!this.imgKey);
-    $('#rViewT').textContent = v[1];
+    const sim = inSim();
+    $('#rSlow').classList.toggle('off', !sim); $('#rExplore').classList.toggle('off', !!this.imgKey);
     $('#rExplore').classList.toggle('on', this.mode === 'explore');
     $('#rSlow').classList.toggle('on', this.mode === 'ralenti');
     this.paintNote();
@@ -333,14 +331,6 @@ export const Player = {
   toast(t, ms = 1900) {
     const el = $('#cToast'); el.textContent = t; el.hidden = false; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
     clearTimeout(this.toastT); this.toastT = setTimeout(() => el.classList.remove('on'), ms);
-  },
-  cycleView() {
-    if (!inSim()) return this.toast('Les angles de vue s’activent pendant les mises en situation');
-    const k = VUES.findIndex(x => x[0] === View.cam), v = VUES[(k + 1) % VUES.length];
-    View.cam = v[0]; store.set('vue', View.cam);
-    if (this.mode === 'explore') this.explore(false, false);
-    const cam = camOf(Live.sc); if (Engine.xfade) Engine.xfade(420); SIM.pose(cam, 0); paintDash(cam);
-    haptic(); Sound.ui('tap'); this.toast(v[0] ? `Vue : ${v[1].toLowerCase()}` : 'Vue : celle du cours'); this.paintRail();
   },
   toggleNote() {
     if (!this.c) return;
@@ -504,10 +494,9 @@ export const Player = {
     // les outils : rangés derrière « ··· », une rangée d'icônes avec leur nom
     const outils = on => { const r = $('#cRail'); r.hidden = !on; $('#cPlus').setAttribute('aria-expanded', on); };
     $('#cPlus').addEventListener('click', () => { haptic(); Sound.ui('tap'); outils($('#cRail').hidden); });
-    $('#cRail').addEventListener('click', e => { if (e.target.closest('.rbtn') && !e.target.closest('#cRate,#rView,#rNote')) outils(false); });
+    $('#cRail').addEventListener('click', e => { if (e.target.closest('.rbtn') && !e.target.closest('#cRate,#rNote')) outils(false); });
     v.addEventListener('pointerdown', () => outils(false)); this.closeTools = () => outils(false);
-    View.cam = store.get('vue', null);
-    $('#rView').addEventListener('click', () => this.cycleView());
+    View.cam = null; store.set('vue', null);   // une seule vue : celle du metteur en scène. Le poste de conduite cachait la route dont on parlait.
     $('#rExplore').addEventListener('click', () => { if (this.mode === 'explore') { Voice.unlock(); this.explore(false, true); } else this.explore(true); });
     $('#rSlow').addEventListener('click', () => { if (this.mode === 'ralenti') return this.togglePlay(); this.slowReplay(); });
     $('#rNote').addEventListener('click', () => this.toggleNote());

@@ -7,7 +7,8 @@ import { sign } from './signs.js';
 import { PLANCHES } from './planches.js';
 import { DESSINS, vise } from './scenes.js';
 import { voyantSvg } from './illu.js';
-import { EXOS, COURSES, course,  } from './content.js';
+import { EXOS, VIVRE, COURSES, course, courseNumber } from './content.js';
+import { vivre } from './vivre.js';
 import { Sound } from './sound.js';
 import { Labels } from './labels.js';
 import { register, show, syncRegion, glideRegion, currentScreen, toast } from './nav.js';
@@ -21,6 +22,7 @@ import { lire, taire, questionLue, Voice } from './voice.js';
 import { meta } from './signs.js';
 import { openSheet } from './planning.js';
 import { ICO } from './icones.js';
+import { memoLi } from './memo.js';
 
 const LANE = 1.75, FRONT = 1.9;
 const ms = k => k / 3.6, kmh = v => Math.round(v * 3.6);
@@ -44,6 +46,7 @@ export const ICON = {
 };
 export const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k] || ICON.danger}</svg>`;
 
+const exoDe = id => EXOS.find(e => e.id === id) || VIVRE.find(e => e.id === id);
 export const best = id => (store.get('exoBest', {}) || {})[id] || null;
 /* une leçon = une pratique (situations en 3D) ; les défis 3D sont rattachés à leur leçon */
 export const practiceOf = cid => EXOS.find(e => e.id === 'p-' + cid) || null;
@@ -59,10 +62,10 @@ const saveBest = (id, score) => {
 const garder = (id, p) => { const a = store.get('pratiques', {}) || {}; if (p) a[id] = p; else delete a[id]; store.set('pratiques', a); };
 /* le test d'avant cours garde sa place à part (« p-vitesses~test ») */
 export const cleTest = id => id + '~test';
-export const reprise = id => { const p = (store.get('pratiques', {}) || {})[id], e = EXOS.find(x => x.id === id.split('~')[0]); return p && e && p.n === e.situations.length && p.rep && p.rep.length > 0 && p.rep.length <= p.n ? p : null; };
+export const reprise = id => { const p = (store.get('pratiques', {}) || {})[id], e = exoDe(id.split('~')[0]); return p && e && p.n === (e.situations || e.etapes || []).length && p.rep && p.rep.length > 0 && p.rep.length <= p.n ? p : null; };
 export function pratiqueEnRoute(jours = 10) {
   const a = store.get('pratiques', {}) || {}, t = Date.now() - jours * 86400000;
-  const l = Object.entries(a).filter(([id, p]) => p && p.t > t && !id.includes('~') && reprise(id)).sort((x, y) => y[1].t - x[1].t)[0];
+  const l = Object.entries(a).filter(([id, p]) => p && p.t > t && !id.includes('~') && !id.startsWith('v-') && reprise(id)).sort((x, y) => y[1].t - x[1].t)[0];
   return l ? { id: l[0], fait: l[1].rep.length, n: l[1].n } : null;
 }
 let retourX = 'exos';
@@ -88,6 +91,8 @@ function makeX(ex) {
         unsubs.push(off);
       });
     },
+    /* suivre la route image par image ; tout s'arrête avec l'exercice, même quitté au milieu d'une étape */
+    suivre(f) { const off = W.onTick(f); unsubs.push(off); return off; },
     async sleep(t) { const end = performance.now() + t; await X.tick(() => performance.now() >= end); },
     msg(html, kind = '', t = 2400) {
       const el = $('#xMsg'); el.className = 'xmsg on ' + kind; el.innerHTML = html;
@@ -460,7 +465,7 @@ function aides(X, list, st, exp = '') {
   const H = list.map(sp => { const h = W.aide(sp, st.actors); if (h) h.spec = sp; return h; }).filter(Boolean); H.forEach(h => { h.show(true); if (h.pose) h.pose(0.02); });
   Engine.tween(650, e => H.forEach(h => h.pose && h.pose(e)));   // le temps du simulateur est arrêté : elles se dessinent quand même
   const an = H.flatMap((h, j) => h.anchors.filter(a => a.texte && a.texte[0]).map((a, n) => ({ id: `r${j}_${n}`, obj: a.obj, dy: a.dy || 0, t: [a.texte[0], redit(a.texte[1], exp) ? '' : a.texte[1]], precis: vise(h.spec) })));   // la bulle ne répète pas la planche
-  W.setAnchors(an.map(({ id, obj, dy, precis }) => ({ id, obj, dy, precis }))); Labels.set(an.map(a => a.id), an.map(a => a.t), 'exo');
+  W.setAnchors(an.map(({ id, obj, dy, precis }) => ({ id, obj, dy, precis }))); Labels.set(an.map(a => a.id), an.map(a => a.t), 'exo'); return H;
 }
 /* Après la réponse : la scène reprend et la voiture fait ce qu'il fallait faire, pendant que la correction s'affiche.
    apres : { action, … }, écrites dans gen/demonstrations.py :
@@ -1039,12 +1044,13 @@ function examBlanc() {
     env: pool[0].env || 'ville', situations: pool };
 }
 async function runExo(id, retour, { test = false, direct = false } = {}) {
-  const e0 = id === 'x-exam-blanc' ? examBlanc() : EXOS.find(e => e.id === id); if (!e0) return;
+  const e0 = id === 'x-exam-blanc' ? examBlanc() : exoDe(id); if (!e0) return;
   const ex = test ? Object.assign({}, e0, { mode: 'test', duree: `${Math.max(2, Math.round(e0.situations.length * 0.35))} min`, famille: 'Me tester d’abord', consigne: `${e0.situations.length} questions. ${Math.ceil(e0.situations.length * NIVEAU / 100)} bonnes réponses, et tu passes ce cours.`, astuce: '' }) : e0;
   retourX = retour && retour !== 'exo' ? retour : 'exos';
   if (ex.meca === 'decodeur') { show('decodeur'); return; }
   // sans 3D, une pratique devient la série de questions du même cours
   if (!SIM) { document.dispatchEvent(new CustomEvent('pb:sans3d', { detail: ex.cours || null })); return; }
+  if (ex.meca === 'vivre') { ex.titre = course(ex.cours).titre; curEx = ex; await show('exo', { force: true }); stopRun(); titre(ex); start(ex, reprise(ex.id)); return; }
   curEx = ex;
   await show('exo', { force: true });
   // une pratique part tout de suite, là où on l'a laissée ; une règle à connaître (test, examen, défi) a sa page, en une phrase
@@ -1069,8 +1075,8 @@ async function start(ex, rep = null) {
   stopRun();
   X = makeX(ex); X.reprise = rep; X.faits = rep ? rep.rep.length : 0;
   // compte à rebours : seulement pour les défis où l'on agit au volant ; une pratique commence tout de suite
-  const cd = $('#xCount'); cd.hidden = ex.meca === 'examen';
-  if (ex.meca !== 'examen') for (const n of ['3', '2', '1']) { cd.textContent = n; cd.classList.remove('pop'); void cd.offsetWidth; cd.classList.add('pop'); Sound.ui('tick'); await wait(650); if (!X.live()) return; }
+  const cd = $('#xCount'); cd.hidden = ex.meca === 'examen' || ex.meca === 'vivre';
+  if (!cd.hidden) for (const n of ['3', '2', '1']) { cd.textContent = n; cd.classList.remove('pop'); void cd.offsetWidth; cd.classList.add('pop'); Sound.ui('tick'); await wait(650); if (!X.live()) return; }
   cd.hidden = true;
   // les défis où l'on conduit : le volant et le compteur sont là, la limite reste affichée à gauche
   const conduite = ['feu', 'priorite'].includes(ex.meca); $('#s-exo').classList.toggle('conduite', conduite);
@@ -1084,10 +1090,29 @@ async function start(ex, rep = null) {
   finally { stopSnd(); stopKmh(); Sound.speed(0); }
   if (!out || !X.live()) return;
   X.stop();
+  if (ex.meca === 'vivre') { finVivre(ex, out); return; }
   if (ex.extrait) markActive(); else saveBest(ex.id, out.score);
   // « Me tester d'abord » réussi : le cours est validé, on peut passer au suivant
   if (ex.mode === 'test' && ex.cours && out.score >= NIVEAU) { out.valide = true; saveCourse(ex.cours, { done: true, scene: 0 }); }
   results(ex, out);
+}
+MECA.vivre = (ex, X) => vivre(ex, X, { ouvre, mesure, aides, etiquettes: c => Labels.frame(c || undefined), efface: () => { Labels.clear(); SIM.setAnchors([]); }, stage: stageScene, marque, souligne, garder: p => garder(ex.id, p) });
+/* le cours est fini : tout a été fait juste au moins une fois. La suite, c'est la pratique. */
+function finVivre(ex, out) {
+  saveCourse(ex.cours, { done: true, scene: 0 }); markActive(); $('#xCtl').innerHTML = ''; $('#xSpeed').hidden = true; Labels.clear(); X0cache();
+  const cr = course(ex.cours), px = practiceOf(ex.cours), ok = out.rep.filter(Boolean).length, sobre = discret(), se = $('#s-exo');
+  if (Engine.xfade) Engine.xfade(620); dash(false, true); mouille(false); se.classList.remove('qcm', 'conduite'); se.classList.add('fin');
+  if (Engine.plateau) { const P = Engine.plateau; Engine.hidden(true); Engine.scenePlot(true); P.ton(sobre ? 'calme' : 'fete'); P.cadre(1); P.plot.regarde(0, 0); P.plot.humeur('content'); if (!sobre) setTimeout(() => { P.plot.joue('joie'); if (!calme()) P.confettis(); }, 420); }
+  const c = $('#xCard'); c.className = 'xcard xresult'; clearTimeout(tCarteX); c.hidden = false; c.style.height = '';
+  c.innerHTML = corps(`${scoreHTML(ok, out.n, ok === out.n ? 'Tout, du premier coup !' : 'du premier coup. Le reste, tu l’as corrigé.', { id: 'xrN' })}
+    <button class="btn" id="xSuiv">${px ? 'Faire la pratique' : 'Continuer'}</button>
+    <div class="cmds">${(cr.memo || []).length ? cmd('À retenir', ICO.memo, { attr: 'id="xMemo"' }) : ''}${cmd('Reconduire', ICO.refaire, { attr: 'id="xTout"' })}</div>`);
+  poseJauge(c, courseNumber(cr) / COURSES.length, { de: (courseNumber(cr) - 1) / COURSES.length });
+  requestAnimationFrame(() => { c.classList.add('on'); auDessus(c); compte($('#xrN'), ok, sobre ? 0 : 950); });
+  $('#xSuiv').addEventListener('click', () => { haptic(); if (px) runExo(px.id, 'fiche', { direct: true }); else show('fiche', { arg: cr.id }); }, { once: true });
+  if ($('#xMemo')) $('#xMemo').addEventListener('click', () => { haptic(); openSheet(`${tete('À retenir')}<ul class="memo">${cr.memo.map(memoLi).join('')}</ul>`); });
+  $('#xTout').addEventListener('click', () => { haptic(); start(ex); }, { once: true });
+  Sound.ui('ok');
 }
 /* « Refaire mes erreurs » : le même exercice, avec seulement les situations ratées ; il ne compte pas dans le record */
 const LISTES = ['situations', 'scenarios', 'scenes', 'distances'];
@@ -1136,7 +1161,7 @@ function results(ex, out) {
   Sound.ui(reussi ? 'ok' : bien ? 'tick' : 'ko');
 }
 const X0cache = () => { const pg = $('#xProg'); if (pg) pg.hidden = true; if ($('#xPas')) $('#xPas').hidden = true; const e = $('#xCombo'); if (e) e.classList.remove('on'); };
-function stopRun() { if (Engine && Engine.hidden) Engine.hidden(false); if (Engine && Engine.scenePlot) Engine.scenePlot(false); { const se = $('#s-exo'); if (se) se.classList.remove('qcm', 'fin', 'conduite', 'enq'); if (Engine && Engine.tiens) Engine.tiens(false); } { const e = $('#xCombo'); if (e) e.classList.remove('on'); } { const pg = $('#xProg'); if (pg) { pg.hidden = true; pg.innerHTML = ''; } } if (Engine && Engine.hiRes) Engine.hiRes(false); dash(false, true); const v3 = $('#v-exo'); if (v3 && (v3.style.bottom || v3.style.top)) { v3.style.bottom = v3.style.top = ''; syncRegion(); } { const z = $('#xZoom'); if (z) z.classList.remove('on'); const t = $('#s-exo .xtitle'); if (t) t.classList.remove('obs'); } if (X) X.stop(); X = null; if (SIM) { SIM.slow(1, 0); SIM.guide(0); SIM.setPick([]); SIM.setAnchors([]); } Labels.clear(); }
+function stopRun() { if (Engine && Engine.hidden) Engine.hidden(false); if (Engine && Engine.scenePlot) Engine.scenePlot(false); { const se = $('#s-exo'); if (se) se.classList.remove('qcm', 'fin', 'conduite', 'enq', 'vivre'); $$('#s-exo .vv-t').forEach(b => b.remove()); if (Engine && Engine.tiens) Engine.tiens(false); } { const e = $('#xCombo'); if (e) e.classList.remove('on'); } { const pg = $('#xProg'); if (pg) { pg.hidden = true; pg.innerHTML = ''; } } if (Engine && Engine.hiRes) Engine.hiRes(false); dash(false, true); const v3 = $('#v-exo'); if (v3 && (v3.style.bottom || v3.style.top)) { v3.style.bottom = v3.style.top = ''; syncRegion(); } { const z = $('#xZoom'); if (z) z.classList.remove('on'); const t = $('#s-exo .xtitle'); if (t) t.classList.remove('obs'); } if (X) X.stop(); X = null; if (SIM) { SIM.slow(1, 0); SIM.guide(0); SIM.setPick([]); SIM.setAnchors([]); } Labels.clear(); }
 
 document.addEventListener('click', e => { const b = e.target.closest('[data-exo]'); if (!b) return; haptic(); Sound.ui('tap'); runExo(b.dataset.exo, currentScreen(), { test: b.dataset.test !== undefined }); });
 
@@ -1152,6 +1177,8 @@ export function setupExos() {
     }
     if (ex && ex.meca === 'examen' && !ex.extrait && faits > 0 && faits < n) { const id = ex.id, r = retourX, test = ex.mode === 'test'; const fiche = r === 'fiche' && !test;   // la fiche du cours porte déjà « Reprendre la pratique »
       toast(`Ta place est gardée : question ${faits + 1} sur ${n}`, fiche ? 2600 : 6500, Object.assign({ bas: true, suit: 1 }, fiche ? {} : { bouton: 'Continuer', fn: () => runExo(id, r, { direct: true, test }) })); }
+    // un cours quitté en route : l'accueil propose de le reprendre
+    if (ex && ex.meca === 'vivre' && faits > 0 && faits < ex.etapes.length) { saveCourse(ex.cours, { scene: 1 }); toast(`Ta place est gardée : ${faits + 1} sur ${ex.etapes.length}`, 2600); }
     part();
   });
   const pv = () => { const b = $('#xVoix'); b.innerHTML = Voice.on ? HP : MUET; b.setAttribute('aria-label', Voice.on ? 'Couper la voix' : 'Activer la voix'); };
@@ -1161,4 +1188,4 @@ export function setupExos() {
 export const Exos = { run: runExo, list: () => EXOS };
 
 /* pour les tests automatisés de fluidité */
-if (typeof window !== 'undefined' && window.__expose) window.__exo = { Engine, SIM, run: runExo, ex: id => EXOS.find(e => e.id === id), stage: (sc, T = 0) => stageScene(SIM, sc, T) };
+if (typeof window !== 'undefined' && window.__expose) window.__exo = { Engine, SIM, run: runExo, ex: exoDe, stage: (sc, T = 0) => stageScene(SIM, sc, T) };

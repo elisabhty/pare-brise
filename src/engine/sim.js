@@ -938,7 +938,10 @@ export function buildSim(K) {
   const extra = {};
   function egoSet(o = {}) {
     if ('disqueA' in o) {
-      if (!extra.A) { const m = new THREE.MeshBasicMaterial({ map: ctex('discA', 128, 128, (x, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = '#E3262E'; x.beginPath(); x.arc(64, 64, 62, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(64, 64, 50, 0, 7); x.fill(); x.fillStyle = '#E3262E'; x.font = 'bold 74px Arial, Helvetica, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('A', 64, 70); }), transparent: true }); extra.A = new THREE.Mesh(geo('discAG', () => new THREE.CircleGeometry(0.2, 32)), m); extra.A.position.set(-0.4, 1.2, 1.56); extra.A.rotation.x = -0.876; me.add(extra.A); }
+      if (!extra.A) { const m = new THREE.MeshBasicMaterial({ map: ctex('discA', 128, 128, (x, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = '#E3262E'; x.beginPath(); x.arc(64, 64, 62, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(64, 64, 50, 0, 7); x.fill(); x.fillStyle = '#E3262E'; x.font = 'bold 74px Arial, Helvetica, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('A', 64, 70); }), transparent: true }); extra.A = new THREE.Mesh(geo('discAG', () => new THREE.CircleGeometry(0.2, 32)), m); // posé sur la carrosserie, à gauche, juste sous la vitre : on cherche la tôle, le disque s'y colle à plat (avant, il s'y enfonçait)
+        me.updateMatrixWorld(true); const o = me.localToWorld(V(-0.5, 0.94, 5)), dz = V(0, 0, -1).transformDirection(me.matrixWorld), h = new THREE.Raycaster(o, dz, 0, 6).intersectObject(me, true).find(q => q.object.visible && q.face);
+        const p = h ? me.worldToLocal(h.point.clone()) : V(-0.5, 0.94, 2.1), nm = h ? h.face.normal.clone().transformDirection(h.object.matrixWorld).transformDirection(me.matrixWorld.clone().invert()) : V(0, 0, 1);
+        extra.A.position.copy(p).addScaledVector(nm, 0.035); extra.A.quaternion.setFromUnitVectors(V(0, 0, 1), nm.normalize()); me.add(extra.A); }
       extra.A.visible = !!o.disqueA;
     }
     if ('coffre' in o) {

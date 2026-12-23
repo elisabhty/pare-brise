@@ -62,6 +62,17 @@ L'interface suit les codes d'iOS : police système (SF Pro sur iPhone, Inter en 
 
 `src/nu.css` passe après `src/styles.css`, et `src/volant.css` après `src/nu.css` : c'est lui qui a le dernier mot. « Lecture facile » est tirée des trois.
 
+## Le cours se conduit (23 décembre 2026)
+
+« On comprend rien de ce que l'on fait, c'est pas une bonne pratique d'apprentissage, moi je veux de l'innovation. » Un cours ne se regarde plus, il se conduit (`src/app/vivre.js`, contenu dans `content/vivre/<cours>.json`). Premier cours fait ainsi : **2, Les limitations de vitesse**. Les autres gardent leur vidéo ; dès qu'un fichier existe dans `content/vivre/`, le bouton du cours devient « Prendre le volant » et la vidéo passe sur la fiche.
+
+- **On agit d'abord, on explique ensuite.** Une étape = une situation (`ctx`), une consigne (`q`), un geste, puis la règle en une phrase (`regle`).
+- **Trois gestes** : `vitesse` (le bord du tableau de bord est l'accélérateur, la voiture accélère vraiment), `trouve` (toucher le bon panneau pendant que la route défile), `frein` (une pédale ; ce qui compte est la vitesse au passage du panneau).
+- **On se corrige avec le même geste**, et ce qui est raté revient à la fin. `vue` (en mètres) dessine sur la route la distance d'arrêt, avec les deux calculs du cours 4.
+- `borne` : le panneau dont on parle reste visible tant qu'on n'a pas répondu.
+- Dans une étape, passer par `X.suivre` et jamais par `W.onTick` : tout s'arrête quand on quitte le cours.
+- Les vidéos n'ont plus qu'une vue, celle du metteur en scène ; en pause, l'image reste telle quelle.
+
 ## « Au volant » (23 décembre 2026)
 
 « Avant une question il y a comme un zoom brutal. » Vingt experts en interface, **simulés**, en quatre groupes qui ne se parlaient pas, sont arrivés à la même idée : l'écran est un pare-brise. Leurs fiches et les décisions sont dans `gen/experts-interface/au-volant/`. Les règles, gardées par `tests/volant.test.mjs` :

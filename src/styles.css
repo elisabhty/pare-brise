@@ -1640,7 +1640,7 @@ html.lf #s-cours .caption{letter-spacing:.012em;line-height:1.45}
 #s-cours .ovt .olist.sync>li,#s-cours .ovt .olist.sync>li.cur{margin:0;padding:6px 0 0;grid-template-columns:34px 1fr;border-top:0;border-radius:0;background:transparent}
 #s-cours .ovt .olist b{font-size:17px;line-height:1.2}
 #s-cours .ovt .olist span{font-size:15px;line-height:1.3;color:#4A5670}
-#s-cours:not(.enpause) .ovt .olist.sync:not(.entier)>li.past{display:none}
+#s-cours .ovt .olist.sync:not(.entier)>li.past{display:none}
 #s-cours .ovt .olist.entier>li{padding-top:4px!important}
 #s-cours .ovt .olist.entier b{font-size:15px}
 #s-cours .ovt .olist.entier i{width:26px;height:26px;border-radius:9px;font-size:13px}

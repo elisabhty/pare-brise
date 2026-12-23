@@ -296,3 +296,37 @@ html:not(.grand) .xcard .xan:not(.xsg),html:not(.grand) .ex-opts:not(.sg) .ex-op
 .xan.xsg,.ex-opts.sg .ex-opt{position:relative}.xan.xsg>.xan-e,.ex-opts.sg .ex-opt>.xan-e{position:absolute;top:8px;right:8px;display:grid;place-items:center;min-width:28px;height:28px;border-radius:14px;background:#fff}
 .xcard .xan.xsg.good,.ex-opts.sg .ex-opt.good{background:#fff!important}.xcard .xan.xsg.bad i,.ex-opts.sg .ex-opt.bad i{color:#fff!important}.xcard .xan.xsg.good i,.ex-opts.sg .ex-opt.good i{color:var(--bleu)!important}
 .xan.xsg.good>.xan-e,.ex-opts.sg .ex-opt.good>.xan-e{background:#E7F6EC}
+
+/* ============================== LE COURS SE CONDUIT (app/vivre.js) ============================== */
+.xviv{overflow:visible}.xviv .xc-in{gap:8px;padding-top:24px}
+.vv-n{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:auto 0;min-height:84px;color:#fff}
+.vv-n b{font-family:var(--fd);font-size:84px;font-weight:700;line-height:1;letter-spacing:-.01em}.vv-n small{font-size:17px;font-weight:600;color:var(--second)}
+.vv-s{display:block;width:84px;height:84px;align-self:center}.vv-s svg{width:100%;height:100%}.vv-n.on .vv-s{animation:vvPose .42s var(--ressort,cubic-bezier(.3,1.5,.5,1)) both}
+/* le bord est l'accélérateur : un pouce de 44 px, et toute la bande se touche */
+.vv-arc{position:absolute;left:0;right:0;top:-52px;height:96px;z-index:5;touch-action:none;cursor:grab}
+.xviv.g-vitesse .j-p{width:46px;height:46px;margin:0 0 -23px -23px;box-shadow:0 0 0 4px #fff,0 6px 16px rgba(10,22,54,.35);transition:scale .16s;z-index:4;background:var(--orange) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230A1636' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 8-4 4 4 4M15 8l4 4-4 4'/%3E%3C/svg%3E") center/26px no-repeat}
+.xviv.tient .j-p{scale:1.14}
+.xviv.g-vitesse .jauge .j-f{stroke-width:9}
+.xviv:not(.g-vitesse) :is(.jauge,.j-p){display:none}
+.vv-g i{position:absolute;top:51px;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#fff;opacity:.75;transform:translateY(var(--y,0))}
+.vv-r{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.vv-arc:focus-within{outline:3px solid #fff;outline-offset:-26px;border-radius:30px}
+/* le bon panneau, posé sur le bord à sa place */
+.vv-c{position:absolute;top:0;width:52px;height:52px;margin:-92px 0 0 -26px;z-index:6;pointer-events:none;transform:translateY(var(--y,0));animation:vvPose .42s cubic-bezier(.3,1.5,.5,1) both}
+.vv-c svg{width:100%;height:100%;filter:drop-shadow(0 3px 6px rgba(10,22,54,.3))}.vv-c::after{content:"";position:absolute;left:50%;top:100%;width:3px;height:26px;margin-left:-1.5px;background:#fff;border-radius:2px}
+.vv-c.ok::after{height:12px}
+@keyframes vvPose{from{opacity:0;scale:.4}to{opacity:1;scale:1}}
+.xviv.vise .vv-c{animation:vvPose .42s cubic-bezier(.3,1.5,.5,1) both,vvAppel 1.1s .5s ease-in-out infinite alternate}@keyframes vvAppel{to{transform:translateY(calc(var(--y,0px) - 7px))}}
+/* la première fois, on montre le geste */
+.vv-main{position:absolute;left:24%;top:-26px;width:46px;height:46px;border-radius:50%;border:3px solid #fff;z-index:6;pointer-events:none;animation:vvGeste 1.7s ease-in-out infinite}@keyframes vvGeste{0%{left:12%;opacity:0}20%{opacity:1}80%{opacity:1}100%{left:48%;opacity:0}}
+/* ce qu'on peut toucher dans la scène */
+.vv-t{position:absolute;left:0;top:0;width:68px;height:68px;margin:-34px 0 0 -34px;padding:0;border:0;border-radius:50%;background:none;z-index:3;pointer-events:auto}.vv-t[hidden]{display:none}
+.vv-t::before{content:"";position:absolute;inset:2px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px rgba(10,22,54,.25);animation:vvAnneau 1s ease-in-out infinite alternate}@keyframes vvAnneau{from{scale:.86}to{scale:1.04}}
+.vv-t.non::before{border-color:#C81E36;animation:none}
+/* la pédale : on la tient */
+.vv-ped{touch-action:none;-webkit-user-select:none;user-select:none}.vv-ped svg{width:26px;height:26px;margin-right:10px;vertical-align:-6px}.vv-ped.down{transform:scale(.97)}.vv-ped.down::before,.vv-ped.down::after{background:var(--orange)}
+#s-exo.vivre .xtop #xVoix{display:grid}
+@media(max-height:640px){.vv-n{min-height:60px}.vv-n b{font-size:60px}.vv-s{width:60px;height:60px}}
+@media(prefers-reduced-motion:reduce){.vv-main,.vv-t::before,.xviv.vise .vv-c{animation:none}}
+/* les gouttes du pare-brise n'existent que vues de la place du conducteur */
+#s-exo:not(.poste) .xwet{visibility:hidden}
+html.grand .xcard.xviv.fini:not(.xqcm){overflow:visible;max-height:none}

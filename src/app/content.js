@@ -6,6 +6,9 @@ try { raw = JSON.parse(document.getElementById('content').textContent); } catch 
 
 export const THEMES = raw.themes;
 export const EXOS = raw.exercices || [];
+/* les cours qui se conduisent (app/vivre.js) : ils remplacent la vidéo, qui reste à côté */
+export const VIVRE = (raw.vivre || []).map(v => ({ id: 'v-' + v.cours, meca: 'vivre', cours: v.cours, etapes: v.etapes }));
+export const vivreDe = cid => VIVRE.find(v => v.cours === cid) || null;
 /* durée d'une pratique : environ 36 secondes par situation (scène, réponse, explication), la même partout dans l'app */
 /* une pratique s'annonce toujours pareil : le nombre de questions, dont celles qui se jouent en 3D */
 EXOS.forEach(e => { if (e.meca !== 'examen' || !(e.situations || []).length) return; const n = e.situations.length, d3 = e.situations.filter(s => s.mode !== 'qcm').length; e.sous = `${n} questions${d3 === n ? ', toutes en 3D' : d3 ? `, dont ${d3} en 3D` : ''}`; e.consigne = d3 ? 'Regarde la scène, puis réponds comme à l’examen.' : 'Des questions de cours, comme à l’examen.'; e.astuce = ''; });
