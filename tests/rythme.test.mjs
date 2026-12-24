@@ -21,7 +21,7 @@ test('un panneau par phrase : la voix n’en énumère jamais deux d’un souffl
 });
 test('la voix prend son temps, l’élève peut la ralentir encore, et la scène suit la même allure', () => {
   const lecteur = lis('src/app/player.js'); assert.ok(POSE <= 0.92 && POSE >= 0.8);
-  assert.match(lecteur, /rates = \[1, 0\.75, 1\.25, 1\.5\]/); assert.match(lecteur, /regle\(allureVoix\(\), 800\)/); assert.match(lecteur, /regle\(LENT, 900\); await this\.silence\(ap\)/); assert.match(lecteur, /freeze\(\) \{\s*this\.sil = null; regle\(1\); arrete\(\);/);
+  assert.match(lecteur, /rates = \[1, 0\.75, 1\.25, 1\.5\]/); assert.match(lecteur, /regle\(allureVoix\(\), 800\)/); assert.match(lecteur, /if \(ap\) await this\.repos\(ap, live\)/); assert.match(lecteur, /regle\(LENT, 900\); await wait\(/); assert.match(lecteur, /freeze\(\) \{\s*this\.sil = null; regle\(1\); arrete\(\);/);
 });
 test('les silences : avant et après une situation, pas entre deux phrases de la même', () => {
   const s = { type: 'famille', sents: ['Un deux trois.', 'Quatre cinq six.', 'Sept huit neuf.'], plans: [{ p: 2 }] };

@@ -80,6 +80,7 @@ Elisa, le 24 décembre 2026 : « Là quand il tourne c'est pas fluide et ça fon
 - **On change de voie en avançant** (`decale`) : l'écart dépend de la distance parcourue, jamais du temps seul. À l'arrêt, une voiture ne glisse pas de côté.
 - **Les autres véhicules** suivent les mêmes trajets lissés (`trajet`) et démarrent progressivement.
 - **Un script appartient à son image** (`stage` dans `scenes.js`) : après un retour de 5 secondes, celui de l'image d'avant ne commande plus la voiture.
+- **Une image ne coupe jamais une manœuvre** (`repos` dans `player.js`, `SIM.manoeuvre`) : si une voiture tourne ou dépasse encore quand la voix se tait, elle finit à vitesse normale (1,5 s de plus au maximum), puis le ralenti s'installe.
 - **Le cadre ne bouge pas pour rien** : moins de 64 px d'écart, il reste ; sinon il glisse en 1,1 s. À la fin d'un écran, le dernier panneau reste. L'ancien texte s'efface sous le nouveau (`fantome`).
 - **Tests** : `tests/fluide.test.mjs` (le virage se fait au carrefour, le volant revient peu à peu, le cadre ne bouge pas en fin d'écran). Ils lisent le code et les leçons ; le trajet réel des voitures se vérifie en jouant les écrans.
 

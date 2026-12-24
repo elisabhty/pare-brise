@@ -566,7 +566,7 @@ export function buildSim(K) {
       const v = Math.abs(kmh) / 3.6, rec = kmh < 0, r0 = a.g.rotation.y + (rec ? Math.PI : 0), cs = Math.cos(r0), sn = -Math.sin(r0), Q = pts.slice(); while (Q.length > 1 && (Q[0][0] - a.S) * cs + (Q[0][1] - a.x) * sn < 0.8) Q.shift();
       const c = chemin([[a.S, a.x], [a.S + cs * 0.5, a.x + sn * 0.5], ...Q], r0), L = c.L; let u = 0, w = Math.hypot(a.vS, a.vx); a.but = null; a.vS = a.vx = 0; a.fixedHeading = true; a.brake = false;
       a.tick = dt => {
-        w += clamp(v - w, -3 * dt, 2 * dt); u += w * dt; const q = c.pose(Math.min(u, L)); a.x = q.x; a.S = q.S; a.sur = w; a.g.rotation.y = q.cap + (rec ? Math.PI : 0);
+        w += clamp(v - w, -3 * dt, 2 * dt); u += w * dt; a.vire = u < L && tourneEncore(c, u, w); const q = c.pose(Math.min(u, L)); a.x = q.x; a.S = q.S; a.sur = w; a.g.rotation.y = q.cap + (rec ? Math.PI : 0);
         (a.g.userData.wheels || []).forEach(r => { r.rotation.x -= (rec ? -1 : 1) * w * dt / 0.4; });
         if (u >= L) { a.tick = null; a.sur = undefined; if (rec || v < 0.3) return; a.fixedHeading = false; a.vS = Math.cos(q.cap) * w; a.vx = -Math.sin(q.cap) * w; }
       };
@@ -998,6 +998,8 @@ export function buildSim(K) {
   /* un quart de tour : le volant tourne puis revient peu à peu, et la voiture finit au milieu de sa voie. D : les mètres qui restent avant cette voie. */
   const VOLANT = v => v * v * (3 - 2 * v) * Math.PI / 2, PLACE = (() => { let I = 0; for (let k = 0; k < 400; k++) I += Math.cos(VOLANT((k + 0.5) / 400)) / 400; return I; })();
   function quart(S0, x0, D, sd) { const L = D / PLACE, n = 60, R = [[S0, x0]]; for (let k = 0; k < n; k++) { const a = VOLANT((k + 0.5) / n), p = R[k]; R.push([p[0] + Math.cos(a) * L / n, p[1] + sd * Math.sin(a) * L / n]); } return parcours(R, 0); }
+  /* reste-t-il du virage devant ? (le bout tout droit d'un chemin ne compte pas) */
+  const tourneEncore = (c, u, v) => { if (v < 0.5) return false; const a = c.pose(u).cap; return [1.5, 3, 5].some(d => { const e = c.pose(Math.min(c.L, u + d)).cap - a; return Math.abs(Math.atan2(Math.sin(e), Math.cos(e))) > 0.07; }); };
   /* notre voiture suit un chemin : tourner à une intersection, faire le tour d'un giratoire. Elle pointe là où elle va ; au bout, elle continue tout droit.
      Il commence là où elle est quand elle y arrive, dans le sens où elle roule : elle n'est jamais posée d'un coup sur la courbe. */
   function virage(d, dt) {
@@ -1201,6 +1203,8 @@ export function buildSim(K) {
     orbit(ms = 900, acts = null) { if (acts) orbNeuf(acts); const p = pose(orbitPose, ms); camMode = 'libre'; return p; },
     orbitBy(dyaw, dpitch, kz = 1) { orb.yaw += dyaw; orb.pitch = Math.max(0.06, Math.min(1.45, orb.pitch + dpitch)); orb.dist = Math.max(4, Math.min(70, orb.dist * kz)); },
     get camMode() { return camMode; },
+    /* une manœuvre est en cours, la nôtre ou celle d'un autre : l'image attend qu'elle se termine (player.js) */
+    manoeuvre: () => !!(P.arc && P.arc.c && tourneEncore(P.arc.c, P.arc.u, P.v)) || !!(P.lat && P.v > 2 && Math.abs(P.lat.x1 - P.lat.x0) > 0.5) || actors.some(a => a.alive && !a.hidden && a.vire && Math.abs(a.S - P.s) < 60),
     get capNous() { return me.rotation.y; },   // pour les tests : vers où pointe notre voiture
     get signs() { return signs; },
     setPick(list) { pick = list; },

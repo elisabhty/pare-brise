@@ -21,3 +21,7 @@ test('la caméra ne bouge pas quand un écran se termine ni quand un titre passe
 });
 test('le texte d’avant s’efface sous le nouveau, sauf quand on revient en arrière', () => { assert.match(lis('src/app/util.js'), /export function fantome\(el\)/); assert.match(lis('src/app/player.js'), /fantome\.non = true; this\.enterScene/); });
 test('le scénario d’une image s’arrête avec elle, même après un retour de 5 secondes', () => { assert.match(lis('src/app/scenes.js'), /live: \(\) => ctx0\.live\(\) && planCur === n0/); });
+test('un virage ou un dépassement commencé se termine avant que l’image change', () => {
+  const lecteur = lis('src/app/player.js'), sim = lis('src/engine/sim.js');
+  assert.match(lecteur, /while \(bouge\(\) && performance\.now\(\) - t0 < ms \+ 1500\)/); assert.match(sim, /manoeuvre: \(\) => /); assert.match(sim, /const tourneEncore = /);
+});

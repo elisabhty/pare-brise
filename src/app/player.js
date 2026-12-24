@@ -249,6 +249,12 @@ export const Player = {
   },
   /* un silence de « ms » : la scène passe au ralenti et la barre avance (« sil ») */
   async silence(ms, ouvre = false) { this.sil = { t0: performance.now(), ms, ouvre }; await wait(ms); },
+  /* la fin d'une situation : la voix se tait, l'image reste, au ralenti. Une voiture qui tourne ou qui dépasse finit d'abord sa manœuvre : l'image ne la coupe jamais au milieu. */
+  async repos(ms, live) {
+    this.sil = { t0: performance.now(), ms, ouvre: false }; const t0 = this.sil.t0, bouge = () => inSim() && SIM.manoeuvre && SIM.manoeuvre();
+    let tourne = 0; while (bouge() && performance.now() - t0 < ms + 1500) { tourne = 600; await wait(60); if (!live()) return; }
+    regle(LENT, 900); await wait(Math.max(tourne, ms - (performance.now() - t0)));   // après une manœuvre, on voit encore où la voiture est arrivée
+  },
   /* « suite » : l'image est déjà à cet instant (reprise, retour en arrière), seule la voix repart */
   async run(tok, from = 0, car = 0, suite = false) {
     const sc = this.scenes[this.i], n = sc.sents.length;
@@ -268,13 +274,13 @@ export const Player = {
       if (!live()) return;
       if (k === n - 1) break;
       // la situation est dite : la voix se tait, l'image reste, au ralenti
-      const ap = apres(sc, k, allureVoix()); if (ap) { regle(LENT, 900); await this.silence(ap); } else await wait(SOUFFLE / allureVoix());
+      const ap = apres(sc, k, allureVoix()); if (ap) await this.repos(ap, live); else await wait(SOUFFLE / allureVoix());
     }
     if (!live()) return;
     this.k = n; this.caption(sc, n);
     if (this.ctx) sceneBeat(sc, 999, this.ctx, 0);
     if (isQuestion(sc)) return;
-    regle(LENT, 900); await this.silence(apres(sc, n - 1, allureVoix()));
+    await this.repos(apres(sc, n - 1, allureVoix()), live);
     if (live()) this.next();
   },
   next() { if (this.i >= this.scenes.length - 1) return this.finish(); this.i++; this.play(); },
