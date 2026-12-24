@@ -5,6 +5,8 @@
    (engine/conduite-core.js), la piste aussi (engine/piste.js).
    ============================================================================================================ */
 import { $, $$, esc, fr, store, haptic, calme, wait } from './util.js';
+import { vibre, touche } from './vibre.js';
+import { toucher } from '../engine/ressenti.js';
 import { register, show, currentScreen, glideRegion } from './nav.js';
 import { has3D, Engine } from './world.js';
 import { Sound } from './sound.js';
@@ -15,7 +17,7 @@ import { markActive } from './streak.js';
 import { ICO } from './icones.js';
 import { commandes } from './commandes.js';
 import { leconsDe, lecon, position, bilan, chemin, GROUPES, BOITES } from './lecons.js';
-import { mecanique, plotFreine, roule, coins, ecart, surTrottoir, AUTO } from '../engine/conduite-core.js';
+import { mecanique, plotFreine, prise, roule, coins, ecart, surTrottoir, AUTO } from '../engine/conduite-core.js';
 
 /* ============================== la boîte ============================== */
 const etat = () => store.get('conduite', null) || {};
@@ -51,7 +53,7 @@ function rendre() {
   const L = leconsDe(m), l = L.find(x => x.id === (choisie || suivante(m).id)) || L[0], f = faitDe(m, l.id), n = L.filter(x => finie(m, x.id)).length, tout = n === L.length;
   pied.innerHTML = `<p class="sur">${esc(BOITES[m])} · ${L.indexOf(l) + 1} sur ${L.length}</p><h1 class="titre">${esc(l.nom)}</h1><button class="btn" id="piGo">${f.etoiles ? 'Refaire' : f.avec ? 'Continuer, tout seul' : 'Commencer'}</button><div class="cmds">${cmd('Leçons', ICO.liste, { attr: 'data-pi="liste"' })}${cmd(m === 'auto' ? 'Auto' : 'Manuelle', LEVIER[m], { attr: 'data-pi="boite" aria-label="Changer de boîte"' })}</div>`;
   poseJauge(pied, tout ? 1 : (L.indexOf(l)) / L.length);
-  $('#piGo').addEventListener('click', () => { haptic(); Sound.init(); Sound.ui('tap'); Voice.unlock(); ouvrir(l.id, f.avec || f.etoiles ? 'seul' : 'regarde'); });
+  touche($('#piGo')); $('#piGo').addEventListener('click', () => { haptic(); Sound.init(); Sound.ui('tap'); Voice.unlock(); ouvrir(l.id, f.avec || f.etoiles ? 'seul' : 'regarde'); });
   $$('[data-pi]', pied).forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tap'); (b.dataset.pi === 'liste' ? liste : () => aideBoite(() => { choisie = null; rendre(); }))(); }));
   vitrine(lecon(l.id, m));
 }
@@ -83,8 +85,8 @@ export function ouvrir(id, phase = 'regarde') { if (!has3D) return; choisie = id
 
 function commence(id, phase) {
   arrete(); const m = boite() || 'auto', L = lecon(id, m) || lecon('demarrer', m), W = PISTE(), V = mecanique(m), S = { L, m, W, V, phase, i: -1, tok: 0, offs: [], J: null, pret: false }; run = S; choisie = L.id;
-  W.charger(L); Engine.passager && Engine.passager().net(); entete(S); pupitre(S);
-  S.offs.push(W.onTick(dt => pas(S, dt))); Sound.moteur(true); remet(S); ({ regarde, avec, seul })[phase](S);
+  S.main = toucher(); W.charger(L); Engine.passager && Engine.passager().net(); entete(S); pupitre(S);
+  S.offs.push(W.onTick(dt => pas(S, dt))); Sound.moteur(true); S.yeux = 0; if (L.siege && phase !== 'regarde' && !etat().dehors) assoit(S, true); remet(S); ({ regarde, avec, seul })[phase](S);
 }
 function arrete() { const S = run; if (!S) return; run = null; S.tok++; S.offs.forEach(f => f()); if (S.C) S.C.jette(); taire(); Sound.moteur(false); if (S.W) { S.W.aide(null); S.W.retro(null); S.W.arret(null); S.W.tete(null); } if (Engine.passager) Engine.passager().net(); }
 const vif = S => run === S;
@@ -93,7 +95,7 @@ const vif = S => run === S;
 const OEIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.6 12S6 5.6 12 5.6 21.4 12 21.4 12 18 18.4 12 18.4 2.6 12 2.6 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>';
 const SIEGE = ICO.volant, AVION = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7.5" y="3.5" width="9" height="17" rx="3.6"/><path d="M8 9.2h8M8.6 16h6.8"/></svg>';
 function entete(S) {
-  $('#piVue').innerHTML = SIEGE; $('#piVue').setAttribute('aria-label', 'Voir de ma place'); $('#piVue').setAttribute('aria-pressed', 'false'); S.vue = S.W.base;
+  $('#piVue').innerHTML = SIEGE; $('#piVue').setAttribute('aria-label', 'Voir de ma place'); $('#piVue').setAttribute('aria-pressed', 'false'); S.vue = S.W.base; $('#s-piste').classList.remove('siege');
   $('#piOeil').innerHTML = `${OEIL}Regarder`; $('#piOeil').hidden = !!S.L.route || S.phase === 'regarde'; $('#piVue').hidden = false;
   const c = $('#piCompt'); c.hidden = !S.L.route; c.innerHTML = `<b class="num">0</b><span>km/h</span>${S.m === 'manuelle' ? '<i aria-hidden="true"><u></u></i>' : ''}`;
 }
@@ -114,7 +116,7 @@ async function alerte(S, t, ms = 2600) { const tok = S.al = (S.al || 0) + 1, p =
 /* ---------- la voiture, à chaque image ---------- */
 function remet(S) {
   const { L, V, C, W } = S, e = L.etat; Object.assign(V, { rap: e.rap, emb: e.emb || 0, frein: e.frein, gaz: 0, fam: !!e.fam, v: e.v || 0, cale: false, recul: 0, pente: L.decor.pente ? Math.atan(L.decor.pente) : 0 }); V.w = e.v ? 230 : 89;
-  S.P = { ...L.depart }; S.mur = 0; C.vol = 0; C.emb = V.emb; C.frein = V.frein; C.gaz = 0; C.lache(); C.maj(); C.rapport(V.rap); C.main2(V.fam); C.montre(null); C.zone(null); C.butVol(null); W.net(S.P); W.volV = 0; W.volant(0); W.aide(null); W.arret(null); W.retro(null); W.freine(false);
+  S.P = { ...L.depart }; S.mur = 0; C.vol = 0; C.emb = V.emb; C.frein = V.frein; C.gaz = 0; C.lache(); C.maj(); C.rapport(V.rap); C.main2(V.fam); C.montre(null); C.zone(null); C.butVol(null); W.net(S.P); W.moteur(V); if (S.main) S.main.net(); W.volV = 0; W.volant(0); W.aide(null); W.arret(null); W.retro(null); W.freine(false);
 }
 /* les pieds de l'élève commandent la mécanique, ou l'inverse quand c'est Plot qui conduit */
 const versV = S => { S.V.emb = S.C.emb; S.V.frein = S.C.frein; S.V.gaz = S.C.gaz; }, versC = S => { S.C.emb = S.V.emb; S.C.frein = S.V.frein; S.C.gaz = S.V.gaz; S.C.maj(); };
@@ -128,10 +130,12 @@ function pas(S, dt) {
   if (!vif(S) || !S.V || !dt) return; const { V, C, W, L } = S, g = S.g; if (S.pilote) S.pilote(dt); else versV(S);
   if (S.gel) { V.v = 0; if (S.gel === 'tout') { V.frein = Math.max(V.frein, 0.7); } }
   const cale0 = V.cale; V.pas(dt); if (S.gel) V.v = 0;
-  if (V.cale && !cale0) { Sound.ui('cale'); haptic('heavy'); if (S.J) S.J.cale = true; if (S.surCale) S.surCale(); }
-  if (V.cale && V.emb > 0.9) { V.demarre(); Sound.ui('demarreur'); if (S.surDepart) S.surDepart(); }
+  if (V.cale && !cale0) { Sound.ui('cale'); vibre('cale'); W.coup('cale'); if (S.J) S.J.cale = true; if (S.surCale) S.surCale(); }
+  if (V.cale && V.emb > 0.9) { V.demarre(); Sound.ui('demarreur'); vibre('lourd'); if (S.surDepart) S.surDepart(); }
   if (S.J && V.choc > 6.2 && Math.abs(V.v) > 0.4) S.J.sec = true;
-  Sound.regime(V.cale ? 0 : V.tours, V.gaz);
+  const B = W.corps, prend = V.mode === 'manuelle' && V.rap !== 'N' ? prise(V.emb) : 0;
+  Sound.regime(V.cale ? 0 : V.tours, V.gaz, B.tremble, W.devant); Sound.roule(V.kmh, V.frein, -B.a * Math.sign(V.v || 1), W.devant);
+  const q = S.main.pas(dt, { v: V.v, a: B.a, prise: prend, w: V.w, cale: V.cale, tours: V.tours, manuelle: V.mode === 'manuelle', frein: V.frein, vol: C.vol, main: C.main || S.phase === 'regarde', tremble: B.tremble }); if (q) vibre(q);
   // où elle va
   if (g && g.k === 'va' && S.chemin) S.chemin(dt);
   else if (L.route) S.P.y += V.v * dt;
@@ -139,7 +143,7 @@ function pas(S, dt) {
   else V.v = 0;
   W.pose2(S.P, V.v, C.vol); W.volV = C.vol; W.freine(V.frein > 0.1 && V.rap !== 'P');
   if (L.route) { const k = Math.round(Math.abs(V.kmh)); if (k !== S.kmh) { S.kmh = k; $('#piCompt b').textContent = k; } const u = $('#piCompt u'); if (u) { u.style.setProperty('--r', Math.min(1, V.tours / 5000).toFixed(3)); u.classList.toggle('haut', V.tours > 3300); } }
-  if (S.suit) S.suit(dt);
+  if (S.suit) S.suit(dt); suitDesYeux(S, dt);
 }
 /* attendre qu'une chose soit vraie, un certain temps */
 const jusqua = (S, f, tenue = 0, max = 1e9) => new Promise(r => { const tok = S.tok; let t = 0, T = 0; const off = S.W.onTick(dt => { if (!vif(S) || tok !== S.tok) { off(); r(false); return; } T += dt; t = f() ? t + dt : 0; if ((f() && t >= tenue) || T > max) { off(); r(true); } }); S.offs.push(off); });
@@ -152,6 +156,10 @@ async function tourneTete(S) {
   if (!vif(S)) return; if (Engine.xfade) Engine.xfade(260); W.vue(avant); W.tete(avant === 'bord' && S.V.rap === 'R' ? 2.95 : null); S.retroVu = r0; W.retro(r0 || null); S.gel = S.gelTete; S.regarde = false; $('#piOeil').classList.remove('on'); if (S.J) S.J.regarde = true; S.vuTout = true; if (S.montreAide) S.montreAide();
 }
 const tourneVers = (S, a, b, ms) => new Promise(r => { let t = 0; const off = S.W.onTick(dt => { t += dt * 1000; const u = Math.min(1, t / ms), e = u * u * (3 - 2 * u); S.W.tete(a + (b - a) * e); if (u >= 1 || !vif(S)) { off(); r(); } }); });
+/* de sa place, ou de dehors. Sur la route, on s'assoit au volant dès qu'on conduit ; pour se garer, on voit d'abord d'en haut. */
+function assoit(S, bord) { S.vue = bord ? 'bord' : S.W.base; S.W.vue(S.vue); S.W.tete(bord && S.V.rap === 'R' ? 2.95 : null); $('#s-piste').classList.toggle('siege', bord); const b = $('#piVue'); b.innerHTML = bord ? AVION : SIEGE; b.setAttribute('aria-pressed', String(bord)); b.setAttribute('aria-label', bord ? 'Voir de dehors' : 'Voir de ma place'); }
+/* ce qu'on longe à droite, on le suit des yeux, comme en vrai */
+function suitDesYeux(S, dt) { if (S.vue !== 'bord' || S.regarde || !S.L.plotY) return; const dx = 4.35 - (S.P.x - 0.36), dy = S.L.plotY - (S.P.y + 1.4), an = Math.atan2(dx, dy), but = dy < 26 ? -Math.max(0, Math.min(1.42, an - 0.2 * Math.max(0, 1 - an / 1.2))) : 0; S.yeux = (S.yeux || 0) + (but - (S.yeux || 0)) * (1 - Math.exp(-dt * 5)); S.W.tete(Math.abs(S.yeux) < 0.004 ? null : S.yeux); }
 const retro = (S, c) => { S.retroVu = c; if (!S.regarde) S.W.retro(c); };
 
 /* ============================== 1. on regarde Plot ============================== */
@@ -237,14 +245,14 @@ async function seul(S) {
     await jusqua(S, () => parti && Math.abs(V.v) < 0.03 && (L.plotY || V.rap === (S.m === 'auto' ? 'P' : 'N')), 0.5); if (!ok()) return;
   } else {
     retro(S, L.sens === 'R' ? L.retro : null); let alarme = 0, passe1 = false; S.mur = 0; const joue = (faitDe(S.m, L.id).etoiles ? Math.random() < 0.6 : true) && PASSANT[L.id];
-    const plot = t => { if (alarme > 0) return; alarme = 1.6; tient(S); V.v = 0; const P = Engine.passager && Engine.passager(); if (P) { P.entre(220); setTimeout(() => { if (vif(S)) { P.freine(); Sound.ui('frein'); } }, 160); setTimeout(() => { if (vif(S)) P.sort(); }, 2100); } alerte(S, t, 2800); };
+    const plot = t => { if (alarme > 0) return; alarme = 1.6; tient(S); W.coup('frein', Math.min(1, Math.abs(V.v) / 1.5)); V.v = 0; const P = Engine.passager && Engine.passager(); if (P) { P.entre(220); setTimeout(() => { if (vif(S)) { P.freine(); Sound.ui('frein'); } }, 160); setTimeout(() => { if (vif(S)) P.sort(); }, 2100); } alerte(S, t, 2800); };
     const lim = Array.isArray(L.decor.vue) ? L.decor.vue : [-3, -20, 34, 60], loin = q => q.x < lim[0] - 3 || q.x > lim[2] + 5 || q.y < lim[1] - 5 || q.y > lim[3] + 6;
     S.libre = dt => {
       alarme = Math.max(0, alarme - dt); if (!V.v) return; const s = Math.sign(V.v); if (S.mur && s === S.mur) { V.v = 0; return; }
       if (V.rap === 'R' && !J.regarde && !S.averti) { S.averti = true; J.tard = true; plot('Regarde d’abord derrière toi.'); return; }
       const q = roule(S.P, S.C.vol, V.v * dt), c = coins(q); let e = 1e9; for (const o of L.obstacles) e = Math.min(e, ecart(c, o));
       if (e < 0.06) { S.mur = s; J.touche = true; V.v = 0; plot('Plot a freiné : trop près de l’autre voiture.'); return; }
-      if (L.trottoirs.length && surTrottoir(q, L.trottoirs) < 0) { S.mur = s; J.trottoir = true; V.v = 0; plot('Le trottoir. Repars dans l’autre sens.'); return; }
+      if (L.trottoirs.length && surTrottoir(q, L.trottoirs) < 0) { S.mur = s; J.trottoir = true; V.v = 0; Sound.ui('trottoir'); vibre('lourd'); W.coup('trottoir'); plot('Le trottoir. Repars dans l’autre sens.'); return; }
       const p = W.passant; if (p && s < 0 && (p.y - q.y) * Math.cos(q.a) - (p.x - q.x) * Math.sin(q.a) < 0.4 && ecart(coins(q, 0.75), [{ x: p.x - 0.2, y: p.y - 0.2 }, { x: p.x + 0.2, y: p.y - 0.2 }, { x: p.x + 0.2, y: p.y + 0.2 }, { x: p.x - 0.2, y: p.y + 0.2 }]) <= 0) { J.pieton = false; plot('Quelqu’un passe derrière toi : laisse-le passer.'); return; }
       if (loin(q)) { S.mur = s; V.v = 0; plot('Trop loin. Repars dans l’autre sens.'); return; } S.mur = 0; S.P = q;
     };
@@ -270,7 +278,7 @@ function fin(S, B = null) {
     go = B.ok ? (sv.id === L.id ? () => { choisie = null; show('conduire'); } : va(faitDe(m, sv.id).avec ? 'seul' : 'regarde', sv.id)) : va('seul'); C = B.ok ? [['Refaire', ICO.refaire, va('seul')]] : [['Avec Plot', ICO.volant, va('avec')], ['Revoir', ICO.film, va('regarde')]];
     if (B.ok) { Sound.ui('ok'); haptic('ok'); const P = Engine.passager && Engine.passager(); if (P) { P.arrive(); setTimeout(() => { if (vif(S)) P.content(B.etoiles === 3 ? 'joie' : 'pouce'); }, 560); /* puis il s'écarte : on voit la voiture, garée */ setTimeout(() => { if (vif(S)) P.sort(); }, 2700); } }
   }
-  poseJauge($('#piPied'), null); f.innerHTML = `${h}<div class="cmds">${C.map(([t, i], k) => cmd(t, i, { attr: `data-k="${k}"` })).join('')}</div>`; $('.btn', f).addEventListener('click', go); $$('[data-k]', f).forEach(b => b.addEventListener('click', C[+b.dataset.k][2])); glideRegion(420);
+  poseJauge($('#piPied'), null); f.innerHTML = `${h}<div class="cmds">${C.map(([t, i], k) => cmd(t, i, { attr: `data-k="${k}"` })).join('')}</div>`; $('.btn', f).addEventListener('click', go); touche($('.btn', f)); $$('[data-k]', f).forEach(b => b.addEventListener('click', C[+b.dataset.k][2])); glideRegion(420);
 }
 
 /* ============================== les écrans ============================== */
@@ -282,7 +290,7 @@ export function setupVolant() {
   setTimeout(() => { if (!['conduire', 'piste'].includes(currentScreen())) { try { PISTE().charger(lecon('bataille', 'auto')); } catch (e) {} } }, 5600);
   $('#piQuit').addEventListener('click', () => { haptic(); show('conduire'); });
   $('#piOeil').addEventListener('click', () => { if (run) { haptic(); Sound.ui('tap'); tourneTete(run); } });
-  $('#piVue').addEventListener('click', () => { const S = run; if (!S || S.regarde) return; haptic(); Sound.ui('tap'); if (Engine.xfade) Engine.xfade(320); const bord = S.vue !== 'bord'; S.vue = bord ? 'bord' : S.W.base; S.W.vue(S.vue); S.W.tete(bord && S.V.rap === 'R' ? 2.95 : null); const b = $('#piVue'); b.innerHTML = bord ? AVION : SIEGE; b.setAttribute('aria-pressed', String(bord)); b.setAttribute('aria-label', bord ? 'Voir d’en haut' : 'Voir de ma place'); });
+  $('#piVue').addEventListener('click', () => { const S = run; if (!S || S.regarde) return; haptic(); Sound.ui('tap'); if (Engine.xfade) Engine.xfade(320); const bord = S.vue !== 'bord'; assoit(S, bord); if (S.L.route) range({ dehors: !bord }); });
   document.addEventListener('visibilitychange', () => { const S = run; if (!S) return; if (document.hidden) { if (S.phase !== 'regarde' && S.V) tient(S); Sound.moteur(false); } else if (!$('#piBord').hidden) Sound.moteur(true); });
 }
 if (typeof window !== 'undefined' && window.__expose) window.__volant = { ouvrir, get run() { return run; }, leconsDe, lecon, chemin, position };

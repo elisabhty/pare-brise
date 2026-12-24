@@ -1,3 +1,4 @@
+import { poseVibre } from './vibre.js';
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -25,6 +26,9 @@ export const store = (() => {
   return { get: (k, def) => (k in d ? d[k] : def), set: (k, v) => { d[k] = v; save(); } };
 })();
 
+/* « Vibrations » (réglage du profil) */
+poseVibre(store.get('vibre', true) !== false);
+
 /* « Plot discret » (réglage du profil) : pas de félicitations animées, des phrases neutres, un Plot en retrait */
 export const discret = () => !!store.get('discret', false);
 /* pour quoi l'élève est là : 'code' (premier passage), 'rate', 'annule', 'niveau' (il a déjà le permis), 'etranger' */
@@ -51,15 +55,8 @@ export function texteSysteme() {
   tailleTexte(); document.addEventListener('visibilitychange', () => { if (!document.hidden) tailleTexte(); }); addEventListener('resize', tailleTexte);
 }
 
-export function haptic(kind) {
-  try {
-    const H = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
-    if (!H) return;
-    if (kind === 'ok') H.notification({ type: 'SUCCESS' });
-    else if (kind === 'ko') H.notification({ type: 'ERROR' });
-    else H.impact({ style: kind === 'heavy' ? 'HEAVY' : 'LIGHT' });
-  } catch (e) {}
-}
+/* les vibrations : vibre.js */
+export { haptic } from './vibre.js';
 /* le texte d'avant s'efface pendant que le nouveau arrive : jamais un trou, jamais un clignotement */
 export function fantome(el) {
   if (fantome.non || !el || !el.innerHTML || calme() || getComputedStyle(el).visibility === 'hidden') return; const g = el.cloneNode(true); g.removeAttribute('id'); g.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));

@@ -56,8 +56,10 @@ export const Sound = {
       case 'pair': this.tone(880, 0.1, 'triangle', 0.05); break;
       case 'brake': this.noise(0.9, 2600, 1500, 0.05, 9); this.noise(0.5, 700, 300, 0.04, 1); break;
       // le moteur cale : un hoquet, puis plus rien
-      case 'cale': this.tone(62, 0.16, 'sawtooth', 0.09, 0.6); this.tone(48, 0.22, 'sine', 0.14, 0.5, 0.12); this.noise(0.16, 420, 120, 0.05, 1); break;
-      case 'demarreur': for (let i = 0; i < 4; i++) this.tone(96 + i * 6, 0.09, 'sawtooth', 0.035, 1.12, i * 0.1); break;
+      case 'cale': [0, 0.1, 0.21].forEach((d, i) => { this.tone(150 - i * 30, 0.1, 'sawtooth', 0.085 - i * 0.015, 0.6, d); this.tone(62 - i * 6, 0.13, 'sine', 0.13, 0.6, d); }); this.noise(0.24, 520, 140, 0.05, 1); break;
+      case 'demarreur': for (let i = 0; i < 5; i++) { this.tone(168 + i * 9, 0.085, 'sawtooth', 0.04, 1.14, i * 0.095); this.tone(84 + i * 5, 0.085, 'square', 0.02, 1.1, i * 0.095); } this.noise(0.5, 900, 1700, 0.018, 1.4); break;
+      // une roue touche le trottoir : un coup sourd dans la caisse
+      case 'trottoir': this.tone(105, 0.14, 'sine', 0.2, 0.5); this.noise(0.1, 640, 220, 0.09, 0.9); break;
       case 'levier': this.tone(420, 0.03, 'square', 0.03, 0.7); this.noise(0.05, 1500, 600, 0.03, 1.5); break;
       // un paquet de neige qui tombe : un froissement, puis un coup sourd
       case 'neige': this.noise(0.5, 2400, 700, 0.03, 0.8); setTimeout(() => { this.tone(88, 0.22, 'sine', 0.13, 0.6); this.noise(0.18, 500, 180, 0.05, 0.9); }, 620); break;
@@ -98,13 +100,33 @@ export const Sound = {
     a.osc.frequency.setTargetAtTime(28 + k * 70, c.currentTime, 0.2);
     a.olp.frequency.setTargetAtTime(140 + k * 500, c.currentTime, 0.2);
   },
-  /* le moteur de la piste : sa note descend quand l'embrayage mord, monte quand on accélère. C'est à l'oreille qu'on trouve le point de patinage. */
-  moteur(on) {
-    const c = this.ctx; if (this.mot) { const m = this.mot; this.mot = null; m.g.gain.setTargetAtTime(0.0001, c.currentTime, 0.12); setTimeout(() => m.n.forEach(o => { try { o.stop(); } catch (e) {} }), 700); }
-    if (!on || !c) return; const g = c.createGain(), lp = c.createBiquadFilter(), n = []; g.gain.value = 0.0001; lp.type = 'lowpass'; lp.frequency.value = 240; lp.Q.value = 1.2; lp.connect(g).connect(this.duckG);
-    const f = [[1, 'sawtooth', 0.5], [2, 'triangle', 0.6], [0.5, 'sine', 0.5]].map(([k, t, v]) => { const o = c.createOscillator(), a = c.createGain(); o.type = t; o.frequency.value = 28 * k; a.gain.value = v; o.connect(a).connect(lp); o.start(); n.push(o); return [o, k]; }); this.mot = { g, lp, f, n };
+  /* ---------- la voiture de la piste ----------
+     Un quatre-cylindres : deux allumages par tour, un peu irrégulier, un souffle d'admission qui suit chaque allumage. Sa note descend quand
+     l'embrayage mord, tremble avant de caler, monte quand on accélère : c'est à l'oreille qu'on trouve le point de patinage. Les harmoniques
+     montent assez haut pour s'entendre sur un haut-parleur de téléphone, qui ne joue presque rien sous 200 Hz. */
+  moteur(on, ctx) {
+    const c = ctx || this.ctx; if (this.mot && !ctx) { const m = this.mot; this.mot = null; m.g.gain.setTargetAtTime(0.0001, c.currentTime, 0.12); m.rg.gain.setTargetAtTime(0.0001, c.currentTime, 0.12); setTimeout(() => m.n.forEach(o => { try { o.stop(); } catch (e) {} }), 700); }
+    if (!on || !c) return null; const n = [], gain = v => { const q = c.createGain(); q.gain.value = v; return q; }, filtre = (t, f, q = 0.7) => { const b = c.createBiquadFilter(); b.type = t; b.frequency.value = f; b.Q.value = q; return b; }, osc = (f, t) => { const o = c.createOscillator(); if (typeof t === 'string') o.type = t; else o.setPeriodicWave(t); o.frequency.value = f; o.start(); n.push(o); return o; }, bruit = b => { const q = c.createBufferSource(); q.buffer = b; q.loop = true; q.start(); n.push(q); return q; };
+    const A = [0, 0.3, 1, 0.22, 0.8, 0.2, 0.7, 0.18, 0.66, 0.15, 0.56, 0.14, 0.5, 0.12, 0.42, 0.11, 0.38, 0.1, 0.32, 0.09, 0.28, 0.07, 0.22, 0.06, 0.18], R = new Float32Array(A.length), I = new Float32Array(A.length); A.forEach((v, i) => { const q = i * i * 0.37; R[i] = v * Math.cos(q); I[i] = v * Math.sin(q); }); const onde = c.createPeriodicWave(R, I);
+    const g = gain(0.0001), lp = filtre('lowpass', 700, 0.6), corps = filtre('peaking', 330, 0.7), force = gain(1.3), sature = c.createWaveShaper(); corps.gain.value = 9; { const k = new Float32Array(257); for (let i = 0; i < 257; i++) k[i] = Math.tanh((i / 128 - 1) * 1.8) / Math.tanh(1.8); sature.curve = k; }
+    const o1 = osc(14, onde), o2 = osc(14.1, onde), m2 = gain(0.45); o1.connect(force); o2.connect(m2).connect(force); force.connect(sature).connect(corps).connect(lp).connect(g);
+    const ad = gain(0.02), bat = osc(28, 'sine'), pr = gain(0.02), bp = filtre('bandpass', 900, 0.8); bat.connect(pr).connect(ad.gain); bruit(this.white).connect(bp).connect(ad).connect(g);   // l'admission : un souffle, coupé par chaque allumage
+    const rg = gain(1), rl = filtre('lowpass', 240, 0.4), r1 = gain(0.0001), vl = filtre('bandpass', 1100, 0.5), v1 = gain(0.0001), fl = filtre('bandpass', 1500, 5), f1 = gain(0.0001); bruit(this.brown).connect(rl).connect(r1).connect(rg); bruit(this.white).connect(vl).connect(v1).connect(rg); bruit(this.white).connect(fl).connect(f1).connect(rg);   // les pneus, l'air, les freins
+    if (!ctx) { g.connect(this.duckG); rg.connect(this.duckG); } const m = { g, lp, o1, o2, force, ad, pr, bat, bp, rg, rl, r1, vl, v1, fl, f1, n, t: 0 }; if (!ctx) this.mot = m; return m;
   },
-  regime(tours, charge) { const m = this.mot, c = this.ctx; if (!m || !c) return; const t = c.currentTime, f = Math.max(12, tours / 30); m.f.forEach(([o, k]) => o.frequency.setTargetAtTime(f * k, t, 0.05)); m.lp.frequency.setTargetAtTime(170 + tours * 0.11 + charge * 420, t, 0.08); m.g.gain.setTargetAtTime(tours < 100 ? 0.0001 : 0.05 + charge * 0.05 + tours / 60000, t, 0.08); },
+  /* tours par minute ; charge : l'accélérateur ; tremble : elle va caler ; dedans : on l'écoute de sa place, étouffé */
+  regime(tours, charge, tremble = 0, dedans = false, M = null, quand) {
+    const m = M || this.mot, c = M ? M.g.context : this.ctx; if (!m || !c) return; const t = quand === undefined ? c.currentTime : quand; m.t = t;
+    const rl = Math.min(1, 900 / Math.max(300, tours)) ** 2, irr = 1 + (0.008 * Math.sin(t * 14.3) + 0.006 * Math.sin(t * 31.7)) * rl + 0.13 * tremble * Math.sin(t * 53), f = Math.max(6, tours / 60 * irr), va = (p, v, k = 0.04) => p.setTargetAtTime(v, t, k), d = dedans ? 0.62 : 1;
+    va(m.o1.frequency, f); va(m.o2.frequency, f * 1.006); va(m.bat.frequency, f * 2); va(m.force.gain, 1 + charge * 1.6 + tremble * 0.8, 0.08); va(m.lp.frequency, (860 + tours * 0.22 + charge * 1300) * d, 0.08); va(m.bp.frequency, 700 + tours * 0.32, 0.08);
+    const s = 0.01 + charge * 0.07 + tours / 90000; va(m.ad.gain, s, 0.08); va(m.pr.gain, s * 0.8, 0.08); va(m.g.gain, tours < 100 ? 0.0001 : (0.046 + charge * 0.03 + tours / 110000 + tremble * 0.02) * (dedans ? 1.1 : 1), tours < 100 ? 0.05 : 0.07);
+  },
+  /* la route sous les roues, l'air, les freins qui frottent */
+  roule(kmh, frein = 0, ralentit = 0, dedans = false, M = null, quand) {
+    const m = M || this.mot, c = M ? M.g.context : this.ctx; if (!m || !c) return; const t = quand === undefined ? c.currentTime : quand, v = Math.abs(kmh), k = Math.min(1, v / 90), va = (p, x, q = 0.1) => p.setTargetAtTime(x, t, q);
+    va(m.r1.gain, v < 0.4 ? 0.0001 : 0.03 + 0.24 * k); va(m.rl.frequency, (190 + 900 * k) * (dedans ? 0.75 : 1)); va(m.v1.gain, v < 12 ? 0.0001 : 0.05 * k * k + 0.004); va(m.vl.frequency, 700 + 1100 * k);
+    const fr = v > 0.8 ? Math.min(1, Math.max(0, ralentit) / 8) * Math.min(1, frein * 1.6) : 0; va(m.f1.gain, fr < 0.12 ? 0.0001 : 0.05 * fr * fr, 0.06); va(m.fl.frequency, 1250 + v * 14);
+  },
   duck(v) { if (this.duckG && this.ctx) this.duckG.gain.setTargetAtTime(v ? 0.45 : 1, this.ctx.currentTime, 0.15); }
 };
 document.addEventListener('pointerdown', () => Sound.init(), { capture: true });

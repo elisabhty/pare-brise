@@ -2,6 +2,7 @@
    Le pouce gauche fait le pied gauche, le pouce droit le pied droit. L'accélérateur, lui, remonte dès qu'on le lâche.
    Ce fichier ne sait rien des leçons : il lit et il montre. C : { vol, emb, frein, gaz }, de 0 (relâché) à 1 (au plancher). */
 import { $, $$, haptic } from './util.js';
+import { surface, touche } from './vibre.js';
 
 const TOUR = 270;   // du milieu à la butée : trois quarts de tour
 const VOLANT = '<svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="67" fill="none" stroke="currentColor" stroke-width="17"/><path d="M80 92v52M60 77 16 66M100 77l44-11" stroke="currentColor" stroke-width="13" stroke-linecap="round" fill="none"/><circle cx="80" cy="80" r="21" fill="currentColor"/><path d="M69.5 13.9A67 67 0 0 1 90.5 13.9" stroke="#FF9A3D" stroke-width="17" fill="none"/></svg>';
@@ -20,7 +21,7 @@ export function commandes(el, conf, sur) {
   el.dataset.n = conf.pedales.length; el.classList.toggle('sans', !conf.volant); el.classList.toggle('gril', conf.levier === 'grille');
   const C = { vol: 0, emb: 0, frein: 0, gaz: 0, tient: null, libre: true, volLibre: true }, pris = [], P = {};
   const ecoute = (e, ev, f, o) => { e.addEventListener(ev, f, o); pris.push(() => e.removeEventListener(ev, f, o)); };
-  ecoute(el, 'touchstart', e => { if (!e.target.closest('button')) e.preventDefault(); }, { passive: false });
+  let doigts = false; ecoute(el, 'touchstart', e => { if (!e.target.closest('button') && !(doigts && e.target.closest('.pi-ped,.pi-vol'))) e.preventDefault(); }, { passive: false });   // sur iPhone, l'interrupteur qui fait vibrer a besoin du toucher entier
 
   /* ---------- les pédales ---------- */
   $$('.pi-ped', el).forEach(d => {
@@ -45,6 +46,9 @@ export function commandes(el, conf, sur) {
   /* ---------- le levier, le frein à main ---------- */
   $$('.pi-r', el).forEach(b => ecoute(b, 'click', () => { if (!C.libre) { sur.touche && sur.touche('lev'); return; } sur.passe(b.dataset.r); }));
   const fam = $('.pi-fam', el); if (fam) ecoute(fam, 'click', () => { if (C.libre) sur.fam(); });
+
+  /* sur iPhone, dans le navigateur : la pédale, le volant et le levier se sentent sous le doigt */
+  [...Object.values(P), vol].filter(Boolean).forEach(e => { const f = surface(e); if (f) { doigts = true; pris.push(f); } }); $$('button', el).forEach(touche);
 
   const vu = {};
   C.maj = () => {

@@ -2,6 +2,7 @@
    Premier lancement : trois pages (Plot → pour quoi tu viens → ton prénom), puis l'accueil. Le pseudo se crée tout seul, le personnage se
    choisit dans le profil, le rythme dans le planning. Le profil s'ouvre d'un appui sur l'avatar de l'accueil. */
 import { $, $$, esc, store, haptic, discret, poseDiscret, but } from './util.js';
+import { moyen, vibreOn, poseVibre } from './vibre.js';
 import { register, syncRegion } from './nav.js';
 import { MONDE, majMonde } from './parcours3d.js';
 import { has3D, Engine } from './world.js';
@@ -162,19 +163,20 @@ const REGLAGES = {
   lf: ['Lecture facile', () => !!store.get('lf', false)],
   voix: ['Lire à voix haute', () => Voice.on],
   sons: ['Sons', () => Sound.on],
+  vibre: ['Vibrations', () => vibreOn()],
   discret: ['Félicitations', () => !discret()]   // allumé : Plot fête ; on n'allume pas un bouton pour enlever quelque chose
 };
 export const reglageHTML = k => { const [t, on] = REGLAGES[k]; return `<button type="button" class="rang lf-row" role="switch" aria-checked="${on()}" ${k === 'lf' ? 'data-lf' : `data-reg="${k}"`}><b>${t}</b><i aria-hidden="true"></i></button>`; };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-reg]'); if (!b) return; haptic(); Sound.init(); const k = b.dataset.reg, on = !REGLAGES[k][1]();
-  if (k === 'voix') Voice.setOn(on); else if (k === 'discret') { store.set('discret', !on); poseDiscret(); } else { Sound.setOn(on); try { document.dispatchEvent(new CustomEvent('pb:voix')); } catch (x) {} }
+  if (k === 'voix') Voice.setOn(on); else if (k === 'discret') { store.set('discret', !on); poseDiscret(); } else if (k === 'vibre') { store.set('vibre', on); poseVibre(on); haptic('heavy'); } else { Sound.setOn(on); try { document.dispatchEvent(new CustomEvent('pb:voix')); } catch (x) {} }
   $$(`[data-reg="${k}"]`).forEach(x => x.setAttribute('aria-checked', String(on))); Sound.ui('tick');
 });
 /* ---------- feuille « Mon profil » : qui je suis, pour quoi je viens, quatre interrupteurs. Tout s'applique aussitôt. ---------- */
 export function openProfil(openSheet, after) {
   const p = Object.assign({ prenom: '', pseudo: '' }, getProfil() || {}), b = BUTS.find(x => x.id === but()) || BUTS[0], encore = () => { after && after(); openProfil(openSheet, after); };
   openSheet(`<div class="pf-moi" id="pfHead">${moiHTML(p, 'xxl')}<h2>${esc(p.prenom || 'Mon profil')}</h2><button class="lien" id="pfMod">Modifier</button></div>
-    ${ligne('Mon objectif', { droite: b.t.replace(/^(Je |J’ai )/, x => x), attr: 'id="pfBut"' })}${has3D ? ligne('Ma boîte', { droite: boite() ? BOITES[boite()].replace('Boîte ', '').replace(/^./, x => x.toUpperCase()) : 'À choisir', attr: 'id="pfBoite"' }) : ''}${['lf', 'voix', 'sons', 'discret'].map(reglageHTML).join('')}`, sh => {
+    ${ligne('Mon objectif', { droite: b.t.replace(/^(Je |J’ai )/, x => x), attr: 'id="pfBut"' })}${has3D ? ligne('Ma boîte', { droite: boite() ? BOITES[boite()].replace('Boîte ', '').replace(/^./, x => x.toUpperCase()) : 'À choisir', attr: 'id="pfBoite"' }) : ''}${['lf', 'voix', 'sons', moyen() ? 'vibre' : '', 'discret'].filter(Boolean).map(reglageHTML).join('')}`, sh => {
     $('#pfMod', sh).addEventListener('click', () => { haptic(); Sound.ui('tap'); modifier(openSheet, encore); });
     if ($('#pfBoite', sh)) $('#pfBoite', sh).addEventListener('click', () => { haptic(); Sound.ui('tap'); aideBoite(encore); });
     $('#pfBut', sh).addEventListener('click', () => { haptic(); Sound.ui('tap');

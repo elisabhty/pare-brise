@@ -484,3 +484,7 @@ html.grand .pi-dit{font-size:22px;line-height:27px;min-height:81px}html.grand .p
 @media(prefers-reduced-motion:reduce){.pi-dit.neuf{animation:none}.pi-ped.vise .pi-rail{animation:none;box-shadow:0 0 0 4px var(--orange)}}
 .bsheet .but-i{background:#EEF3FB!important;color:var(--bleu)}
 @media(max-width:350px){.tabbar{padding-inline:2px}.tabbar button,html.grand .tabbar button{font-size:11px;letter-spacing:-.01em}.tabbar button svg{padding-inline:10px}}
+/* au volant : la vitesse se lit sur le compteur de la voiture */
+.pi-compt{transition:opacity .3s}@media(min-height:701px){html:not(.grand) #s-piste.siege .pi-compt{opacity:0}}   /* petit écran ou grands textes : la pastille reste, le compteur serait trop petit */
+/* sous le doigt, l'interrupteur qui fait vibrer un iPhone (vibre.js) : on ne le voit jamais */
+.pi-r,.pi-fam,#piGo,#piFin .btn{position:relative}.tic{position:absolute;inset:0;border-radius:inherit;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.tic input{position:absolute;width:1px;height:1px;opacity:0;visibility:hidden;pointer-events:none}

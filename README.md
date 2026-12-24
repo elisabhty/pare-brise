@@ -537,10 +537,26 @@ Chaque leçon se fait en trois fois : **on regarde Plot**, **on le fait avec lui
 |---|---|
 | `src/engine/conduite-core.js` | la voiture, sans image : braquage (10,5 m entre trottoirs), embrayage qui patine, calage, boîte auto qui avance seule, pente, distances |
 | `src/app/lecons.js` | les leçons : décor, gestes, repères, phrases pour chaque boîte, bilan. Les trajectoires sont calculées, jamais dessinées à la main |
+| `src/engine/ressenti.js` | ce que le corps et la main sentent, sans image : l'avant qui plonge ou se lève, le roulis, la tête, le tremblement avant de caler, les crans du volant |
 | `src/engine/piste.js` | la piste en 3D : parking, rue, carrefour, ville, route, côte ; la vue d'en haut, la vue du siège, les vrais rétroviseurs |
+| `src/engine/habitacle.js` | l'intérieur, vu du siège : planche de bord, compteurs qui marchent, volant qui tourne, capot, rétroviseur du milieu |
+| `src/app/vibre.js` | les vibrations (voir plus bas) |
 | `src/app/commandes.js` | le volant, les pédales (elles restent où on les laisse, sauf l'accélérateur), le levier, le frein à main |
 | `src/app/auvolant.js` | l'onglet, les trois étapes, le choix de la boîte |
-| `tests/piste.test.mjs` | rien n'est touché, les repères tombent juste, les phrases suivent la boîte |
+| `tests/piste.test.mjs`, `tests/ressenti.test.mjs` | rien n'est touché, les repères tombent juste, les phrases suivent la boîte ; les sensations restent justes et jamais brutales |
+
+**Au volant.** Dans les leçons sur route (`siege: true`), on conduit de sa place ; pour se garer, on commence vu d'en haut. Le bouton en haut à droite change de vue, et le choix est gardé sur la route (`conduite.dehors`). Le bruit du moteur, des pneus et des freins est fabriqué dans `sound.js` (`moteur`, `regime`, `roule`), assez haut pour un haut-parleur de téléphone.
+
+**Les vibrations**, selon l'appareil :
+
+| Où | Ce qu'on sent |
+|---|---|
+| l'app installée sur l'iPhone (Capacitor) | tout : force, rythme, l'embrayage qui mord, le tremblement avant de caler |
+| Android, dans le navigateur | tout, avec un moteur moins précis |
+| iPhone, dans Safari, iOS 18 à 26.4 | de petits coups secs, sans réglage de force |
+| iPhone, dans Safari, iOS 26.5 et après | un petit coup par toucher, et des crans tant que le doigt bouge sur une pédale ou sur le volant |
+
+Safari n'a pas de vibration : on passe par l'interrupteur système (`<input type="checkbox" switch>`), avec `src/vendor/vibration/drag.js` (licence MIT). Le réglage « Vibrations » du profil coupe tout ; il ne s'affiche que si l'appareil peut vibrer.
 
 Ajouter une manœuvre : une fonction dans `lecons.js` qui rend un décor, une pose de départ et une suite de gestes (`vol`, `va`, `rap`, `oeil`). Le test vérifie seul la marge avec les voitures (25 cm) et le trottoir (20 cm).
 

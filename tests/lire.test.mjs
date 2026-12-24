@@ -48,7 +48,7 @@ test('les pages et les gestes existent : pièges, lexique, lecture facile, respi
   assert.ok(scr.includes("['pieges', 'Les pièges']") && scr.includes("['lexique', 'Lexique']"));
   // « Lecture facile » : dès la première page, dans le profil, et « Aa » pendant une série comme pendant une pratique
   assert.equal((html.match(/data-lf role="switch"/g) || []).length, 3);
-  { const pr = fs.readFileSync('src/app/profil.js', 'utf8'); assert.ok(pr.includes("reglageHTML('lf')") && pr.includes("['lf', 'voix', 'sons', 'discret'].map(reglageHTML)")); }
+  { const pr = fs.readFileSync('src/app/profil.js', 'utf8'); assert.ok(pr.includes("reglageHTML('lf')") && pr.includes("['lf', 'voix', 'sons', moyen() ? 'vibre' : '', 'discret'].filter(Boolean).map(reglageHTML)")); }
   assert.ok(scr.includes("register('pieges'") && scr.includes("register('lexique'"));
   const css = fs.readFileSync('src/styles.css', 'utf8');
   assert.match(css, /html\.lf \.ex-text\{letter-spacing:\.015em/);

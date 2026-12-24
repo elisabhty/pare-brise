@@ -47,7 +47,7 @@ export const PATINE = { haut: 0.72, bas: 0.26 };        // la zone où l'embraya
 export const prise = emb => cl((PATINE.haut - emb) / (PATINE.haut - PATINE.bas), 0, 1);
 export function mecanique(mode = 'auto') {
   const V = {
-    mode, rap: mode === 'auto' ? 'P' : 'N', v: 0, w: RAL, emb: mode === 'auto' ? 0 : 1, frein: 1, gaz: 0, fam: false, pente: 0, cale: false, choc: 0, recul: 0, patine: 0,
+    mode, rap: mode === 'auto' ? 'P' : 'N', v: 0, w: RAL, emb: mode === 'auto' ? 0 : 1, frein: 1, gaz: 0, fam: false, pente: 0, cale: false, choc: 0, recul: 0, patine: 0, pousse: 0,
     get tours() { return this.w * 9.5493; }, get kmh() { return this.v * 3.6; },
     /* passer un rapport : rend '' si c'est fait, ou ce qui manque */
     passe(r) {
@@ -63,6 +63,7 @@ export function mecanique(mode = 'auto') {
     },
     /* les forces qui retiennent : elles arrêtent la voiture, elles ne la font jamais repartir en arrière */
     _pose(F, h) {
+      this.pousse = F;   // ce que le moteur tire, voiture tenue ou pas : l'avant se soulève (ressenti.js)
       const pese = -M * 9.81 * Math.sin(this.pente), tient = 9500 * this.frein * this.frein + (this.fam ? 6500 : 0) + (mode === 'auto' && this.rap === 'P' ? 2e4 : 0) + 130 + Math.abs(this.v) * 9;
       const libre = this.v + (F + pese) / M * h, f = tient / M * h, v1 = Math.abs(libre) <= f ? 0 : libre - Math.sign(libre) * f; this.choc = Math.max(this.choc, Math.abs(v1 - this.v) / h); this.v = v1;
     },

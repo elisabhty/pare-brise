@@ -164,10 +164,10 @@ const cote = m => ({
 /* ============================================================ la liste ============================================================ */
 /* exam : une des manœuvres en marche arrière que l'inspecteur peut demander (créneau, épi, bataille, ligne droite, courbe, demi-tour), ou l'arrêt de précision */
 export const LECONS = [
-  { id: 'demarrer', nom: { auto: 'Démarrer et s’arrêter', manuelle: 'Démarrer sans caler' }, groupe: 'bases', fait: demarrer },
-  { id: 'vitesses', nom: 'Passer les vitesses', groupe: 'bases', seulement: 'manuelle', fait: vitesses },
+  { id: 'demarrer', nom: { auto: 'Démarrer et s’arrêter', manuelle: 'Démarrer sans caler' }, groupe: 'bases', siege: true, fait: demarrer },
+  { id: 'vitesses', nom: 'Passer les vitesses', groupe: 'bases', seulement: 'manuelle', siege: true, fait: vitesses },
   { id: 'tourner', nom: 'Tourner à droite, à gauche', groupe: 'bases', fait: tourner },
-  { id: 'arret', nom: 'L’arrêt de précision', groupe: 'bases', exam: true, fait: arret },
+  { id: 'arret', nom: 'L’arrêt de précision', groupe: 'bases', exam: true, siege: true, fait: arret },
   { id: 'cote', nom: 'Démarrer en côte', groupe: 'bases', fait: cote },
   { id: 'arriere', nom: 'Reculer tout droit', groupe: 'garer', exam: true, fait: arriere },
   { id: 'epi-avant', nom: 'En épi, en avant', groupe: 'garer', fait: epiAvant },
