@@ -179,7 +179,7 @@
      38.6
     ]
    ],
-   "dire": "Tu arrives à un carrefour : quatre niveaux décident qui passe, du plus fort au plus faible. Un : l’agent qui dirige la circulation. Deux : les feux. Trois : les panneaux. Quatre : pas d’agent, pas de feu, pas de panneau ? Priorité à droite. Ici, le feu clignote orange : il ne donne pas la priorité, et sans panneau, c’est la priorité à droite.",
+   "dire": "Tu arrives à un carrefour : quatre niveaux décident qui passe, du plus fort au plus faible. Un : l’agent qui dirige la circulation, même si le feu dit autre chose. Deux : les feux, s’il n’y a pas d’agent. Trois : les panneaux, s’il n’y a pas de feu. Quatre : pas d’agent, pas de feu, pas de panneau ? Priorité à droite. Ici, le feu clignote orange : il ne donne pas la priorité, et sans panneau, c’est la priorité à droite.",
    "ch": 0,
    "cadre": {
     "oeil": [

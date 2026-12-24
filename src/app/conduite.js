@@ -10,6 +10,7 @@ import { Engine } from './world.js';
 import { sign } from './signs.js';
 import { Sound } from './sound.js';
 import { lire, taire, estimate } from './voice.js';
+import { vers } from '../engine/allure.js';
 import { plot } from './mascot.js';
 import { poseJauge } from './nu.js';
 
@@ -23,6 +24,7 @@ const bord = () => `<div class="cd" id="cd">
   <div class="cd-bas"><div class="cd-vol" id="cdVol" role="slider" tabindex="0" aria-label="Volant" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">${VOLANT}</div>
     <button type="button" class="cd-ped frein" id="cdF"><i></i>Frein</button><button type="button" class="cd-ped gaz" id="cdA"><i></i>Accélérer</button></div></div>`;
 
+const PENDANT = 0.4;   // l'allure du monde pendant que Plot parle
 export async function conduire(ex, X, K) {
   const W = X.W, P = W.player, se = $('#s-exo'), faits = X.reprise ? X.reprise.rep.slice() : [];
   se.classList.add('enq', 'route');
@@ -92,11 +94,17 @@ export async function conduire(ex, X, K) {
   const noter = (id, ok) => { if (!T.note.some(n => n.id === id)) T.note.push({ id, ok }); };
 
   /* ---------- ce qu'un trajet peut dire et attendre ---------- */
-  let nDit = 0, garde = 0; X.suivre(dt => { garde = Math.max(0, garde - dt); });   // « garde » : ce que la route vient de dire (klaxon, radar) reste le temps d'être lu
+  let nDit = 0, libre = 0, tRalenti = 0;   // « libre » : l'instant où Plot aura fini sa phrase
   Object.defineProperties(T, Object.getOwnPropertyDescriptors({
     noter, get s() { return P.s; }, get x() { return P.x; }, get k() { return P.v * 3.6; }, get cl() { return C.cl; },
-    /* Plot parle : une phrase courte, à la place de la précédente ; rend la main quand elle a pu être lue */
-    async dis(t, route = false) { const n = ++nDit; if (route) garde = 2.4; else if (garde > 0) { await X.tick(() => garde <= 0 || n !== nDit); if (n !== nDit) return false; } const p = $('#cdDit', c); p.innerHTML = fr(t); p.classList.remove('neuf'); void p.offsetWidth; p.classList.add('neuf'); lire(t); await X.sleep(calme() ? 400 : Math.min(3200, estimate(t) * 0.7)); return n === nDit; },
+    /* Plot parle : une phrase courte, jamais deux à la fois (seuls un klaxon ou un radar lui coupent la parole). Pendant qu'il parle, le temps
+       passe au ralenti : on a le temps de comprendre, puis de faire. Rend la main quand la phrase est dite. */
+    async dis(t, route = false) {
+      const n = ++nDit, ms = Math.max(1800, estimate(t)) + 300;
+      if (!route && performance.now() < libre) { await X.tick(() => performance.now() >= libre || n !== nDit); if (n !== nDit) return false; }
+      libre = performance.now() + ms; vers(PENDANT, 250); clearTimeout(tRalenti); tRalenti = setTimeout(() => vers(1, 700), ms);
+      const p = $('#cdDit', c); p.innerHTML = fr(t); p.classList.remove('neuf'); void p.offsetWidth; p.classList.add('neuf'); lire(t); await X.sleep(ms); return n === nDit;
+    },
     /* attendre que la route en soit là ; si ça tarde, Plot aide */
     async quand(ok, aide = '', s = 6) { let t = 0, dit = false; await X.tick(dt => { if (ok(dt)) return true; t += dt; if (aide && !dit && t > s) { dit = true; T.aide = true; T.dis(aide); } return false; }); const a = dit; return !a; },
     /* tenir une vitesse un instant, pour de bon */
@@ -120,7 +128,7 @@ export async function conduire(ex, X, K) {
   try {
     for (let i = faits.length; i < n; i++) { T.i = i; T.avance(i / n); await actes[i](T); const r = { note: T.note.slice(), cligno: T.cligno.slice(), flashs: T.flashs }; faits.push(r); T.note = []; T.cligno = []; T.flashs = 0; K.garder({ rep: faits, n, t: Date.now() }); X.faits = i + 1; }
     T.avance(1); await X.sleep(500);
-  } finally { pris.forEach(f => f()); taire(); se.classList.remove('route', 'enq'); }
+  } finally { clearTimeout(tRalenti); vers(1); pris.forEach(f => f()); taire(); se.classList.remove('route', 'enq'); }
   K.garder(null);
   const note = faits.flatMap(f => f.note || []), cl = faits.flatMap(f => f.cligno || []), fl = faits.reduce((a, f) => a + (f.flashs || 0), 0);
   return { note, cligno: [cl.filter(Boolean).length, cl.length], flashs: fl };

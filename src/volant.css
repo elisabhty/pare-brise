@@ -358,3 +358,7 @@ html.grand .cd-dit{min-height:78px}html.grand .cd-ped{font-size:15px;min-width:0
 /* la page ne se zoome pas sous un doigt qui traîne : la taille du texte se règle dans iOS ou avec « Aa » */
 html,body,#app{touch-action:pan-x pan-y}
 .seekflash{background:none;color:#fff;font-family:var(--fd);font-size:34px;text-shadow:var(--lisere)}.seekflash.l::after{content:"−5 s"}.seekflash.r::after{content:"+5 s"}
+
+/* la situation change : on regarde l'image, la phrase attend la voix */
+#s-cours .caption .kar{transition:opacity .3s}
+#s-cours .caption.wait .kar{opacity:.5}

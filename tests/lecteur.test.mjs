@@ -37,7 +37,7 @@ test('5 secondes en arrière et en avant, au bouton, au double toucher et au cla
   assert.match(page, /id="cPrev" aria-label="Revenir 5 secondes en arrière"/); assert.match(page, /id="cNext" aria-label="Avancer de 5 secondes"/);
   assert.match(lecteur, /decale\(-5000\)/); assert.match(lecteur, /decale\(side \* 5000\)/); assert.match(lecteur, /sceneBeat\(sc, q, this\.ctx, T\); await this\.eclair/);
 });
-test('quitter l’appli arrête la leçon ; la reprise garde la même image', () => { assert.match(lecteur, /visibilitychange', dehors/); assert.match(lecteur, /freeze\(\) \{\s*arrete\(\);/); assert.match(lecteur, /this\.unfreeze\(this\.duree/); });
+test('quitter l’appli arrête la leçon ; la reprise garde la même image', () => { assert.match(lecteur, /visibilitychange', dehors/); assert.match(lecteur, /freeze\(\) \{\s*this\.sil = null; regle\(1\); arrete\(\);/); assert.match(lecteur, /this\.unfreeze\(this\.vraie/); });
 test('un doigt qui traîne ne bouge pas la vue : glisser et pincer n’agissent que dans « 360° »', () => {
   const b = lecteur.slice(lecteur.indexOf("v.addEventListener('pointerdown'"), lecteur.indexOf('// les outils : rangés')); assert.ok(!/explore\(true\)/.test(b)); assert.ok(!/immersif|toggleChrome/.test(lecteur)); assert.match(css, /html,body,#app\{touch-action:pan-x pan-y\}/);
 });

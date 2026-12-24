@@ -1025,7 +1025,7 @@
        },
        {
         "type": "voiture",
-        "S": -48,
+        "S": -86,
         "x": 1.75,
         "couleur": 3028032,
         "kmh": 84
@@ -1114,7 +1114,7 @@
      "si tu vois à moins de 50 m"
     ]
    ],
-   "dire": "Regarde le panneau : 130 par temps sec. Sous la pluie, 110. Pendant ton permis probatoire, c’est 110 aussi, à tout âge, même par temps sec. Si tu vois à moins de 50 mètres : 50 kilomètres heure maximum.",
+   "dire": "Regarde le panneau : 130 par temps sec. Sous la pluie, c’est 110 : il te faut plus de mètres pour t’arrêter. Pendant ton permis probatoire, c’est 110 aussi, à tout âge, même par temps sec. Si tu vois à moins de 50 mètres : 50 kilomètres heure maximum.",
    "vitesse": 110,
    "decor": {
     "env": "autoroute",

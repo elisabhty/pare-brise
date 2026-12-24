@@ -318,7 +318,7 @@
      "Rétroviseur et angle mort avant d’ouvrir"
     ]
    ],
-   "dire": "En quittant ta voiture : frein de parking serré, un rapport engagé, la première par exemple, moteur coupé et clé ou badge avec toi. En pente, pour retenir la voiture : première en montée, marche arrière en descente, ou P en boîte automatique. Avant d’ouvrir ta portière : rétroviseur, puis coup d’œil dans l’angle mort. Regarde : un cycliste arrive. Si tu ouvres sans regarder, il tombe.",
+   "dire": "En quittant ta voiture, serre toujours le frein de parking. Engage un rapport, la première par exemple. Coupe le moteur, et garde la clé ou le badge avec toi. En pente, pour retenir la voiture : première en montée, marche arrière en descente, ou P en boîte automatique. Avant d’ouvrir ta portière : rétroviseur, puis coup d’œil dans l’angle mort. Regarde : un cycliste arrive. Si tu ouvres sans regarder, il tombe.",
    "decor": {
     "env": "ville",
     "kmh": 0,
@@ -355,15 +355,15 @@
     ]
    },
    "sync": [
-    0.2,
-    0.46,
-    0.62,
-    2.21
+    0.3,
+    1.0,
+    2.0,
+    4.21
    ],
    "illu": {
     "type": "icones",
     "suit": true,
-    "fin": 1,
+    "fin": 3,
     "items": [
      {
       "i": "🅿️",
@@ -389,7 +389,7 @@
    },
    "plans": [
     {
-     "p": 1,
+     "p": 3,
      "decor": {
       "env": "ville",
       "camera": "fixe",
@@ -434,13 +434,13 @@
          "en descente : marche arrière"
         ],
         "ego": true,
-        "p": 1
+        "p": 3
        }
       ]
      }
     },
     {
-     "p": 2,
+     "p": 4,
      "decor": {
       "env": "ville",
       "camera": "fixe",
@@ -477,7 +477,7 @@
       ],
       "script": [
        [
-        "p4+0.4",
+        "p6+0.4",
         "vers",
         0,
         0,
@@ -494,8 +494,8 @@
         "long": 5.2,
         "large": 1.5,
         "couleur": "rouge",
-        "p": 2,
-        "fin": 4,
+        "p": 4,
+        "fin": 6,
         "texte": [
          "Rétro, angle mort",
          "avant d’ouvrir"
@@ -506,7 +506,7 @@
         "type": "cible",
         "rayon": 1.2,
         "acteur": 0,
-        "p": 3,
+        "p": 5,
         "texte": [
          "Un cycliste",
          "attends qu’il passe"

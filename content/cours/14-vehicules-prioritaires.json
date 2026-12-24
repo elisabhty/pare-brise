@@ -921,7 +921,7 @@
      "Un signal de danger"
     ]
    ],
-   "dire": "Sur le toit d’un véhicule, une lumière orange tourne : c’est un gyrophare. Orange, il signale un véhicule lent ou un danger : une dépanneuse, un engin de chantier. Ou un convoi exceptionnel, c’est-à-dire un camion très large ou très long. Pas une priorité de passage : un signal de danger. Alors ralentis, et fais attention.",
+   "dire": "Sur le toit d’un véhicule, une lumière orange tourne : c’est un gyrophare. Orange, il signale un véhicule lent ou un danger : ici, une dépanneuse. Un engin de chantier en porte un aussi : ralentis avant d’y arriver. Et un convoi exceptionnel, c’est-à-dire un camion très large ou très long. Pas une priorité de passage : un signal de danger. Alors ralentis, et fais attention.",
    "decor": {
     "env": "route",
     "camera": "fixe",
@@ -973,13 +973,13 @@
    },
    "sync": [
     0.2,
-    1.3,
-    2.05,
-    3.1
+    2.02,
+    3.05,
+    4.1
    ],
    "plans": [
     {
-     "p": 1.5,
+     "p": 2,
      "decor": {
       "env": "route",
       "camera": "fixe",
@@ -1018,7 +1018,7 @@
       ],
       "script": [
        [
-        "p1+3.4",
+        "p2+0.6",
         "vitesse",
         14,
         3
@@ -1036,7 +1036,7 @@
         "type": "cible",
         "rayon": 2.4,
         "acteur": 0,
-        "p": 1.5,
+        "p": 2,
         "hauteur": 3.2,
         "texte": [
          "Un chantier",
@@ -1047,7 +1047,7 @@
      }
     },
     {
-     "p": 2,
+     "p": 3,
      "decor": {
       "env": "route",
       "camera": "fixe",
@@ -1087,18 +1087,18 @@
       ],
       "script": [
        [
-        "p2+0.6",
+        "p3+0.6",
         "clignotant",
         "d"
        ],
        [
-        "p2+0.8",
+        "p3+0.8",
         "voie",
         2.8,
         1800
        ],
        [
-        "p2+0.8",
+        "p3+0.8",
         "vitesse",
         10,
         3
@@ -1109,7 +1109,7 @@
         "type": "cible",
         "rayon": 3.0,
         "acteur": 1,
-        "p": 2,
+        "p": 3,
         "hauteur": 3.8,
         "texte": [
          "Convoi exceptionnel",
@@ -1120,7 +1120,7 @@
      }
     },
     {
-     "p": 3,
+     "p": 4,
      "decor": {
       "env": "route",
       "camera": "fixe",
@@ -1151,7 +1151,7 @@
       ],
       "script": [
        [
-        "p4",
+        "p5",
         "vitesse",
         14,
         3.4
@@ -1162,7 +1162,7 @@
         "type": "cible",
         "rayon": 2.4,
         "acteur": 0,
-        "p": 3,
+        "p": 4,
         "hauteur": 3.2,
         "texte": [
          "Danger",
@@ -1177,7 +1177,7 @@
          ""
         ],
         "ego": true,
-        "p": 4
+        "p": 5
        }
       ]
      }

@@ -13,6 +13,7 @@ import { buildMonde } from './monde.js';
 import { buildPlateau } from './plateau.js';
 import { creerPlot } from './plot3d.js';
 import { campagne } from './campagne.js';
+import { temps, allure } from './allure.js';
 
 const E = { ok: false };
 window.Engine = E;
@@ -42,7 +43,7 @@ const ease = {
   lin: t => t
 };
 function tween(ms, fn, ez = ease.io) {
-  return new Promise(res => tweens.add({ t0: performance.now() + decal, ms: Math.max(1, ms), fn, ez, res }));
+  return new Promise(res => tweens.add({ t0: temps() + decal, ms: Math.max(1, ms), fn, ez, res }));
 }
 function runTweens(now) {
   for (const t of [...tweens]) {
@@ -695,9 +696,10 @@ function image(now) {
   // une image en retard (téléphone occupé) ne fait pas bondir la voiture : le pas de temps suit la cadence moyenne
   let dt = Math.min(window.__dtCap || 0.05, raw); cadence += (dt - cadence) * 0.12; dt = Math.min(dt, cadence * 1.5 + 0.004);
   if (regTw) { const k = Math.min(1, (now - regTw.t0) / regTw.ms), e = ease.io(Math.max(0, k)); region = { top: regTw.a.top + (regTw.b.top - regTw.a.top) * e, height: regTw.a.height + (regTw.b.height - regTw.a.height) * e }; if (k >= 1) regTw = null; }
-  runTweens(now + decal);
+  const tm = temps(now) + decal; dt *= allure(now);   // le monde peut passer au ralenti (allure.js) : l'image, elle, reste fluide
+  runTweens(tm);
   const w = worlds[worldName]; if (!w) return;
-  w.update(dt, (now + decal) / 1000);
+  w.update(dt, tm / 1000);
   frameHooks.forEach(f => { try { f(dt); } catch (e) {} });
   if (hidden && !scenePlot) return;         // un écran opaque couvre la 3D : on ne dessine pas
   peint(w, dt);
@@ -819,7 +821,7 @@ E.xfade = (ms = 560) => {
 };
 /* rejouer un passage en un éclair, sans le dessiner : l'image d'avant reste à l'écran, puis fond sur la nouvelle */
 E.tient = v => { tenu = !!v; };
-E.avance = dt => { decal += dt * 1000; const t = performance.now() + decal; runTweens(t); const w = worlds[worldName]; if (w) w.update(dt, t / 1000); frameHooks.forEach(f => { try { f(dt); } catch (e) {} }); };
+E.avance = dt => { decal += dt * 1000; const t = temps() + decal; runTweens(t); const w = worlds[worldName]; if (w) w.update(dt, t / 1000); frameHooks.forEach(f => { try { f(dt); } catch (e) {} }); };
 /* pour les tests automatisés de fluidité : où tombent, à l'écran, des points fixes devant la voiture */
 E.sonde = pts => { const v = new THREE.Vector3(); camera.updateMatrixWorld(); return pts.map(p => { v.set(...p).project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; }); };
 /* chaque panneau du simulateur vu par l'élève : place et taille à l'écran, part cachée par un arbre, un immeuble, un véhicule */

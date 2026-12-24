@@ -1,9 +1,13 @@
 /* Voix : plugin natif (@capacitor-community/text-to-speech) > Web Speech > sous-titres minutés.
    Pour une voix studio : remplacer say() par la lecture d'un MP3 par phrase (même promesse). */
 import { store, wait } from './util.js';
+import { base } from './rythme.js';
 
 export const Voice = {
-  on: store.get('voice', true), rate: 1, v: null, pos: -1,
+  /* « pose » : la voix prend son temps. À la vitesse d'origine du téléphone, on n'avait pas le temps de comprendre (Elisa, 24 décembre 2026).
+     « rate » : le réglage de l'élève, par-dessus (1×, 0,75×…). */
+  on: store.get('voice', true), rate: 1, pose: 0.88, v: null, pos: -1,
+  get vite() { return this.rate * this.pose; },
   /* la voix de ce téléphone va-t-elle plus ou moins vite que prévu ? Mesuré phrase après phrase : l'image reste calée dessus */
   cal: Math.max(0.6, Math.min(1.6, +store.get('voixCal', 1) || 1)),
   regle(dit, prevu) { if (!(dit > 600 && prevu > 600)) return; const k = this.cal * Math.max(0.6, Math.min(1.6, dit / prevu)); this.cal = Math.max(0.6, Math.min(1.6, this.cal * 0.65 + k * 0.35)); store.set('voixCal', +this.cal.toFixed(3)); },
@@ -20,15 +24,17 @@ export const Voice = {
     return new Promise(res => {
       this.pos = -1; if (!this.on) return res('off');
       const n = this.native();
-      if (n) { n.speak({ text, lang: 'fr-FR', rate: this.rate, pitch: 1, volume: 1, category: 'playback' }).then(() => res('end'), () => res('err')); return; }
+      if (n) { n.speak({ text, lang: 'fr-FR', rate: this.vite, pitch: 1, volume: 1, category: 'playback' }).then(() => res('end'), () => res('err')); return; }
       const ss = window.speechSynthesis; if (!ss || typeof SpeechSynthesisUtterance === 'undefined') return res('none');
-      try { const u = new SpeechSynthesisUtterance(text); u.lang = 'fr-FR'; u.rate = this.rate; if (this.v) u.voice = this.v; u.onend = () => res('end'); u.onerror = () => res('err'); u.onboundary = e => { if (e.charIndex >= 0) this.pos = e.charIndex; }; ss.speak(u); } catch (e) { res('err'); }
+      try { const u = new SpeechSynthesisUtterance(text); u.lang = 'fr-FR'; u.rate = this.vite; if (this.v) u.voice = this.v; u.onend = () => res('end'); u.onerror = () => res('err'); u.onboundary = e => { if (e.charIndex >= 0) this.pos = e.charIndex; }; ss.speak(u); } catch (e) { res('err'); }
     });
   }
 };
 Voice.init();
 export const words = t => t.trim().split(/\s+/).length;
-export const estimate = t => (words(t) * 0.36 + 0.4) / Voice.rate * 1000 * (Voice.on ? Voice.cal : 1);
+/* l'allure de la voix, avec ce téléphone et ce réglage : la scène prend la même, l'image dit donc toujours la même chose que la voix */
+export const allureVoix = () => Voice.vite / (Voice.on ? Voice.cal : 1);
+export const estimate = t => base(t) / allureVoix();
 /* Lire une question à voix haute : le jour J, au casque, la question et les réponses sont lues avant les 20 secondes. Rend la main quand
    c'est dit ; voix coupée, après le temps qu'il faut pour lire. « demande » : l'élève a touché « Écouter », même voix coupée. */
 let lecture = 0;

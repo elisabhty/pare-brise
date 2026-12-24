@@ -191,7 +191,7 @@
     "signaux": [
      [
       "B14:50",
-      110,
+      132,
       6.2,
       1.8
      ]
@@ -261,13 +261,19 @@
       "signaux": [
        [
         "B14:110",
-        80,
+        90,
         7.4,
         1.8
        ],
        [
         "B14:110",
-        200,
+        160,
+        7.4,
+        1.8
+       ],
+       [
+        "B14:110",
+        228,
         7.4,
         1.8
        ]
@@ -427,17 +433,17 @@
       "env": "route",
       "camera": "plan",
       "kmh": 48,
-      "depart": 24,
+      "depart": 4,
       "signaux": [
        [
         "EB10",
-        72,
+        90,
         4.6,
         1.8
        ],
        [
         "B14:30",
-        160,
+        170,
         4.6,
         1.8
        ]
@@ -507,7 +513,7 @@
       "signaux": [
        [
         "EB20",
-        80,
+        96,
         4.6,
         1.8
        ]
@@ -1082,7 +1088,7 @@
      "route à double sens"
     ]
    ],
-   "dire": "Tu viens d’avoir ton permis : il est probatoire, c’est-à-dire à l’essai, même si tu as 40 ans. Il dure trois ans, ou deux ans après la conduite accompagnée. Regarde : tu poses le disque « A » à l’arrière de ta voiture, pour prévenir les autres. Tes vitesses maximales : 110 sur autoroute, 100 sur chaussées séparées. Et 80 sur les routes à double sens, même celles remontées à 90. Facile à retenir : ce sont les chiffres de la pluie.",
+   "dire": "Tu viens d’avoir ton permis : il est probatoire, c’est-à-dire à l’essai, même si tu as 40 ans. Il dure trois ans, ou deux ans après la conduite accompagnée. Regarde : tu poses le disque « A » à l’arrière de ta voiture, pour prévenir les autres. Tes vitesses maximales : 110 sur autoroute. 100 sur les chaussées séparées, avec un muret au milieu. Et 80 sur les routes à double sens, même celles remontées à 90. Facile à retenir : ce sont les chiffres de la pluie.",
    "decor": {
     "env": "route",
     "camera": "derriere",
@@ -1116,9 +1122,9 @@
     ]
    },
    "sync": [
-    3.32,
-    3.59,
-    4.02
+    3.3,
+    4.0,
+    5.02
    ],
    "plans": [
     {
@@ -1133,7 +1139,7 @@
       "signaux": [
        [
         "B14:130",
-        98,
+        120,
         7.4,
         1.8
        ]
@@ -1158,7 +1164,7 @@
        {
         "type": "cible",
         "rayon": 1.1,
-        "S": 98,
+        "S": 120,
         "x": 7.4,
         "hauteur": 4.2,
         "p": 3,
@@ -1172,6 +1178,55 @@
     },
     {
      "p": 4,
+     "decor": {
+      "env": "autoroute",
+      "camera": "plan",
+      "kmh": 90,
+      "ego": {
+       "disqueA": true
+      },
+      "signaux": [
+       [
+        "B14:110",
+        126,
+        7.4,
+        1.8
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 60,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 90
+       },
+       {
+        "type": "voiture",
+        "S": 190,
+        "x": -7.0,
+        "couleur": 3829232,
+        "kmh": -95
+       }
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.1,
+        "S": 126,
+        "x": 7.4,
+        "hauteur": 4.2,
+        "p": 4,
+        "texte": [
+         "110 pour les autres",
+         "pour toi : 100"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "p": 5,
      "decor": {
       "env": "route",
       "camera": "plan",
@@ -1204,7 +1259,7 @@
         "S": 96,
         "x": 4.4,
         "hauteur": 4.2,
-        "p": 4,
+        "p": 5,
         "texte": [
          "90 pour les autres",
          "pour toi : 80"

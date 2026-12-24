@@ -140,7 +140,7 @@
    "ch": 0,
    "eyebrow": "Dépasser un vélo",
    "titre": "Laisse de la place",
-   "dire": "Devant toi, un cycliste. Pour le dépasser, laisse au moins un mètre dans une agglomération, c’est-à-dire la ville ou le village. Hors agglomération, un mètre cinquante. Si la route est trop étroite, tu attends. Garde cette place : une portière peut s’ouvrir devant lui, et il s’écarte d’un coup. Une trottinette électrique se dépasse de la même façon. Et à vélo, un enfant de moins de 12 ans doit porter un casque.",
+   "dire": "Devant toi, un cycliste. Pour le dépasser, laisse au moins un mètre dans une agglomération, c’est-à-dire la ville ou le village. Hors agglomération, un mètre cinquante : tu roules plus vite, il lui faut plus de place. Si la route est trop étroite, tu attends. Garde cette place : une portière peut s’ouvrir devant lui, et il s’écarte d’un coup. Une trottinette électrique se dépasse de la même façon. Et à vélo, un enfant de moins de 12 ans doit porter un casque.",
    "env": "ville",
    "kmh": 18,
    "camera": "fixe",

@@ -223,17 +223,17 @@
      "decor": {
       "env": "route",
       "camera": "plan",
-      "kmh": 30,
+      "kmh": 28,
       "signaux": [
        [
         "AB1",
-        46,
+        62,
         4.4,
         1.7
        ]
       ],
       "carrefour": {
-       "S": 90
+       "S": 104
       }
      }
     },
@@ -412,77 +412,155 @@
    "dire": "Sur ta route, ce triangle avec un gros trait noir te donne la priorité. Mais seulement à la prochaine intersection : prioritaire une seule fois. Juste après, la priorité à droite reprend.",
    "decor": {
     "env": "route",
-    "camera": "proche",
-    "kmh": 27,
+    "camera": "plan",
+    "kmh": 26,
     "signaux": [
      [
       "AB2",
-      56,
+      62,
       4.4,
-      1.6
+      1.8
      ]
     ],
-    "carrefour": [
+    "carrefour": {
+     "S": 100
+    }
+   },
+   "notes": [
+    [
+     2,
      {
-      "S": 70
-     },
-     {
-      "S": 112
-     }
-    ],
-    "acteurs": [
-     {
-      "type": "voiture",
-      "S": 71.75,
-      "x": 7.4,
-      "couleur": 15223370,
-      "cap": 90
-     },
-     {
-      "type": "voiture",
-      "S": 113.75,
-      "x": 30,
-      "couleur": 3829232
-     }
-    ],
-    "script": [
-     [
-      "p2",
-      "arret",
-      106.5
-     ],
-     [
-      "p2",
-      "acteur",
-      1,
-      0,
-      -9
-     ]
-    ],
-    "aides": [
-     {
-      "type": "cible",
-      "rayon": 1.6,
-      "acteur": 0,
-      "p": 0,
-      "fin": 2,
-      "texte": [
-       "Il attend",
-       "tu es prioritaire"
-      ]
-     },
-     {
-      "type": "cible",
-      "rayon": 1.6,
-      "acteur": 1,
-      "p": 2,
-      "texte": [
-       "La suivante",
-       "priorité à droite"
-      ]
+      "sur": "L’intersection d’après",
+      "nom": "Priorité à droite",
+      "sous": "Ta priorité est finie",
+      "vue": "croisement"
      }
     ]
-   }
+   ],
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 24,
+      "cadre": {
+       "oeil": [
+        24,
+        5,
+        12
+       ],
+       "vise": [
+        45.5,
+        2.6,
+        0
+       ],
+       "fov": 42,
+       "large": 48
+      },
+      "depart": 0,
+      "carrefour": {
+       "S": 46
+      },
+      "signaux": [
+       [
+        "AB2",
+        38,
+        4.7,
+        1.8
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 47.75,
+        "x": 7.6,
+        "couleur": 15223370,
+        "cap": 90
+       },
+       {
+        "type": "voiture",
+        "S": 44.25,
+        "x": -7.6,
+        "couleur": 10134447,
+        "cap": -90
+       }
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.6,
+        "acteur": 0,
+        "p": 1,
+        "texte": [
+         "Il attend",
+         "tu passes"
+        ]
+       },
+       {
+        "type": "cible",
+        "rayon": 1.6,
+        "acteur": 1,
+        "p": 1
+       }
+      ]
+     }
+    },
+    {
+     "p": 2,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 26,
+      "cadre": {
+       "oeil": [
+        24,
+        5,
+        12
+       ],
+       "vise": [
+        45.5,
+        2.6,
+        0
+       ],
+       "fov": 42,
+       "large": 48
+      },
+      "depart": 18,
+      "carrefour": {
+       "S": 46
+      },
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 47.75,
+        "x": 27,
+        "couleur": 3829232,
+        "vx": -5
+       }
+      ],
+      "script": [
+       [
+        0.2,
+        "arret",
+        41
+       ]
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.6,
+        "acteur": 0,
+        "p": 2,
+        "texte": [
+         "À ta droite",
+         "il passe avant toi"
+        ]
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "type": "famille",

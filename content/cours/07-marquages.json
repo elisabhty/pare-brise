@@ -237,7 +237,7 @@
    "ch": 0,
    "eyebrow": "Ligne discontinue",
    "titre": "On peut la franchir",
-   "dire": "Regarde : cette ligne discontinue a des traits courts et de grands espaces. Tu peux la franchir pour dépasser ou tourner à gauche, si c’est sans danger. Parfois, une continue et une discontinue sont collées : c’est une ligne mixte. Regarde celle de ton côté, la plus proche de toi. Discontinue : tu peux passer. Continue : c’est interdit. Retiens : c’est ton côté qui décide.",
+   "dire": "Regarde : cette ligne discontinue a des traits courts et de grands espaces. Tu peux la franchir pour dépasser ou tourner à gauche, si c’est sans danger. Parfois, une continue et une discontinue sont collées : c’est une ligne mixte. Regarde celle de ton côté, la plus proche de toi. Discontinue de ton côté : tu peux passer, si c’est sans danger. Continue de ton côté : c’est interdit. Retiens : c’est ton côté qui décide.",
    "env": "route",
    "kmh": 30,
    "camera": "poursuite",

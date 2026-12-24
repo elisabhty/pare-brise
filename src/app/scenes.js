@@ -8,7 +8,7 @@ import { Labels } from './labels.js';
 import { Sound } from './sound.js';
 import { Illu } from './illu.js';
 import { Carte } from './cartepanneau.js';
-import { estimate } from './voice.js';
+import { base, SOUFFLE } from './rythme.js';
 import { heure, plusTard, attends } from './horloge.js';
 
 export const ov = {
@@ -273,7 +273,8 @@ function revealAt(sc, k, ctx, dur, apply, chan = 'liste') {
   const T = (revealAt.toks = revealAt.toks || {}); const tok = (T[chan] = (T[chan] || 0) + 1), t0 = heure(), all = sc.sync.length;
   const step = () => {
     if (tok !== T[chan] || !ctx.live()) return;
-    const el = heure() - t0, shown = sc.sync.map(v => Math.floor(v) < k || (Math.floor(v) === k && el >= (v - Math.floor(v)) * dur));
+    // nommé dès les premiers mots : il arrive avec l'image, pas une seconde après
+    const el = heure() - t0, shown = sc.sync.map(v => { const f = v - Math.floor(v); return Math.floor(v) < k || (Math.floor(v) === k && el >= (f < 0.13 ? 0 : f * dur)); });
     // l'élément « en cours » est le dernier dit par la voix (pas forcément le dernier de la liste : « 135 euros et 4 points »)
     let cur = -1; shown.forEach((on, n) => { if (on && (cur < 0 || sc.sync[n] >= sc.sync[cur])) cur = n; });
     apply(shown, k >= 999 ? -1 : cur);
@@ -293,7 +294,7 @@ function backdrop(sc, ctx, kmh) { if (sc.decor && has3D && SIM) { stage(sc.decor
 
 /* Quand la voix nommera chaque panneau (en secondes, compté depuis le début de la phrase k) : « sync » donne la phrase et l'endroit
    dans la phrase ; sans repère, le premier arrive tout de suite et les autres se répartissent sur la scène. */
-const parle = s => (estimate(s) + 180) / 1000;
+const parle = s => (base(s) + SOUFFLE) / 1000;
 const dureeScene = (sc, k = 0) => sc.sents.slice(k).reduce((a, x) => a + parle(x), 0);
 function delais(sc, k = 0) {
   if (!sc.sync) { const T = dureeScene(sc), dit = T - dureeScene(sc, k); return sc.panneaux.map((_, n) => 2.4 + n * T / sc.panneaux.length - dit); }
@@ -314,7 +315,7 @@ function nommer(sc, k, ctx, dur) {
   // « suite » : [[phrase, rang]], la voix revient à un panneau déjà montré (-1 : tous)
   const re = (sc.suite || []).filter(q => q[0] <= k).pop(); if (re && k < 999) return dire(re[1]);
   if (sc.sync) return revealAt(sc, k, ctx, dur, (shown, cur) => dire(cur));
-  if (k >= 999) return dire(sc.panneaux.length > 1 ? -1 : 0);
+  if (k >= 999) return nt && nt[1] && sc.panneaux.length === 1 ? undefined : dire(sc.panneaux.length > 1 ? -1 : 0);
   delais(sc, k).forEach((d, n) => { if (d <= 0) dire(n); else if (d < dur / 1000) plusTard(() => { if (ctx.phrase() === k) dire(n); }, d * 1000); });
 }
 

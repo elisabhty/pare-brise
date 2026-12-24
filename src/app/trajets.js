@@ -32,7 +32,7 @@ async function campagne(T) {
   T.decor({ env: 'route', ligne: 'discontinue', graine: 12, acteurs: [{ type: 'voiture', S: 420, x: -1.75, kmh: -78, couleur: BLEU }, { type: 'voiture', S: 900, x: -1.75, kmh: -78, couleur: VERT }] });
   T.limite(80, { vue: false }); dis('Rien au milieu de la route. Prends la vitesse maximale.');
   const seul = await T.tient(() => T.k > 73 && T.k < 86, 'Accélère : rien au milieu, une voie par sens, c’est 80.', 10); T.noter('v80', seul && !T.flashs);
-  T.affiche(80); T.avance(0.33); await dis('80. Une voie par sens, rien au milieu.'); await T.X.sleep(1200);
+  T.affiche(80); T.avance(0.33); await dis('80. Une voie par sens, rien au milieu.'); await T.X.sleep(2600);
   // le panneau arrive sans un mot : c'est à toi de le voir
   T.plante('B14:90', 150); const s0 = T.s + 146; await quand(() => T.s > s0); T.limite(90, { vue: false });
   const vu = await quand(() => T.k > 85, 'Le panneau dit 90 : accélère.', 5); T.noter('v90', vu); T.affiche(90); T.avance(0.42);
@@ -44,12 +44,12 @@ async function autoroute(T) {
   entre(); T.vise('g', 'gaz'); dis('Voie d’accélération : accélère fort, clignotant à gauche.');
   for (;;) { let rate = false; await quand(() => T.x < 2.7 || (rate = T.s > 318), 'Clignotant à gauche, puis glisse dans la file.', 5); if (!rate) break; entre(); T.vise('g', 'volant'); dis('La voie se termine ! On reprend : clignotant, et glisse à gauche.'); }
   T.vise(); T.voies = [1.75]; T.bornes = [1.2, 2.3]; T.affiche(110); T.avance(0.5); dis('Un muret sépare les deux sens : monte à 110.');
-  await quand(() => T.k > 103, 'Tu peux accélérer jusqu’à 110.', 9); await T.X.sleep(900);
+  await quand(() => T.k > 103, 'Tu peux accélérer jusqu’à 110.', 9); await T.X.sleep(2200);
   T.plante('C107', 190, 7.4, 2); const s0 = T.s + 186; await quand(() => T.s > s0); T.limite(130, { vue: false });
-  const vu = await quand(() => T.k > 120, 'Ce panneau bleu, c’est l’autoroute : tu peux monter à 130.', 5); T.noter('v130', vu); T.affiche(130); T.avance(0.58); await dis('130, par temps sec.'); await T.X.sleep(900);
+  const vu = await quand(() => T.k > 120, 'Ce panneau bleu, c’est l’autoroute : tu peux monter à 130.', 5); T.noter('v130', vu); T.affiche(130); T.avance(0.58); await dis('130, par temps sec.'); await T.X.sleep(2800);
   // la pluie tombe, et Plot attend de voir
   W.meteo('pluie'); W.lights({ croisement: true }); T.limite(110, { vue: false, grace: 9 }); dis('Il se met à pleuvoir…');
-  const leve = await quand(() => T.k < 113, 'Sous la pluie, c’est 110 : lève le pied.', 4.5); T.noter('pluie', leve); T.affiche(110); T.avance(0.66); await dis('110 : sur route mouillée, il te faut plus de mètres.'); await T.X.sleep(1400);
+  const leve = await quand(() => T.k < 113, 'Sous la pluie, c’est 110 : lève le pied.', 4.5); T.noter('pluie', leve); T.affiche(110); T.avance(0.66); await dis('110 : sur route mouillée, il te faut plus de mètres.'); await T.X.sleep(3200);
   W.meteo('brouillard'); W.lights({ croisement: true, brouillardAv: true }); T.limite(50, { vue: false, grace: 14 }); T.bandes = true; T.vise('frein'); dis('Brouillard ! La bande au sol : ta distance pour t’arrêter.');
   const doux = await quand(() => T.k < 54, 'Tu ne vois qu’à 50 mètres : freine jusqu’à 50.', 5); T.noter('brouillard', doux); T.vise(); T.affiche(50); T.avance(0.75); await dis('50 : tu peux t’arrêter dans ce que tu vois.'); await T.X.sleep(2600); T.bandes = false;
 }

@@ -115,7 +115,7 @@
      "4e classe"
     ]
    ],
-   "dire": "Tu reçois une amende forfaitaire, c’est-à-dire à prix fixe. Les amendes sont rangées en classes : plus la classe est haute, plus c’est cher. Les plus courantes : 35 euros en deuxième classe, 68 en troisième, 135 en quatrième. Tu paies vite, elle baisse ; tu tardes, elle monte. Exemple, une amende de 135 euros. Payée dans les 15 jours, ou dans les 30 jours en ligne, elle baisse à 90. Payée après 45 jours, ou 60 en ligne, elle monte à 375.",
+   "dire": "Tu reçois une amende forfaitaire, c’est-à-dire à prix fixe. Les amendes sont rangées en classes : plus la classe est haute, plus c’est cher. Les plus courantes : 35 euros en deuxième classe. 68 euros en troisième classe. 135 euros en quatrième classe. Tu paies vite, elle baisse ; tu tardes, elle monte. Exemple, une amende de 135 euros. Payée dans les 15 jours, ou dans les 30 jours en ligne, elle baisse à 90. Payée après 45 jours, ou 60 en ligne, elle monte à 375.",
    "vitesse": 50,
    "decor": {
     "env": "ville",
@@ -152,9 +152,9 @@
     ]
    },
    "sync": [
-    2.22,
-    2.57,
-    2.77
+    2.3,
+    3.0,
+    4.0
    ],
    "illu": {
     "type": "planche",
@@ -166,7 +166,7 @@
     "etapes": [
      0,
      1,
-     3
+     5
     ]
    }
   },

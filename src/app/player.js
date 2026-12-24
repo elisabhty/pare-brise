@@ -6,11 +6,12 @@ import { course, courseNumber, COURSES, EXOS } from './content.js';
 import { souligne } from './lexique.js';
 import { coupe } from './planning.js';
 import { saveCourse, courseState } from './progress.js';
-import { Voice, splitSentences, estimate, sayTimed } from './voice.js';
+import { Voice, splitSentences, estimate, sayTimed, allureVoix } from './voice.js';
+import { base, SOUFFLE, LENT, avant, apres, dit, duree as dureeScene } from './rythme.js';
 import { Sound } from './sound.js';
 import { Labels } from './labels.js';
 import { TYPES, ov, isQuestion, View, Live, camOf, paintDash, Frame, sceneBeat, ouvrePlans, debutPlan } from './scenes.js';
-import { heure, arrete, repart, saute } from './horloge.js';
+import { heure, arrete, repart, saute, regle } from './horloge.js';
 import { Illu } from './illu.js';
 import { actorInfo, signInfo } from './infos.js';
 import { show, currentScreen, settled, toast as annonce } from './nav.js';
@@ -22,7 +23,8 @@ import { ICO } from './icones.js';
 let onSerie = () => {}, onHome = () => {};
 export const setPlayerLinks = (serieFn, homeFn) => { onSerie = serieFn; onHome = homeFn; };
 
-const sEst = s => estimate(s) + 180;
+/* deux durées pour une phrase : sEst, celle de la scène (l'heure de la leçon, sur laquelle les scènes sont réglées) ; dit(), la vraie, à l'allure de la voix */
+const sEst = s => base(s) + SOUFFLE;
 /* les respirations d'une phrase : après une virgule, un point-virgule ou deux-points, sinon avant un mot de liaison */
 export function couper(s, max = 74) {
   if (s.length <= max + 6) return [s];
@@ -38,7 +40,7 @@ export function couper(s, max = 74) {
 }
 /* dans un sous-titre, les nombres à retenir ressortent (150 mètres, 50 km/h, 3 points) */
 const nombres = h => h.replace(/-à-/g, '\u2011à\u2011').replace(/(\d[\d,\u00a0]*(?:\u00a0?[%€]|\u00a0(?:km\/h|mètres?|m|km|euros?|points?|secondes?|ans|mois|heures?|minutes?)))(?![\wà-ÿ])/g, '<b class="nb">$1</b>');
-const est = sc => sc.sents.reduce((a, s) => a + sEst(s), 0) + (isQuestion(sc) ? 0 : 450);
+const est = sc => dureeScene(sc, allureVoix());
 export const notes = () => store.get('notes', []);
 const inSim = () => has3D && SIM && Engine.current === 'sim' && !!Live.sc && !Player.imgKey;
 
@@ -150,16 +152,16 @@ export const Player = {
   /* sous-titres façon vidéo : une seule phrase à la fois, posée sur l'image */
   /* le sous-titre se remplit au rythme de la voix (durée estimée de la phrase) : on suit des yeux ce qu'on entend */
 /* une phrase longue est coupée aux respirations : deux lignes au plus à l'écran, au moment où elles sont dites */
-  caption(sc, k, car = 0) {
+  caption(sc, k, car = 0, attend = false) {
     const n = sc.sents.length, s = sc.sents[Math.max(0, Math.min(k, n - 1))] || '', L = couper(s), T = sEst(s), fini = k >= n;
     this.seg = L.length > 1 && k >= 0 && !fini ? { L, T, i: 0, fins: L.map((_, i) => L.slice(0, i + 1).join(' ').length / s.length) } : null;
     let i = 0; if (this.seg) while (i < L.length - 1 && car / s.length >= this.seg.fins[i]) i++;   // on reprend au milieu d'une phrase : le bout de phrase qu'on entend
     if (this.seg) this.seg.i = i;
-    this.sousTitre(fini ? L[L.length - 1] : L[i], T * (this.seg ? this.seg.fins[i] - (i ? this.seg.fins[i - 1] : 0) : 1), fini, k < 0);
+    this.sousTitre(fini ? L[L.length - 1] : L[i], T * (this.seg ? this.seg.fins[i] - (i ? this.seg.fins[i - 1] : 0) : 1), fini, attend || k < 0);
   },
-  sousTitre(t, ms, fini, attend) { const el = $('#caption'); el.innerHTML = t ? `<span class="kar${fini ? ' done' : ''}" style="--kd:${Math.round(ms)}ms">${nombres(fr(t))}</span>` : ''; el.classList.toggle('wait', attend); el.classList.toggle('muet', !Voice.on); el.hidden = !t || !this.started; },
+  sousTitre(t, ms, fini, attend) { const el = $('#caption'); el.innerHTML = t ? `<span class="kar${fini ? ' done' : ''}" style="--kd:${Math.round(ms / allureVoix())}ms">${nombres(fr(t))}</span>` : ''; el.classList.toggle('wait', attend); el.classList.toggle('muet', !Voice.on); el.hidden = !t || !this.started; },
   tickSeg() {
-    const g = this.seg; if (!g || !this.playing) return; const e = (heure() - this.kT0) / g.T; let i = g.i; while (i < g.L.length - 1 && e >= g.fins[i]) i++;
+    const g = this.seg; if (!g || !this.playing || this.sil) return; const e = (heure() - this.kT0) / g.T; let i = g.i; while (i < g.L.length - 1 && e >= g.fins[i]) i++;
     if (i !== g.i) { g.i = i; this.sousTitre(g.L[i], g.T * (g.fins[i] - g.fins[i - 1]), false, false); }
   },
   setPlaying(p) {
@@ -178,14 +180,14 @@ export const Player = {
     this.mode = null; $('#s-cours').classList.remove('ralenti');
     this.setPlaying(true); const tok = ++this.tok;
     // on reprend au mot où l'on s'était arrêté, avec la même image : la voix recule d'un souffle, l'heure de la leçon l'attend
-    let car = 0; if (p) { car = this.mot(p.k, p.car, 900); this.unfreeze(this.duree(p.k) * (p.car - car) / this.long(p.k)); } else this.enterScene(this.i);
+    let car = 0; if (p) { car = this.mot(p.k, p.car, 900); this.unfreeze(this.vraie(p.k) * (p.car - car) / this.long(p.k)); } else this.enterScene(this.i);
     const go = () => { if (tok !== this.tok) return; if (gate) { repart(); this.sceneT0 = this.kT0 = heure(); } this.run(tok, p ? p.k : 0, car, !!p); };
     if (gate) gate.then(go); else go();
   },
   pause() { this.tok++; Voice.stop(); Sound.duck(false); this.setPlaying(false); this.freeze(); },
   /* une vraie pause : la scène 3D s'arrête aussi */
   freeze() {
-    arrete(); if (this.frozen || !has3D) { this.frozen = true; return; }
+    this.sil = null; regle(1); arrete(); if (this.frozen || !has3D) { this.frozen = true; return; }
     this.frozen = true;
     if (Engine.current === 'sim' && SIM) SIM.slow(0, 280); else if (R && R.setSpeed) { this.kmh0 = R.kmh; R.setSpeed(0, 14); }
   },
@@ -196,6 +198,7 @@ export const Player = {
   /* où en est la voix : la scène, la phrase, la lettre */
   long(k, i = this.i) { return Math.max(1, (this.scenes[i].sents[k] || '').length); },
   duree(k, i = this.i) { return sEst(this.scenes[i].sents[k] || ''); },
+  vraie(k, i = this.i) { return dit(this.scenes[i].sents[k], allureVoix()); },
   ici() {
     const S = this.scenes[this.i].sents, n = S.length; if (this.k >= n) return { i: this.i, k: n - 1, car: this.long(n - 1) };
     const k = Math.max(0, this.k), t = (heure() - this.kT0) / this.duree(k), car = Voice.pos >= 0 && Voice.on ? this.deb + Voice.pos : t * this.long(k);
@@ -203,24 +206,25 @@ export const Player = {
   },
   /* un bon endroit pour reprendre la parole, autour de cette lettre : le début d'un bout de phrase s'il y en a un tout près, sinon un mot */
   mot(k, car, avant = 1300, apres = 0, i = this.i) {
-    const s = this.scenes[i].sents[k] || '', ms = this.duree(k, i) / this.long(k, i); let b = -1;
+    const s = this.scenes[i].sents[k] || '', ms = this.vraie(k, i) / this.long(k, i); let b = -1;
     s.replace(/(^|[,;:»] )(?=\S)/g, (x, y, at) => { const d = at + x.length; if (d <= car + apres / ms && d >= car - avant / ms && (b < 0 || Math.abs(d - car) < Math.abs(b - car))) b = d; return x; });
     if (b >= 0) return b; const m = s.lastIndexOf(' ', Math.max(0, Math.min(s.length - 2, Math.round(car - 250 / ms)))); return m < 0 ? 0 : m + 1;
   },
   /* « d » millisecondes plus tôt (d < 0) ou plus tard, d'une scène à l'autre s'il le faut */
   decale(d) {
     if (!this.c || this.mode === 'explore') return; if (!this.started) return this.play();
-    let { i, k, car } = this.ici(), t = car / this.long(k) * this.duree(k) + d;   // en millisecondes dans la phrase
-    while (t < 0) { if (k > 0) k--; else if (i > 0) k = this.scenes[--i].sents.length - 1; else { t = 0; break; } t += this.duree(k, i); }
-    while (t >= this.duree(k, i)) { t -= this.duree(k, i); if (k + 1 < this.scenes[i].sents.length) k++; else if (i + 1 < this.scenes.length) { i++; k = 0; } else return this.finish(); }
-    car = t / this.duree(k, i) * this.long(k, i);
+    // 5 secondes de voix : les silences entre deux situations ne comptent pas, on réentend vraiment ce qu'on a manqué
+    let { i, k, car } = this.ici(), t = car / this.long(k) * this.vraie(k) + d;
+    while (t < 0) { if (k > 0) k--; else if (i > 0) k = this.scenes[--i].sents.length - 1; else { t = 0; break; } t += this.vraie(k, i); }
+    while (t >= this.vraie(k, i)) { t -= this.vraie(k, i); if (k + 1 < this.scenes[i].sents.length) k++; else if (i + 1 < this.scenes.length) { i++; k = 0; } else return this.finish(); }
+    car = t / this.vraie(k, i) * this.long(k, i);
     return this.goTo(i, k, null, this.mot(k, car, d < 0 ? 1800 : 900, d < 0 ? 300 : 1300, i), this.playing);
   },
   /* aller à un instant précis (texte du cours, 5 secondes plus tôt) : la scène est rejouée en un éclair jusque-là, l'image dit donc la même chose que la voix */
   async goTo(i, k = 0, gate, car = 0, joue = true) {
     this.tok++; Voice.stop(); Sound.duck(false); $('#endcard').hidden = true; this.fete(false); this.started = true; this.closeInfo(false);
     if (this.mode === 'explore') this.explore(false, false);
-    this.mode = null; $('#s-cours').classList.remove('ralenti'); this.frozen = false;
+    this.mode = null; $('#s-cours').classList.remove('ralenti'); this.frozen = false; this.sil = null; regle(allureVoix());
     this.i = Math.max(0, Math.min(this.scenes.length - 1, i)); const tok = ++this.tok, sc = this.scenes[this.i], kk = Math.max(0, Math.min(k, sc.sents.length - 1)), c0 = Math.max(0, Math.min(car, this.long(kk) - 1));
     this.setPlaying(true);
     if (kk || c0) {
@@ -238,32 +242,39 @@ export const Player = {
   /* « ms » de leçon jouées d'un coup, sans les dessiner */
   async eclair(ms) { for (let t = 0; t < ms; t += 50) { const p = Math.min(50, ms - t); saute(p); if (has3D && Engine.avance) Engine.avance(p / 1000); for (let j = 0; j < 8; j++) await null; } },
   go(i, autoplay = this.playing) {
-    this.tok++; Voice.stop(); this.frozen = false;
+    this.tok++; Voice.stop(); this.frozen = false; this.sil = null;
     this.i = Math.max(0, Math.min(this.scenes.length - 1, i));
     $('#endcard').hidden = true; this.fete(false);
     if (autoplay) this.play(); else { this.enterScene(this.i); this.setPlaying(false); }
   },
+  /* un silence de « ms » : la scène passe au ralenti et la barre avance (« sil ») */
+  async silence(ms, ouvre = false) { this.sil = { t0: performance.now(), ms, ouvre }; await wait(ms); },
   /* « suite » : l'image est déjà à cet instant (reprise, retour en arrière), seule la voix repart */
   async run(tok, from = 0, car = 0, suite = false) {
-    const sc = this.scenes[this.i];
+    const sc = this.scenes[this.i], n = sc.sents.length;
     const live = () => tok === this.tok;
-    for (let k = from; k < sc.sents.length; k++) {
+    for (let k = from; k < n; k++) {
       if (!live()) return;
-      const s = sc.sents[k], c0 = k === from ? car : 0, T = sEst(s); this.k = k; this.deb = c0; Voice.pos = -1;
-      if (!(suite && k === from)) { this.kT0 = heure(); if (this.ctx) sceneBeat(sc, k, this.ctx, T); }
+      const s = sc.sents[k], c0 = k === from ? car : 0; this.k = k; this.deb = c0; Voice.pos = -1;
+      if (!(suite && k === from)) {
+        const av = avant(sc, k); if (av) regle(LENT);
+        this.kT0 = heure(); if (this.ctx) sceneBeat(sc, k, this.ctx, sEst(s));
+        // la situation change : on regarde d'abord, la voix vient après
+        if (av) { this.paintText(); this.caption(sc, k, 0, true); await this.silence(av, true); if (!live()) return; this.kT0 = heure(); }
+      }
+      this.sil = null; regle(allureVoix(), 260);
       this.paintText(); this.caption(sc, k, c0);
       Sound.duck(true); await sayTimed(s.slice(c0), live); Sound.duck(false);
       if (!live()) return;
-      await wait(180);
+      if (k === n - 1) break;
+      // la situation est dite : la voix se tait, l'image reste, au ralenti
+      const ap = apres(sc, k, allureVoix()); if (ap) { regle(LENT, 500); await this.silence(ap); } else await wait(SOUFFLE / allureVoix());
     }
     if (!live()) return;
-    this.k = sc.sents.length; this.caption(sc, sc.sents.length);
+    this.k = n; this.caption(sc, n);
     if (this.ctx) sceneBeat(sc, 999, this.ctx, 0);
     if (isQuestion(sc)) return;
-    const rest = (sc.min || 4.5) * 1000 - (heure() - this.sceneT0);
-    if (rest > 0) await wait(rest);
-    if (!live()) return;
-    await wait(400);
+    regle(LENT, 500); await this.silence(apres(sc, n - 1, allureVoix()));
     if (live()) this.next();
   },
   next() { if (this.i >= this.scenes.length - 1) return this.finish(); this.i++; this.play(); },
@@ -301,6 +312,7 @@ export const Player = {
     $('#quiz').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   },
   finish() {
+    this.sil = null; regle(1);
     this.tok++; this.closeInfo(false); if (this.mode === 'explore') this.explore(false, false); this.mode = null; this.frozen = false; this.entered = -1; this.setPlaying(false); $('#playOver').hidden = true;
     const c = this.c;
     saveCourse(c.id, { done: true, scene: 0 });
@@ -395,7 +407,7 @@ export const Player = {
   /* ---------- revoir la mise en situation au ralenti, sans la voix ---------- */
   async slowReplay() {
     if (!inSim()) return this.toast('Le ralenti s’active pendant les mises en situation');
-    this.explore(false, false); this.closeInfo(false);
+    this.explore(false, false); this.closeInfo(false); regle(1); this.sil = null;
     this.tok++; Voice.stop(); Sound.duck(false); const tok = this.tok;
     this.mode = 'ralenti'; this.started = true; this.setPlaying(false);
     $('#s-cours').classList.add('ralenti'); this.enterScene(this.i); this.mode = 'ralenti'; this.paintRail();
@@ -459,10 +471,17 @@ export const Player = {
     }
     this.lastTap = { t: now, side };
   },
+  /* le temps passé dans cet écran, silences compris */
+  passe(sc) {
+    const a = allureVoix(), n = sc.sents.length, k = Math.min(Math.max(0, this.k), n), s = this.sil, e = s ? Math.max(0, Math.min(s.ms, performance.now() - s.t0)) : 0; let t = 0;
+    for (let q = 0; q < k; q++) t += avant(sc, q) + dit(sc.sents[q], a) + (q === n - 1 ? 0 : apres(sc, q, a));
+    if (k >= n) return t + e; if (s && s.ouvre) return t + e;
+    return t + avant(sc, k) + Math.max(0, Math.min(1, (heure() - this.kT0) / sEst(sc.sents[k]))) * dit(sc.sents[k], a) + e;
+  },
   tickUI() {
     if (!this.c) return; this.tickSeg();
     const total = this.total(), sc = this.scenes[this.i]; let cur = this.cum();
-    if (sc) { cur += sc.sents.slice(0, Math.min(this.k, sc.sents.length)).reduce((a, x) => a + sEst(x), 0); if (this.k < sc.sents.length) cur += Math.max(0, Math.min(sEst(sc.sents[this.k]), heure() - this.kT0)); }
+    if (sc) cur += this.passe(sc);
     if (!$('#endcard').hidden) cur = total;
     { const d = $('#s-cours .dock'), t = Math.round(cur / total * 1000) / 1000; if (d._t !== t) { if (d._t === undefined) poseJauge(d, 0); d._t = t; trace(d, t); } }
     $('#tCur').textContent = fmt(cur); $('#tTot').textContent = fmt(total);
@@ -484,9 +503,9 @@ export const Player = {
     $('#cNext').addEventListener('click', () => { Voice.unlock(); haptic(); Sound.ui('tap'); this.decale(5000); });
     // on quitte l'appli, on verrouille le téléphone : la leçon s'arrête net, et repart du même mot, sur la même image
     const dehors = () => { if (document.hidden && this.playing && currentScreen() === 'cours') this.pause(); }; document.addEventListener('visibilitychange', dehors); addEventListener('pagehide', () => { if (this.playing) this.pause(); });
-    const rates = [1, 1.25, 1.5, 0.85];
+    const rates = [1, 0.75, 1.25, 1.5];
     const vitesse = v => { Voice.rate = v; $('#cRateN').textContent = String(v).replace('.', ',') + '×'; $('#cRate').setAttribute('aria-label', `Vitesse de lecture : ${String(v).replace('.', ',')}`); };
-    $('#cRate').addEventListener('click', () => { const v = rates[(rates.indexOf(Voice.rate) + 1) % rates.length]; haptic(); vitesse(v); if (v === 1) annonce('Vitesse normale', 1900); else annonce(v > 1 ? `Plus rapide : ${String(v).replace('.', ',')}×` : 'Plus lent : 0,85×', 4500, { bouton: 'Remettre', fn: () => vitesse(1) }); });
+    $('#cRate').addEventListener('click', () => { const v = rates[(rates.indexOf(Voice.rate) + 1) % rates.length]; haptic(); vitesse(v); if (v === 1) annonce('Vitesse normale', 1900); else annonce(v > 1 ? `Plus rapide : ${String(v).replace('.', ',')}×` : 'Plus lent : 0,75×', 4500, { bouton: 'Remettre', fn: () => vitesse(1) }); });
     const paintVoice = () => { $('#cVoice').innerHTML = Voice.on ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9 h4 l5-4 v14 l-5-4 H4 Z"/><path d="M16.5 8.5 a5 5 0 0 1 0 7 M19 6 a8.5 8.5 0 0 1 0 12"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9 h4 l5-4 v14 l-5-4 H4 Z"/><path d="M17 9 l5 6 M22 9 l-5 6"/></svg>'; $('#cVoice').setAttribute('aria-label', Voice.on ? 'Couper la voix' : 'Activer la voix'); };
     paintVoice();
     $('#cVoice').addEventListener('click', () => { const p = this.playing; if (p) this.pause(); Voice.setOn(!Voice.on); if (p) this.play(); });

@@ -12,7 +12,7 @@ const banque = Object.fromEntries(fs.readdirSync('content/questions').flatMap(f 
 
 test('les chiffres ne changent plus d’un cours à l’autre', () => {
   assert.ok(!/80 ailleurs/.test(tout('permis-points')), 'jeune conducteur : 80 sur les routes à double sens, pas « ailleurs »');
-  assert.match(dire('fatigue-distractions', 1), /15 mètres à 50, 27 à 90 et 39 à 130/);          // la règle du cours 4
+  assert.match(dire('fatigue-distractions', 1), /à 50, tu parcours environ 15 mètres\. À 90, c’est 27 mètres\. Et à 130, 39 mètres/);          // la règle du cours 4
   assert.deepEqual(banque['fd18-5'].choix, ['9 m', '27 m', '50 m']);
   assert.match(dire('intemperies', 1), /distance d’arrêt/);                                        // × 1,5 sur l'arrêt, comme au cours 4
   assert.ok(!/Usure maximale/.test(JSON.stringify(C.entretien.memo)));

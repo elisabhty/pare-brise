@@ -357,7 +357,7 @@
     "B6a1",
     "B6d"
    ],
-   "dire": "Fond bleu, bord rouge, une barre : stationnement interdit, mais tu peux t’arrêter. Une croix : arrêt et stationnement interdits. Une barre, une interdiction ; une croix, deux.",
+   "dire": "Fond bleu, bord rouge, une barre : stationnement interdit, mais tu peux t’arrêter. Une croix : arrêt et stationnement interdits, même dix secondes. Une barre, une interdiction ; une croix, deux.",
    "etiquettes": [
     [
      "B6a1",

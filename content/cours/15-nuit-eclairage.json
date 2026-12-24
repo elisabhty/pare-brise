@@ -250,7 +250,7 @@
    "ch": 0,
    "eyebrow": "Feux de route",
    "titre": "Environ 100 mètres",
-   "dire": "La route n’a plus de lampadaires : tes feux de route portent à environ 100 mètres. Utilise-les seulement sur une route non éclairée, et seulement si tu n’éblouis personne.",
+   "dire": "La route n’a plus de lampadaires : tes feux de route portent à environ 100 mètres. Utilise-les seulement sur une route non éclairée. Et seulement si tu n’éblouis personne : quelqu’un arrive, tu repasses en feux de croisement.",
    "env": "route",
    "meteo": "nuit",
    "kmh": 60,
@@ -329,7 +329,7 @@
      "eyebrow": "Feux de croisement"
     },
     {
-     "p": 1.5,
+     "p": 2,
      "decor": {
       "env": "route",
       "camera": "cockpit",
@@ -337,7 +337,7 @@
       "acteurs": [
        {
         "type": "voiture",
-        "S": 150,
+        "S": 190,
         "x": -1.75,
         "couleur": 10134447,
         "kmh": -40,
@@ -346,7 +346,7 @@
       ],
       "script": [
        [
-        "p1+3.2",
+        "p2+2.6",
         "feux",
         {
          "route": false,

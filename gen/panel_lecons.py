@@ -11,34 +11,47 @@ VIF = [28, 36, 44]                                                      # des tr
 PASSAGE = cadre([-9, 0.6, 5.4], [15, 2.4, 0.6], 44, large=46, suit=True) # derrière notre voiture, le panneau et le passage devant
 COIN = cadre([24, 5, 12], [45.5, 2.6, 0], 42, large=48)
 def marcheur(S, x=6.0, vx=-1.2, **k): return usager('pieton', S, x, vx=vx, **k)
+ANNONCE = cadre([4, -3.4, 3.9], [30, 4.9, 1.1], 36, large=43)           # le triangle au premier plan, le passage plus loin
 TRAVERSE = cadre([21, -3.6, 2.3], [31.4, 2.7, 0.9], 44, large=50)        # au bord du passage : le piéton en grand, notre voiture qui s'arrête
 def pieton_traverse(signe, **k):
     """un piéton traverse, nous nous arrêtons avant le passage"""
     return scene('ville', 'fixe', 20, cadre=TRAVERSE, depart=15, signaux=[[signe, 33.4, 6.2, 1.8]], passage=31, libre=[12, 20, 28, 36, 44],
                  acteurs=[marcheur(30.4, 4.6, -1.15, haut=ROSE), marcheur(31.8, -6.4, 0.95, haut=CIEL)], script=[[0.1, 'arret', 25.6]], **k)
-ecran(1, 2, '', puce=None,
-      notes=[[2, dict(sur='Hors des villes', nom='150 mètres avant', sous='Tu as le temps de ralentir', signe='A1a')], [3, dict(sur='En ville', nom='50 mètres avant', sous='Le danger est tout près', signe='A13b')], [4, dict(sur='Ton réflexe', nom='Lève le pied', sous='Regarde loin devant', signe='A1a')]],
-      decor=scene('route', 'plan', 26, virage=1.5, signaux=[['A1a', 64, 4.4, 1.8]], acteurs=[auto(170, -1.75, BLEU, kmh=-34)]),
-      plans=[plan(1.2, scene('route', 'plan', 24, meteo='pluie', signaux=[['A4', 40, 4.4, 1.8]], acteurs=[auto(20, 1.75, ROUGE, kmh=26, freine=True)],
-                             aides=[dict(type='eau', S=36, x=1.75, long=22, large=3.2, p=0)],
-                             script=[[0.3, 'cap', 0, 16], [0.3, 'vers', 0, 24, 0.7, 3], [1.1, 'cap', 0, -18], [1.1, 'vers', 0, 22, -0.8, 3], [1.9, 'cap', 0, 12], [1.9, 'vers', 0, 20, 0.4, 3], [2.7, 'cap', 0, 0], [2.7, 'vers', 0, 20, 0, 3]])),
-             plan(1.83, pieton_traverse('A13b')),
-             plan(2, scene('route', 'fixe', 4, cadre=cadre([-12, -0.6, 9.5], [44, 1.6, 0], 40, large=36, suit=True), signaux=[['A1a', 13, 4.4, 1.5]], virage=1.1,
-                           aides=[dict(type='mesure', long=60, sous='avant le danger', texte=['150 m', 'avant le danger'], p=2)])),
-             plan(3, scene('ville', 'plan', 20, signaux=[['A13b', 28, 6.2, 1.8]], passage=66, libre=[20, 28, 58, 66, 74], acteurs=[marcheur(65.6, 5.6, -0.8, haut=ROSE)],
-                           aides=[dict(type='mesure', long=50, texte=['50 m', 'en ville'], p=3)], script=[['p4', 'arret', 58]])),
-             plan(5, scene('route', 'plan', 50, virage=1.5, signaux=[['A1a', 78, 4.4, 1.8]], script=[['p5+0.6', 'vitesse', 22, 2.0]],
-                           aides=[repere(['Lève le pied', 'regarde loin devant'], hauteur=2.0, ego=True, p=5)]))])
-ecran(1, 3, '', sync=[1.06, 1.36, 1.55, 2.01],
-      decor=scene('route', 'plan', 30, ligne='continue', signaux=[['B3', 82, 4.4, 1.8]], acteurs=[usager('camion', 32, 1.75, kmh=30), auto(150, -1.75, BLEU, kmh=-44)],
+# Une situation à la fois : un panneau, une image, deux phrases courtes (ce qu'il dit ; ce que tu fais). Jamais deux panneaux dans une phrase.
+ecran(1, 2, '', puce=None, sync=[1.02, 2.05, 4.05],
+      dire='Un triangle bordé de rouge, pointe vers le haut : c’est un danger. Celui-ci annonce un virage à droite : tu ralentis avant d’y entrer. '
+           'Voici « chaussée glissante » : quand il pleut, la voiture peut déraper. Toi, tu ralentis, sans donner de coup de volant. '
+           'Celui-là annonce un passage piéton. Quelqu’un peut traverser : prépare-toi à t’arrêter. '
+           'Hors des villes, ces triangles sont en général à 150 mètres du danger : tu as le temps de ralentir. '
+           'En ville, ils sont plus près : 50 mètres avant. '
+           'Ton réflexe devant un triangle ? Lâche l’accélérateur, regarde loin devant, et prépare-toi à freiner.',
+      notes=[[6, dict(sur='Hors des villes', nom='150 mètres avant', sous='Tu as le temps de ralentir', signe='A1a')], [7, dict(sur='En ville', nom='50 mètres avant', sous='Le danger est tout près', signe='A13b')], [8, dict(sur='Ton réflexe', nom='Lève le pied', sous='Regarde loin devant', signe='A1a')]],
+      decor=scene('route', 'plan', 18, virage=1.1, signaux=[['A1a', 62, 4.4, 1.8]], acteurs=[auto(170, -1.75, BLEU, kmh=-30)]),
+      plans=[plan(2, scene('route', 'plan', 22, meteo='pluie', signaux=[['A4', 66, 4.4, 1.8]], acteurs=[auto(20, 1.75, ROUGE, kmh=24, freine=True)],
+                             aides=[dict(type='eau', S=38, x=1.75, long=26, large=3.2, p=0)],
+                             script=[[1.4, 'cap', 0, 16], [1.4, 'vers', 0, 22, 0.7, 3], [2.2, 'cap', 0, -18], [2.2, 'vers', 0, 20, -0.8, 3], [3.0, 'cap', 0, 12], [3.0, 'vers', 0, 18, 0.4, 3], [3.8, 'cap', 0, 0], [3.8, 'vers', 0, 18, 0, 3], ['p3+0.4', 'vitesse', 16, 1.4]])),
+             plan(4, scene('ville', 'fixe', 20, cadre=ANNONCE, depart=-4, signaux=[['A13b', 21, 6.2, 1.7]], passage=32, libre=[2, 8, 16, 24, 32, 40, 48],
+                           acteurs=[marcheur(31.4, 7.0, -0.8, haut=ROSE), marcheur(32.8, -6.4, 0.7, haut=CIEL)], script=[[0.1, 'arret', 25]])),
+             plan(6, scene('route', 'fixe', 2, cadre=cadre([-12, -0.6, 9.5], [44, 1.6, 0], 40, large=36, suit=True), signaux=[['A1a', 13, 4.4, 1.5]], virage=1.1,
+                           aides=[dict(type='mesure', long=60, sous='avant le danger', texte=['150 m', 'avant le danger'], p=6)])),
+             plan(7, scene('ville', 'plan', 8, signaux=[['A13b', 28, 6.2, 1.8]], passage=66, libre=[20, 28, 58, 66, 74], acteurs=[marcheur(65.6, 5.6, -0.7, haut=ROSE)],
+                           aides=[dict(type='mesure', long=50, texte=['50 m', 'en ville'], p=7)])),
+             plan(8, scene('route', 'plan', 40, virage=1.1, signaux=[['A1a', 104, 4.4, 1.8]], script=[['p9+0.4', 'vitesse', 22, 2.0]],
+                           aides=[repere(['Lève le pied', 'regarde loin devant'], hauteur=2.0, ego=True, p=9)]))])
+ecran(1, 3, '', sync=[1.02, 2.02, 4.1, 6.05],
+      dire='Un rond bordé de rouge : c’est interdit. Ici, interdit de dépasser : tu restes derrière le camion. '
+           'Celui-là t’interdit de tourner à gauche à la prochaine intersection. Tu vas tout droit, ou tu tournes à droite. '
+           'Un nombre dans le rond, c’est la vitesse maximale : ici, 90 kilomètres heure. Tu peux rouler moins vite, jamais plus vite. '
+           'Et le rond tout rouge, avec une barre blanche : c’est le sens interdit. Tu n’entres pas : les voitures arrivent en face.',
+      decor=scene('route', 'plan', 30, ligne='continue', signaux=[['B3', 92, 4.4, 1.8]], acteurs=[usager('camion', 32, 1.75, kmh=30), auto(150, -1.75, BLEU, kmh=-44)],
                   aides=[repere(['Tu restes derrière', ''], hauteur=2.0, ego=True, p=1)]),
-      plans=[plan(1.36, scene('route', 'fixe', 26, cadre=COIN, depart=25, carrefour={'S': 46}, signaux=[['B2a', 40, 4.7, 1.7]],
-                              aides=[fleche([[42.5, 1.6], [45.5, 0.6], [47.4, -2], [47.7, -10]], 'rouge', p=0)])),
-             plan(1.55, scene('route', 'plan', 74, signaux=[['B14:90', 88, 4.4, 1.9]], ligne='discontinue', aides=[repere(['90 km/h', 'au maximum'], hauteur=2.0, ego=True, p=1)])),
-             plan(2, scene('ville', 'fixe', 24, cadre=cadre([22, 3.4, 9], [50, 1.2, 1.0], 42, large=46), depart=20, carrefour={'S': 46}, libre=[30, 38, 54, 62, 70],
-                           signaux=[['B1', 52.5, 5.2, 1.8], ['B1', 52.5, -5.2, 1.8]], acteurs=[auto(92, -1.75, BLEU, kmh=-20), auto(104, 1.75, GRIS, kmh=-20)],
-                           script=[[0, 'clignotant', 'd'], [0.1, 'arret', 41.5], [3.4, 'vitesse', 13], [3.4, 'tourne', 'd', 44]],
-                           aides=[fleche([[44, 1.75], [48, 1.75], [53, 1.75]], 'rouge', p=2)]))])
+      plans=[plan(2, scene('route', 'fixe', 26, cadre=COIN, depart=4, carrefour={'S': 46}, signaux=[['B2a', 40, 4.7, 1.7]], script=[[0.1, 'arret', 36], ['p3+0.3', 'vitesse', 26, 1.2]],
+                              aides=[fleche([[42.5, 1.6], [45.5, 0.6], [47.4, -2], [47.7, -10]], 'rouge', p=2, fin=3), fleche([[42.5, 1.75], [48, 1.75], [58, 1.75]], 'vert', p=3)])),
+             plan(4, scene('route', 'plan', 50, signaux=[['B14:90', 156, 4.4, 1.9]], ligne='discontinue', aides=[repere(['90 km/h', 'au maximum'], hauteur=2.0, ego=True, p=5)])),
+             plan(6, scene('ville', 'fixe', 24, cadre=cadre([22, 3.4, 9], [50, 1.2, 1.0], 42, large=46), depart=20, carrefour={'S': 46}, libre=[30, 38, 54, 62, 70],
+                           signaux=[['B1', 52.5, 5.2, 1.8], ['B1', 52.5, -5.2, 1.8]], acteurs=[auto(92, -1.75, BLEU, kmh=-14), auto(104, 1.75, GRIS, kmh=-14)],
+                           script=[[0, 'clignotant', 'd'], [0.1, 'arret', 41.5], ['p7+1.6', 'vitesse', 13], ['p7+1.6', 'tourne', 'd', 44]],
+                           aides=[fleche([[44, 1.75], [48, 1.75], [53, 1.75]], 'rouge', p=6)]))])
 ecran(1, 4, 'Deux panneaux souvent confondus',
       decor=scene('ville', 'fixe', 0, cadre=cadre([12, 0, 4.6], [30, 5.2, 1.6], 40, large=42), depart=-20, libre=[16, 24, 32, 40], signaux=[['B6a1', 25, 6.2, 1.9], ['B6d', 33, 6.4, 1.9]], acteurs=[usager('pieton', 29, 7.3, kmh=2)],
                   aides=[repere(['Une barre', ''], 25, 6.2, 0.1, p=0), repere(['Une croix', ''], 33, 6.4, 0.1, p=0)]),
@@ -54,32 +67,45 @@ ecran(1, 4, 'Deux panneaux souvent confondus',
 VELO = cadre([5.6, 2.2, 2.3], [14.2, 4.6, 1.0], 42, large=46, suit=True)          # juste derrière un cycliste, en grand
 PISTE = dict(sansGarees=True, marquages=[[16, 4.4, 'velo'], [40, 4.4, 'velo'], [64, 4.4, 'velo']])
 def piste(de, a): return zone(long=a - de, large=1.7, couleur='vert', S=(de + a) / 2, x=4.4, opacite=0.32, contour=False, p=0)
-ecran(1, 5, '', sync=[2.1, 2.59, 3.05],
+ecran(1, 5, '', sync=[1.0, 2.02, 4.03],
+      dire='Un rond tout bleu : c’est une obligation. Il te dit ce que tu dois faire : ici, tourner à droite. '
+           'Celui-là t’oblige à contourner l’obstacle par la droite. Tu suis la flèche : l’obstacle reste à ta gauche. '
+           'Avec un vélo, c’est une piste obligatoire pour les vélos. Regarde : chacun a sa place. '
+           'Toi, en voiture, tu ne roules jamais sur leur piste.',
       decor=scene('ville', 'fixe', 20, cadre=cadre([21, 2.4, 9], [46, 3.0, 0.2], 42, large=46), depart=14, carrefour={'S': 46}, libre=[22, 30, 38, 56], signaux=[['B211', 40, 6.3, 1.8]],
-                  script=[[0.1, 'arret', 40.5], ['p1', 'clignotant', 'd'], ['p2', 'vitesse', 15], ['p2', 'tourne', 'd', 44]],
+                  script=[[0.1, 'arret', 40.5], ['p1', 'clignotant', 'd'], ['p1+2.6', 'vitesse', 15], ['p1+2.6', 'tourne', 'd', 44]],
                   aides=[fleche([[43, 1.75], [46, 2.4], [47.6, 5], [47.75, 12]], 'vert', p=1)]),
-      plans=[plan(2.59, scene('route', 'plan', 20, ligne=[], signaux=[['B21a1', 34, 0.0, 1.7]], script=[[0, 'voie', 2.7, 1800]],
-                              aides=[dict(type='plots', S=36, x=-0.7, n=5, pas=2.6), dict(type='plots', S=36, x=0.5, n=5, pas=2.6), fleche([[14, 2.6], [26, 2.8], [36, 2.8], [50, 2.6]], 'vert', p=2)])),
-             plan(3, scene('ville', 'fixe', 15, cadre=VELO, signaux=[['B22a', 46, 6.2, 1.8]], **PISTE, acteurs=[usager('velo', 13, 4.4, kmh=15), usager('velo', 24, 4.4, kmh=15.5, haut=ROSE)], aides=[piste(-50, 400)])),
-             plan(4, scene('ville', 'fixe', 20, cadre=cadre([-9, -1.6, 7.2], [15, 2.6, 0.2], 44, large=46, suit=True), signaux=[['B22a', 50, 6.2, 1.8]], **PISTE,
-                           acteurs=[usager('velo', 9, 4.4, kmh=19), usager('velo', 17, 4.4, kmh=20)], aides=[piste(-50, 400), repere(['Toi', 'tu restes sur la route'], hauteur=2.0, ego=True, p=4)]))])
-ecran(1, 6, '', sync=[1.28, 1.72, 1.46], suite=[[4, 2]], notes=[[2, dict(sur='Tu te souviens ?', nom='Passage piéton', sous='Le triangle prévient avant', signe='A13b')], [4, None]],
+      plans=[plan(2, scene('route', 'plan', 16, ligne=[], signaux=[['B21a1', 48, 0.0, 1.7]], script=[['p3', 'voie', 2.7, 1800]],
+                              aides=[dict(type='plots', S=50, x=-0.7, n=5, pas=2.6), dict(type='plots', S=50, x=0.5, n=5, pas=2.6), fleche([[28, 2.4], [40, 2.8], [50, 2.8], [64, 2.6]], 'vert', p=2)])),
+             plan(4, scene('ville', 'fixe', 14, cadre=VELO, signaux=[['B22a', 54, 6.2, 1.8]], **PISTE, acteurs=[usager('velo', 13, 4.4, kmh=14), usager('velo', 24, 4.4, kmh=14.5, haut=ROSE)], aides=[piste(-50, 400)])),
+             plan(6, scene('ville', 'fixe', 20, cadre=cadre([-9, -1.6, 7.2], [15, 2.6, 0.2], 44, large=46, suit=True), signaux=[['B22a', 50, 6.2, 1.8]], **PISTE,
+                           acteurs=[usager('velo', 9, 4.4, kmh=19), usager('velo', 17, 4.4, kmh=20)], aides=[piste(-50, 400)]))])
+ecran(1, 6, '', sync=[1.02, 4.03, 2.03], suite=[[8, 2]], notes=[[6, dict(sur='Tu te souviens ?', nom='Passage piéton', sous='Le triangle prévient avant', signe='A13b')], [8, None]],
+      dire='Un carré ou un rectangle, souvent bleu, te donne une information. Ici, un parking : tu peux te garer. '
+           'Celui-là montre un passage piéton. Quelqu’un traverse : tu t’arrêtes, et tu le laisses passer. '
+           'La flèche blanche, c’est une rue à sens unique. Toutes les voitures vont dans le même sens que toi. '
+           'Tu te souviens du triangle avec un piéton ? Il te prévient avant le passage. '
+           'Le carré bleu, lui, est placé juste au passage : c’est ici.',
       decor=scene('ville', 'fixe', 20, cadre=cadre([14, -1.8, 4.6], [31, 4.0, 0.9], 42, large=46), depart=-4, libre=[14, 22, 30], signaux=[['C1a', 35, 6.3, 1.7]], acteurs=[auto(39, 4.6, BLEU), usager('pieton', 40, 7.2, kmh=-2)],
-                  script=[[0.2, 'arret', 26], ['p0+3', 'clignotant', 'd'], ['p0+5', 'voie', 4.4, 2200], ['p0+4.8', 'vitesse', 9], ['p1+0.2', 'arret', 33]]),
-      plans=[plan(1.46, pieton_traverse('C20a')),
-             plan(1.72, scene('ville', 'plan', 26, ligne=[], signaux=[['C12', 34, 6.2, 1.8]], acteurs=[auto(26, -1.75, ROUGE, kmh=26), auto(38, 1.75, GRIS, kmh=26), auto(8, -1.75, BLEU, kmh=26)],
-                              aides=[fleche([[16, 0], [30, 0]], 'bleu', p=0)])),
-             plan(2, scene('ville', 'plan', 14, signaux=[['A13b', 46, 6.2, 1.8]], passage=62, libre=[28, 36, 44, 54, 62], acteurs=[marcheur(61.6, 5.6, -0.6, haut=ROSE)])),
-             plan(4, pieton_traverse('C20a', aides=[repere(['C’est ici', 'tu laisses passer'], 31, -1.2, 2.2, p=4)]))])
-ecran(1, 7, '', sync=[2.16, 1.45, 3.05], notes=[[5, dict(sur='Attention', nom='Stationnement interdit', sous='Barré, mais c’est une interdiction', signe='B6a1')]],
-      decor=scene('route', 'plan', 32, ligne='discontinue', signaux=[['B31', 96, 4.4, 1.8]], acteurs=[usager('tracteur', 24, 1.75, kmh=30)], script=[['p1+1.6', 'depasser', 0, dict(kmh=58)]]),
-      plans=[plan(2, scene('route', 'plan', 48, signaux=[['B33:70', 88, 4.4, 1.9]], script=[['p2+3', 'vitesse', 72, 2.4]], aides=[repere(['La limite de 70', 'c’est fini'], hauteur=2.0, ego=True, p=2)])),
-             plan(3, scene('ville', 'fixe', 15, cadre=VELO, signaux=[['B40', 42, 6.2, 1.8]], sansGarees=True, marquages=[[16, 4.4, 'velo'], [34, 4.4, 'velo']],
-                           acteurs=[usager('velo', 13, 4.4, kmh=15), usager('velo', 24, 4.4, kmh=15.5, haut=ROSE)], aides=[piste(-50, 42)], script=[[3.6, 'vers', 1, 15, -0.6, 2]])),
-             plan(4, scene('ville', 'fixe', 0, cadre=cadre([12, 0, 4.6], [30, 5.2, 1.6], 40, large=42), depart=-20, libre=[16, 24, 32, 40], signaux=[['B40', 25, 6.2, 1.9], ['B6a1', 33, 6.4, 1.9]], acteurs=[usager('pieton', 29, 7.3, kmh=2)],
-                           aides=[repere(['Une fin', ''], 25, 6.2, 0.1, p=4), repere(['Une interdiction', ''], 33, 6.4, 0.1, p=4)])),
-             plan(5, scene('ville', 'fixe', 22, cadre=cadre([16, -1.6, 4.6], [31, 4.7, 0.9], 42, large=44), depart=-14, libre=[16, 24, 32, 40], signaux=[['B6a1', 34, 6.3, 1.7]], acteurs=[auto(29, 4.5, ROUGE), usager('pieton', 27.4, 6.2, kmh=-2.6, haut=ROSE)],
-                           script=[[0.1, 'arret', 14]], aides=[cible(0, 1.6, p=5, texte=['Elle reste garée', 'interdit'])]))])
+                  script=[[0.2, 'arret', 26], ['p0+4', 'clignotant', 'd'], ['p1+0.8', 'vitesse', 9], ['p1+1', 'voie', 4.4, 2200], ['p1+1.6', 'arret', 33]]),
+      plans=[plan(2, pieton_traverse('C20a')),
+             plan(4, scene('ville', 'plan', 18, ligne=[], signaux=[['C12', 56, 6.2, 1.8]], acteurs=[auto(26, -1.75, ROUGE, kmh=18), auto(38, 1.75, GRIS, kmh=18), auto(8, -1.75, BLEU, kmh=18)],
+                              aides=[fleche([[24, 0], [42, 0]], 'bleu', p=4)])),
+             plan(6, scene('ville', 'plan', 14, signaux=[['A13b', 46, 6.2, 1.8]], passage=62, libre=[28, 36, 44, 54, 62], acteurs=[marcheur(61.6, 5.6, -0.6, haut=ROSE)])),
+             plan(8, pieton_traverse('C20a', aides=[repere(['C’est ici', 'tu laisses passer'], 31, -1.2, 2.2, p=8)]))])
+ecran(1, 7, '', sync=[2.02, 1.02, 4.03], notes=[[7, dict(sur='Attention', nom='Stationnement interdit', sous='Barré, mais c’est une interdiction', signe='B6a1')]],
+      dire='Certaines règles ont une fin, et un panneau te le dit. Ce rond blanc, barré de noir, termine les interdictions d’avant : ici, tu peux de nouveau dépasser. '
+           'Ce 70 est barré de noir : la limite de 70, c’est fini. Tu reprends la vitesse de la route, ici 80. '
+           'Le rond bleu du vélo, barré de rouge : la piste obligatoire s’arrête. Attention : les vélos peuvent revenir sur la route, devant toi. '
+           'Mais un panneau barré ne veut pas toujours dire « fini ». Le stationnement interdit, par exemple, est barré : c’est pourtant une interdiction.',
+      decor=scene('route', 'plan', 32, ligne='discontinue', signaux=[['B31', 104, 4.4, 1.8]], acteurs=[usager('tracteur', 24, 1.75, kmh=30)], script=[['p1+3', 'depasser', 0, dict(kmh=58)]]),
+      plans=[plan(2, scene('route', 'plan', 48, signaux=[['B33:70', 136, 4.4, 1.9]], script=[['p3+0.4', 'vitesse', 78, 2.4]], aides=[repere(['La limite de 70', 'c’est fini'], hauteur=2.0, ego=True, p=2)])),
+             plan(4, scene('ville', 'fixe', 14, cadre=VELO, signaux=[['B40', 60, 6.2, 1.8]], sansGarees=True, marquages=[[16, 4.4, 'velo'], [34, 4.4, 'velo']],
+                           acteurs=[usager('velo', 13, 4.4, kmh=14), usager('velo', 24, 4.4, kmh=14.5, haut=ROSE)], aides=[piste(-50, 60)], script=[['p5+2.2', 'vers', 1, 14, -0.6, 2]])),
+             plan(6, scene('ville', 'fixe', 0, cadre=cadre([12, 0, 4.6], [30, 5.2, 1.6], 40, large=42), depart=-20, libre=[16, 24, 32, 40], signaux=[['B40', 25, 6.2, 1.9], ['B6a1', 33, 6.4, 1.9]], acteurs=[usager('pieton', 29, 7.3, kmh=2)],
+                           aides=[repere(['Une fin', ''], 25, 6.2, 0.1, p=6), repere(['Une interdiction', ''], 33, 6.4, 0.1, p=6)])),
+             plan(7, scene('ville', 'fixe', 22, cadre=cadre([16, -1.6, 4.6], [31, 4.7, 0.9], 42, large=44), depart=-14, libre=[16, 24, 32, 40], signaux=[['B6a1', 34, 6.3, 1.7]], acteurs=[auto(29, 4.5, ROUGE), usager('pieton', 27.4, 6.2, kmh=-2.6, haut=ROSE)],
+                           script=[[0.1, 'arret', 14]], aides=[cible(0, 1.6, p=7, texte=['Elle reste garée', 'interdit'])]))])
 ecran(1, 8, 'Entrer en ville, en sortir',
       decor=scene('route', 'plan', 19, signaux=[['EB10:BEAULIEU', 80, 4.6, 1.8]], maisons=True, ligne='discontinue', acteurs=[auto(150, -1.75, BLEU, kmh=-30)], script=[['p1+1', 'vitesse', 9, 1.2]]),
       plans=[plan(3, scene('route', 'plan', 20, signaux=[['EB20:BEAULIEU', 68, 4.6, 1.8]], maisons=True, ligne='discontinue', acteurs=[auto(150, -1.75, GRIS, kmh=-40)], script=[['p4', 'vitesse', 8, 1.4], ['p5+4', 'vitesse', 70, 2.6]]))])
@@ -90,37 +116,40 @@ ecran(1, 9, '', sync=[1.01, 2.03],
              plan(2, scene('route', 'fixe', 30, cadre=COIN, depart=10, carrefour={'S': 46, 'ligne': 'cedez'}, signaux=[['AB3a', 40.6, 4.7, 1.7]], acteurs=[auto(44.25, -52, BLEU, vx=8), auto(47.75, 88, ROUGE, vx=-8)],
                            script=[[0.2, 'arret', 41.4], ['p4+2.4', 'vitesse', 30]], aides=[cible(0, 1.5, p=3, fin=4), cible(1, 1.5, p=3, fin=4)]))])
 ecran(1, 10, '',
+      dire='Enfin, le losange jaune indique une route prioritaire. Aux intersections, les autres te laissent passer. Barré d’une bande noire : ta priorité est finie. Ensuite, sans autre panneau, tu laisses passer ceux qui arrivent à ta droite.', sync=[0.16, 2.05],
       decor=scene('route', 'fixe', 26, cadre=COIN, depart=4, carrefour={'S': 46}, signaux=[['AB6', 38, 4.7, 1.8]], acteurs=[auto(47.75, 7.6, ROUGE, cap=90), auto(44.25, -7.6, GRIS, cap=-90)],
                   aides=[cible(0, 1.6, p=1, texte=['Il attend', 'tu passes']), cible(1, 1.6, p=1)]),
       plans=[plan(2, scene('route', 'fixe', 28, cadre=COIN, depart=18, carrefour={'S': 46}, signaux=[['AB7', 38, 4.7, 1.8]], acteurs=[auto(47.75, 25, ROUGE, vx=-5)], script=[[0.2, 'arret', 41]],
                            aides=[cible(0, 1.6, p=2, texte=['À ta droite', 'il passe avant toi'])]))])
 CHANTIER = dict(acteurs=[usager('pieton', 50, 5.0, gilet=True, cap=-60), usager('pieton', 58, 4.6, gilet=True, kmh=1.2), auto(66, 4.6, JAUNE, gyro=True)])
 def plots(S=40, x=3.1, n=12, pas=3, **k): return dict(type='plots', S=S, x=x, n=n, pas=pas, **k)
-ecran(1, 11, '', sync=[1.65, 2.18], notes=[[6, dict(sur='Attention', nom='Route prioritaire', sous='Un panneau habituel', signe='AB6')]],
+ecran(1, 11, '', sync=[1.02, 2.02],
+      dire='Pendant des travaux, la route change, et les panneaux aussi. Celui-ci annonce un chantier : son fond jaune veut dire « pour le moment ». Le point d’exclamation annonce un danger, sans dire lequel : ralentis, et regarde. Retiens cette règle essentielle. Si un panneau jaune dit le contraire d’un panneau habituel, c’est le jaune qui l’emporte. Il montre la route telle qu’elle est aujourd’hui, avec les travaux. Attention : le losange jaune de la route prioritaire, lui, reste un panneau habituel.', notes=[[6, dict(sur='Attention', nom='Route prioritaire', sous='Un panneau habituel', signe='AB6')]],
       decor=scene('route', 'plan', 18, signaux=[['AK5', 74, 4.6, 1.8]], acteurs=[usager('pieton', 90, 5.0, gilet=True, cap=-60), usager('pieton', 98, 4.6, gilet=True, kmh=1.2), auto(106, 4.8, JAUNE, gyro=True)], aides=[plots(80, 3.3)], script=[['p1', 'vitesse', 10, 1.4]]),
-      plans=[plan(2.18, scene('route', 'plan', 18, signaux=[['AK14', 44, 4.6, 1.8]], aides=[plots(52, 3.2, 12, 3, dxPas=-0.12)], acteurs=[auto(82, 4.8, JAUNE, gyro=True), usager('pieton', 72, 4.8, gilet=True, cap=-60)], script=[[2.5, 'vitesse', 8, 1.2]])),
-             plan(4, scene('route', 'plan', 26, signaux=[['AK14', 62, 4.6, 1.9]], ligne='continue', acteurs=[usager('pieton', 78, 4.8, gilet=True, cap=-60), auto(88, 2.4, JAUNE, gyro=True)],
-                           aides=[plots(64, 3.0, 5, 3, dxPas=-0.75), plots(79, 0.0, 6, 3), repere(['Le jaune l’emporte', ''], hauteur=2.0, ego=True, p=4)], script=[['p4+1', 'vitesse', 16, 1.4], ['p5', 'clignotant', 'g'], ['p5+0.4', 'voie', -1.6, 2600], ['p5+3', 'clignotant', None]])),
+      plans=[plan(2, scene('route', 'plan', 18, signaux=[['AK14', 60, 4.6, 1.8]], aides=[plots(52, 3.2, 12, 3, dxPas=-0.12)], acteurs=[auto(82, 4.8, JAUNE, gyro=True), usager('pieton', 72, 4.8, gilet=True, cap=-60)], script=[[2.5, 'vitesse', 8, 1.2]])),
+             plan(4, scene('route', 'plan', 22, signaux=[['AK14', 62, 4.6, 1.9]], ligne='continue', acteurs=[usager('pieton', 78, 4.8, gilet=True, cap=-60), auto(88, 2.4, JAUNE, gyro=True)],
+                           aides=[plots(64, 3.0, 5, 3, dxPas=-0.75), plots(79, 0.0, 6, 3), repere(['Le jaune l’emporte', ''], hauteur=2.0, ego=True, p=4)], script=[['p4+1', 'vitesse', 13, 1.4], ['p5', 'clignotant', 'g'], ['p5+0.4', 'voie', -1.6, 2600], ['p5+3', 'clignotant', None]])),
              plan(6, scene('route', 'fixe', 26, cadre=COIN, depart=0, carrefour={'S': 46}, signaux=[['AB6', 38, 4.7, 1.8]], acteurs=[auto(47.75, 7.6, ROUGE, cap=90)]))])
 ecran(1, 12, 'Forme → Couleur → Symbole',
       decor=scene('ville', 'plan', 14, sansGarees=True, libre=list(range(20, 150, 8)), signaux=[['A13a', 34, 6.2, 1.8], ['B14:50', 58, 6.2, 1.8], ['C20a', 82, 6.2, 1.8], ['B14:50', 140, 6.2, 1.8]],
                   passage=82, acteurs=[usager('enfant', 40, 7.2, kmh=2.4), usager('pieton', 60, 7.2, kmh=3)]))
-ecran(1, 13, 'Les 7 règles', entier=True)
+ecran(1, 13, 'Les 7 règles', entier=True, sync=[1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0],
+      dire='Bravo ! On revoit les sept règles. Un triangle bordé de rouge : danger. Un rond bordé de rouge : interdiction. Un rond bleu : obligation. Un carré bleu : information. Un panneau de fin : la règle s’arrête. Le stop, le cédez-le-passage et le losange : priorité. Un fond jaune : travaux, pour le moment.')
 
 # ------------------------------------------------------------------ 2. Les vitesses
 ecran(2, 1, '50 · 80 · 110 · 130', titre='Quatre limites',
-      decor=scene('ville', 'plan', 42, signaux=[['B14:50', 110, 6.2, 1.8]], acteurs=[auto(150, -1.75, BLEU, kmh=-36), usager('pieton', 60, 7.2, kmh=3.4)]),
+      decor=scene('ville', 'plan', 42, signaux=[['B14:50', 132, 6.2, 1.8]], acteurs=[auto(150, -1.75, BLEU, kmh=-36), usager('pieton', 60, 7.2, kmh=3.4)]),
       plans=[plan(2, scene('route', 'plan', 72, ligne='discontinue', signaux=[['B14:80', 128, 4.4, 1.8]], acteurs=[auto(210, -1.75, GRIS, kmh=-70)],
                            aides=[repere(['Rien au milieu', 'une voie par sens'], 40, 0, 0.4, p=2)])),
-             plan(3, scene('autoroute', 'plan', 88, signaux=[['B14:110', 80, 7.4, 1.8], ['B14:110', 200, 7.4, 1.8]], acteurs=[auto(60, 1.75, GRIS, kmh=88), auto(170, -7.0, BLEU, kmh=-95), auto(320, -10.5, ROUGE, kmh=-95)],
+             plan(3, scene('autoroute', 'plan', 88, signaux=[['B14:110', 90, 7.4, 1.8], ['B14:110', 160, 7.4, 1.8], ['B14:110', 228, 7.4, 1.8]], acteurs=[auto(60, 1.75, GRIS, kmh=88), auto(170, -7.0, BLEU, kmh=-95), auto(320, -10.5, ROUGE, kmh=-95)],
                            aides=[dict(type='repere', ego=True, dx=-6.2, dz=26, hauteur=1.1, p=3, texte=['Un muret', 'sépare les deux sens'])])),
              plan(4, scene('autoroute', 'plan', 104, signaux=[['C107', 88, 7.4, 1.9], ['B14:130', 124, 7.4, 1.8], ['B14:130', 210, 7.4, 1.8]], acteurs=[auto(50, 1.75, ROUGE, kmh=104), auto(-14, -1.75, GRIS, kmh=122)]))])
 VILLAGE = dict(maisons=True, ligne='discontinue')
 ecran(2, 2, 'Le panneau d’entrée', notes=[[8, dict(sur='La zone se termine', nom='Fin de zone 30', sous='La limite de la ville reprend', signe='B51')]],
       decor=scene('route', 'plan', 20, signaux=[['EB10', 94, 4.6, 1.8]], acteurs=[auto(170, -1.75, BLEU, kmh=-30)], script=[['p1+2', 'vitesse', 12, 1.2]], **VILLAGE),
-      plans=[plan(3, scene('route', 'plan', 48, depart=24, signaux=[['EB10', 72, 4.6, 1.8], ['B14:30', 160, 4.6, 1.8]], aides=[dict(type='repere', ego=True, dz=3, hauteur=2.0, p=3, texte=['50 km/h', 'au maximum'])], **VILLAGE)),
+      plans=[plan(3, scene('route', 'plan', 48, depart=4, signaux=[['EB10', 90, 4.6, 1.8], ['B14:30', 170, 4.6, 1.8]], aides=[dict(type='repere', ego=True, dz=3, hauteur=2.0, p=3, texte=['50 km/h', 'au maximum'])], **VILLAGE)),
              plan(4, scene('route', 'plan', 78, signaux=[['EB10', 106, 4.6, 1.8]], script=[['p4+0.5', 'vitesse', 48, 2.4]], aides=[dict(type='repere', ego=True, dz=3, hauteur=2.0, p=4, texte=['Freine avant', 'déjà à 50 au panneau'])], **VILLAGE)),
-             plan(5, scene('route', 'plan', 38, signaux=[['EB20', 80, 4.6, 1.8]], script=[['p6', 'vitesse', 78, 2.6]], aides=[dict(type='repere', ego=True, dz=3, hauteur=2.0, p=6, texte=['80 km/h', 'la vitesse de la route'])], **VILLAGE)),
+             plan(5, scene('route', 'plan', 38, signaux=[['EB20', 96, 4.6, 1.8]], script=[['p6', 'vitesse', 78, 2.6]], aides=[dict(type='repere', ego=True, dz=3, hauteur=2.0, p=6, texte=['80 km/h', 'la vitesse de la route'])], **VILLAGE)),
              plan(7, scene('ville', 'plan', 26, signaux=[['B30', 44, 6.2, 1.8], ['B51', 76, 6.2, 1.8]], acteurs=[usager('pieton', 30, 7.2, kmh=3.2), usager('enfant', 52, 7.0, kmh=-3)]))])
 ecran(2, 3, '80 ou 90 ?',
       decor=scene('route', 'plan', 80, ligne='discontinue', signaux=[['B14:80', 132, 4.4, 1.8], ['B14:90', 316, 4.4, 1.8]], loupes=[loupe(0, 2, signe='B14:80'), loupe(2, signe='B14:90')],
@@ -141,13 +170,15 @@ ecran(2, 5, 'Visibilité de moins de 50 m',
                                   dict(type='zone', S=32, x=0, long=52, large=0.7, couleur='jaune', opacite=0.55, p=6, texte=['50 m environ', '4 traits, 4 espaces'], etiquette=0)])),
              plan(7, scene('route', 'poursuite', 44, meteo='brouillard', feux={'croisement': True, 'brouillardAv': True}, ligne='discontinue', acteurs=[auto(130, -1.75, GRIS, kmh=-40)],
                            aides=[dict(type='repere', ego=True, dz=0, hauteur=2.1, p=8, texte=['50 km/h', 'au maximum'])]))])
-ecran(2, 6, 'Jeune conducteur',
+ecran(2, 6, 'Jeune conducteur', sync=[3.3, 4.0, 5.02],
       decor=scene('route', 'derriere', 70, ligne='discontinue', ego={'disqueA': True}, acteurs=[auto(240, -1.75, GRIS, kmh=-80)],
                   aides=[dict(type='repere', ego=True, dz=-2.3, dx=-0.5, hauteur=1.25, texte=['Disque « A »', 'à l’arrière'], p=2)]),
-      plans=[plan(3, scene('autoroute', 'plan', 100, ego={'disqueA': True}, signaux=[['B14:130', 98, 7.4, 1.8]], acteurs=[auto(70, 1.75, BLEU, kmh=100), auto(-16, -1.75, GRIS, kmh=124)],
-                           aides=[cible(S=98, x=7.4, rayon=1.1, hauteur=4.2, p=3, texte=['130 pour les autres', 'pour toi : 110'])])),
-             plan(4, scene('route', 'plan', 74, ligne='discontinue', ego={'disqueA': True}, signaux=[['B14:90', 96, 4.4, 1.8]], acteurs=[auto(230, -1.75, GRIS, kmh=-74)],
-                           aides=[cible(S=96, x=4.4, rayon=1.1, hauteur=4.2, p=4, texte=['90 pour les autres', 'pour toi : 80'])]))])
+      plans=[plan(3, scene('autoroute', 'plan', 100, ego={'disqueA': True}, signaux=[['B14:130', 120, 7.4, 1.8]], acteurs=[auto(70, 1.75, BLEU, kmh=100), auto(-16, -1.75, GRIS, kmh=124)],
+                           aides=[cible(S=120, x=7.4, rayon=1.1, hauteur=4.2, p=3, texte=['130 pour les autres', 'pour toi : 110'])])),
+             plan(4, scene('autoroute', 'plan', 90, ego={'disqueA': True}, signaux=[['B14:110', 126, 7.4, 1.8]], acteurs=[auto(60, 1.75, GRIS, kmh=90), auto(190, -7.0, BLEU, kmh=-95)],
+                           aides=[cible(S=126, x=7.4, rayon=1.1, hauteur=4.2, p=4, texte=['110 pour les autres', 'pour toi : 100'])])),
+             plan(5, scene('route', 'plan', 74, ligne='discontinue', ego={'disqueA': True}, signaux=[['B14:90', 96, 4.4, 1.8]], acteurs=[auto(230, -1.75, GRIS, kmh=-74)],
+                           aides=[cible(S=96, x=4.4, rayon=1.1, hauteur=4.2, p=5, texte=['90 pour les autres', 'pour toi : 80'])]))])
 ecran(2, 7, 'Ce qu’il faut retenir',
       decor=scene('autoroute', 'plan', 104, ego={'disqueA': True}, signaux=[['B14:130', 198, 7.4, 1.9]], acteurs=[auto(70, 1.75, GRIS, kmh=104)], aides=[cible(S=198, x=7.4, rayon=1.1, hauteur=4.2, p=1, texte=['Jeune conducteur', '110, même par temps sec'])]))
 
@@ -157,7 +188,7 @@ ecran(3, 1, 'Priorité à droite', vue='croisement',
       decor=scene('ville', 'fixe', 25, cadre=CROIX, depart=8, carrefour={'S': 46}, libre=[30, 38],
                   acteurs=[auto(47.75, 55, ROUGE, vx=-5.2)], script=[[0.2, 'arret', 40.5]],
                   aides=[cible(0, 1.6, p=2, texte=['À ta droite', 'il passe en premier'])]),
-      plans=[plan(4, scene('route', 'plan', 30, signaux=[['AB1', 46, 4.4, 1.7]], carrefour={'S': 90})),
+      plans=[plan(4, scene('route', 'plan', 28, signaux=[['AB1', 62, 4.4, 1.7]], carrefour={'S': 104})),
              plan(5, scene('ville', 'fixe', 26, cadre=CROIX, depart=18, carrefour={'S': 46}, libre=[30, 38],
                            acteurs=[auto(44.25, -24, BLEU, vx=8.5)], script=[[0.1, 'vers', 0, 0, 0, 2.7]],
                            aides=[cible(0, 1.6, p=5, texte=['À ta gauche', 'il te laisse passer'])])),
@@ -166,10 +197,12 @@ ecran(3, 1, 'Priorité à droite', vue='croisement',
                            aides=[cible(0, 1.6, p=6, texte=['En face, tout droit', 'il passe avant toi']),
                                   fleche([[44.5, 1.6], [47, 0.6], [47.8, -2], [47.9, -9]], 'bleu', p=6)]))])
 ecran(3, 2, 'Une seule intersection',
-      decor=scene('route', 'proche', 27, signaux=[['AB2', 56, 4.4, 1.6]], carrefour=[{'S': 70}, {'S': 112}],
-                  acteurs=[auto(71.75, 7.4, ROUGE, cap=90), auto(113.75, 30, BLEU)],
-                  script=[['p2', 'arret', 106.5], ['p2', 'acteur', 1, 0, -9]],
-                  aides=[cible(0, 1.6, p=0, fin=2, texte=['Il attend', 'tu es prioritaire']), cible(1, 1.6, p=2, texte=['La suivante', 'priorité à droite'])]))
+      notes=[[2, dict(sur='L’intersection d’après', nom='Priorité à droite', sous='Ta priorité est finie', vue='croisement')]],
+      decor=scene('route', 'plan', 26, signaux=[['AB2', 62, 4.4, 1.8]], carrefour={'S': 100}),
+      plans=[plan(1, scene('route', 'fixe', 24, cadre=COIN, depart=0, carrefour={'S': 46}, signaux=[['AB2', 38, 4.7, 1.8]], acteurs=[auto(47.75, 7.6, ROUGE, cap=90), auto(44.25, -7.6, GRIS, cap=-90)],
+                           aides=[cible(0, 1.6, p=1, texte=['Il attend', 'tu passes']), cible(1, 1.6, p=1)])),
+             plan(2, scene('route', 'fixe', 26, cadre=COIN, depart=18, carrefour={'S': 46}, acteurs=[auto(47.75, 27, BLEU, vx=-5)], script=[[0.2, 'arret', 41]],
+                           aides=[cible(0, 1.6, p=2, texte=['À ta droite', 'il passe avant toi'])]))])
 ecran(3, 3, '', sync=[0.01, 1.36],
       decor=scene('route', 'proche', 32, signaux=[['AB6', 56, 4.4, 1.7]], carrefour=[{'S': 40}, {'S': 74}],
                   acteurs=[auto(41.75, 7.4, ROUGE, cap=90), auto(38.25, -7.4, GRIS, cap=-90), auto(75.75, 7.4, VERT, cap=90), auto(72.25, -7.4, BLEU, cap=-90)]),
@@ -404,7 +437,7 @@ ecran(10, 2, 'Les règles de base', items=[['Voie de droite', 'C’est ta voie n
 ecran(10, 3, 'Deux chevrons', env='autoroute', camera='fixe', cadre=LOIN, kmh=78, chevrons=True, acteurs=[auto(82, 1.75, ROUGE, kmh=78)], aides=[zone(72, 2.4, 'vert', ego=True, dz=41, opacite=0.2, p=2, texte=['2 chevrons', 'au moins'], etiquette=0)],
       plans=[plan(3, scene('autoroute', 'fixe', 78, cadre=LOIN, chevrons=True, acteurs=[auto(42, 1.75, ROUGE, kmh=78)], script=[['p3+1.4', 'vitesse', 62, 4], ['p4+1.4', 'vitesse', 78, 4]], aides=[zone(34, 2.4, 'rouge', ego=True, dz=21, opacite=0.3, p=3, fin=4, texte=['1 chevron', 'danger'], etiquette=0), zone(60, 2.4, 'vert', ego=True, dz=35, opacite=0.2, p=4, texte=['Plus de place', 'pour freiner'], etiquette=0)])),
              plan(5, scene('autoroute', 'fixe', 0, cadre=cadre([-14, 9, 17], [46, 2.6, 0], 42, large=44), depart=-1, acteurs=[auto(95, 1.75, ROUGE)], aides=[dict(type='zone', S=19, x=3.62, long=38, large=0.8, couleur='jaune', opacite=0.6, p=5, texte=['1er trait', ''], etiquette=0), dict(type='zone', S=71, x=3.62, long=38, large=0.8, couleur='jaune', opacite=0.6, p=5, texte=['2e trait', 'autant de marge'], etiquette=0)]), titre='Deux traits', eyebrow='Sans chevrons'),
-             plan(6, scene('autoroute', 'fixe', 88, cadre=cadre([-15, 5.4, 8], [26, 1.0, 0], 46, large=48, suit=True), acteurs=[auto(74, 1.75, ROUGE, kmh=60), auto(82, -1.75, GRIS, kmh=60), auto(92, 1.75, BLEU, kmh=50), auto(-48, 1.75, NOIR, kmh=84)],
+             plan(6, scene('autoroute', 'fixe', 88, cadre=cadre([-15, 5.4, 8], [26, 1.0, 0], 46, large=48, suit=True), acteurs=[auto(74, 1.75, ROUGE, kmh=60), auto(82, -1.75, GRIS, kmh=60), auto(92, 1.75, BLEU, kmh=50), auto(-86, 1.75, NOIR, kmh=84)],
                           script=[[0.1, 'freiner', 0, 10, 5], [0.1, 'freiner', 1, 10, 5], [0, 'freiner', 2, 10, 5], [0.4, 'vitesse', 9, 5.5], ['p7+0.2', 'feux', {'detresse': True}], ['p7+0.6', 'freiner', 3, 12, 5]], aides=[texte_ego('Feux de détresse', 'tu préviens derrière', p=7)]), titre='Un bouchon', eyebrow='Devant toi')])
 ecran(10, 4, 'Sur autoroute', sync=[0.51, 1.5, 3.32],
       decor=scene('autoroute', 'plan', 118, signaux=[['B14:130', 118, 7.4, 1.9]], acteurs=[auto(60, 1.75, GRIS, kmh=118), auto(-20, -1.75, ROUGE, kmh=130)], loupes=[loupe(0, signe='B14:130')]),
@@ -439,9 +472,9 @@ ecran(11, 2, 'Le tarif', illu=dict(type='points', debut={'points': 6}, pas=[{'po
       decor=scene('ville', 'fixe', 30, cadre=PASSAGE, depart=2, passage=32, libre=[12, 20, 28, 36], acteurs=[usager('pieton', 32, 4.7, cap=90, haut=ROSE, geste='signe')], aides=[cible(0, 0.95, p=0, couleur='rouge', texte=['Tu passes devant lui', 'refus de priorité'])]))
 ECOLE = cadre([19.5, -1.2, 3.9], [31.4, 3.5, 0.4], 40, large=42)
 ecran(11, 3, 'Ils peuvent surgir', suite=[[3, 0]],
-      decor=scene('ville', 'plan', 24, signaux=[['A13a', 60, 6.2, 1.8]], libre=[28, 36, 44, 52, 60], acteurs=[usager('enfant', 48, 7.0, kmh=3), usager('enfant', 56, 7.4, kmh=-2.4), usager('enfant', 38, 6.8, kmh=2.6)]),
+      decor=scene('ville', 'plan', 20, signaux=[['A13a', 62, 6.2, 1.8]], libre=[28, 36, 44, 52, 60], acteurs=[usager('enfant', 48, 7.0, kmh=3), usager('enfant', 56, 7.4, kmh=-2.4), usager('enfant', 38, 6.8, kmh=2.6)]),
       plans=[plan(2, scene('ville', 'plan', 22, signaux=[['A13b', 42, 6.2, 1.8]], passage=56, libre=[20, 28, 36, 48, 56], acteurs=[usager('pieton', 55.6, 5.4, vx=-1.1, haut=ROSE)], script=[['p2+1', 'arret', 48]])),
-             plan(3, scene('ville', 'fixe', 20, cadre=ECOLE, depart=-15, libre=[24, 31, 38], acteurs=[auto(25.2, 4.6, BLEU), auto(36.4, 4.6, GRIS), usager('enfant', 31, 6.4, cap=90)], script=[['p4+2.8', 'vers', 2, 0, -2.6, 6], ['p4+2.9', 'arret', 27.6], ['p4+5.6', 'vers', 2, 0, 0, 6]],
+             plan(3, scene('ville', 'fixe', 20, cadre=ECOLE, depart=-15, libre=[24, 31, 38], signaux=[['A13a', 40, 6.4, 1.7]], acteurs=[auto(25.2, 4.6, BLEU), auto(36.4, 4.6, GRIS), usager('enfant', 31, 6.4, cap=90)], script=[['p4+2.8', 'vers', 2, 0, -2.6, 6], ['p4+2.9', 'arret', 27.6], ['p4+5.6', 'vers', 2, 0, 0, 6]],
                           aides=[cible(2, 0.8, p=4, texte=['Entre deux voitures', 'il surgit'])])),
              plan(5, scene('ville', 'plan', 30, signaux=[['A13a', 56, 6.2, 1.8]], libre=[28, 36, 44, 52, 60], acteurs=[usager('enfant', 50, 6.9, kmh=2.4), usager('enfant', 60, 7.3, kmh=-2)], script=[['p5+0.4', 'vitesse', 16, 2]], aides=[texte_ego('Ralentis', 'pied au-dessus du frein', p=5)]))])
 ecran(11, 4, 'Un ballon, un enfant', env='ville', camera='fixe', cadre=ECOLE, kmh=22, depart=-33, libre=[20, 28, 36], etiquettes=None, acteurs=[usager('ballon', 31, 4.4, vx=-1.1, taille=1.7), usager('enfant', 31.8, 7.4)],
@@ -538,11 +571,11 @@ ecran(14, 2, 'Calmement', pose=dict(dire='La sirène approche : garde ton calme,
                            loupes=[loupe(2, 4, dessin='regarder', texte='Dans ton rétro')], aides=[deux_tons(2, p=2), cible(1, 1.7, p=3, texte=['Elle se range', 'un signe pour toi'])])),
              plan(4, scene('ville', 'fixe', 0, cadre=cadre([21, -4.6, 8.0], [41, 2.6, 0.6], 44, large=50), depart=36.4, carrefour={'S': 46}, sansGarees=True, acteurs=[feu(), usager('pompiers', 4, 1.0, kmh=34)], script=[[0.2, 'vers', 1, 0, 0, 3.2], ['p5+0.8', 'clignotant', 'd'], ['p5+1', 'vitesse', 5, 2], ['p5+1.2', 'voie', 3.7, 2200], ['p6+0.2', 'arret', 40.2], ['p6+2.4', 'vers', 1, 14, -1.15, 2], ['p6+4.8', 'vers', 1, 18, 0, 2]],
                           loupes=[loupe(4, feu='rouge')], aides=[deux_tons(1, p=4), texte_ego('Décale-toi', 'pour leur laisser la place', p=5, fin=6), texte_ego('Sans danger', 'et sans franchir le feu', p=6, fin=7), zone(7, 11, 'rouge', S=46, x=0, p=7, opacite=0.35, texte=['Pas au rouge', 'même pour les pompiers'], etiquette=0)]))])
-ecran(14, 3, 'Prudence', items=[['Gyrophare orange', 'Véhicule lent, ou danger'], ['Dépanneuse, chantier', 'Ralentis avant d’y arriver'], ['Convoi exceptionnel', 'Très large, ou très long'], ['Pas une priorité', 'Un signal de danger']], sync=[0.2, 1.3, 2.05, 3.1],
+ecran(14, 3, 'Prudence', items=[['Gyrophare orange', 'Véhicule lent, ou danger'], ['Dépanneuse, chantier', 'Ralentis avant d’y arriver'], ['Convoi exceptionnel', 'Très large, ou très long'], ['Pas une priorité', 'Un signal de danger']], sync=[0.2, 2.02, 3.05, 4.1],
       decor=scene('route', 'fixe', 0, cadre=cadre([14, -1.6, 4.4], [27, 3.0, 1.6], 42, large=44), depart=-40, ligne='discontinue', acteurs=[usager('depanneuse', 28, 3.6, charge=BLEU), usager('pieton', 23.4, 4.6, gilet=True, cap=20)], aides=[cible(0, 2.6, p=0, hauteur=3.0, texte=['Gyrophare orange', 'attention'])]),
-      plans=[plan(1.5, scene('route', 'fixe', 34, cadre=cadre([-9, -2.4, 6.4], [26, 2.0, 0.8], 44, large=46, suit=True), ligne='discontinue', acteurs=[usager('tracteur', 36, 1.9, kmh=6), usager('pieton', 46, 3.6, gilet=True, cap=180, geste='signe')], script=[['p1+3.4', 'vitesse', 14, 3]], aides=[dict(type='plots', S=30, x=3.9, n=8, pas=3.2), cible(0, 2.4, p=1.5, hauteur=3.2, texte=['Un chantier', 'engin lent'])])),
-             plan(2, scene('route', 'fixe', 26, cadre=cadre([-6, -3.4, 7.2], [32, -0.8, 1.0], 44, large=48, suit=True), ligne='discontinue', acteurs=[auto(48, -1.75, JAUNE, kmh=-24, gyro='orange'), usager('camion', 74, -1.2, kmh=-24, convoi=True)], script=[['p2+0.6', 'clignotant', 'd'], ['p2+0.8', 'voie', 2.8, 1800], ['p2+0.8', 'vitesse', 10, 3]], aides=[cible(1, 3.0, p=2, hauteur=3.8, texte=['Convoi exceptionnel', 'très large'])])),
-             plan(3, scene('route', 'fixe', 44, cadre=cadre([-9, -2.4, 6.4], [26, 2.0, 0.8], 44, large=46, suit=True), ligne='discontinue', acteurs=[usager('tracteur', 72, 1.9, kmh=14)], script=[['p4', 'vitesse', 14, 3.4]], aides=[cible(0, 2.4, p=3, hauteur=3.2, texte=['Danger', 'pas une priorité']), texte_ego('Tu ralentis', '', p=4)]))])
+      plans=[plan(2, scene('route', 'fixe', 34, cadre=cadre([-9, -2.4, 6.4], [26, 2.0, 0.8], 44, large=46, suit=True), ligne='discontinue', acteurs=[usager('tracteur', 36, 1.9, kmh=6), usager('pieton', 46, 3.6, gilet=True, cap=180, geste='signe')], script=[['p2+0.6', 'vitesse', 14, 3]], aides=[dict(type='plots', S=30, x=3.9, n=8, pas=3.2), cible(0, 2.4, p=2, hauteur=3.2, texte=['Un chantier', 'engin lent'])])),
+             plan(3, scene('route', 'fixe', 26, cadre=cadre([-6, -3.4, 7.2], [32, -0.8, 1.0], 44, large=48, suit=True), ligne='discontinue', acteurs=[auto(48, -1.75, JAUNE, kmh=-24, gyro='orange'), usager('camion', 74, -1.2, kmh=-24, convoi=True)], script=[['p3+0.6', 'clignotant', 'd'], ['p3+0.8', 'voie', 2.8, 1800], ['p3+0.8', 'vitesse', 10, 3]], aides=[cible(1, 3.0, p=3, hauteur=3.8, texte=['Convoi exceptionnel', 'très large'])])),
+             plan(4, scene('route', 'fixe', 44, cadre=cadre([-9, -2.4, 6.4], [26, 2.0, 0.8], 44, large=46, suit=True), ligne='discontinue', acteurs=[usager('tracteur', 72, 1.9, kmh=14)], script=[['p5', 'vitesse', 14, 3.4]], aides=[cible(0, 2.4, p=4, hauteur=3.2, texte=['Danger', 'pas une priorité']), texte_ego('Tu ralentis', '', p=5)]))])
 ecran(14, 4, 'Ce qu’il faut retenir', decor=scene('route', 'fixe', 40, cadre=cadre([-9, -2.4, 6.4], [26, 2.0, 0.8], 44, large=46, suit=True), ligne='discontinue', acteurs=[usager('depanneuse', 50, 2.2, kmh=12, charge=ROUGE)], script=[['p1+0.8', 'vitesse', 12, 3.2]], aides=[cible(0, 2.6, p=1, hauteur=3.0, texte=['Orange : danger', 'pas une priorité'])]))
 
 # ------------------------------------------------------------------ 15. La nuit et l'éclairage
@@ -554,7 +587,7 @@ ecran(15, 1, 'Environ 30 mètres', script=None, aides=[dict(type='faisceau', por
                            aides=[texte_ego('Feux de position', 'les plus faibles', p=2, fin=3), texte_ego('On te voit', 'la route reste noire', p=3, fin=4), texte_ego('Garé au bord', 'tu les laisses allumés', p=4)]), titre='Les feux de position', eyebrow='À l’arrêt')])
 ecran(15, 2, 'Environ 100 mètres', aides=[dict(type='faisceau', portee=100, texte=['≈ 100 m', 'feux de route'])],
       plans=[plan(1, scene('ville', 'fixe', 26, cadre=cadre([-9, -2.6, 5.2], [16, 1.2, 0.6], 44, large=46, suit=True), libre=[], acteurs=[auto(110, -1.75, GRIS, kmh=-30), usager('pieton', 34, 7.0, kmh=3, haut=ROSE)], aides=[texte_ego('Rue éclairée', 'feux de croisement', p=1)], **NUIT), titre='Des lampadaires ?', eyebrow='Feux de croisement'),
-             plan(1.5, scene('route', 'cockpit', 50, acteurs=[auto(150, -1.75, GRIS, kmh=-40, phares='croisement')], script=[['p1+3.2', 'feux', {'route': False, 'croisement': True}]], meteo='nuit', feux={'route': True, 'croisement': False}), titre='Quelqu’un en face ?', eyebrow='Feux de croisement')])
+             plan(2, scene('route', 'cockpit', 50, acteurs=[auto(190, -1.75, GRIS, kmh=-40, phares='croisement')], script=[['p2+2.6', 'feux', {'route': False, 'croisement': True}]], meteo='nuit', feux={'route': True, 'croisement': False}), titre='Quelqu’un en face ?', eyebrow='Feux de croisement')])
 SUIVEUR = cadre([-11.5, -1.8, 5.6], [13, 1.5, 0.5], 42, large=44, suit=True)
 RIEN = ['', '']
 ecran(15, 3, 'Une voiture en face',
@@ -636,8 +669,8 @@ ecran(17, 6, 'Ce qu’il faut retenir', plans=[plan(1, scene('route', 'fixe', 0,
 
 # ------------------------------------------------------------------ 18. Fatigue et distractions
 SOIR = dict(meteo='couchant')
-ecran(18, 1, 'Sans regarder la route', pose=dict(dire='Regarde : en une seconde, tu parcours environ 15 mètres à 50, 27 à 90 et 39 à 130. C’est ta vitesse sans le zéro, fois 3, comme au cours 4. Essaie avec 90 : 9 fois 3, 27 mètres. Et lire un message prend bien plus qu’une seconde.'),
-      plans=[plan(3, scene('ville', 'fixe', 46, cadre=cadre([-10, -2.4, 7.4], [26, 0.8, 0.2], 46, large=48, suit=True), libre=[70, 78], passage=76, acteurs=[usager('pieton', 76, 5.4, vx=-0.9, haut=ROSE)], loupes=[loupe(3, dessin='telephone', texte='5 secondes')], script=[['p3+3', 'vitesse', 6, 6]], aides=[dict(type='mesure', long=70, p=3, texte=['Un message lu', '70 m à 50 km/h'])]))])
+ecran(18, 1, 'Sans regarder la route', pose=dict(sync=[0.4, 1.2, 2.2], dire='Regarde : en une seconde, à 50, tu parcours environ 15 mètres. À 90, c’est 27 mètres. Et à 130, 39 mètres. C’est ta vitesse sans le zéro, fois 3, comme au cours 4. Essaie avec 90 : 9 fois 3, 27 mètres. Et lire un message prend bien plus qu’une seconde.'),
+      plans=[plan(5, scene('ville', 'fixe', 46, cadre=cadre([-10, -2.4, 7.4], [26, 0.8, 0.2], 46, large=48, suit=True), libre=[70, 78], passage=76, acteurs=[usager('pieton', 76, 5.4, vx=-0.9, haut=ROSE)], loupes=[loupe(5, dessin='telephone', texte='5 secondes')], script=[['p5+3', 'vitesse', 6, 6]], aides=[dict(type='mesure', long=70, p=5, texte=['Un message lu', '70 m à 50 km/h'])]))])
 ecran(18, 2, 'Les signes', illu=dict(type='icones', suit=True, fin=1, items=[dict(i='🥱', t='Bâillements', s='paupières lourdes'), dict(i='🧍', t='Nuque raide', s='besoin de bouger'), dict(i='❔', t='Trous de mémoire', s='derniers km oubliés')]),
       decor=scene('autoroute', 'fixe', 96, cadre=cadre([-11, -1.4, 6.6], [18, 1.6, 0.4], 46, large=46, suit=True), acteurs=[auto(96, 1.75, GRIS, kmh=96)], script=[['p0+3', 'voie', 3.3, 2600], ['p1+1.8', 'voie', 1.4, 700], ['p1+3', 'voie', 1.75, 900]], aides=[dict(type='zone', ego=True, dx=1.9, dz=8, long=26, large=0.6, couleur='rouge', opacite=0.5, p=1, fin=2), texte_ego('Tu dévies', 'sans t’en rendre compte', p=1, fin=2)], **SOIR),
       plans=[plan(2, scene('autoroute', 'fixe', 80, cadre=cadre([-15, 0.6, 10], [28, 4.6, 0], 46, large=52, suit=True), sortie=70, acteurs=[auto(90, 1.75, GRIS, kmh=96)], script=[[0.2, 'clignotant', 'd'], [0.6, 'voie', 4.2, 1900], [1.0, 'suivre', [[58, 4.6], [70, 5.4], [90, 8.6], [118, 17], [140, 25]]]], aides=[texte_ego('Prochaine aire', 'arrête-toi', p=2)], **SOIR))])
@@ -680,9 +713,11 @@ DEPART_V = cadre([-12, -1.4, 6.8], [6, 2.9, 0.5], 44, large=48)
 ecran(21, 2, 'Rétros, clignotant, angle mort', env='ville', camera='fixe', cadre=DEPART_V, kmh=0, voie=4.6, etiquettes=None, libre=[-24, -16, -8, 0, 8, 16], acteurs=[auto(9.5, 4.6, GRIS), auto(-9.5, 4.6, NOIR), usager('velo', -21, 2.5, kmh=14)],
       script=[['p0+1.2', 'clignotant', 'g'], ['p1+0.4', 'suivre', [[0.2, 4.6], [4, 3.6], [8, 2.2], [13, 1.75], [30, 1.75]]], ['p1+0.4', 'vitesse', 18, 2], ['p1+2.4', 'clignotant', None]],
       aides=[texte_ego('1. Rétros', 'intérieur et gauche', p=0, fin=0.9), dict(type='zone', ego=True, dx=-2.6, dz=-3.0, long=5.4, large=2.0, couleur='rouge', p=0.5, texte=['Angle mort', 'tourne la tête'], etiquette=0), cible(2, 1.0, p=0.6, texte=['Un cycliste', 'il passe d’abord'])])
-ecran(21, 3, 'Bien quitter ta voiture', illu=dict(type='icones', suit=True, fin=1, items=[dict(i='🅿️', t='Frein de parking', s='serré'), dict(i='⚙️', t='Une vitesse', s='engagée, ou P'), dict(i='🔑', t='Moteur coupé', s='clé avec toi'), dict(i='🚪', t='La portière', s='regarde avant')]),
-      plans=[plan(1, scene('ville', 'fixe', 0, cadre=cadre([-7.6, -2.0, 3.0], [1.5, 4.2, 0.7], 42, large=42), voie=4.6, cote=1.0, libre=[-16, -8, 0, 8, 16], acteurs=[auto(7.4, 4.6, GRIS)], aides=[texte_ego('En montée : première', 'en descente : marche arrière', p=1)])),
-             plan(2, scene('ville', 'fixe', 0, cadre=PORTE, voie=4.3, libre=[-24, -16, -8, 0, 8], acteurs=[usager('velo', -46, 2.7, kmh=14)], script=[['p4+0.4', 'vers', 0, 0, 0, 4]], aides=[dict(type='zone', ego=True, dx=-1.7, dz=-3.0, long=5.2, large=1.5, couleur='rouge', p=2, fin=4, texte=['Rétro, angle mort', 'avant d’ouvrir'], etiquette=0), cible(0, 1.2, p=3, texte=['Un cycliste', 'attends qu’il passe'])]))])
+ecran(21, 3, 'Bien quitter ta voiture', sync=[0.3, 1.0, 2.0, 4.21],
+      dire='En quittant ta voiture, serre toujours le frein de parking. Engage un rapport, la première par exemple. Coupe le moteur, et garde la clé ou le badge avec toi. En pente, pour retenir la voiture : première en montée, marche arrière en descente, ou P en boîte automatique. Avant d’ouvrir ta portière : rétroviseur, puis coup d’œil dans l’angle mort. Regarde : un cycliste arrive. Si tu ouvres sans regarder, il tombe.',
+      illu=dict(type='icones', suit=True, fin=3, items=[dict(i='🅿️', t='Frein de parking', s='serré'), dict(i='⚙️', t='Une vitesse', s='engagée, ou P'), dict(i='🔑', t='Moteur coupé', s='clé avec toi'), dict(i='🚪', t='La portière', s='regarde avant')]),
+      plans=[plan(3, scene('ville', 'fixe', 0, cadre=cadre([-7.6, -2.0, 3.0], [1.5, 4.2, 0.7], 42, large=42), voie=4.6, cote=1.0, libre=[-16, -8, 0, 8, 16], acteurs=[auto(7.4, 4.6, GRIS)], aides=[texte_ego('En montée : première', 'en descente : marche arrière', p=3)])),
+             plan(4, scene('ville', 'fixe', 0, cadre=PORTE, voie=4.3, libre=[-24, -16, -8, 0, 8], acteurs=[usager('velo', -46, 2.7, kmh=14)], script=[['p6+0.4', 'vers', 0, 0, 0, 4]], aides=[dict(type='zone', ego=True, dx=-1.7, dz=-3.0, long=5.2, large=1.5, couleur='rouge', p=4, fin=6, texte=['Rétro, angle mort', 'avant d’ouvrir'], etiquette=0), cible(0, 1.2, p=5, texte=['Un cycliste', 'attends qu’il passe'])]))])
 
 # ------------------------------------------------------------------ 22. Ceinture, enfants et chargement
 ecran(22, 0, 'Ceinture, enfants, chargement', decor=scene('ville', 'fixe', 0, cadre=cadre([-6.6, 1.0, 3.8], [2.8, 5.3, 0.8], 42, large=42), voie=4.3, libre=[-16, -8, 0, 8, 16], acteurs=[usager('enfant', 5.6, 6.2, kmh=-2.0), usager('pieton', 7.0, 6.5, kmh=-2.0, haut=ROSE)], script=[[2.0, 'acteur', 0, 0, 0], [2.2, 'acteur', 1, 0, 0]]))
@@ -753,7 +788,7 @@ ecran(26, 4, 'Après un accrochage', items=[['Sur place, à deux', 'Chacun rempl
              plan(7, dict(ACCROC, loupes=[loupe(7, dessin='photo', texte='Plaque, dégâts', gauche=True)], aides=[cible(2, 0.9, p=7, texte=['Il refuse ?', 'garde des preuves'])]))])
 
 # ------------------------------------------------------------------ 27. Infractions et sanctions
-ecran(27, 1, 'Les plus courantes', illu=planche(['avis', 'classes', 'delais'], [0, 1, 3]), pose=dict(dire='Tu reçois une amende forfaitaire, c’est-à-dire à prix fixe. Les amendes sont rangées en classes : plus la classe est haute, plus c’est cher. Les plus courantes : 35 euros en deuxième classe, 68 en troisième, 135 en quatrième. Tu paies vite, elle baisse ; tu tardes, elle monte. Exemple, une amende de 135 euros. Payée dans les 15 jours, ou dans les 30 jours en ligne, elle baisse à 90. Payée après 45 jours, elle monte à 375.'))
+ecran(27, 1, 'Les plus courantes', illu=planche(['avis', 'classes', 'delais'], [0, 1, 5]), sync=[2.3, 3.0, 4.0], pose=dict(dire='Tu reçois une amende forfaitaire, c’est-à-dire à prix fixe. Les amendes sont rangées en classes : plus la classe est haute, plus c’est cher. Les plus courantes : 35 euros en deuxième classe. 68 euros en troisième classe. 135 euros en quatrième classe. Tu paies vite, elle baisse ; tu tardes, elle monte. Exemple, une amende de 135 euros. Payée dans les 15 jours, ou dans les 30 jours en ligne, elle baisse à 90. Payée après 45 jours, elle monte à 375.'))
 ecran(27, 2, 'Les plus fréquents', illu=[dict(type='bareme', suit=True, p=1, fin=5, items=[dict(i='📱', t='Sans ceinture, ou téléphone en main', b='−3'), dict(i='🚦', t='Feu rouge ou stop grillé', b='−4'), dict(i='🚶', t='Refus de priorité à un piéton', b='−6'), dict(i='💨', t='50 km/h de trop, ou plus', b='−6')]), planche(['huit'], p=5)],
       decor=scene('ville', 'fixe', 26, cadre=CENTRE, depart=16, carrefour={'S': 46}, acteurs=[feu(), auto(47.75, 40, ROUGE, vx=-7.5), auto(44.25, -60, BLEU, vx=8)], script=[[0.2, 'arret', 38.6]], loupes=[loupe(0, 1, feu='rouge')]))
 RADAR = cadre([24, -2.6, 5.0], [52, 2.8, 1.4], 42, large=48)

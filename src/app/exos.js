@@ -1,6 +1,7 @@
 /* Exercices immersifs en 3D : on conduit, on réagit, on décide.
    Chaque exercice est décrit en JSON (content/exercices.json) et joué par une « mécanique » :
    freinage · vitesse · distance · feu · priorite · depassement · danger · eclairage. */
+import { vers } from '../engine/allure.js';
 import { $, $$, esc, fr, wait, store, haptic, calme, ordreChoix, discret } from './util.js';
 import { has3D, Engine, SIM } from './world.js';
 import { sign } from './signs.js';
@@ -399,12 +400,14 @@ async function playScene(X, sc, h) {
     const o = stageScene(W, sc, OBS); W.slow(1, 0);
     dash(false, true); X.wet(sc.meteo === 'pluie'); X.speedo(!!sc.compteur, sc.limite || null); poseReperes(X, sc, o); return o;
   }, h);
-  // la vidéo : quelques secondes à vitesse réelle ; la planche montre le volant et la vitesse, là où la question va venir
+  // la vidéo : quelques secondes, un peu au ralenti, le temps de comprendre la situation ; la planche montre le volant et la vitesse, là où la question va venir
   const { v, d } = rollOf(sc);
-  lire(sc.contexte);
+  vers(0.7); const lu = lire(sc.contexte);
   if (v > 0) await X.tick(() => W.player.s >= d - v * 0.3); else await X.sleep((OBS - 0.3) * 1000);
   // elle ralentit jusqu'à l'arrêt, sans à-coup ; le regard se pose en même temps : quand la question arrive, plus rien ne bouge
-  cadre(X, sc, st, 900, 0.45); await W.slow(0, 900);
+  cadre(X, sc, st, 900, 0.45); await W.slow(0, 900); vers(1);
+  // la question attend que la situation soit dite jusqu'au bout
+  { let fini = !sc.contexte; Promise.resolve(lu).then(() => { fini = true; }); await X.tick(() => fini); }
   st.cadrer = () => reperes(X, sc);
   return st;
 }
@@ -1173,7 +1176,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-exo]
 
 export function setupExos() {
   // la liste des exercices vit dans l'onglet « S'entraîner » (screens.js) ; « exos » y mène toujours, côté conduite
-  register('exo', { world: 'sim', amb: null, noTab: true, tab: 'entrainer', region: () => $('#v-exo'), enter(prev, o) { if (o && o.arg) runExo(o.arg); }, leave() { stopRun(); Sound.ambience(null); } });
+  register('exo', { world: 'sim', amb: null, noTab: true, tab: 'entrainer', region: () => $('#v-exo'), enter(prev, o) { if (o && o.arg) runExo(o.arg); }, leave() { stopRun(); vers(1); Sound.ambience(null); } });
   $('#xQuit').addEventListener('click', () => {
     haptic(); const ex = curEx, faits = X && X.live() ? X.faits || 0 : 0, n = ex && (ex.situations || []).length, part = () => { stopRun(); show(retourX); };
     // un examen blanc ne se met pas en pause, comme le jour J : on le dit avant de tout perdre

@@ -62,6 +62,16 @@ L'interface suit les codes d'iOS : police système (SF Pro sur iPhone, Inter en 
 
 `src/nu.css` passe après `src/styles.css`, et `src/volant.css` après `src/nu.css` : c'est lui qui a le dernier mot. « Lecture facile » est tirée des trois.
 
+## Une situation à la fois
+
+Elisa, le 24 décembre 2026 : « C'est trop rapide pour chaque situation, on n'arrive pas à comprendre. » (La chaussée glissante restait 1,1 seconde à l'écran.)
+
+- **Trois temps** (`src/app/rythme.js`) : l'image arrive et on la regarde (0,9 s) ; la voix explique ; puis elle se tait et l'image reste (1,7 à 3,2 s). Une situation dure au moins 6 secondes, vérifié par `tests/rythme.test.mjs`.
+- **Un panneau par phrase.** La voix n'en énumère jamais deux d'un souffle : ce que dit le panneau, puis ce que tu fais. Une image change au début d'une phrase, jamais au milieu.
+- **L'allure du temps** (`src/engine/allure.js`) : la 3D et l'heure de la leçon ralentissent ensemble. Pendant un silence, la scène passe à 0,3 : le panneau reste devant nous. Pendant une phrase, elle suit l'allure de la voix, lente ou rapide selon le téléphone : les scènes se règlent toujours en « durée d'écriture » (0,36 s par mot).
+- **La voix** parle à 0,88 (`Voice.pose`) ; l'élève peut la mettre à 0,75× dans les outils, et la scène ralentit avec elle.
+- **Au volant**, le monde passe à 0,4 pendant que Plot parle, et Plot finit toujours sa phrase (`conduite.js`). **En pratique**, la question attend que la situation soit dite.
+
 ## Une leçon suit la voix
 
 - **Chaque panneau nommé a sa scène** : le cycliste roule, le piéton traverse, le train passe. Les scènes sont écrites dans `gen/panel_lecons.py` (`decor`, puis `plans` : l'image change à la phrase dite) ; `python3 gen/panel.py` les pose dans `content/`, et peut être rejoué sans rien changer. Le panneau reste devant la voiture tant qu'on en parle (`tests/lecteur.test.mjs`).

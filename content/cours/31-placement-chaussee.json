@@ -432,7 +432,7 @@
     ]
    ],
    "acteurs": [],
-   "dire": "Regarde la voie de droite : le mot BUS est peint au sol. Une voie de bus est réservée aux bus : même vide, tu n’as pas le droit d’y rouler. Pareil pour une piste cyclable. Elles restent libres, pour que bus et vélos passent vite. Lis toujours les panneaux et les marquages au sol.",
+   "dire": "Regarde la voie de droite : le mot BUS est peint au sol. Une voie de bus est réservée aux bus : même vide, tu n’as pas le droit d’y rouler. Pareil pour une piste cyclable : elle n’est pas pour ta voiture. Elles restent libres, pour que bus et vélos passent vite. Lis toujours les panneaux et les marquages au sol.",
    "ch": 0,
    "cadre": {
     "oeil": [

@@ -4,7 +4,8 @@ import { has3D, R, SALLE, SIM, Engine } from './world.js';
 import { sign } from './signs.js';
 import { THEMES, COURSES, SERIES, QUESTIONS, questionTheme, course, theme, courseNumber, etapes, seriesOfCourse, signsOfCourse, allQuestionIds } from './content.js';
 import { courseState, seriesBest, seriesTotal, toReview, nextCourse, coursActuel, doneCount, exams, maitrise, vuesSur, aTravailler } from './progress.js';
-import { Voice, splitSentences, estimate } from './voice.js';
+import { Voice, splitSentences } from './voice.js';
+import { duree as dureeScene } from './rythme.js';
 import { Sound } from './sound.js';
 import { register, show, curtain, toast } from './nav.js';
 import { Player, setPlayerLinks, notes } from './player.js';
@@ -31,7 +32,7 @@ import { CHEV, rang, ligne, cmd, tete, poseJauge } from './nu.js';
 import { ICO } from './icones.js';
 
 /* ---------- utilitaires d'affichage ---------- */
-export const courseMinutes = c => Math.max(1, Math.round(c.scenes.reduce((a, s) => a + splitSentences(s.dire || '').reduce((b, t) => b + estimate(t) + 180, 0) + 450, 0) / 60000));
+export const courseMinutes = c => Math.max(1, Math.round(c.scenes.reduce((a, s) => a + dureeScene(Object.assign({}, s, { sents: splitSentences(s.dire || '') }), Voice.pose), 0) / 60000));
 const qCount = c => (practiceOf(c.id) || { situations: [] }).situations.length;
 /* « Terminé » : le cours et sa pratique ; un cours vu dont la pratique attend le dit */
 const aPratiquer = c => { const pr = practiceOf(c.id), b = pr && exoBest(pr.id); return !pr ? '' : !b ? 'faire' : b.score < NIVEAU ? 'refaire' : ''; };

@@ -273,21 +273,21 @@
      "Passage piéton"
     ]
    ],
-   "dire": "Un triangle bordé de rouge, pointe vers le haut, annonce un danger. Un virage dangereux, une chaussée glissante, c’est-à-dire une route qui glisse, ou encore un passage piéton. Hors des villes, ils sont habituellement placés 150 mètres avant le danger : tu as le temps de ralentir. En ville, 50 mètres avant. Ton réflexe ? Reste vigilant : lâche l’accélérateur, regarde loin devant, et prépare-toi à freiner.",
+   "dire": "Un triangle bordé de rouge, pointe vers le haut : c’est un danger. Celui-ci annonce un virage à droite : tu ralentis avant d’y entrer. Voici « chaussée glissante » : quand il pleut, la voiture peut déraper. Toi, tu ralentis, sans donner de coup de volant. Celui-là annonce un passage piéton. Quelqu’un peut traverser : prépare-toi à t’arrêter. Hors des villes, ces triangles sont en général à 150 mètres du danger : tu as le temps de ralentir. En ville, ils sont plus près : 50 mètres avant. Ton réflexe devant un triangle ? Lâche l’accélérateur, regarde loin devant, et prépare-toi à freiner.",
    "sync": [
-    1.0,
-    1.2,
-    1.83
+    1.02,
+    2.05,
+    4.05
    ],
    "decor": {
     "env": "route",
     "camera": "plan",
-    "kmh": 26,
-    "virage": 1.5,
+    "kmh": 18,
+    "virage": 1.1,
     "signaux": [
      [
       "A1a",
-      64,
+      62,
       4.4,
       1.8
      ]
@@ -298,22 +298,22 @@
       "S": 170,
       "x": -1.75,
       "couleur": 3829232,
-      "kmh": -34
+      "kmh": -30
      }
     ]
    },
    "plans": [
     {
-     "p": 1.2,
+     "p": 2,
      "decor": {
       "env": "route",
       "camera": "plan",
-      "kmh": 24,
+      "kmh": 22,
       "meteo": "pluie",
       "signaux": [
        [
         "A4",
-        40,
+        66,
         4.4,
         1.8
        ]
@@ -324,130 +324,138 @@
         "S": 20,
         "x": 1.75,
         "couleur": 15223370,
-        "kmh": 26,
+        "kmh": 24,
         "freine": true
        }
       ],
       "aides": [
        {
         "type": "eau",
-        "S": 36,
+        "S": 38,
         "x": 1.75,
-        "long": 22,
+        "long": 26,
         "large": 3.2,
         "p": 0
        }
       ],
       "script": [
        [
-        0.3,
+        1.4,
         "cap",
         0,
         16
        ],
        [
-        0.3,
+        1.4,
         "vers",
         0,
-        24,
+        22,
         0.7,
         3
        ],
        [
-        1.1,
+        2.2,
         "cap",
         0,
         -18
        ],
        [
-        1.1,
+        2.2,
         "vers",
         0,
-        22,
+        20,
         -0.8,
         3
        ],
        [
-        1.9,
+        3.0,
         "cap",
         0,
         12
        ],
        [
-        1.9,
+        3.0,
         "vers",
         0,
-        20,
+        18,
         0.4,
         3
        ],
        [
-        2.7,
+        3.8,
         "cap",
         0,
         0
        ],
        [
-        2.7,
+        3.8,
         "vers",
         0,
-        20,
+        18,
         0,
         3
+       ],
+       [
+        "p3+0.4",
+        "vitesse",
+        16,
+        1.4
        ]
       ]
      }
     },
     {
-     "p": 1.83,
+     "p": 4,
      "decor": {
       "env": "ville",
       "camera": "fixe",
       "kmh": 20,
       "cadre": {
        "oeil": [
-        21,
-        -3.6,
-        2.3
+        4,
+        -3.4,
+        3.9
        ],
        "vise": [
-        31.4,
-        2.7,
-        0.9
+        30,
+        4.9,
+        1.1
        ],
-       "fov": 44,
-       "large": 50
+       "fov": 36,
+       "large": 43
       },
-      "depart": 15,
+      "depart": -4,
       "signaux": [
        [
         "A13b",
-        33.4,
+        21,
         6.2,
-        1.8
+        1.7
        ]
       ],
-      "passage": 31,
+      "passage": 32,
       "libre": [
-       12,
-       20,
-       28,
-       36,
-       44
+       2,
+       8,
+       16,
+       24,
+       32,
+       40,
+       48
       ],
       "acteurs": [
        {
         "type": "pieton",
-        "S": 30.4,
-        "x": 4.6,
-        "vx": -1.15,
+        "S": 31.4,
+        "x": 7.0,
+        "vx": -0.8,
         "haut": 16743050
        },
        {
         "type": "pieton",
-        "S": 31.8,
+        "S": 32.8,
         "x": -6.4,
-        "vx": 0.95,
+        "vx": 0.7,
         "haut": 3451612
        }
       ],
@@ -455,17 +463,17 @@
        [
         0.1,
         "arret",
-        25.6
+        25
        ]
       ]
      }
     },
     {
-     "p": 2,
+     "p": 6,
      "decor": {
       "env": "route",
       "camera": "fixe",
-      "kmh": 4,
+      "kmh": 2,
       "cadre": {
        "oeil": [
         -12,
@@ -499,17 +507,17 @@
          "150 m",
          "avant le danger"
         ],
-        "p": 2
+        "p": 6
        }
       ]
      }
     },
     {
-     "p": 3,
+     "p": 7,
      "decor": {
       "env": "ville",
       "camera": "plan",
-      "kmh": 20,
+      "kmh": 8,
       "signaux": [
        [
         "A13b",
@@ -531,7 +539,7 @@
         "type": "pieton",
         "S": 65.6,
         "x": 5.6,
-        "vx": -0.8,
+        "vx": -0.7,
         "haut": 16743050
        }
       ],
@@ -543,36 +551,29 @@
          "50 m",
          "en ville"
         ],
-        "p": 3
+        "p": 7
        }
-      ],
-      "script": [
-       [
-        "p4",
-        "arret",
-        58
-       ]
       ]
      }
     },
     {
-     "p": 5,
+     "p": 8,
      "decor": {
       "env": "route",
       "camera": "plan",
-      "kmh": 50,
-      "virage": 1.5,
+      "kmh": 40,
+      "virage": 1.1,
       "signaux": [
        [
         "A1a",
-        78,
+        104,
         4.4,
         1.8
        ]
       ],
       "script": [
        [
-        "p5+0.6",
+        "p9+0.4",
         "vitesse",
         22,
         2.0
@@ -587,7 +588,7 @@
          "regarde loin devant"
         ],
         "ego": true,
-        "p": 5
+        "p": 9
        }
       ]
      }
@@ -595,7 +596,7 @@
    ],
    "notes": [
     [
-     2,
+     6,
      {
       "sur": "Hors des villes",
       "nom": "150 mètres avant",
@@ -604,7 +605,7 @@
      }
     ],
     [
-     3,
+     7,
      {
       "sur": "En ville",
       "nom": "50 mètres avant",
@@ -613,7 +614,7 @@
      }
     ],
     [
-     4,
+     8,
      {
       "sur": "Ton réflexe",
       "nom": "Lève le pied",
@@ -636,12 +637,12 @@
     "B1"
    ],
    "puce": "Bord rouge, ou tout rouge",
-   "dire": "Un panneau rond bordé de rouge, ou tout rouge, indique une interdiction ou une restriction. Il peut t’interdire de dépasser, de tourner ou de circuler au-delà d’une certaine vitesse. Le sens interdit, tout rouge avec une barre blanche, t’interdit d’entrer.",
+   "dire": "Un rond bordé de rouge : c’est interdit. Ici, interdit de dépasser : tu restes derrière le camion. Celui-là t’interdit de tourner à gauche à la prochaine intersection. Tu vas tout droit, ou tu tournes à droite. Un nombre dans le rond, c’est la vitesse maximale : ici, 90 kilomètres heure. Tu peux rouler moins vite, jamais plus vite. Et le rond tout rouge, avec une barre blanche : c’est le sens interdit. Tu n’entres pas : les voitures arrivent en face.",
    "sync": [
-    1.06,
-    1.36,
-    1.55,
-    2.01
+    1.02,
+    2.02,
+    4.1,
+    6.05
    ],
    "decor": {
     "env": "route",
@@ -651,7 +652,7 @@
     "signaux": [
      [
       "B3",
-      82,
+      92,
       4.4,
       1.8
      ]
@@ -686,7 +687,7 @@
    },
    "plans": [
     {
-     "p": 1.36,
+     "p": 2,
      "decor": {
       "env": "route",
       "camera": "fixe",
@@ -705,7 +706,7 @@
        "fov": 42,
        "large": 48
       },
-      "depart": 25,
+      "depart": 4,
       "carrefour": {
        "S": 46
       },
@@ -715,6 +716,19 @@
         40,
         4.7,
         1.7
+       ]
+      ],
+      "script": [
+       [
+        0.1,
+        "arret",
+        36
+       ],
+       [
+        "p3+0.3",
+        "vitesse",
+        26,
+        1.2
        ]
       ],
       "aides": [
@@ -739,21 +753,41 @@
          ]
         ],
         "couleur": "rouge",
-        "p": 0
+        "p": 2,
+        "fin": 3
+       },
+       {
+        "type": "fleche",
+        "points": [
+         [
+          42.5,
+          1.75
+         ],
+         [
+          48,
+          1.75
+         ],
+         [
+          58,
+          1.75
+         ]
+        ],
+        "couleur": "vert",
+        "p": 3
        }
       ]
      }
     },
     {
-     "p": 1.55,
+     "p": 4,
      "decor": {
       "env": "route",
       "camera": "plan",
-      "kmh": 74,
+      "kmh": 50,
       "signaux": [
        [
         "B14:90",
-        88,
+        156,
         4.4,
         1.9
        ]
@@ -768,13 +802,13 @@
          "au maximum"
         ],
         "ego": true,
-        "p": 1
+        "p": 5
        }
       ]
      }
     },
     {
-     "p": 2,
+     "p": 6,
      "decor": {
       "env": "ville",
       "camera": "fixe",
@@ -824,14 +858,14 @@
         "S": 92,
         "x": -1.75,
         "couleur": 3829232,
-        "kmh": -20
+        "kmh": -14
        },
        {
         "type": "voiture",
         "S": 104,
         "x": 1.75,
         "couleur": 10134447,
-        "kmh": -20
+        "kmh": -14
        }
       ],
       "script": [
@@ -846,12 +880,12 @@
         41.5
        ],
        [
-        3.4,
+        "p7+1.6",
         "vitesse",
         13
        ],
        [
-        3.4,
+        "p7+1.6",
         "tourne",
         "d",
         44
@@ -875,7 +909,7 @@
          ]
         ],
         "couleur": "rouge",
-        "p": 2
+        "p": 6
        }
       ]
      }
@@ -1285,11 +1319,11 @@
     "B22a"
    ],
    "puce": "Tu dois le faire",
-   "dire": "Un panneau rond bleu indique une obligation. Contrairement aux interdictions, il te précise ce que tu dois faire. Par exemple, tourner dans la direction imposée, ici à droite, ou contourner un obstacle par la droite. Avec un vélo dessus, c’est une piste obligatoire pour les vélos. Toi, en voiture, tu restes sur la route.",
+   "dire": "Un rond tout bleu : c’est une obligation. Il te dit ce que tu dois faire : ici, tourner à droite. Celui-là t’oblige à contourner l’obstacle par la droite. Tu suis la flèche : l’obstacle reste à ta gauche. Avec un vélo, c’est une piste obligatoire pour les vélos. Regarde : chacun a sa place. Toi, en voiture, tu ne roules jamais sur leur piste.",
    "sync": [
-    2.1,
-    2.59,
-    3.05
+    1.0,
+    2.02,
+    4.03
    ],
    "etiquettes": [
     [
@@ -1353,12 +1387,12 @@
       "d"
      ],
      [
-      "p2",
+      "p1+2.6",
       "vitesse",
       15
      ],
      [
-      "p2",
+      "p1+2.6",
       "tourne",
       "d",
       44
@@ -1392,23 +1426,23 @@
    },
    "plans": [
     {
-     "p": 2.59,
+     "p": 2,
      "decor": {
       "env": "route",
       "camera": "plan",
-      "kmh": 20,
+      "kmh": 16,
       "ligne": [],
       "signaux": [
        [
         "B21a1",
-        34,
+        48,
         0.0,
         1.7
        ]
       ],
       "script": [
        [
-        0,
+        "p3",
         "voie",
         2.7,
         1800
@@ -1417,14 +1451,14 @@
       "aides": [
        {
         "type": "plots",
-        "S": 36,
+        "S": 50,
         "x": -0.7,
         "n": 5,
         "pas": 2.6
        },
        {
         "type": "plots",
-        "S": 36,
+        "S": 50,
         "x": 0.5,
         "n": 5,
         "pas": 2.6
@@ -1433,19 +1467,19 @@
         "type": "fleche",
         "points": [
          [
-          14,
-          2.6
+          28,
+          2.4
          ],
          [
-          26,
-          2.8
-         ],
-         [
-          36,
+          40,
           2.8
          ],
          [
           50,
+          2.8
+         ],
+         [
+          64,
           2.6
          ]
         ],
@@ -1456,11 +1490,11 @@
      }
     },
     {
-     "p": 3,
+     "p": 4,
      "decor": {
       "env": "ville",
       "camera": "fixe",
-      "kmh": 15,
+      "kmh": 14,
       "cadre": {
        "oeil": [
         5.6,
@@ -1479,7 +1513,7 @@
       "signaux": [
        [
         "B22a",
-        46,
+        54,
         6.2,
         1.8
        ]
@@ -1507,13 +1541,13 @@
         "type": "velo",
         "S": 13,
         "x": 4.4,
-        "kmh": 15
+        "kmh": 14
        },
        {
         "type": "velo",
         "S": 24,
         "x": 4.4,
-        "kmh": 15.5,
+        "kmh": 14.5,
         "haut": 16743050
        }
       ],
@@ -1533,7 +1567,7 @@
      }
     },
     {
-     "p": 4,
+     "p": 6,
      "decor": {
       "env": "ville",
       "camera": "fixe",
@@ -1604,16 +1638,6 @@
         "opacite": 0.32,
         "contour": false,
         "p": 0
-       },
-       {
-        "type": "repere",
-        "hauteur": 2.0,
-        "texte": [
-         "Toi",
-         "tu restes sur la route"
-        ],
-        "ego": true,
-        "p": 4
        }
       ]
      }
@@ -1632,21 +1656,21 @@
     "C20a"
    ],
    "puce": "Il te renseigne",
-   "dire": "Un panneau carré ou rectangulaire, souvent bleu, te donne une information utile : c’est une indication. Il peut signaler un parking, un passage piéton ou un sens unique. Tu te souviens du triangle avec un piéton ? Il te prévient avant le passage. Le carré bleu, lui, est placé juste au passage : c’est ici.",
+   "dire": "Un carré ou un rectangle, souvent bleu, te donne une information. Ici, un parking : tu peux te garer. Celui-là montre un passage piéton. Quelqu’un traverse : tu t’arrêtes, et tu le laisses passer. La flèche blanche, c’est une rue à sens unique. Toutes les voitures vont dans le même sens que toi. Tu te souviens du triangle avec un piéton ? Il te prévient avant le passage. Le carré bleu, lui, est placé juste au passage : c’est ici.",
    "sync": [
-    1.28,
-    1.72,
-    1.46
+    1.02,
+    4.03,
+    2.03
    ],
    "suite": [
     [
-     4,
+     8,
      2
     ]
    ],
    "notes": [
     [
-     2,
+     6,
      {
       "sur": "Tu te souviens ?",
       "nom": "Passage piéton",
@@ -1655,7 +1679,7 @@
      }
     ],
     [
-     4,
+     8,
      null
     ]
    ],
@@ -1712,23 +1736,23 @@
       26
      ],
      [
-      "p0+3",
+      "p0+4",
       "clignotant",
       "d"
      ],
      [
-      "p0+5",
+      "p1+0.8",
+      "vitesse",
+      9
+     ],
+     [
+      "p1+1",
       "voie",
       4.4,
       2200
      ],
      [
-      "p0+4.8",
-      "vitesse",
-      9
-     ],
-     [
-      "p1+0.2",
+      "p1+1.6",
       "arret",
       33
      ]
@@ -1736,7 +1760,7 @@
    },
    "plans": [
     {
-     "p": 1.46,
+     "p": 2,
      "decor": {
       "env": "ville",
       "camera": "fixe",
@@ -1798,16 +1822,16 @@
      }
     },
     {
-     "p": 1.72,
+     "p": 4,
      "decor": {
       "env": "ville",
       "camera": "plan",
-      "kmh": 26,
+      "kmh": 18,
       "ligne": [],
       "signaux": [
        [
         "C12",
-        34,
+        56,
         6.2,
         1.8
        ]
@@ -1818,21 +1842,21 @@
         "S": 26,
         "x": -1.75,
         "couleur": 15223370,
-        "kmh": 26
+        "kmh": 18
        },
        {
         "type": "voiture",
         "S": 38,
         "x": 1.75,
         "couleur": 10134447,
-        "kmh": 26
+        "kmh": 18
        },
        {
         "type": "voiture",
         "S": 8,
         "x": -1.75,
         "couleur": 3829232,
-        "kmh": 26
+        "kmh": 18
        }
       ],
       "aides": [
@@ -1840,22 +1864,22 @@
         "type": "fleche",
         "points": [
          [
-          16,
+          24,
           0
          ],
          [
-          30,
+          42,
           0
          ]
         ],
         "couleur": "bleu",
-        "p": 0
+        "p": 4
        }
       ]
      }
     },
     {
-     "p": 2,
+     "p": 6,
      "decor": {
       "env": "ville",
       "camera": "plan",
@@ -1888,7 +1912,7 @@
      }
     },
     {
-     "p": 4,
+     "p": 8,
      "decor": {
       "env": "ville",
       "camera": "fixe",
@@ -1955,7 +1979,7 @@
          "C’est ici",
          "tu laisses passer"
         ],
-        "p": 4,
+        "p": 8,
         "S": 31,
         "x": -1.2
        }
@@ -1977,15 +2001,15 @@
     "B40"
    ],
    "puce": "Souvent barré : la règle prend fin",
-   "dire": "Certaines règles ne s’appliquent pas indéfiniment. Des panneaux spécifiques indiquent la fin d’une interdiction, d’une restriction ou d’une obligation. Par exemple, une limitation de vitesse barrée de noir signale la fin de cette limitation. Le rond bleu du vélo, barré de rouge : c’est la fin de la piste cyclable obligatoire. Attention : tous les panneaux barrés ne signifient pas qu’une règle prend fin. Le stationnement interdit, par exemple, est barré : c’est pourtant une interdiction.",
+   "dire": "Certaines règles ont une fin, et un panneau te le dit. Ce rond blanc, barré de noir, termine les interdictions d’avant : ici, tu peux de nouveau dépasser. Ce 70 est barré de noir : la limite de 70, c’est fini. Tu reprends la vitesse de la route, ici 80. Le rond bleu du vélo, barré de rouge : la piste obligatoire s’arrête. Attention : les vélos peuvent revenir sur la route, devant toi. Mais un panneau barré ne veut pas toujours dire « fini ». Le stationnement interdit, par exemple, est barré : c’est pourtant une interdiction.",
    "sync": [
-    2.16,
-    1.45,
-    3.05
+    2.02,
+    1.02,
+    4.03
    ],
    "notes": [
     [
-     5,
+     7,
      {
       "sur": "Attention",
       "nom": "Stationnement interdit",
@@ -2002,7 +2026,7 @@
     "signaux": [
      [
       "B31",
-      96,
+      104,
       4.4,
       1.8
      ]
@@ -2017,7 +2041,7 @@
     ],
     "script": [
      [
-      "p1+1.6",
+      "p1+3",
       "depasser",
       0,
       {
@@ -2036,16 +2060,16 @@
       "signaux": [
        [
         "B33:70",
-        88,
+        136,
         4.4,
         1.9
        ]
       ],
       "script": [
        [
-        "p2+3",
+        "p3+0.4",
         "vitesse",
-        72,
+        78,
         2.4
        ]
       ],
@@ -2064,11 +2088,11 @@
      }
     },
     {
-     "p": 3,
+     "p": 4,
      "decor": {
       "env": "ville",
       "camera": "fixe",
-      "kmh": 15,
+      "kmh": 14,
       "cadre": {
        "oeil": [
         5.6,
@@ -2087,7 +2111,7 @@
       "signaux": [
        [
         "B40",
-        42,
+        60,
         6.2,
         1.8
        ]
@@ -2110,23 +2134,23 @@
         "type": "velo",
         "S": 13,
         "x": 4.4,
-        "kmh": 15
+        "kmh": 14
        },
        {
         "type": "velo",
         "S": 24,
         "x": 4.4,
-        "kmh": 15.5,
+        "kmh": 14.5,
         "haut": 16743050
        }
       ],
       "aides": [
        {
         "type": "zone",
-        "long": 92,
+        "long": 110,
         "large": 1.7,
         "couleur": "vert",
-        "S": -4.0,
+        "S": 5.0,
         "x": 4.4,
         "opacite": 0.32,
         "contour": false,
@@ -2135,10 +2159,10 @@
       ],
       "script": [
        [
-        3.6,
+        "p5+2.2",
         "vers",
         1,
-        15,
+        14,
         -0.6,
         2
        ]
@@ -2146,7 +2170,7 @@
      }
     },
     {
-     "p": 4,
+     "p": 6,
      "decor": {
       "env": "ville",
       "camera": "fixe",
@@ -2202,7 +2226,7 @@
          "Une fin",
          ""
         ],
-        "p": 4,
+        "p": 6,
         "S": 25,
         "x": 6.2
        },
@@ -2213,7 +2237,7 @@
          "Une interdiction",
          ""
         ],
-        "p": 4,
+        "p": 6,
         "S": 33,
         "x": 6.4
        }
@@ -2221,7 +2245,7 @@
      }
     },
     {
-     "p": 5,
+     "p": 7,
      "decor": {
       "env": "ville",
       "camera": "fixe",
@@ -2282,7 +2306,7 @@
         "type": "cible",
         "rayon": 1.6,
         "acteur": 0,
-        "p": 5,
+        "p": 7,
         "texte": [
          "Elle reste garée",
          "interdit"
@@ -2599,10 +2623,10 @@
     "AB7"
    ],
    "puce": "Route prioritaire",
-   "dire": "Enfin, le losange jaune indique une route prioritaire. Aux intersections, les autres te laissent passer. Lorsqu’il est barré d’une bande noire, cette priorité prend fin.",
+   "dire": "Enfin, le losange jaune indique une route prioritaire. Aux intersections, les autres te laissent passer. Barré d’une bande noire : ta priorité est finie. Ensuite, sans autre panneau, tu laisses passer ceux qui arrivent à ta droite.",
    "sync": [
     0.16,
-    2.19
+    2.05
    ],
    "decor": {
     "env": "route",
@@ -2745,10 +2769,10 @@
     "AK14"
    ],
    "puce": "Le panneau jaune l’emporte",
-   "dire": "Sur la route, certaines situations nécessitent une signalisation provisoire. C’est le cas des travaux. Les panneaux temporaires de danger ont souvent un fond jaune. Retiens cette règle essentielle. Si un panneau jaune dit le contraire d’un panneau habituel, c’est le jaune qui l’emporte. Il montre la route telle qu’elle est aujourd’hui, avec les travaux. Attention : le losange jaune de la route prioritaire, lui, reste un panneau habituel.",
+   "dire": "Pendant des travaux, la route change, et les panneaux aussi. Celui-ci annonce un chantier : son fond jaune veut dire « pour le moment ». Le point d’exclamation annonce un danger, sans dire lequel : ralentis, et regarde. Retiens cette règle essentielle. Si un panneau jaune dit le contraire d’un panneau habituel, c’est le jaune qui l’emporte. Il montre la route telle qu’elle est aujourd’hui, avec les travaux. Attention : le losange jaune de la route prioritaire, lui, reste un panneau habituel.",
    "sync": [
-    1.65,
-    2.18
+    1.02,
+    2.02
    ],
    "notes": [
     [
@@ -2816,7 +2840,7 @@
    },
    "plans": [
     {
-     "p": 2.18,
+     "p": 2,
      "decor": {
       "env": "route",
       "camera": "plan",
@@ -2824,7 +2848,7 @@
       "signaux": [
        [
         "AK14",
-        44,
+        60,
         4.6,
         1.8
        ]
@@ -2870,7 +2894,7 @@
      "decor": {
       "env": "route",
       "camera": "plan",
-      "kmh": 26,
+      "kmh": 22,
       "signaux": [
        [
         "AK14",
@@ -2927,7 +2951,7 @@
        [
         "p4+1",
         "vitesse",
-        16,
+        13,
         1.4
        ],
        [
@@ -3127,15 +3151,15 @@
      "Temporaire (sauf le losange de la route prioritaire)"
     ]
    ],
-   "dire": "Bravo ! Tu connais maintenant les sept règles essentielles pour reconnaître les panneaux.",
+   "dire": "Bravo ! On revoit les sept règles. Un triangle bordé de rouge : danger. Un rond bordé de rouge : interdiction. Un rond bleu : obligation. Un carré bleu : information. Un panneau de fin : la règle s’arrête. Le stop, le cédez-le-passage et le losange : priorité. Un fond jaune : travaux, pour le moment.",
    "sync": [
-    0.0,
-    0.5,
     1.0,
-    1.14,
-    1.28,
-    1.42,
-    1.56
+    2.0,
+    3.0,
+    4.0,
+    5.0,
+    6.0,
+    7.0
    ],
    "entier": true
   },
