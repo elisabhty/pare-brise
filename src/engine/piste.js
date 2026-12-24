@@ -49,7 +49,7 @@ export function buildPiste(K) {
     const flanc = [[[-1.9, 0.2], [2.3, 0.2], [1.24, 1.5], [-0.32, 1.5]], [[-0.78, 0.98], [0.44, 0.98], [0.44, 1.41], [-0.3, 1.41]], [[0.55, 0.98], [1.42, 0.98], [1.12, 1.41], [0.55, 1.41]]];
     const P = [[pan([[[-0.95, 0.2], [0.95, 0.2], [0.66, 1.5], [-0.66, 1.5]], [[-0.66, 1.0], [0.66, 1.0], [0.52, 1.42], [-0.52, 1.42]]], arr), G0], [pan([[[-1, 0.2], [1, 0.2], [0.66, 1.5], [-0.66, 1.5]], [[-0.8, 0.95], [0.8, 0.95], [0.61, 1.43], [-0.61, 1.43]]], av), G1], [pan(flanc, fl(1)), G1], [pan(flanc, fl(-1)), G1],
       [new THREE.BoxGeometry(1.4, 0.03, 1.8), CL, [0, 1.5, 0.5]], [new THREE.BoxGeometry(1.7, 0.04, 0.6), G2, [0, 0.96, 1.5]], [new THREE.BoxGeometry(1.9, 0.3, 0.6), G2, [0, 0.78, -0.86]], [new THREE.BoxGeometry(2, 0.04, 4), G2, [0, 0.3, 0.2]],
-      ...[-0.4, 0.4].flatMap(x => [[new THREE.CapsuleGeometry(0.075, 0.12, 6, 12).rotateZ(Math.PI / 2), G0, [x, 1.07, 1.12]], [new THREE.BoxGeometry(0.86, 0.72, 0.14), G2, [x * 1.05, 0.62, 1.12]]]), [new THREE.CapsuleGeometry(0.085, 0.12, 6, 12).rotateZ(Math.PI / 2), G0, [0.4, 1.13, 0.42]], [new THREE.BoxGeometry(0.5, 0.66, 0.14), G1, [0.4, 0.72, 0.42]]];
+      ...[-0.4, 0.4].flatMap(x => [[new THREE.CapsuleGeometry(0.07, 0.13, 8, 20).rotateZ(Math.PI / 2).scale(1, 1, 0.6), 0x647084, [x, 1.05, 1.12]], [new THREE.CapsuleGeometry(0.2, 0.36, 8, 24).rotateZ(Math.PI / 2).scale(1, 1, 0.35), G1, [x * 1.02, 0.78, 1.12]], [new THREE.BoxGeometry(0.8, 0.6, 0.12), G1, [x * 1.02, 0.46, 1.13]]]), [new THREE.CapsuleGeometry(0.08, 0.13, 8, 20).rotateZ(Math.PI / 2).scale(1, 1, 0.6), 0x647084, [0.4, 1.1, 0.42]], [new THREE.CapsuleGeometry(0.2, 0.12, 8, 24).rotateZ(Math.PI / 2).scale(1, 1, 0.4), G0, [0.4, 0.8, 0.42]], [new THREE.BoxGeometry(0.5, 0.6, 0.14), G0, [0.4, 0.5, 0.43]]];
     cabine.add(new THREE.Mesh(fusion(P), mat('piCab', () => new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false }))));
     const capot = new THREE.Mesh(geo('piCapot', () => new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2).scale(0.8, 0.16, 0.85)), K3.peinture(0xF4F6FA)); capot.position.set(0, 0.72, -1.34); cabine.add(capot);
   }
@@ -140,7 +140,7 @@ export function buildPiste(K) {
     /* de côté : la pente se voit */
     cote() { const h = Math.sin(T.rotation.x) * (P.y + 1.5), z = -(P.y + 1.4) * Math.cos(T.rotation.x); return { p: V(P.x + 9.8, h + 2.5, z + 4.6), t: V(P.x, h + 0.85, z), f: 42 }; },
     /* de sa place : devant, ou par la lunette arrière ; on tourne la tête, on ne change pas de siège */
-    bord() { const yaw = oeilY === null ? 0 : oeilY, recule = Math.cos(yaw) < 0, x = OEIL[0] + (recule ? 0.3 * -Math.cos(yaw) : 0), o = local(x, OEIL[1] + (recule ? 0.04 : 0), OEIL[2] + (recule ? 0.12 : 0)), a = P.a + yaw; return { p: o, t: V(o.x - Math.sin(a) * 6, o.y - (recule ? 0.12 : 0.36), o.z - Math.cos(a) * 6), f: 58 }; }
+    bord() { const yaw = oeilY === null ? 0 : oeilY, recule = Math.cos(yaw) < 0, x = OEIL[0] + (recule ? 0.3 * -Math.cos(yaw) : 0), o = local(x, OEIL[1] + (recule ? 0.04 : 0), OEIL[2] + (recule ? 0.12 : 0)), a = P.a + yaw; return { p: o, t: V(o.x - Math.sin(a) * 6, o.y - (recule ? 0.05 : 0.36), o.z - Math.cos(a) * 6), f: recule ? 50 : 58 }; }
   };
 
   /* ---------- le rétroviseur : une vraie image, retournée comme dans un miroir ---------- */
