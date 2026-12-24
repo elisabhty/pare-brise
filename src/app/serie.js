@@ -224,7 +224,7 @@ export const Serie = {
       ${this.cfg.duel ? bilanDefi(this.cfg, n, total) : ''}
       <button class="btn${this.cfg.duel ? ' ghost' : ''}" id="${wrong.length ? 'sRetry' : 'sBack'}">${wrong.length ? `Refaire ${wrong.length > 1 ? `mes ${wrong.length} erreurs` : 'mon erreur'}` : 'Continuer'}</button>
       <div class="cmds">${faux.length ? cmd('Erreurs', ICO.ko, { n: faux.length, attr: 'data-lis="ko"' }) : ''}${juste.length ? cmd('Réussies', ICO.ok, { n: juste.length, attr: 'data-lis="ok"' }) : ''}${cmd('Recommencer', ICO.refaire, { attr: 'id="sAgain"' })}</div>`;
-    poseJauge(r, n / total, { de: 0 }); lierLecture(r, { ko: faux.map(relue), ok: juste.map(relue) });
+    poseJauge(r, n / total, { de: 0, ms: exam ? 1800 : 620, barre: exam || point ? { a: exige / total, n: exige } : null }); lierLecture(r, { ko: faux.map(relue), ok: juste.map(relue) });
     if (wrong.length) $('#sRetry').addEventListener('click', () => this.start(Object.assign({}, this.cfg, { ids: wrong, titre: 'Mes erreurs', serieId: null, examen: false, point: false, defi: false, duel: null, mode: 'entrainement' })));
     if (this.cfg.duel) lierBilan(r, this.cfg, n, total);
     $('#sAgain').addEventListener('click', () => this.start(Object.assign({}, this.cfg, { ids: this.cfg.examen || this.cfg.point || this.cfg.duel ? drawExam(this.cfg.ids.length) : shuffle(this.cfg.ids), duel: this.cfg.duel ? {} : null })));

@@ -19,7 +19,7 @@
  "memo": [
   {
    "texte": "Permis B",
-   "tag": "Pour conduire une voiture"
+   "tag": "Voiture de 3,5 t et 9 places au plus · remorque de 750 kg"
   },
   {
    "texte": "Carte grise",
@@ -204,6 +204,71 @@
     3.64,
     4.0
    ]
+  },
+  {
+   "type": "chiffres",
+   "ch": 0,
+   "eyebrow": "Le permis B",
+   "titre": "Ce que tu peux conduire",
+   "dire": "Avec le permis B, ta voiture pèse 3,5 tonnes au plus. 9 places au plus, la tienne comprise. Tu peux tirer une remorque de 750 kilos. Plus lourde ? Oui, si la voiture et la remorque ne dépassent pas 3,5 tonnes ensemble. Au-delà, il faut une formation, ou un autre permis.",
+   "ajout": true,
+   "relecture": true,
+   "items": [
+    [
+     "3,5",
+     "t",
+     "au plus, pour la voiture"
+    ],
+    [
+     "9",
+     "places",
+     "au plus, la tienne comprise"
+    ],
+    [
+     "750",
+     "kg",
+     "de remorque"
+    ]
+   ],
+   "sync": [
+    0.55,
+    1.0,
+    2.5
+   ],
+   "vitesse": 0,
+   "decor": {
+    "env": "route",
+    "camera": "fixe",
+    "kmh": 46,
+    "cadre": {
+     "oeil": [
+      -12,
+      -5.6,
+      5.0
+     ],
+     "vise": [
+      0,
+      1.9,
+      0.7
+     ],
+     "fov": 42,
+     "suit": true,
+     "large": 44
+    },
+    "ligne": "discontinue",
+    "ego": {
+     "remorque": true
+    },
+    "acteurs": [
+     {
+      "type": "voiture",
+      "S": 150,
+      "x": -1.75,
+      "couleur": 10134447,
+      "kmh": -60
+     }
+    ]
+   }
   },
   {
    "type": "liste",

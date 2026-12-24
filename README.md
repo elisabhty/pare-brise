@@ -138,6 +138,19 @@ git restore --source=f83d32b --worktree -- content && python3 gen/panel.py && np
 
 `panel_lecons.py` (scènes : `fin`, `bruit`, `notes`, `avec`, `accessoires`), `panel_textes.py` (voix, fiches, pièges), `panel_questions.py` (`Q`, `P`, `N`, `E`, et `S` pour la mise en scène) et `panel_regles.py` (la règle dessinée après chaque réponse : `R`, `V`, `D`).
 
+## Relecture : un expert en interface, un examinateur du permis (24 décembre 2026)
+
+Deux relecteurs **simulés** (une IA joue chaque rôle) ont repris toute l'application : `gen/experts-interface/relecture.md` (25 points) et `gen/retours-testeurs/examinateur.md` (16 erreurs, 13 scènes, 12 manques, 7 points de vocabulaire, chaque règle avec sa source). Ce qu'il faut garder :
+
+- **Les corrections du contenu** sont dans `gen/panel_examen.py` (remplacements exacts, défaits au départ puis reposés à la fin : le script se rejoue) et `gen/panel_ajouts.py` (12 écrans et 12 questions en plus). Un écran ajouté porte `relecture: true` : `panel_regles.py` ne le compte pas dans ses rangs.
+- **Vocabulaire** : la voix peut dire « doubler » ; une question dit « dépasser », « conducteur », « frein de stationnement », « place réservée aux personnes handicapées », comme à l'examen. Une explication ne cite jamais une réponse par sa lettre : l'ordre change.
+- **Panneaux et marquages** : `B15`, `C18` (passage étroit), `B6a2`, `B6a3` (stationnement alterné), `B6b3` (zone bleue), `C118` (losange blanc), `X_DBLEU…` (directions). Un **panonceau** se met en 5e dans `signaux` : `['A14', 74, 4.6, 1.8, '150 m']` (une distance), `'|150 m'` (une longueur, entre deux flèches). Marquage `losange`. `ego` accepte `planches` et `remorque`. `feu` accepte `flecheO` (flèche orange qui clignote), `carrefour` accepte `largeur`.
+- **Passage à niveau** : la croix de Saint-André seulement quand il n'y a pas de barrières (`nues`).
+- **Correction d'une situation** : notre voiture est derrière la barre jaune « Tu t'arrêtes », et chaque voiture garde sa couleur.
+- **Trajets** : pas de départ sans clignotant (`T.retenue`), les voitures garées sont des obstacles, et on ne reste jamais bloqué.
+- **Étiquettes** : « À ta droite » s'efface dès que celui qu'elle montre passe à gauche ; une étiquette qui couvre plus du quart de son sujet s'écrit plus petit.
+- **Tests** : `tests/relecture.test.mjs`.
+
 ## Structure
 
 ```
@@ -407,7 +420,7 @@ Chaque exercice est décrit dans `content/exercices.json` et joué par une **mé
 | `examen` | une scène 3D se fige (ou une image), une question façon examen, une ou plusieurs bonnes réponses parmi A à D, puis l’explication | `situations` : `{ q, choix, bonnes, explication, env, meteo, kmh, camera, compteur, signaux, acteurs, carrefour, giratoire, passage, chevrons, tunnel, rails, marquages, feux }` |
 | `feu` | feu orange : freine si l'arrêt est possible, sinon continue | `kmh`, `distances` |
 | `priorite` | l'image se fige au carrefour : « Je passe » ou « Je cède » | `scenarios` |
-| `depassement` | derrière un véhicule lent : « Je double » ou « Je reste derrière » | `scenarios` |
+| `depassement` | derrière un véhicule lent : « Je dépasse » ou « Je reste derrière » | `scenarios` |
 | `danger` | arrêt sur image : touche tous les dangers, attention aux leurres | `scenes` |
 | `eclairage` | allume les bons feux, effet visible en direct | `situations` |
 
@@ -510,19 +523,20 @@ Toutes les questions alimentent automatiquement l'examen blanc et les révisions
 Caméras : `cockpit`, `poursuite`, `drone`, `haut`, `cote`. Acteurs : `voiture`, `velo`, `moto`, `pieton`, `enfant`, `bus`, `camion`, `tracteur`, `tram`, `biche`, `ambulance`, `triangle`, `portiere`, `feu`, `ballon`. `S` = mètres devant, `x` = position latérale (notre voie est à 1,75), `kmh` négatif = en sens inverse.
 
 Décor en plus : `carrefour` (nombre ou `{ "S", "forme": "T-droite" | "T-gauche", "ligne": "feu" | "stop" | "cedez" }`), `giratoire`,
-`passage`, `rails` (voie de tramway en travers), `tunnel`, `maisons`, `chevrons`, `signaux` (`[panneau, S, x]`) et `marquages`
+`passage`, `rails` (voie de tramway en travers), `tunnel`, `maisons`, `chevrons`, `signaux` (`[panneau, S, x, taille, panonceau]`) et `marquages`
 (`[S, x, type]` : `tout-droit`, `gauche`, `droite`, `tout-droit-gauche`, `tout-droit-droite`, `rabat-droite`, `rabat-gauche`, `bus`).
 Une rue à sens unique à deux voies : `env: "ville"`, le panneau `C12`, et notre voiture à `voie: -1.75` ou `1.75`.
 
 ## Panneaux disponibles
 
-`A14 A1a A3 A3b A2b A4 A7 A13a A13b A15b A17 A21 AK14 AK5 AB1 AB2 AB25 B0 B1 B3 B14 B2a B6a1 B6d B211 B21a1 B22a B30 B40 B33 B31 B51 C12 C20a C1a C107 C108 EB10 EB20 AB3a AB4 AB6 AB7`
+`A14 A1a A3 A3b A2b A4 A7 A13a A13b A15b A17 A21 AK14 AK5 AB1 AB2 AB25 B0 B1 B3 B14 B2a B6a1 B6d B211 B21a1 B22a B30 B40 B33 B31 B51 C12 C20a C1a C107 C108 EB10 EB20 AB3a AB4 AB6 AB7 B15 C18 B6a2 B6a3 B6b3 C118 X_PAN1 X_PAN2 X_DBLEU X_DVERT X_DBLANC X_DJAUNE`
 
 Certains panneaux prennent un paramètre :
 
 - `B14:90` : limitation à 90
 - `B33:70` : fin de limitation à 70
 - `EB10:LYON` : entrée d'agglomération avec le nom de la ville
+- `M:150 m` : un panonceau, seul (dans une loupe)
 
 Pour ajouter un panneau, ajoute son dessin dans `DRAW` et son nom dans `META`, dans `src/app/signs.js`.
 

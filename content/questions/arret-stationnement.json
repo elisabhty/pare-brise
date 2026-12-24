@@ -77,5 +77,50 @@
    0
   ],
   "explication": "Oui, le temps de vraiment décharger, même avec ta voiture, sauf si une règle de ta ville dit autre chose. T’y garer pour autre chose, c’est gênant : 35 €."
+ },
+ {
+  "id": "sx-dangereux",
+  "cours": "arret-stationnement",
+  "type": "qcm",
+  "q": "Me garer dans un virage, là où on voit mal, c’est un stationnement :",
+  "choix": [
+   "dangereux",
+   "gênant",
+   "très gênant"
+  ],
+  "bonnes": [
+   0
+  ],
+  "explication": "C’est dangereux : les autres ne voient plus qui arrive. L’amende est de 135 euros, avec 3 points en moins."
+ },
+ {
+  "id": "sx-bleue",
+  "cours": "arret-stationnement",
+  "type": "qcm",
+  "q": "En zone bleue, je règle mon disque sur :",
+  "choix": [
+   "mon heure d’arrivée",
+   "mon heure de départ",
+   "l’heure où je dois partir"
+  ],
+  "bonnes": [
+   0
+  ],
+  "explication": "Ton heure d’arrivée. Le contrôleur sait ainsi depuis quand tu es garé."
+ },
+ {
+  "id": "sx-alterne",
+  "cours": "arret-stationnement",
+  "type": "qcm",
+  "q": "Le stationnement change de côté deux fois par mois. Du 1er au 15, je me gare du côté :",
+  "choix": [
+   "des numéros impairs",
+   "des numéros pairs",
+   "que je veux"
+  ],
+  "bonnes": [
+   0
+  ],
+  "explication": "Du 1er au 15, du côté des numéros impairs : 1, 3, 5. Du 16 à la fin du mois, du côté des numéros pairs."
  }
 ]

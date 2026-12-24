@@ -11,7 +11,8 @@ ne change rien. Un écran est repéré par son cours, son rang et son titre : si
 import json, glob, os, sys
 ICI = os.path.dirname(os.path.abspath(__file__)); RAC = os.path.join(ICI, '..'); sys.path.insert(0, ICI)
 from panel_outils import ECRANS, INSERES
-import panel_lecons
+import panel_lecons, panel_examen as X
+from panel_ajouts import AJOUTS
 try: import panel_textes as T
 except ImportError: T = None
 
@@ -24,6 +25,7 @@ def ecrit(f, d, brut):
 def main():
     F = sorted(glob.glob(os.path.join(RAC, 'content', 'cours', '*.json'))); brut = [open(f, encoding='utf8').read() for f in F]; C = [json.loads(b) for b in brut]; faux = []
     for c in C: c['scenes'] = [s for s in c['scenes'] if not s.get('ajout')]
+    X.cours(C, -1)   # les textes d'avant la relecture de l'examinateur : les autres scripts les cherchent
     for cours, rang, titre, champs in ECRANS:
         S = C[cours - 1]['scenes']; s = S[rang] if rang < len(S) else None
         if not s or s.get('titre', '') not in (titre, champs.get('titre'), T and T.relu(cours, titre), rang == 0 and C[cours - 1]['titre']): faux.append(f"cours {cours} écran {rang} : « {titre} » attendu, « {s and s.get('titre', '')} » trouvé"); continue
@@ -33,8 +35,10 @@ def main():
             else: s[k] = v
     for cours, rang, sc in sorted(INSERES, key=lambda q: -q[1]): C[cours - 1]['scenes'].insert(rang, sc)
     if T: faux += T.applique(C)
+    faux += X.cours(C, 1)
+    for cours, rang, sc in sorted(AJOUTS[::-1], key=lambda q: -q[1]): C[cours - 1]['scenes'].insert(rang, sc)   # à rang égal, dans l'ordre d'écriture
     if faux: print('INTROUVABLES :\n  ' + '\n  '.join(faux)); sys.exit(1)
     n = sum(ecrit(f, c, b) for f, c, b in zip(F, C, brut))
     if T: n += T.pratiques(RAC, ecrit)
-    print(len(ECRANS), 'écrans posés,', len(INSERES), 'ajoutés,', n, 'fichiers modifiés')
+    print(len(ECRANS), 'écrans posés,', len(INSERES) + len(AJOUTS), 'ajoutés,', n, 'fichiers modifiés')
 main()

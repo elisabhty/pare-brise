@@ -103,7 +103,8 @@ function makeX(ex) {
       clearTimeout(X._mt); if (t) X._mt = setTimeout(() => { el.classList.remove('on'); }, t);
     },
     hideMsg() { $('#xMsg').classList.remove('on'); },
-    ctl(html) { const el = $('#xCtl'); el.innerHTML = html; return el; },
+    /* les commandes d'un défi, sur la planche bleue ; la route tient au-dessus, le compteur n'est jamais caché */
+    ctl(html) { const el = $('#xCtl'); el.innerHTML = html; const la = !!el.querySelector('.xlights,.xfound,#xBrake'); if (la) fenetre(el.offsetHeight + 8); else if (this._ctl) { $('#v-exo').style.bottom = ''; if (Engine.tiens) Engine.tiens(false); syncRegion(); } this._ctl = la; return el; },
     hold(el, down, up) {
       if (!el) return;
       let on = false;
@@ -265,7 +266,7 @@ function stageScene(W, sc, T = 0) {
     montres: (sc.signaux || []).map(g => [g[1], g[2] ?? 5]),
     reserve: [d].concat((sc.acteurs || []).flatMap(a => (a.x > 2.4 ? [a.S || 0, (a.S || 0) - 10, (a.S || 0) - 20] : [a.S || 0])), sc.passage ? [sc.passage, sc.passage - 10, sc.passage - 20] : [], sc.libre || []) });
   W.lights(Object.assign({ position: false, croisement: ['nuit', 'brouillard', 'pluie', 'neige'].includes(sc.meteo), route: false, brouillardAv: sc.meteo === 'brouillard', brouillardAr: false, detresse: false, clignotant: null }, sc.feux || {}));
-  if (sc.carrefour) W.carrefour(sc.carrefour.S, { ligne: sc.carrefour.ligne, forme: sc.carrefour.forme });
+  if (sc.carrefour) W.carrefour(sc.carrefour.S, { ligne: sc.carrefour.ligne, forme: sc.carrefour.forme, largeur: sc.carrefour.largeur });
   if (sc.sas) W.sas(sc.sas);
   if (sc.giratoire) W.giratoire(sc.giratoire);
   if (sc.passage) W.passage(sc.passage);
@@ -278,7 +279,7 @@ function stageScene(W, sc, T = 0) {
   if (sc.jaune) W.bordJaune(sc.jaune[0], sc.jaune[1], !!sc.jaune[2]);
   W.voyant(sc.voyant || null);
   const sx = env === 'ville' ? 5.9 : env === 'autoroute' ? 7.2 : 4.4;
-  const signs = (sc.signaux || []).map(([id, S, x, t]) => W.panneau(id, S, x ?? sx, { taille: t || 1.2 }));
+  const signs = (sc.signaux || []).map(([id, S, x, t, pan]) => W.panneau(id, S, x ?? sx, { taille: t || 1.2, pan }));
   // vue du conducteur : le tableau de bord en bas de l'image, comme dans les vidéos de l'examen
   dash(dedans(sc.camera || 'vue') && T > 0, true);
   const actors = (sc.acteurs || []).map(o => {
@@ -288,7 +289,7 @@ function stageScene(W, sc, T = 0) {
     // un piéton qui traverse part du trottoir (pas de l'intérieur d'un immeuble) : il attend puis se met en marche
     let xs = x1 - vx * T, attente = 0;
     if (vx) { const lim = BIG.includes(t) ? 100 : env === 'ville' ? 8.4 : 11; if (Math.abs(xs) > lim && Math.abs(xs) > Math.abs(x1)) { const xc = Math.sign(xs) * lim; attente = T - Math.abs(xc - x1) / Math.abs(vx); xs = xc; } }
-    const a = t === 'feu' ? W.feu({ S: o.S, x: o.x ?? 5.4, etat: o.etat || 'vert', fleche: o.fleche, velo: o.velo })
+    const a = t === 'feu' ? W.feu({ S: o.S, x: o.x ?? 5.4, etat: o.etat || 'vert', fleche: o.fleche, flecheO: o.flecheO, velo: o.velo })
       : W[t]({ S: (o.S ?? 20) + vS * (tR - T), x: xs, couleur: o.couleur, gilet: o.gilet, haut: o.haut, gyro: o.gyro, enfant: o.enfant, convoi: o.convoi, charge: o.charge, sens: (o.kmh || 0) < 0 ? -1 : 1 });
     if (vS) a.vS = vS;
     if (vx) {
@@ -301,7 +302,7 @@ function stageScene(W, sc, T = 0) {
     if (o.phares && W.phares) W.phares(a, o.phares);   // « route » : il nous éblouit
     if (o.couche) { a.g.rotation.z = Math.PI / 2 * (o.type === 'moto' ? 0.92 : 1); a.y = o.type === 'moto' ? 0.42 : 0.24; a.fixedHeading = true; }
     if (o.taille) a.g.scale.multiplyScalar(o.taille);
-    if (o.geste) a.geste = o.geste;
+    if (o.geste) { a.geste = o.geste; if (W.poseGeste) W.poseGeste(a); }
     if (o.cache) a.hidden = true;   // il n'arrive qu'après la réponse
     if (t === 'portiere' && o.ouverte) a.open(10);
     if (t === 'feu' && o.etat === 'clignotant') { let on = true; a.tick = (dt, tt) => { const k = Math.sin(tt * 6) > 0; if (k !== on) { on = k; a.set(k ? 'clignotant' : 'eteint'); } }; }
@@ -461,6 +462,9 @@ const enVue = o => { if (!Engine.screenOf || !o || !o.g) return false; const p =
 function revient(X, sc, st) {
   if (modeOf(sc) === 'video') sc = fixe(sc);
   const W = X.W, fin = sc.fin || {}, cam = fin.camera || sc.puis || sc.camera || 'vue', s2 = Object.assign({}, sc, fin, { camera: cam, puis: undefined });
+  // « Tu t'arrêtes ici » : notre voiture est là, derrière la barre jaune ; avant, on ne voyait que la barre
+  const ligne = s2.depart === undefined && cam === 'fixe' && (fin.aides || []).find(a => a.type === 'zone' && a.S !== undefined && (a.long || 9) <= 1 && a.couleur === 'jaune');
+  if (ligne) { s2.depart = ligne.S - 0.85 - FRONT; s2.kmh = 0; }
   if (Engine.xfade) Engine.xfade(700); if (X.haut) fenetre(X.haut);
   const o = stageScene(W, s2, 0); W.slow(0, 0); st.actors = o.actors; st.signs = o.signs;
   X.speedo(!!sc.compteur && !sc.fin, sc.limite || null); poseReperes(X, sc, o); cadre(X, s2, o, 0); reperes(X, s2); aides(X, fin.aides, o, sc.explication);
@@ -546,7 +550,7 @@ function demonstre(X, sc, st, fini, net = false) {
 export const marque = (juste, choisie, plusieurs = false) => (juste || choisie ? `<em class="xan-e${juste && !choisie && plusieurs ? ' oubli' : ''}">${juste && plusieurs && !choisie ? '<small>Oubliée</small>' : ''}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${juste ? 'Juste' : 'Faux'}"><path d="${juste ? 'm5 12.5 4.6 4.6L19 7.5' : 'M6.5 6.5l11 11M17.5 6.5l-11 11'}"/></svg></em>` : '');
 const MUET = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h3.6L12.5 5v14l-4.9-4H4Z"/><path d="m16.5 9.5 5 5M21.5 9.5l-5 5"/></svg>';
 /* petit écran, longue explication : la bonne réponse est toujours visible, sans chercher */
-export const montreBonne = z => setTimeout(() => { const b = z && z.isConnected && $('.good', z); if (!b) return; const r = b.getBoundingClientRect(), v = z.getBoundingClientRect(); if (r.bottom > v.bottom - 6) z.scrollTo({ top: z.scrollTop + r.bottom - v.bottom + 10, behavior: calme() ? 'auto' : 'smooth' }); }, 1100);   // d'abord « Juste » ou « Faux », puis elle
+export const montreBonne = z => setTimeout(() => { const b = z && z.isConnected && $$('.good', z).pop(); if (!b) return; const r = b.getBoundingClientRect(), v = z.getBoundingClientRect(); if (r.bottom > v.bottom - 6) z.scrollTo({ top: z.scrollTop + r.bottom - v.bottom + 10, behavior: calme() ? 'auto' : 'smooth' }); }, 1100);   // d'abord « Juste » ou « Faux », puis elle
 /* une réponse, telle qu'on la relit à la fin : la question, ce qu'on a répondu, ce qu'il fallait, et pourquoi */
 /* une phrase suffit ; le reste vient d'un toucher */
 export function decoupe(t, court = true) { const m = /^(.{25,}?[.!?])\s+(\S.*)$/.exec(String(t)); return court && m && t.length > 70 ? [m[1], m[2]] : [t, '']; }
@@ -562,14 +566,15 @@ export const explique = (t, bonnes) => { const [a, b] = decoupe(sansRedite(t, bo
 const ligneDe = (sc, ok, choisis) => { const pc = sc.panneauxChoix, t = k => (pc ? { id: pc[k] } : { t: sc.choix[k] }); return { nom: sc.q, ctx: sc.contexte || '', ok, score: ok ? 100 : 0, cours: sc._cours || null, donne: choisis.map(t), attendu: sc.bonnes.map(t), exp: sc.explication }; };
 /* la planche d'une question : où on en est, la situation, la question, les réponses ; en bas, sous le pouce, toujours les mêmes boutons */
 const L = 'ABCD', FLECHE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>';
+/* le chrono de l'examen, le même partout : un cercle qui se vide et les secondes ; orange sous 5 secondes */
+const CHRONO = '<div class="xchrono" id="xChrono" role="timer" aria-label="Temps restant"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22.5"/><circle id="xQbar" cx="26" cy="26" r="22.5" pathLength="100"/></svg><b class="num" id="xQsec">20</b></div>';
 function carteQ(sc, ordre, ou, { muet = false, blanc = false } = {}) {
   const pc = sc.panneauxChoix, answers = pc
     ? `<div class="xans xsigns n${pc.length}">${ordre.map((k, pos) => `<button class="xan xsg" data-k="${k}" aria-pressed="false" aria-label="Panneau ${L[pos]}"><span class="xsg-s">${sign(pc[k])}</span><i>${L[pos]}</i></button>`).join('')}</div>`
     : `<div class="xans">${ordre.map((k, pos) => `<button class="xan" data-k="${k}" aria-pressed="false"><i>${L[pos]}</i><span>${fr(sc.choix[k])}</span></button>`).join('')}</div>`;
-  return `<p class="sur num"><span class="vo">Question </span>${ou}${sc.bonnes.length > 1 ? ' · Plusieurs réponses' : muet ? ' · 1 réponse' : ''}</p>
+  return `${blanc ? CHRONO : ''}<p class="sur num"><span class="vo">Question </span>${ou}${sc.bonnes.length > 1 ? ' · Plusieurs réponses' : muet ? ' · 1 réponse' : ''}</p>
     <div class="xq">${sc.contexte ? `<p class="xq-ctx">${fr(sc.contexte)}</p>` : ''}<b>${fr(sc.q)}</b></div>
     ${answers}
-    ${blanc ? '<div class="xtimer"><i id="xQbar"></i></div>' : ''}
     <div class="xbtns">${blanc ? '' : `<button class="cmdi" id="xLire"></button>`}<button class="cmdi" id="xRej" aria-label="Revoir la scène" hidden>${FLECHE}<small aria-hidden="true">Revoir</small></button><button class="btn" id="xOk" disabled>Valider</button></div>`;
 }
 /* « Écouter » lit une fois ; quand la voix lit tout, le même bouton la coupe */
@@ -639,7 +644,7 @@ MECA.examen = async (ex, X) => {
       const rej = $('#xRej', c), rejouer = f => { rej.hidden = !f; rej.onclick = f; }; rejouer(!blanc && video ? replay : null);
       let tQ = 0; const limit = 20000;
       await Promise.race([new Promise(r => $('#xOk', c).addEventListener('click', r, { once: true })),
-        X.tick(() => { if (!blanc || !lue) return false; tQ = tQ || performance.now(); const k = (performance.now() - tQ) / limit; const bar = $('#xQbar'); if (bar) bar.style.transform = `scaleX(${Math.max(0, 1 - k)})`; return k >= 1; })]);
+        X.tick(() => { if (!blanc || !lue) return false; tQ = tQ || performance.now(); const k = (performance.now() - tQ) / limit; const bar = $('#xQbar'); if (bar) { const r = Math.max(0, Math.ceil(limit / 1000 * (1 - k))), b = $('#xQsec'); bar.style.strokeDashoffset = (Math.min(1, k) * 100).toFixed(1); if (+b.textContent !== r) { b.textContent = r; if (r === 5) { $('#xChrono').classList.add('vite'); haptic(); } } } if (k >= 1) toast('Temps écoulé', 1400, { bas: true }); return k >= 1; })]);
       const good = new Set(sc.bonnes), ok = good.size === chosen.size && [...good].every(k => chosen.has(k));
       taire(); rep.push([ok, [...chosen]]);
       if (sc.id) answer(sc.id, ok);
@@ -699,7 +704,7 @@ MECA.feu = async (ex, X) => {
   const feux = Ss.map(S => { W.carrefour(S, { ligne: 'feu' }); return W.feu({ S: S - 4.6, x: 6.0, etat: 'vert' }); });
   X.speedo(true, 50);
   let pressed = false, onPress = null, phase = 'drive';
-  X.ctl(`<button class="pedal brake big" id="xBrake"><span>Freiner</span></button>`);
+  X.ctl(`<button class="btn" id="xBrake">Freiner</button>`);
   let tenu = false, tAppui = 0, tLache = 0; const lache = () => { pressed = false; const b = $('#xBrake'); if (b) b.classList.remove('down'); if (phase === 'drive') W.auto(ex.kmh); };
   X.hold($('#xBrake'), () => { clearTimeout(tLache); tenu = true; tAppui = performance.now(); pressed = true; W.emergency(); Sound.ui('brake'); haptic('heavy'); if (onPress) onPress(); else if (phase === 'drive') X.msg('<b>Le feu est vert : garde ta vitesse</b><span>Freine seulement quand il passe à l’orange.</span>', '', 2200); },
     () => { tenu = false; if (performance.now() - tAppui > 350) return lache(); const b = $('#xBrake'); if (b) b.classList.add('down'); if (phase === 'drive') tLache = setTimeout(lache, 900); });
@@ -873,7 +878,7 @@ async function playDepassement(st, sc, choice, X) {
 }
 
 MECA.priorite = async (ex, X) => decision(ex, X, stagePriorite, playPriorite, ['Je passe', 'Je cède le passage'], ['passer', 'ceder']);
-MECA.depassement = async (ex, X) => decision(ex, X, stageDepassement, playDepassement, ['Je double', 'Je reste derrière'], ['doubler', 'rester']);
+MECA.depassement = async (ex, X) => decision(ex, X, stageDepassement, playDepassement, ['Je dépasse', 'Je reste derrière'], ['doubler', 'rester']);
 
 /* tout ce qui compte pour décider : notre voiture, l'autre côté du carrefour, et chaque usager (d'un bout à l'autre) */
 const aVoir = (W, st) => [[W.player.s - 3, W.player.x - 1.6], [W.player.s - 3, W.player.x + 1.6], [st.Sc + (st.gir ? 15 : 4), 0]].concat(st.actors.filter(a => !a.hidden && Math.abs(a.x) < 24 && a.S > W.player.s - 26 && a.S < st.Sc + 30).flatMap(a => (Math.abs(a.x) > 4 && !a.ped ? [[a.S, a.x - 2.4], [a.S, a.x + 2.4]] : [[a.S - 2, a.x], [a.S + 2, a.x]])));
@@ -902,7 +907,7 @@ async function decision(ex, X, stage, play, labels, keys) {
     X.loupe([...new Set(W.signs.filter(g => g.userData.signId).map(g => g.userData.signId))], true);
     // la carte d'abord (elle fixe la place qui reste), puis la caméra se pose là où l'on voit tout le monde
     if (Engine.xfade) Engine.xfade(520);   // on passe à la vue d'ensemble par un fondu, déjà cadrée : la caméra ne vole pas
-    const q = sc.question || (passage ? 'Tu passes ou tu cèdes ?' : 'Tu doubles maintenant ?'), choisi = X.ask(q, labels, sc.contexte || ''); recadre(0);
+    const q = sc.question || (passage ? 'Tu passes ou tu cèdes ?' : 'Tu dépasses maintenant ?'), choisi = X.ask(q, labels, sc.contexte || ''); recadre(0);
     lire([sc.contexte, q].filter(Boolean).join(' '));
     const c = await choisi;
     const choice = keys[c], ok = choice === sc.bonne;
@@ -914,7 +919,7 @@ async function decision(ex, X, stage, play, labels, keys) {
     await v; taire();
   } } finally { taire(); if (X.live()) { X.loupe(null); plein(); W.slow(1, 0); } }
   const score = Math.round(res.filter(r => r.ok).length / res.length * 100);
-  return { score, lignes: res, conseil: keys[0] === 'passer' ? 'Regarde d’abord la signalisation, puis les autres usagers : agent > feu > panneau > priorité à droite.' : 'Pour doubler : visibilité, ligne discontinue, personne en face, pas d’intersection. Si un seul manque, on attend.' };
+  return { score, lignes: res, conseil: keys[0] === 'passer' ? 'Regarde d’abord la signalisation, puis les autres usagers : agent > feu > panneau > priorité à droite.' : 'Pour dépasser : visibilité, ligne discontinue, personne en face, pas d’intersection. Si un seul manque, on attend.' };
 }
 
 /* ---------- 7. Perception des dangers ---------- */
@@ -1046,7 +1051,7 @@ function examBlanc() {
   const s3 = mix(all.filter(s => modeOf(s) !== 'qcm')), sq = mix(all.filter(s => modeOf(s) === 'qcm'));
   const nq = Math.min(sq.length, 8), pool = mix(s3.slice(0, Math.min(40 - nq, s3.length)).concat(sq.slice(0, nq)));
   return { id: 'x-exam-blanc', meca: 'examen', mode: 'blanc', famille: 'Examen blanc', niveau: 3, duree: '15 min', titre: 'Examen blanc', sous: `${pool.length} questions, correction à la fin`,
-    consigne: `${pool.length} questions, 20 secondes chacune. 35 bonnes réponses pour réussir.`,
+    consigne: `${pool.length} questions, environ 20 minutes. Il faut 35 bonnes réponses.`,
     env: pool[0].env || 'ville', situations: pool };
 }
 async function runExo(id, retour, { test = false, direct = false } = {}) {
@@ -1149,8 +1154,9 @@ function results(ex, out) {
   // Plot accueille le résultat sur son plateau : le score monte, les étoiles se posent une à une
   if (Engine.xfade) Engine.xfade(620);
   dash(false, true); se.classList.remove('qcm', 'conduite'); se.classList.add('fin');
-  const sobre = discret();
-  if (Engine.plateau) { const P = Engine.plateau; Engine.hidden(true); Engine.scenePlot(true); P.ton(reussi && !sobre ? 'fete' : 'calme'); P.cadre(1); P.plot.regarde(0, 0); P.plot.humeur(bien ? 'content' : 'neutre'); if (!sobre) { setTimeout(() => { P.plot.joue(bien ? 'joie' : 'coucou'); if (reussi && !calme()) P.confettis(); }, 420); setTimeout(() => { if (se.classList.contains('fin')) P.plot.joue(bien ? 'pouce' : 'coucou'); }, 3200); } }
+  // à l'examen blanc, le point avance vers la barre des 35 et Plot attend de voir ; raté, il réfléchit puis encourage : il ne salue pas avec un grand sourire
+  const sobre = discret(), suspense = ex.mode === 'blanc' && !sobre && !calme(), msR = suspense ? 2600 : 950, t0R = suspense ? msR - 500 : 420, gagne = questions ? reussi : bien;
+  if (Engine.plateau) { const P = Engine.plateau; Engine.hidden(true); Engine.scenePlot(true); P.ton(reussi && !sobre && !suspense ? 'fete' : 'calme'); P.cadre(1); P.plot.regarde(0, 0); P.plot.humeur(gagne && !suspense ? 'content' : 'neutre'); if (!sobre) { setTimeout(() => { if (!se.classList.contains('fin')) return; if (gagne) { P.ton('fete'); P.plot.humeur('content'); } P.plot.joue(gagne ? 'joie' : 'pense'); if (reussi && !calme()) P.confettis(); }, t0R); setTimeout(() => { if (se.classList.contains('fin')) P.plot.joue('pouce'); }, t0R + (gagne ? 2800 : 3500)); } }
   const c = $('#xCard'); c.className = 'xcard xresult'; clearTimeout(tCarteX); c.hidden = false; c.style.height = '';
   const mot = out.valide ? 'Cours validé !' : juste === sur ? 'Sans faute !' : reussi ? 'Réussi !' : questions ? `Il en fallait ${vise}.` : 'Encore un essai ?', test = ex.mode === 'test';
   // un seul bouton plein : refaire ce qui est faux, sinon la suite
@@ -1159,10 +1165,10 @@ function results(ex, out) {
   c.innerHTML = corps(`${scoreHTML(juste, sur, mot, { id: 'xrN', etoiles: ex.mode === 'blanc' || !n ? '' : `<div class="xr-et" id="xrE">${starsHtml(out.score)}</div>` })}
     <button class="btn" id="${plein[0]}">${plein[1]}</button>
     <div class="cmds">${ko.length ? cmd('Erreurs', ICO.ko, { n: ko.length, attr: 'data-lis="ko"' }) : ''}${jus.length ? cmd('Réussies', ICO.ok, { n: jus.length, attr: 'data-lis="ok"' }) : ''}${voirC ? cmd('Le cours', ICO.film, { attr: 'id="xVoir"' }) : ''}${plein[1] === 'Revoir le cours' && err ? cmd('Refaire', ICO.erreurs, { attr: 'id="xAgain" aria-label="Refaire mes erreurs"' }) : ''}${test || (plein[0] === 'xDone' && !err) ? '' : cmd('Tout refaire', ICO.refaire, { attr: 'id="xTout"' })}</div>`);
-  poseJauge(c, juste / sur, { de: 0 }); lierLecture(c, { ko, ok: jus });
+  poseJauge(c, juste / sur, { de: 0, ms: msR, barre: ex.mode === 'blanc' ? { a: vise / sur, n: vise } : null }); lierLecture(c, { ko, ok: jus });
   if ($('#xVoir')) $('#xVoir').addEventListener('click', () => show('fiche', { arg: cr.id }), { once: true });
   if ($('#xSuiv')) $('#xSuiv').addEventListener('click', () => { haptic(); show('fiche', { arg: nextL.id }); }, { once: true });
-  requestAnimationFrame(() => { c.classList.add('on'); auDessus(c); compte($('#xrN'), juste, sobre ? 0 : 950); if ($('#xrE')) etoiles($('#xrE'), n); });
+  requestAnimationFrame(() => { c.classList.add('on'); auDessus(c); compte($('#xrN'), juste, sobre ? 0 : msR); if ($('#xrE')) etoiles($('#xrE'), n); });
   const entier = ex.extrait ? EXOS.find(e => e.id === ex.id) || ex : ex;
   if ($('#xAgain')) $('#xAgain').addEventListener('click', () => { haptic(); if (Engine.xfade) Engine.xfade(480); if (err) { curEx = err; start(err); } else start(entier); }, { once: true });
   if ($('#xTout')) $('#xTout').addEventListener('click', () => { haptic(); if (Engine.xfade) Engine.xfade(480); if (entier.mode === 'blanc') intro(examBlanc()); else start(entier); }, { once: true });
@@ -1184,8 +1190,10 @@ export function setupExos() {
       openSheet(`${tete('Quitter l’examen ?', 'Il ne se met pas en pause : ton score sera perdu.')}<button class="btn" data-close>Continuer l’examen</button><button class="lien rouge" id="xPart" data-close>Quitter</button>`, sh => { $('#xPart', sh).addEventListener('click', part); });
       return;
     }
-    if (ex && ex.meca === 'examen' && !ex.extrait && faits > 0 && faits < n) { const id = ex.id, r = retourX, test = ex.mode === 'test'; const fiche = r === 'fiche' && !test;   // la fiche du cours porte déjà « Reprendre la pratique »
-      toast(`Ta place est gardée : question ${faits + 1} sur ${n}`, fiche ? 2600 : 6500, Object.assign({ bas: true, suit: 1 }, fiche ? {} : { bouton: 'Continuer', fn: () => runExo(id, r, { direct: true, test }) })); }
+    if (faits > 0) document.dispatchEvent(new Event('pb:quitte'));   // on ne fête pas quelqu'un qui s'en va en route
+    // l'accueil, « S'entraîner » et la fiche portent déjà « Reprendre la pratique » : un message de plus cacherait leurs boutons pour redire la même chose
+    if (ex && ex.meca === 'examen' && !ex.extrait && faits > 0 && faits < n && !['salle', 'entrainer', 'examen', 'exos', 'fiche'].includes(retourX)) { const id = ex.id, r = retourX, test = ex.mode === 'test';
+      toast(`Ta place est gardée : question ${faits + 1} sur ${n}`, 6500, { bas: true, suit: 1, bouton: 'Continuer', fn: () => runExo(id, r, { direct: true, test }) }); }
     // un cours quitté en route : l'accueil propose de le reprendre
     if (ex && ex.meca === 'trajet' && faits > 0 && faits < ex.etapes.length) { saveCourse(ex.cours, { scene: 1 }); toast('Ta place est gardée sur la route', 2600); }
     part();

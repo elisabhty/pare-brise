@@ -102,12 +102,12 @@
     <div class="dock">
       <!-- outils du lecteur : angle de vue, exploration 3D, ralenti, passages retenus, texte -->
       <nav class="ptools" id="cRail" aria-label="Outils du lecteur" hidden>
-        <button class="rbtn" id="rExplore" aria-label="Explorer la scène en 3D"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="9" ry="3.6"/><path d="M12 3a3.6 9 0 0 1 0 18"/><path d="M12 3a3.6 9 0 0 0 0 18"/><path d="M18.5 15.6l2.4.6-.6 2.4"/></svg></i><span>360°</span></button>
-        <button class="rbtn" id="rSlow" aria-label="Revoir la scène au ralenti"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.6 1.6"/><path d="M9.5 2.5h5"/></svg></i><span>Ralenti</span></button>
-        <button class="rbtn" id="rNote" aria-label="Retenir ce passage" aria-pressed="false"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1 6L12 17l-5.4 2.85 1-6L3.3 9.6l6-.9Z"/></svg></i><span id="rNoteT">Retenir</span></button>
         <button class="rbtn" id="rText" aria-label="Le texte du cours"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 6h14M5 10.5h14M5 15h9M5 19.5h6"/></svg></i><span>Texte</span></button>
         <button class="rbtn" id="cChapBtn" aria-label="Chapitres" aria-expanded="false"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor" stroke="none"/></svg></i><span>Chapitres</span></button>
         <button class="rbtn" id="cRate" aria-label="Vitesse de lecture : 1"><i><b class="num" id="cRateN">1×</b></i><span>Vitesse</span></button>
+        <button class="rbtn" id="rSlow" aria-label="Revoir la scène au ralenti"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.6 1.6"/><path d="M9.5 2.5h5"/></svg></i><span>Ralenti</span></button>
+        <button class="rbtn" id="rExplore" aria-label="Explorer la scène en 3D"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="9" ry="3.6"/><path d="M12 3a3.6 9 0 0 1 0 18"/><path d="M12 3a3.6 9 0 0 0 0 18"/><path d="M18.5 15.6l2.4.6-.6 2.4"/></svg></i><span>360°</span></button>
+        <button class="rbtn" id="rNote" aria-label="Retenir ce passage" aria-pressed="false"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1 6L12 17l-5.4 2.85 1-6L3.3 9.6l6-.9Z"/></svg></i><span id="rNoteT">Retenir</span></button>
       </nav>
       <div class="scrub"><div class="tracktip" id="trackTip" hidden></div><span class="tm num" id="tCur">0:00</span><div class="track" id="track"></div><span class="tm num" id="tTot">0:00</span></div>
       <div class="controls">
@@ -119,6 +119,7 @@
       </div>
     </div>
     <div class="quiz" id="quiz" hidden></div>
+    <div class="cvoile" id="cVoile" aria-hidden="true"></div>
     <div class="chapsheet" id="chapSheet" hidden>
       <div class="bs-grab" aria-hidden="true"></div>
       <div class="cs-head"><h2>Chapitres</h2><button class="cs-x" id="chapClose" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6 L18 18 M18 6 L6 18"/></svg></button></div>
@@ -235,7 +236,7 @@
     <button data-go="salle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3.5 10.5 12 4l8.5 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-6v6H5A1.5 1.5 0 0 1 3.5 19v-8.5Z"/></svg><span>Accueil</span></button>
     <button data-go="parcours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H5.5A1.5 1.5 0 0 1 4 16.5v-11ZM20 5.5A1.5 1.5 0 0 0 18.5 4H14a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h4.5a1.5 1.5 0 0 0 1.5-1.5v-11Z"/></svg><span>Cours</span></button>
     <button data-go="entrainer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.4"/><path d="M12 3.5v6.1M4.2 15.4l5.5-2.6M19.8 15.4l-5.5-2.6"/></svg><span>S’entraîner</span></button>
-    <button data-go="jourj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h11A2.5 2.5 0 0 1 20 8.5v1.2a2.3 2.3 0 0 0 0 4.6v1.2a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 15.5v-1.2a2.3 2.3 0 0 0 0-4.6V8.5Z"/><path d="m9.3 12.2 1.9 1.9 3.6-3.9"/></svg><i class="tbadge num" id="jjPoint" hidden>1</i><span id="jjTab">Mon examen</span></button>
+    <button data-go="jourj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h11A2.5 2.5 0 0 1 20 8.5v1.2a2.3 2.3 0 0 0 0 4.6v1.2a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 15.5v-1.2a2.3 2.3 0 0 0 0-4.6V8.5Z"/><path d="m9.3 12.2 1.9 1.9 3.6-3.9"/></svg><i class="tpoint" id="jjPoint" hidden></i><span id="jjTab">Mon examen</span></button>
   </nav>
 
   <div class="sr" id="serieOv" hidden role="dialog" aria-modal="true" aria-label="Ta série"></div>

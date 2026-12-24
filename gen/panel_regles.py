@@ -153,7 +153,7 @@ R('12.2', A(0, 'Elle peut dévier', 'pied près du frein', 'rouge', r=1.0))
 R('12.9', A(0, 'Il va tout droit', 'il passe avant toi', r=1.1), F([[2.8, 0], [8, 0.1], [13, 1.8], [15.5, 6.6]], '', '', 'rouge'), cam=CROISE(22), depart=9, acteurs=[dict(type='velo', S=7.6, x=3.7)])
 R('12.10', P('Rond bleu', 'piste obligatoire pour les vélos'))
 # ====================================================================== 13. Poids lourds, bus et motos
-R('13.1', M(0, 'Son plus grand', 'angle mort', dx=2.65, dz=-1, long=10.5, large=2.6, etq=-0.4), cam=cadre([-10, -4.4, 15], [19, 2.4, 0], 44, 48))
+R('13.1', M(0, 'Angle mort', 'le plus grand', dx=2.65, dz=-1, long=10.5, large=2.6, etq=-0.4), cam=cadre([-10, -4.4, 15], [19, 2.4, 0], 44, 48))
 R('13.2', A(2, 'Entre les files', 'regarde avant de bouger', 'rouge', r=1.2))
 R('13.3', A(0, 'Il repart', 'tu le laisses sortir', r=2.6), cam=HAUT)
 R('13.4', M(0, 'Caché derrière', 'il ne te voit pas', dx=0, dz=-9, long=7, large=2.8, etq=-0.4), cam=LOIN)

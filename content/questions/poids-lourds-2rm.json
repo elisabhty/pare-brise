@@ -3,7 +3,7 @@
   "id": "pl213-1",
   "cours": "poids-lourds-2rm",
   "type": "qcm",
-  "q": "Je ne vois pas le chauffeur du camion dans son rétroviseur. Cela veut dire :",
+  "q": "Je ne vois pas le conducteur du camion dans son rétroviseur. Cela veut dire :",
   "choix": [
    "qu’il ne me voit pas",
    "qu’il me voit par sa vitre",
@@ -12,7 +12,7 @@
   "bonnes": [
    0
   ],
-  "explication": "Si tu ne vois pas le chauffeur dans son rétroviseur, il ne te voit pas non plus : tu es dans son angle mort."
+  "explication": "Si tu ne vois pas le conducteur dans son rétroviseur, il ne te voit pas non plus : tu es dans son angle mort."
  },
  {
   "id": "pl213-2",

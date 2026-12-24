@@ -406,7 +406,7 @@
      "ou 2 chevrons au sol, sur autoroute"
     ]
    ],
-   "dire": "Sur l’autoroute, tu suis une voiture. Garde au moins 2 secondes d’écart avec la voiture de devant. Si elle freine fort, il te faut déjà une seconde rien que pour réagir. Quand elle passe un poteau, compte avec moi. Un crocodile, deux crocodiles. Tu dois atteindre le poteau après. À 110, 2 secondes, c’est environ 60 mètres. Autre repère : les traits blancs au bord de la bande d’arrêt d’urgence, la voie des pannes. Entre toi et la voiture de devant : au moins 2 traits. Ces 2 traits font environ 100 mètres : plus que 2 secondes, même à 130. Parfois, des flèches en forme de V sont peintes au milieu de ta voie : ce sont des chevrons. Garde au moins 2 chevrons entre toi et la voiture de devant.",
+   "dire": "Sur l’autoroute, tu suis une voiture. Garde au moins 2 secondes d’écart avec la voiture de devant. Si elle freine fort, il te faut déjà une seconde rien que pour réagir. Quand elle passe un poteau, compte avec moi. Un crocodile, deux crocodiles. Tu dois atteindre le poteau après. À 110, 2 secondes, c’est environ 60 mètres. Autre repère : les traits blancs au bord de la bande d’arrêt d’urgence, la voie des pannes. Entre toi et la voiture de devant : au moins 2 traits. Ces 2 traits, avec l’espace entre eux, font environ 90 mètres : plus que 2 secondes, même à 130. Parfois, des flèches en forme de V sont peintes au milieu de ta voie : ce sont des chevrons. Garde au moins 2 chevrons entre toi et la voiture de devant.",
    "decor": {
     "env": "autoroute",
     "kmh": 110,
@@ -628,7 +628,7 @@
         "p": 8,
         "texte": [
          "2e trait",
-         "100 m environ en tout"
+         "90 m environ en tout"
         ],
         "etiquette": 0
        }

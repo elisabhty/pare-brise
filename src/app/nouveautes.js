@@ -8,8 +8,9 @@ import { Sound } from './sound.js';
 /* [année, date, titre, ce qui change, source, cours] */
 export const CHANGEMENTS = [
   [2026, '31 décembre 2026', 'Fini les places de parking juste avant un passage piéton', 'Celles des 5 mètres avant le passage doivent toutes avoir disparu à cette date : on y voit mieux les piétons.', 'Code de la voirie routière, art. L118-5-1', 'arret-stationnement'],
+  [2026, '25 novembre 2026', 'Un losange blanc pour les voies réservées', 'Sur un carré bleu, ou peint au sol : une voie réservée, souvent au covoiturage. Seul à bord, tu n’y vas pas, sauf si le panneau t’y autorise.', 'Arrêté du 6 novembre 2026', 'placement-chaussee'],
   [2026, '20 août 2026', 'Refuser un dépistage coûte plus cher', 'Alcool ou stupéfiants : refuser le test, c’est jusqu’à 3 ans de prison et 9 000 €.', 'Loi n° 2026-798 du 18 août 2026', 'alcool'],
-  [2026, '7 août 2026', 'Casque à trottinette, à Paris et en petite couronne', 'Il y est obligatoire. Dans d’autres départements aussi, sur décision du préfet.', 'Service Public, arrêtés préfectoraux', 'cyclistes-edpm'],
+  [2026, '7 août 2026', 'Casque à trottinette, à Paris et en petite couronne', 'Le casque y est obligatoire, avec un gilet ou un équipement réfléchissant. Dans d’autres départements aussi, sur décision du préfet.', 'Service Public, arrêtés préfectoraux', 'cyclistes-edpm'],
   [2026, '1er juillet 2026', 'Examen du code : inscription la veille au plus tard', 'On ne s’inscrit plus le jour même.', 'Service Public', null],
   [2025, '29 décembre 2025', '50 km/h de trop : c’est un délit', 'Dès la première fois : jusqu’à 3 mois de prison et 3 750 €, et 6 points en moins.', 'Loi n° 2025-622 du 9 juillet 2025, appliquée par le décret n° 2025-1269 · Code de la route, art. L413-1', 'infractions'],
   [2025, '11 juillet 2025', 'Alcool et stupéfiants : peines alourdies', 'Drogue, ou alcool à partir de 0,8 g/L : jusqu’à 3 ans de prison et 9 000 €. Les deux ensemble : 5 ans, 15 000 € et 9 points. D’habitude, on perd 8 points au plus.', 'Loi n° 2025-622 du 9 juillet 2025 · Code de la route, art. L234-1 et L235-1', 'drogues-medicaments'],

@@ -20,12 +20,13 @@ export const jauge = () => `<svg class="jauge" viewBox="0 0 400 ${BORD + 6}" pre
 export const surBord = t => (courbe(t)[1] - BORD).toFixed(1);
 export const trace = (el, t0) => { const t = Math.max(0.035, Math.min(0.965, t0)); const s = el.querySelector('.jauge'), p = el.querySelector('.j-p'); if (!s) return; const [x, y] = courbe(t), xq = 200 * t, yq = BORD + (-(BORD - 4) - BORD) * t; s.querySelector('.j-f').setAttribute('d', t > 0 ? `M0 ${BORD} Q${xq.toFixed(1)} ${yq.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}` : ''); p.style.left = (t * 100).toFixed(2) + '%'; p.style.setProperty('--y', (y - BORD).toFixed(1) + 'px'); };
 /* part : de 0 à 1, ou null (pas de jauge ici) ; de : d'où elle repart, pour la voir avancer */
-export function poseJauge(el, part, { de = null } = {}) {
+export function poseJauge(el, part, { de = null, ms = 620, barre = null } = {}) {
   if (!el) return; let s = el.querySelector(':scope>.jauge'); if (!s) { el.insertAdjacentHTML('afterbegin', jauge()); s = el.querySelector(':scope>.jauge'); }
+  { const b = el.querySelector(':scope>.j-b'); if (b) b.remove(); if (barre) el.insertAdjacentHTML('afterbegin', `<i class="j-b" aria-hidden="true" style="left:${(barre.a * 100).toFixed(2)}%;top:${surBord(barre.a)}px"><b class="num">${barre.n}</b></i>`); }   // la barre à passer (35 sur 40)
   el.classList.toggle('jaugee', part !== null && part !== undefined); if (part === null || part === undefined) return;
   const but = Math.max(0, Math.min(1, part)), a = de === null ? (el._j ?? but) : de; el._j = but; cancelAnimationFrame(el._jr);
   if (Math.abs(a - but) < 0.004 || calme()) { trace(el, but); return; }
-  const t0 = performance.now(), f = () => { const k = Math.min(1, (performance.now() - t0) / 620), e = 1 - Math.pow(1 - k, 3); trace(el, a + (but - a) * e); if (k < 1 && el.isConnected) el._jr = requestAnimationFrame(f); }; f();
+  const t0 = performance.now(), f = () => { const k = Math.min(1, (performance.now() - t0) / ms), e = 1 - Math.pow(1 - k, 3); trace(el, a + (but - a) * e); if (k < 1 && el.isConnected) el._jr = requestAnimationFrame(f); }; f();
 }
 /* une commande du tableau de bord : un rond, son dessin, un mot ; un chiffre s'il y en a un à connaître */
 export const cmd = (nom, icone, { attr = '', n = '', fort = false, sous = '' } = {}) => `<button class="cmd${fort ? ' fort' : ''}" ${attr}><i aria-hidden="true">${icone}${n !== '' ? `<em class="num">${esc(n)}</em>` : ''}</i><span>${esc(nom)}</span>${sous ? `<small>${esc(sous)}</small>` : ''}</button>`;

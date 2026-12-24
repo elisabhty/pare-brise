@@ -28,7 +28,7 @@ import { setupCoach, renderCoachAccueil, rappelAccueil } from './coach.js';
 import { MONDE, majMonde, lierAccueil, lierSurvol, rangActuel } from './parcours3d.js';
 import { ouvrirSerie, semaine } from './fete.js';
 import { memoLi } from './memo.js';
-import { CHEV, rang, ligne, cmd, tete, poseJauge } from './nu.js';
+import { CHEV, COCHE, rang, ligne, cmd, tete, poseJauge } from './nu.js';
 import { ICO } from './icones.js';
 
 /* ---------- utilitaires d'affichage ---------- */
@@ -45,7 +45,7 @@ export function drawPoster(c = nextCourse()) {
   };
   SALLE.setPoster(fond);
   const par = ids.length > 3 ? 3 : Math.max(1, ids.length), rangees = Math.ceil(ids.length / par); let n = 0; const imgs = [];
-  ids.forEach((id, k) => { const im = new Image(); im.onload = () => { imgs[k] = im; if (++n === ids.length) SALLE.setPoster((ctx, w, h) => { const t = Math.min((w * 0.74) / par, (h - 90) / rangees) - 26, x0 = w * 0.44 - (par * (t + 26) - 26) / 2, y0 = h * 0.47 - (rangees * (t + 26) - 26) / 2; imgs.forEach((m, j) => m && ctx.drawImage(m, x0 + (j % par) * (t + 26), y0 + Math.floor(j / par) * (t + 26), t, t)); }); }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sign(id, 'width="320" height="320"')); });
+  ids.forEach((id, k) => { const im = new Image(); im.onload = () => { imgs[k] = im; if (++n === ids.length) SALLE.setPoster((ctx, w, h) => { const t = Math.min((w * 0.74) / par, (h - 90) / rangees) - 26, y0 = h * 0.47 - (rangees * (t + 26) - 26) / 2, bord = j => { const n = Math.floor(j / par) < rangees - 1 ? par : ids.length - par * (rangees - 1); return w * 0.45 - (n * (t + 26) - 26) / 2; }; imgs.forEach((m, j) => m && ctx.drawImage(m, bord(j) + (j % par) * (t + 26), y0 + Math.floor(j / par) * (t + 26), t, t)); }); }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sign(id, 'width="320" height="320"')); });
 }
 
 /* ---------- Ce qu'il y a à faire, et le bouton qui va avec : une seule logique pour l'accueil, la route et la fiche ---------- */
@@ -81,6 +81,7 @@ function renderHello() {
   $('#meAv').innerHTML = moiHTML(p);
   // la flamme : creuse tant que rien n'est fait aujourd'hui, pleine ensuite (la forme, pas seulement la couleur)
   sp.innerHTML = `${FLAME}${n ? `<b class="num">${n}</b>` : ''}`; sp.className = 'rond stk-pill' + (fait ? ' plein' : ' creux');
+  sp.hidden = !n && !fait && !joursActifs().length;   // rien à raconter avant la première activité
   sp.setAttribute('aria-label', n ? `Ma série : ${n} jour${n > 1 ? 's' : ''} de suite, ${fait ? 'aujourd’hui c’est fait' : 'aujourd’hui à faire'}` : 'Ma série, à lancer');
 }
 let suiteA = null;
@@ -123,7 +124,7 @@ function poseEtape(i) {
 }
 function ouvreListe() {
   const blocs = etapes(), deja = {};
-  openSheet(`<div class="bs-head"><h2>Les cours</h2></div><div class="liste">${blocs.map(b => { const suite = deja[b.theme]; deja[b.theme] = 1; return `<h3>${esc(theme(b.theme).nom)}${suite ? '<span class="vo"> (suite)</span>' : ''}</h3><ul class="rangs">${b.cours.map(c => { const e = etatDe(c); return `<li><button class="rang e-${e}" data-go="fiche" data-arg="${c.id}" data-close><i class="rg-n num" aria-label="${ETAT[e][1]}">${ETAT[e][0] || courseNumber(c)}</i><b>${esc(c.titre)}</b></button></li>`; }).join('')}</ul>`; }).join('')}</div>`,
+  openSheet(`<div class="bs-head"><h2>Les cours</h2></div><div class="liste">${blocs.map(b => { const suite = deja[b.theme]; deja[b.theme] = 1; return `<h3${suite ? ' class="suite"' : ''}>${suite ? `<span class="vo">${esc(theme(b.theme).nom)}, suite</span>` : esc(theme(b.theme).nom)}</h3><ul class="rangs">${b.cours.map(c => { const e = etatDe(c); return `<li><button class="rang e-${e}" data-go="fiche" data-arg="${c.id}" data-close><i class="rg-n num">${courseNumber(c)}</i><b>${esc(c.titre)}</b>${e === 'pratique' ? `<span class="rg-e a">Pratique ${aPratiquer(c) === 'refaire' ? 'à refaire' : 'à faire'}</span>` : e === 'fait' ? `<span class="rg-e"><span class="vo">Fait</span>${COCHE}</span>` : ''}</button></li>`; }).join('')}</ul>`; }).join('')}</div>`,
     sh => { const ici = $('.e-ici', sh); if (ici) setTimeout(() => { sh.scrollTop = Math.max(0, ici.getBoundingClientRect().top - sh.getBoundingClientRect().top - 220); }, 60); });
 }
 

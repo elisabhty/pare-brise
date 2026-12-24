@@ -29,7 +29,7 @@ export const Loupe = {
     const el = $('#cLoupe'); if (!el) return; if (!this.ro && typeof ResizeObserver === 'function') { this.ro = new ResizeObserver(() => { if (!$('#ovt').innerHTML) poseLoupe($('#lower3')); }); this.ro.observe($('#lower3')); }   // le nom du panneau passe sur deux lignes : la loupe descend avec lui
     const cle = q ? JSON.stringify(q) : ''; if (cle === this.cle) return; this.cle = cle;
     if (!q) { el.classList.remove('on'); clearTimeout(this.t); this.t = setTimeout(() => { if (!this.cle) el.hidden = true; }, 300); return; }
-    el.innerHTML = (q.feu ? `<span class="cl-feu"><span class="feu3 ${q.feu}"><i></i><i></i><i></i></span>${q.fleche ? `<svg class="cl-fl${q.fleche === 'g' ? ' g' : ''}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#0D1512"/><path d="M6 12h11M12.5 7l5 5-5 5" fill="none" stroke="#3BF08A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>` : ''}</span>${q.velo ? M12 : ''}` : '')
+    el.innerHTML = (q.feu ? `<span class="cl-feu"><span class="feu3 ${q.feu}"><i></i><i></i><i></i></span>${q.fleche || q.flecheO ? `<svg class="cl-fl${(q.fleche || q.flecheO) === 'g' ? ' g' : ''}${q.flecheO ? ' cl-o1' : ''}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#0D1512"/><path d="M6 12h11M12.5 7l5 5-5 5" fill="none" stroke="${q.flecheO ? '#FFB020' : '#3BF08A'}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>` : ''}</span>${q.velo ? M12 : ''}` : '')
       + (q.dessin ? `<span class="cl-d">${DESSINS[q.dessin] || ''}</span>` : '')
       + (q.signe ? [].concat(q.signe).map(id => `<span class="cl-s">${sign(id)}</span>`).join('') : '') + `<em>${esc(q.texte || (q.feu ? FEUX[q.feu] : ''))}</em>`;
     el.classList.toggle('g', !!q.gauche); clearTimeout(this.t); el.hidden = false; requestAnimationFrame(() => el.classList.add('on'));
@@ -54,7 +54,7 @@ export const DESSINS = {
   labo: '<svg viewBox="0 0 96 84" aria-hidden="true"><path d="M40 8h16M43 8v24L24 66q-4 10 7 10h34q11 0 7-10L53 32V8" fill="#EAF2FF" stroke="#20262F" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M33 54h30l7 13q2 6-5 6H31q-7 0-5-6z" fill="#30B0C7"/><circle cx="44" cy="62" r="3" fill="#fff"/><circle cx="54" cy="58" r="2.2" fill="#fff"/></svg>',
   permis: '<svg viewBox="0 0 96 84" aria-hidden="true"><rect x="10" y="16" width="76" height="50" rx="9" fill="#F7BFD0" stroke="#D9809C" stroke-width="2.6"/><rect x="17" y="24" width="20" height="24" rx="4" fill="#fff"/><circle cx="27" cy="32" r="4.6" fill="#D9809C"/><path d="M19 46q8-11 16 0z" fill="#D9809C"/><path d="M44 28h34M44 38h26" stroke="#8C2A4A" stroke-width="5" stroke-linecap="round" opacity=".55"/><path d="M14 74 L82 10" stroke="#fff" stroke-width="11" stroke-linecap="round"/><path d="M14 74 L82 10" stroke="#FF3B30" stroke-width="7" stroke-linecap="round"/></svg>',
   // le feu d'un passage à niveau : un seul feu rouge, qui clignote
-  pn: '<svg viewBox="0 0 96 84" aria-hidden="true"><g stroke="#D3112E" stroke-width="17" stroke-linecap="square"><path d="M22 14 L74 34M74 14 L22 34"/></g><g stroke="#fff" stroke-width="10" stroke-linecap="square"><path d="M22 14 L74 34M74 14 L22 34"/></g><rect x="27" y="44" width="42" height="36" rx="12" fill="#1B212B"/><circle cx="48" cy="62" r="13" fill="#4A1512"/><circle class="cl-o1" cx="48" cy="62" r="13" fill="#FF3B30"/></svg>',
+  pn: '<svg viewBox="0 0 96 84" aria-hidden="true"><rect x="45" y="50" width="6" height="34" fill="#C9D0DA"/><rect x="14" y="12" width="68" height="46" rx="14" fill="#1B212B"/><circle cx="48" cy="35" r="16" fill="#4A1512"/><circle class="cl-o1" cx="48" cy="35" r="16" fill="#FF3B30"/></svg>',
   // la voiture dans l'angle mort : le petit triangle orange du rétroviseur s'allume
   anglemort: '<svg viewBox="0 0 96 84" aria-hidden="true"><rect x="8" y="8" width="80" height="62" rx="20" fill="#20262F"/><rect x="14" y="14" width="68" height="50" rx="15" fill="#CFE3F5"/><path d="M14 50h68v-1a15 15 0 0 1-15 15H29a15 15 0 0 1-15-15z" fill="#6B7482"/><path d="M22 46q2-10 9-10h10q7 0 9 10z" fill="#E5484D"/><rect x="19" y="44" width="34" height="10" rx="4" fill="#E5484D"/><path class="cl-o1" d="M66 20l11 19H55z" fill="#FF9500"/><path d="M66 27v5M66 35.4v.2" stroke="#20262F" stroke-width="2.6" stroke-linecap="round"/></svg>',
   // les balais essuient, la vitre reste propre
@@ -161,10 +161,10 @@ function build(sc) {
   SIM.load({ env: sc.env || 'route', meteo: sc.meteo || 'jour', kmh: sc.kmh ?? 30, longueur: 900, ligne, camera: camOf(sc), cadre: sc.cadre, voie: sc.voie, depart: sc.depart, sansGarees: sc.sansGarees, virage: sc.virage, cote: sc.cote, chaussee: sc.chaussee, insertion: sc.insertion, sortie: sc.sortie, graine: sc.graine, relief: sc.relief,
     montres: (sc.signaux || []).map(g => [g[1], g[2] ?? 5]),
     reserve: [0].concat((sc.acteurs || []).flatMap(a => (a.x > 2.4 ? [a.S || 0, (a.S || 0) - 10] : [a.S || 0])), sc.passage ? [sc.passage, sc.passage - 10] : [], sc.libre || []),
-    carrefours: cars.map(c => c.S), zones: [].concat(sc.giratoire ? [{ de: sc.giratoire - 4, a: sc.giratoire + 34 }] : [], sc.tunnel ? [{ de: sc.tunnel - 10, a: 900 }] : [], sc.rails ? [{ de: sc.rails - 8, a: sc.rails + 8 }] : []) });
+    carrefours: cars.map(c => c.S), zones: [].concat(cars.filter(c => c.largeur).map(c => ({ de: c.S - 10.5 - c.largeur / 2, a: c.S + 10.5 + c.largeur / 2 })), sc.giratoire ? [{ de: sc.giratoire - 4, a: sc.giratoire + 34 }] : [], sc.tunnel ? [{ de: sc.tunnel - 10, a: 900 }] : [], sc.rails ? [{ de: sc.rails - 8, a: sc.rails + 8 }] : []) });
   SIM.slow(1, 0);
   SIM.lights(Object.assign({ position: false, croisement: ['nuit', 'brouillard', 'pluie', 'neige'].includes(sc.meteo), route: false, brouillardAv: sc.meteo === 'brouillard', brouillardAr: false, detresse: false, clignotant: null, stop: false }, sc.feux || {}));
-  cars.forEach(c => SIM.carrefour(c.S, { ligne: c.ligne, forme: c.forme }));
+  cars.forEach(c => SIM.carrefour(c.S, { ligne: c.ligne, forme: c.forme, largeur: c.largeur }));
   if (sc.sas) SIM.sas(sc.sas);
   if (sc.jaune) SIM.bordJaune(sc.jaune[0], sc.jaune[1], !!sc.jaune[2]);
   if (sc.giratoire) SIM.giratoire(sc.giratoire);
@@ -174,10 +174,10 @@ function build(sc) {
   if (sc.maisons) SIM.maisons(-160, 300);
   if (sc.chevrons) SIM.chevrons(20, 800, 38);
   (sc.marquages || []).forEach(([S, x, k]) => SIM.marquage(S, x, k));
-  (sc.signaux || []).forEach(([id, S, x, t]) => SIM.panneau(id, S, x ?? (sc.env === 'ville' ? 6.2 : sc.env === 'autoroute' ? 7.4 : 4.4), t ? { taille: 0.9 * t } : {}));
+  (sc.signaux || []).forEach(([id, S, x, t, pan]) => SIM.panneau(id, S, x ?? (sc.env === 'ville' ? 6.2 : sc.env === 'autoroute' ? 7.4 : 4.4), { ...(t ? { taille: 0.9 * t } : {}), pan }));
   const actors = (sc.acteurs || []).map(o => {
     const fn = SIM[ACT[o.type] || 'voiture'];
-    const a = o.type === 'feu' ? SIM.feu({ S: o.S, x: o.x ?? 5.2, etat: o.etat === 'clignotant' ? 'eteint' : o.etat || 'vert', fleche: o.fleche, velo: o.velo }) : fn({ S: o.S || 20, x: o.x ?? 1.75, couleur: o.couleur, gilet: o.gilet, gyro: o.gyro, enfant: o.enfant, haut: o.haut, convoi: o.convoi, charge: o.charge, sens: (o.kmh || 0) < 0 ? -1 : 1 });
+    const a = o.type === 'feu' ? SIM.feu({ S: o.S, x: o.x ?? 5.2, etat: o.etat === 'clignotant' ? 'eteint' : o.etat || 'vert', fleche: o.fleche, flecheO: o.flecheO, velo: o.velo }) : fn({ S: o.S || 20, x: o.x ?? 1.75, couleur: o.couleur, gilet: o.gilet, gyro: o.gyro, enfant: o.enfant, haut: o.haut, convoi: o.convoi, charge: o.charge, sens: (o.kmh || 0) < 0 ? -1 : 1 });
     if (o.kmh) a.vS = o.kmh / 3.6;
     if (o.vx) a.vx = o.vx;
     else if (o.cap === undefined && a.g.userData.wheels && !o.kmh && Math.abs(o.x || 0) > 7 && cars.some(c => Math.abs(c.S - o.S) < 3.6)) { a.g.rotation.y = Math.sign(o.x) * Math.PI / 2; a.vu = true; }
@@ -191,7 +191,7 @@ function build(sc) {
     if (o.taille) a.g.scale.multiplyScalar(o.taille);
     if (o.clignotant) SIM.clignote(a, o.clignotant);
     if (o.phares) SIM.phares(a, o.phares);
-    if (o.geste) a.geste = o.geste;
+    if (o.geste) { a.geste = o.geste; SIM.poseGeste(a); }
     if (o.anneau) SIM.dansAnneau(a, sc.giratoire, o.anneau[0], o.anneau[1]);
     return a;
   });

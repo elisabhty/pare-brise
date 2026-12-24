@@ -40,6 +40,11 @@
    "texte": "Ta voie se termine",
    "tag": "Tu cèdes le passage, puis tu te rabats",
    "panneau": "A3b"
+  },
+  {
+   "texte": "Losange blanc",
+   "tag": "Voie réservée : seul à bord, tu n’y vas pas",
+   "panneau": "C118"
   }
  ],
  "scenes": [
@@ -635,6 +640,214 @@
      }
     }
    ]
+  },
+  {
+   "type": "panneaux",
+   "ch": 0,
+   "eyebrow": "Les voies réservées",
+   "titre": "Pas pour tout le monde",
+   "dire": "Un losange blanc sur un carré bleu, ou peint au sol : cette voie est réservée. Souvent, elle est pour le covoiturage : au moins deux personnes dans la voiture. Seul à bord, tu restes sur les autres voies. Sinon, c’est 135 euros. Un panneau peut aussi l’ouvrir à d’autres voitures : lis-le.",
+   "ajout": true,
+   "relecture": true,
+   "panneaux": [
+    "C118"
+   ],
+   "etiquettes": [
+    [
+     "Losange blanc",
+     "Voie réservée"
+    ]
+   ],
+   "sync": [
+    0.24
+   ],
+   "decor": {
+    "env": "autoroute",
+    "camera": "fixe",
+    "kmh": 60,
+    "cadre": {
+     "oeil": [
+      -16,
+      -2.6,
+      8.6
+     ],
+     "vise": [
+      8,
+      0.2,
+      0.3
+     ],
+     "fov": 46,
+     "suit": true,
+     "large": 48
+    },
+    "ligne": "discontinue",
+    "signaux": [
+     [
+      "C118",
+      158,
+      7.4,
+      2.4
+     ],
+     [
+      "C118",
+      392,
+      7.4,
+      2.4
+     ]
+    ],
+    "acteurs": [
+     {
+      "type": "voiture",
+      "S": -46,
+      "x": -1.75,
+      "couleur": 15223370,
+      "kmh": 78
+     },
+     {
+      "type": "voiture",
+      "S": 52,
+      "x": 1.75,
+      "couleur": 10134447,
+      "kmh": 60
+     }
+    ],
+    "aides": [
+     {
+      "type": "repere",
+      "ego": true,
+      "dx": -3.5,
+      "dz": 10,
+      "hauteur": 0.6,
+      "p": 0,
+      "fin": 1,
+      "texte": [
+       "Le losange",
+       "peint au sol"
+      ]
+     },
+     {
+      "type": "cible",
+      "rayon": 1.8,
+      "acteur": 0,
+      "p": 1,
+      "fin": 2,
+      "couleur": "vert",
+      "texte": [
+       "Ils sont deux",
+       "elle a le droit"
+      ]
+     },
+     {
+      "type": "repere",
+      "hauteur": 2.0,
+      "texte": [
+       "Seul à bord",
+       "tu restes ici"
+      ],
+      "ego": true,
+      "p": 2,
+      "fin": 4
+     }
+    ],
+    "sansGarees": true,
+    "marquages": [
+     [
+      20,
+      -1.75,
+      "losange"
+     ],
+     [
+      54,
+      -1.75,
+      "losange"
+     ],
+     [
+      88,
+      -1.75,
+      "losange"
+     ],
+     [
+      122,
+      -1.75,
+      "losange"
+     ],
+     [
+      156,
+      -1.75,
+      "losange"
+     ],
+     [
+      190,
+      -1.75,
+      "losange"
+     ],
+     [
+      224,
+      -1.75,
+      "losange"
+     ],
+     [
+      258,
+      -1.75,
+      "losange"
+     ],
+     [
+      292,
+      -1.75,
+      "losange"
+     ],
+     [
+      326,
+      -1.75,
+      "losange"
+     ],
+     [
+      360,
+      -1.75,
+      "losange"
+     ],
+     [
+      394,
+      -1.75,
+      "losange"
+     ],
+     [
+      428,
+      -1.75,
+      "losange"
+     ],
+     [
+      462,
+      -1.75,
+      "losange"
+     ],
+     [
+      496,
+      -1.75,
+      "losange"
+     ],
+     [
+      530,
+      -1.75,
+      "losange"
+     ],
+     [
+      564,
+      -1.75,
+      "losange"
+     ],
+     [
+      598,
+      -1.75,
+      "losange"
+     ],
+     [
+      632,
+      -1.75,
+      "losange"
+     ]
+    ]
+   }
   },
   {
    "type": "situation",

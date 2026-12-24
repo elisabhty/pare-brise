@@ -3,7 +3,7 @@
     "id": "a01",
     "cours": "alcool",
     "type": "qcm",
-    "q": "Avec un permis définitif, le taux d’alcool maximal dans le sang est de :",
+    "q": "Avec un permis définitif, je suis en infraction à partir de :",
     "choix": [
       "0,2 g/L",
       "0,5 g/L",
@@ -12,13 +12,13 @@
     "bonnes": [
       1
     ],
-    "explication": "0,5 g/L de sang, soit 0,25 mg/L d’air expiré."
+    "explication": "Dès 0,5 g/L de sang, soit 0,25 mg/L d’air expiré : pas au-dessus, dès 0,5."
   },
   {
     "id": "a02",
     "cours": "alcool",
     "type": "qcm",
-    "q": "En permis probatoire, le taux d’alcool maximal dans le sang est de :",
+    "q": "En permis probatoire, je suis en infraction à partir de :",
     "choix": [
       "0,2 g/L",
       "0,5 g/L"
@@ -26,7 +26,7 @@
     "bonnes": [
       0
     ],
-    "explication": "0,2 g/L : un seul verre peut suffire à le dépasser. Si tu conduis, tu ne bois pas."
+    "explication": "0,2 g/L : un seul verre peut suffire à l’atteindre. Si tu conduis, tu ne bois pas."
   },
   {
     "id": "a03",

@@ -51,6 +51,10 @@
    "tag": "Pas de priorité : suis le panneau, sinon priorité à droite"
   },
   {
+   "texte": "Flèche orange qui clignote",
+   "tag": "Tu passes dans son sens, après tout le monde"
+  },
+  {
    "texte": "Giratoire avec cédez-le-passage",
    "tag": "Ceux qui y tournent passent d’abord",
    "panneau": "AB25"
@@ -67,7 +71,7 @@
    "eyebrow": "Cours 6 · La circulation routière",
    "titre": "Carrefours, giratoires et feux",
    "sous": "qui commande à l’intersection",
-   "dire": "Tu arrives dans un quartier animé : voitures, vélos et piétons se croisent. Cours numéro 6 : les carrefours. Qui commande, comment lire un feu, et comment entrer dans un giratoire, le rond-point, sans hésiter.",
+   "dire": "Tu arrives dans un quartier animé : voitures, vélos et piétons se croisent. Cours numéro 6 : les carrefours. Qui commande, comment lire un feu, et comment entrer dans un giratoire sans hésiter.",
    "vitesse": 45,
    "decor": {
     "env": "ville",
@@ -568,7 +572,7 @@
    "ch": 1,
    "eyebrow": "Le feu orange fixe",
    "titre": "Je m’arrête, sauf si c’est dangereux",
-   "dire": "Ce triangle avec trois feux t’annonce des feux, souvent là où tu ne les attends pas. Regarde : le feu passe à l’orange, le rouge arrive. L’orange fixe impose l’arrêt : tu lâches l’accélérateur et tu freines. La seule exception : tu es si près qu’il faudrait freiner très fort. Dans ce cas, tu continues, prudemment.",
+   "dire": "Ce triangle avec trois feux t’annonce des feux, souvent là où tu ne les attends pas. Regarde : le feu passe à l’orange, le rouge arrive. L’orange fixe, qu’on appelle « feu jaune » à l’examen, impose l’arrêt : tu lâches l’accélérateur et tu freines. La seule exception : tu es si près qu’il faudrait freiner très fort. Dans ce cas, tu continues, prudemment.",
    "env": "ville",
    "kmh": 22,
    "camera": "poursuite",
@@ -1478,6 +1482,155 @@
    ]
   },
   {
+   "type": "situation",
+   "ch": 1,
+   "eyebrow": "Les feux",
+   "titre": "Une flèche orange qui clignote",
+   "dire": "Le feu est rouge, mais une flèche orange clignote à côté. Tu peux passer, seulement dans le sens de la flèche. Avant, laisse passer tout le monde, même ce piéton. La voie est libre : tu tournes doucement.",
+   "ajout": true,
+   "relecture": true,
+   "env": "ville",
+   "camera": "fixe",
+   "cadre": {
+    "oeil": [
+     28,
+     -0.6,
+     8.0
+    ],
+    "vise": [
+     45,
+     4.6,
+     0.8
+    ],
+    "fov": 42,
+    "large": 48
+   },
+   "kmh": 16,
+   "depart": 24,
+   "libre": [
+    28,
+    36
+   ],
+   "carrefour": {
+    "S": 46,
+    "ligne": "feu"
+   },
+   "feux": {
+    "clignotant": "d"
+   },
+   "acteurs": [
+    {
+     "type": "feu",
+     "S": 41.4,
+     "x": 5.3,
+     "etat": "rouge",
+     "flecheO": "d"
+    },
+    {
+     "type": "pieton",
+     "S": 50.4,
+     "x": 9.0,
+     "haut": 16743050
+    }
+   ],
+   "script": [
+    [
+     0.2,
+     "arret",
+     40.4
+    ],
+    [
+     "p1+1",
+     "acteur",
+     1,
+     -3.4,
+     0
+    ],
+    [
+     "p3",
+     "suivre",
+     [
+      [
+       37.4,
+       1.75
+      ],
+      [
+       41,
+       1.9
+      ],
+      [
+       43.2,
+       2.9
+      ],
+      [
+       44.2,
+       5.4
+      ],
+      [
+       44.25,
+       12
+      ],
+      [
+       44.25,
+       50
+      ]
+     ]
+    ],
+    [
+     "p3+0.2",
+     "vitesse",
+     12,
+     1.4
+    ]
+   ],
+   "loupes": [
+    {
+     "p": 0,
+     "feu": "rouge",
+     "flecheO": "d",
+     "texte": "Flèche orange",
+     "fin": 4
+    }
+   ],
+   "aides": [
+    {
+     "type": "fleche",
+     "points": [
+      [
+       41,
+       1.8
+      ],
+      [
+       43.4,
+       2.6
+      ],
+      [
+       44.3,
+       5.4
+      ],
+      [
+       44.3,
+       12
+      ]
+     ],
+     "couleur": "orange",
+     "p": 1,
+     "fin": 2
+    },
+    {
+     "type": "cible",
+     "rayon": 0.9,
+     "acteur": 1,
+     "p": 2,
+     "fin": 3,
+     "texte": [
+      "Il traverse",
+      "tu attends"
+     ]
+    }
+   ]
+  },
+  {
    "type": "panneaux",
    "ch": 2,
    "eyebrow": "Le giratoire",
@@ -1486,7 +1639,7 @@
     "AB25",
     "AB3a"
    ],
-   "dire": "Rappel du cours 3 : ce triangle avec trois flèches en cercle annonce un carrefour giratoire, un rond-point. À l’entrée, tu trouves un cédez le passage. Tu laisses passer ceux qui y tournent déjà : ils arrivent de ta gauche. Ton réflexe à l’entrée ? Un regard à gauche.",
+   "dire": "Rappel du cours 3 : ce triangle avec trois flèches en cercle annonce un carrefour giratoire. À l’entrée, tu trouves un cédez le passage. Tu laisses passer ceux qui y tournent déjà : ils arrivent de ta gauche. Ton réflexe à l’entrée ? Un regard à gauche.",
    "etiquettes": [
     [
      "AB25",

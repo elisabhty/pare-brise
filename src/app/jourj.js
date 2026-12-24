@@ -171,7 +171,7 @@ function reserverHTML(e) {
   const p = getPlan(), vise = !e.resa && p && dateOk(p.examen) && p.examen > iso(today()) ? p.examen : null;
   return tete('Réserve ta place', `${PRIX} €, le même prix partout, sur le site du centre. ${vise ? `Avant le ${esc(longJour(dernierJourPourReserver(vise)))}.` : 'Au plus tard la veille.'}`)
     + `${e.neph === 'oui' ? '' : '<p class="rf-warn">Il te faudra ton numéro de candidat.</p>'}
-    <label class="rang"><b>Mon code postal</b><input id="jjCp" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="75011" value="${esc(e.cp || '')}"></label>
+    <label class="rang"><b>Mon code postal</b><input id="jjCp" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="5 chiffres" value="${esc(e.cp || '')}"></label>
     <a class="btn" id="jjPoste" href="${esc(lienLaPoste(e.cp))}" target="_blank" rel="noopener">Les dates à La Poste${EXT}</a>
     <button class="lien" data-jj="session">J’ai réservé : noter ma date</button>
     ${pli('À avoir sous la main', liste(['Ton numéro de candidat (NEPH)', 'Ton nom, ton prénom et ta date de naissance, comme sur ta pièce d’identité', 'Une adresse e-mail, pour ta convocation', 'Une carte bancaire']))}
@@ -252,7 +252,7 @@ function scene(v) {
   Engine.scenePlot(true); const P = Engine.plateau; P.ton(v.ton || 'calme'); P.cadre(1); P.plot.regarde(0, 0); P.plot.humeur(v.humeur === 'joie' ? 'joie' : v.humeur || 'neutre');
   requestAnimationFrame(syncRegion);
 }
-export const entreJourJ = () => { renderJourJ(); if (has3D && Engine.plateau) setTimeout(() => { if (currentScreen() === 'jourj') Engine.plateau.plot.joue('coucou'); }, 420); };
+export const entreJourJ = () => { if (doneCount() >= 5) store.set('jjVu', true); renderJourJ(); refreshJJBadge(); if (has3D && Engine.plateau) setTimeout(() => { if (currentScreen() === 'jourj') Engine.plateau.plot.joue('coucou'); }, 420); };
 export const quitteJourJ = () => { if (has3D && Engine.scenePlot) Engine.scenePlot(false); };
 
 const CORPS = { avant: e => avantHTML(e), etranger: () => etrangerHTML(), rattrapage: e => rattrapageHTML(e), neph: e => nephHTML(e), niveau: () => niveauHTML(niv()), reserver: e => reserverHTML(e), jourj: e => jourjHTML(e, etape(e, today(), niv().pret)) };
@@ -276,7 +276,7 @@ function bind(root, close, redoSheet) {
   $$('[data-neph]', root).forEach(b => b.addEventListener('click', () => {
     haptic(); Sound.ui('tick'); const v = b.dataset.neph, e = getJJ();
     put({ neph: v, nephLe: v === 'attente' ? (e.neph === 'attente' && e.nephLe) || iso(today()) : null });
-    if (v === 'oui' && b.classList.contains('btn')) fini(); else redo();
+    if (v === 'oui' && !b.closest('.rf-seg')) { haptic('ok'); Sound.ui('ok'); fini(); } else redo();   // la coche se pose sous les yeux, à l'étape 1
   }));
   $$('[data-respire]', root).forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tap'); feuille = null; if (close) close(); setTimeout(respirer, close ? 340 : 0); }));
   $$('[data-fautes]', root).forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tick'); const v = +b.dataset.fautes; put({ fautes: fautesOk(v) && getJJ().fautes !== v ? v : null }); redo(); }));
@@ -308,6 +308,8 @@ function bind(root, close, redoSheet) {
     if (cpOk(cp.value) || !cp.value) put({ cp: cp.value });
     go.href = lienLaPoste(cp.value);
   });
+  // sans code postal, La Poste s'ouvre loin de chez soi : le premier toucher le demande, le second ouvre quand même
+  let demande = false; if (cp && go) go.addEventListener('click', ev => { if (cp.value || demande) return; demande = true; ev.preventDefault(); haptic(); cp.closest('.rang').classList.add('manque'); cp.focus(); });
 }
 
 /* l'onglet compte les jours : son nom devient « J-12 », puis « Jour J », tant qu'une session est à venir */
@@ -315,7 +317,7 @@ export function refreshJJBadge() {
   const el = $('#jjTab'); if (!el) return;
   const t = badge(getJJ(), today());
   const nom = dejaPermis() ? 'Mon niveau' : 'Mon examen'; el.textContent = t || nom; el.classList.toggle('num', !!t);
-  { const p = $('#jjPoint'), e = getJJ(); if (p) p.hidden = dejaPermis() || !!t || e.resultat === 'ok' || !['avant', 'echange', 'neph'].includes(etape(e, today(), false)) || e.neph === 'attente'; }   // une démarche qui prend du temps attend
+  { const p = $('#jjPoint'), e = getJJ(); if (p) p.hidden = dejaPermis() || !!t || store.get('jjVu', false) || doneCount() < 5 || e.resultat === 'ok' || !['avant', 'echange', 'neph'].includes(etape(e, today(), false)) || e.neph === 'attente'; }   // un point, pas un chiffre : après 5 cours, une démarche longue attend ; il part dès qu'on a ouvert la page
   el.parentElement.classList.toggle('compte', !!t);
   el.parentElement.setAttribute('aria-label', t ? `Mon examen, ${t === 'Jour J' ? 'c’est aujourd’hui' : `dans ${t.slice(2)} jour${t === 'J-1' ? '' : 's'}`}` : nom + ($('#jjPoint') && !$('#jjPoint').hidden ? ', une démarche à faire' : ''));
 }

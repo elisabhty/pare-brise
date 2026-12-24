@@ -22,7 +22,7 @@
   "choix": [
    "regarder le rétroviseur et l’angle mort",
    "mettre le clignotant : il me donne la priorité",
-   "regarder seulement le rétroviseur du milieu"
+   "regarder seulement le rétroviseur intérieur"
   ],
   "bonnes": [
    0
@@ -33,7 +33,7 @@
   "id": "pc21-3",
   "cours": "poste-conduite",
   "type": "qcm",
-  "q": "En pente, quand je me gare, je serre le frein à main et je laisse :",
+  "q": "En pente, quand je me gare, je serre le frein de stationnement et je laisse :",
   "choix": [
    "le point mort",
    "un rapport engagé"
@@ -47,7 +47,7 @@
   "id": "pc21-4",
   "cours": "poste-conduite",
   "type": "qcm",
-  "q": "Le siège est bien réglé quand, pédale de gauche enfoncée à fond, ma jambe est :",
+  "q": "Le siège est bien réglé quand, pédale d’embrayage enfoncée à fond, ma jambe est :",
   "choix": [
    "tendue",
    "légèrement fléchie",

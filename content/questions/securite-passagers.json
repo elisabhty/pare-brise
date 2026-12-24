@@ -57,5 +57,20 @@
    1
   ],
   "explication": "Rien : en cas de choc, tout est projeté, même un objet léger."
+ },
+ {
+  "id": "spx-charge",
+  "cours": "securite-passagers",
+  "type": "qcm",
+  "q": "À l’arrière de ma voiture, un chargement peut dépasser au maximum de :",
+  "choix": [
+   "3 mètres",
+   "1 mètre",
+   "5 mètres"
+  ],
+  "bonnes": [
+   0
+  ],
+  "explication": "3 mètres au plus, et tu le signales dès qu’il dépasse d’un mètre. À l’avant, rien ne doit dépasser."
  }
 ]

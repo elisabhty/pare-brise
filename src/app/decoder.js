@@ -12,7 +12,7 @@ const DEC = {
   'cercle-rouge': { f: 'interdiction', t: 'Ce qui est dessiné à l’intérieur est interdit.', ex: ['B14', 'B1', 'B6a1'] },
   'cercle-bleu': { f: 'obligation', t: 'Ce qui est dessiné est obligatoire.', ex: ['B211', 'B21a1', 'B22a'] },
   'cercle-barre': { f: 'fin', t: 'Fin d’une interdiction (bandes noires) ou d’une obligation (barre rouge sur bleu).', ex: ['B33', 'B31', 'B40'] },
-  'carre-bleu': { f: 'indication', t: 'Il te renseigne : il n’interdit rien et n’oblige à rien.', ex: ['C12', 'C20a', 'C1a'] },
+  'carre-bleu': { f: 'indication', t: 'Il te renseigne. Quelques-uns annoncent aussi une règle : une autoroute, une voie réservée.', ex: ['C12', 'C20a', 'C118'] },
   'carre-jaune': { f: 'temporaire', t: 'Indication temporaire, par exemple une déviation pendant des travaux.', ex: [] },
   'carre-rouge': { f: 'localisation', n: 'Entrée de ville', t: 'Rectangle blanc bordé de rouge avec un nom de ville : tu entres en agglomération.', ex: ['EB10'] },
   'carre-barre': { f: 'localisation', n: 'Sortie de ville', t: 'Rectangle blanc bordé de noir, le nom barré de rouge : tu quittes l’agglomération.', ex: ['EB20'] },
@@ -24,7 +24,7 @@ const DEC = {
 const NOPE = {
   octo: 'L’octogone est toujours rouge : c’est le stop, et lui seul.',
   triBas: 'Le triangle pointe en bas n’existe qu’en blanc bordé de rouge : cédez le passage.',
-  losange: 'Le losange n’existe qu’en jaune : route prioritaire, ou barré quand elle s’arrête.',
+  losange: 'Un panneau en losange est toujours jaune : route prioritaire, ou barré quand elle s’arrête. Un losange blanc sur un carré bleu, c’est une voie réservée.',
   tri: 'Un triangle pointe en haut annonce un danger : bord rouge, ou fond jaune s’il est temporaire.',
   cercle: 'Un rond interdit (bord rouge), oblige (fond bleu) ou met fin à une règle (barré).',
   carre: 'Un carré ou un rectangle bleu indique, un fond jaune signale du temporaire.'

@@ -70,12 +70,12 @@ const faitA = id => { const r = refDe(id); return (id[0] === 'c' ? courseState(r
 const faitLe = id => { const t = faitA(id); return t ? iso(new Date(t)) : null; };
 /* ce qui a déjà été fait aujourd'hui compte dans la séance du jour : un planning créé après la première activité ne redonne pas tout.
    La séance garde la durée choisie : au-delà, le travail le plus ancien est fait, hors calendrier (Julien : « 12 activités, 90 min ») */
-export function createPlan({ jours, minutes, examen }) {
+const planPour = ({ jours, minutes, examen }) => {
   const t = iso(today()); let m = 0;
   const faits = order().filter(o => isDone(o.id) && faitLe(o.id) === t).sort((a, b) => faitA(b.id) - faitA(a.id)).filter(o => { if (m >= minutes) return false; m += o.min; return true; }).map(o => o.id).reverse();
-  const p = replan({ jours: jours.slice().sort(), minutes, examen: examen || null, cree: Date.now(), sessions: faits.length ? [{ d: t, items: faits }] : [] }, order(), isDone, today());
-  savePlan(p); return p;
-}
+  return replan({ jours: jours.slice().sort(), minutes, examen: examen || null, cree: Date.now(), sessions: faits.length ? [{ d: t, items: faits }] : [] }, order(), isDone, today());
+};
+export function createPlan(d) { const p = planPour(d); savePlan(p); return p; }
 export function adaptPlan(opts = {}) { const p = getPlan(); if (!p) return null; const n = replan(Object.assign({}, p, opts), order(), isDone, today()); savePlan(n); return n; }
 export const deletePlan = () => { store.set('plan', null); refreshBadge(); };
 export function stats() {
@@ -120,7 +120,8 @@ const dateTxt = d => (d.examen ? jourMois(fromIso(d.examen)) : 'Pas de date');
 /* la seule chose qu'on veut savoir : quand ce sera fini, et si c'est avant l'examen */
 export function previewHTML(d) {
   if (!d.jours.length) return '<p class="rf-warn">Choisis un jour.</p>';
-  const pv = preview(order(), isDone, d, today());
+  // l'aperçu et le planning sont le même calcul : la date promise est celle qu'on obtient
+  const pv = preview(order(), isDone, d, today()), actuel = getPlan(); pv.fin = lastDay(actuel ? replan(Object.assign({}, actuel, { jours: d.jours.slice().sort(), minutes: d.minutes, examen: d.examen || null }), order(), isDone, today()) : planPour(d)) || pv.fin;
   if (!pv.activites) return '<p class="rf-fin">Tout est fait</p>';
   let ex = '';
   if (d.examen && d.examen < iso(today())) ex = '<p class="rf-warn">Cette date est passée.</p>';

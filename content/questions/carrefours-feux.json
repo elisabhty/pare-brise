@@ -92,5 +92,20 @@
    1
   ],
   "explication": "Franchir un feu rouge coûte 135 € d’amende et 4 points."
+ },
+ {
+  "id": "cfx-fleche",
+  "cours": "carrefours-feux",
+  "type": "qcm",
+  "q": "Le feu est rouge, et une flèche orange clignote vers la droite. Je veux tourner à droite :",
+  "choix": [
+   "je peux passer, en laissant passer tout le monde",
+   "j’attends le feu vert",
+   "je passe, je suis prioritaire"
+  ],
+  "bonnes": [
+   0
+  ],
+  "explication": "La flèche orange qui clignote te permet de passer dans son sens. Mais tu n’es pas prioritaire : piétons, vélos et voitures passent avant toi."
  }
 ]

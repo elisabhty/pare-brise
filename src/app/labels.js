@@ -1,5 +1,5 @@
 /* Étiquettes « réalité augmentée » accrochées aux objets 3D (panneaux, repères au sol). */
-import { $, $$, esc } from './util.js';
+import { $, $$, fr } from './util.js';
 import { has3D, Engine } from './world.js';
 import { meta } from './signs.js';
 
@@ -31,7 +31,7 @@ export const Labels = {
     this.owner = owner;
     // une étiquette déjà lisible le reste quand la suivante arrive : elles s'ajoutent une à une, au fil de la phrase, et gardent leur place
     const la = new Map(this.items.filter(l => l.classList.contains('on')).map(l => [l.textContent, l]));
-    this.el.innerHTML = ids.map((id, k) => { const c = custom ? custom[k] : null; const m = c ? null : meta(id); return `<div class="lab"><code>${esc(c ? c[0] : m.code)}</code><span>${esc(c ? c[1] : m.n)}</span></div>`; }).join('');
+    this.el.innerHTML = ids.map((id, k) => { const c = custom ? custom[k] : null; const m = c ? null : meta(id); return `<div class="lab"><code>${fr(c ? c[0] : m.code)}</code><span>${fr(c ? c[1] : m.n)}</span></div>`; }).join('');
     // les fils passent sous toutes les étiquettes : ils sont posés avant elles
     this.items = $$('.lab', this.el); this.items.forEach(l => { const t = document.createElement('i'); t.className = 'tige'; this.el.prepend(t); l._t = t; });
     // dans le simulateur, l'étiquette se pose autour de l'usager (sur un panneau de leçon, dessous)
@@ -82,9 +82,11 @@ export const Labels = {
     const haut = this.top + 4, bas = limitEl ? limitEl.getBoundingClientRect().top - app.top - 2 : app.height - 8;
     const O = occupe.map(o => ({ g: o.g, k: o.k, l: o.l - app.left, r: o.r - app.left, t: o.t - app.top, b: o.b - app.top })), P = ancres.map(a => ({ ...a, x: a.x - app.left, y: a.y - app.top, cible: a.cible ? O[occupe.indexOf(a.cible)] : null }));
     const vises = new Set(P.map(p => p.cible).filter(Boolean)), pris = [], calme = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    // « À ta droite » s'efface dès que celui qu'elle montre est passé de l'autre côté (cours 3 : elle suivait la voiture jusqu'à gauche)
+    const nous = occupe.find(o => o.k === 'nous'), nx = nous && nous.g.position.x, faux = (l, p) => { if (nx === undefined || !p.cible) return false; const m = /\b(droite|gauche)\b/i.exec(/^à (?:ta|ma) /i.test(l.textContent) ? l.textContent : ''); if (!m) return false; const d = p.cible.g.position.x - nx; return /droite/i.test(m[1]) ? d < 0.4 : d > -0.4; };
     const choisir = (l, p) => {
       const w = l._w, h = l._h, aire = w * h; let mieux = null, note = Infinity;
-      if (!p || !p.vis || p.y > bas + 14 || p.x < -90 || p.x > W + 90) return null;
+      if (!p || !p.vis || faux(l, p) || p.y > bas + 14 || p.x < -90 || p.x > W + 90) return null;
       for (const c of places(p, w, h, W, haut, bas)) {
         const B = { l: c.x - w / 2, r: c.x + w / 2, t: c.y - h / 2, b: c.y + h / 2 };
         if (B.t < haut || B.b > bas || B.l < 4 || B.r > W - 4 || pris.some(q => croise(B, q, 5)) || this.fixes.some(q => croise(B, q))) continue;
@@ -96,7 +98,10 @@ export const Labels = {
       return mieux;
     };
     const poser = (l, p) => {
-      const c = choisir(l, p), T = l._t; if (!c) { l.style.visibility = T.style.visibility = 'hidden'; l._o = l._c = null; return false; }
+      const c = choisir(l, p), T = l._t;
+      // elle couvre plus du quart de ce qu'elle montre (petit téléphone) : elle s'écrit plus petit
+      if (c && p.cible && !l._r) { const q = p.cible; if (croise(c.B, q) / Math.max(1, (q.r - q.l) * (q.b - q.t)) > 0.25) { l._r = 1; l.classList.add('mini'); l._w = l.offsetWidth || l._w; l._h = l.offsetHeight || l._h; } }
+      if (!c) { l.style.visibility = T.style.visibility = 'hidden'; l._o = l._c = null; return false; }
       const ox = c.x - p.x, oy = c.y - p.y, k = calme || !l._o ? 1 : 1 - Math.exp(-dt * 10);
       l._o = l._o ? { x: l._o.x + (ox - l._o.x) * k, y: l._o.y + (oy - l._o.y) * k } : { x: ox, y: oy }; l._c = c.n;
       const w = l._w, h = l._h, x = Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, p.x + l._o.x)), y = p.y + l._o.y, dx = c.ax - x, dy = c.ay - y, loin = Math.hypot(dx, dy);

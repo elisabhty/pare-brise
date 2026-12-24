@@ -1035,7 +1035,8 @@
         "B54",
         14,
         6.2,
-        1.6
+        1.6,
+        "SAUF LIVRAISONS"
        ]
       ],
       "sansGarees": true,
@@ -1104,7 +1105,10 @@
       "loupes": [
        {
         "p": 3,
-        "signe": "B54",
+        "signe": [
+         "B54",
+         "M:SAUF LIVRAISONS"
+        ],
         "fin": 6
        }
       ],

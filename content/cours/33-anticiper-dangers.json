@@ -40,6 +40,10 @@
   {
    "texte": "Ton regard",
    "tag": "Loin, les côtés, les rétros, et tu recommences"
+  },
+  {
+   "texte": "Klaxon en ville",
+   "tag": "Danger immédiat seulement · la nuit, appel de phares"
   }
  ],
  "scenes": [
@@ -534,6 +538,181 @@
      },
      "titre": "Prêt à freiner",
      "eyebrow": "Caché"
+    }
+   ]
+  },
+  {
+   "type": "situation",
+   "ch": 0,
+   "eyebrow": "Prévenir",
+   "titre": "Le klaxon, seulement en cas de danger",
+   "dire": "Regarde : cette voiture recule vers toi, et son conducteur ne te voit pas. Un coup de klaxon, bref : elle s’arrête. En ville, le klaxon sert seulement à ça : un danger immédiat. La nuit, préviens plutôt avec un appel de phares.",
+   "ajout": true,
+   "relecture": true,
+   "env": "ville",
+   "camera": "fixe",
+   "cadre": {
+    "oeil": [
+     -10,
+     -2.6,
+     6.2
+    ],
+    "vise": [
+     12,
+     1.8,
+     0.6
+    ],
+    "fov": 44,
+    "suit": true,
+    "large": 46
+   },
+   "kmh": 14,
+   "ligne": "discontinue",
+   "libre": [
+    8,
+    16,
+    24,
+    32
+   ],
+   "acteurs": [
+    {
+     "type": "voiture",
+     "S": 25,
+     "x": 1.75,
+     "couleur": 15223370,
+     "kmh": -3.4,
+     "cap": 0
+    }
+   ],
+   "script": [
+    [
+     0.4,
+     "arret",
+     13
+    ],
+    [
+     "p1+0.9",
+     "acteur",
+     0,
+     0,
+     0
+    ]
+   ],
+   "aides": [
+    {
+     "type": "cible",
+     "rayon": 1.9,
+     "acteur": 0,
+     "p": 0.4,
+     "fin": 1,
+     "couleur": "rouge",
+     "texte": [
+      "Elle recule",
+      "sans te voir"
+     ]
+    },
+    {
+     "type": "repere",
+     "hauteur": 2.0,
+     "texte": [
+      "Un coup bref",
+      "elle s’arrête"
+     ],
+     "ego": true,
+     "p": 1,
+     "fin": 2
+    }
+   ],
+   "plans": [
+    {
+     "p": 3,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 14,
+      "cadre": {
+       "oeil": [
+        -10,
+        -2.6,
+        6.2
+       ],
+       "vise": [
+        12,
+        1.8,
+        0.6
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 46
+      },
+      "meteo": "nuit",
+      "feux": {
+       "croisement": true
+      },
+      "ligne": "discontinue",
+      "libre": [
+       8,
+       16,
+       24,
+       32
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 27,
+        "x": 3.9,
+        "couleur": 10134447,
+        "cap": -16
+       }
+      ],
+      "script": [
+       [
+        0.4,
+        "arret",
+        15
+       ],
+       [
+        "p3+1.6",
+        "feux",
+        {
+         "route": true
+        }
+       ],
+       [
+        "p3+2",
+        "feux",
+        {
+         "route": false
+        }
+       ],
+       [
+        "p3+2.4",
+        "feux",
+        {
+         "route": true
+        }
+       ],
+       [
+        "p3+2.8",
+        "feux",
+        {
+         "route": false
+        }
+       ]
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Appel de phares",
+         "sans bruit"
+        ],
+        "ego": true,
+        "p": 3
+       }
+      ]
+     }
     }
    ]
   },

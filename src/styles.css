@@ -1763,7 +1763,6 @@ html.lf :is(.but-t small,.f-test small,.defi-t small,.jx-st small,.pl-t small,.x
 .xbtns{flex-wrap:wrap}.xbtns .btn{flex:1 1 auto}.xbtns .btn.ghost.ic{flex:0 0 52px}
 
 html.grand .bandeau{flex-wrap:wrap}html.grand .bd-t{flex:1 1 200px}html.grand .bd-a{flex:1 1 100%;max-width:none}
-html.grand .xan:has(>.xan-e){grid-template-columns:34px 1fr}html.grand .xan>.xan-e{grid-column:2;justify-self:start}
 html.grand .rf-seg button{padding-left:4px;padding-right:4px;font-size:13px}
 /* « Continuer » : en bas, près du pouce, et jamais sur un bandeau */
 .gtoast.bas{top:auto;bottom:calc(env(safe-area-inset-bottom) + 92px)}
@@ -1813,7 +1812,6 @@ html.grand .endcard h3{font-size:28px}
 
 /* la réponse donnée, la question se fait petite : la scène reprend sa place */
 html.grand .xcard.fini:not(.xqcm) .xq b{font-size:17px;line-height:1.25}
-html.grand .xcard.fini:not(.xqcm){max-height:62%;overflow-y:auto}
 /* « Écouter », en mot sous le dessin */
 .btn.ic:has(>small){display:grid;gap:0;align-content:center;justify-items:center;line-height:1}
 .btn.ic>small{font-size:11px;font-weight:600;letter-spacing:0;word-spacing:0}

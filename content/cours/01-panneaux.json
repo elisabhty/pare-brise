@@ -75,6 +75,21 @@
    "tag": "Bord rouge : entrée · nom barré, bord noir : sortie",
    "panneau": "EB10",
    "famille": "localisation"
+  },
+  {
+   "texte": "150 m, tout seul",
+   "tag": "Le danger est dans 150 mètres",
+   "panneau": "X_PAN1"
+  },
+  {
+   "texte": "150 m, entre deux flèches",
+   "tag": "Le danger dure 150 mètres",
+   "panneau": "X_PAN2"
+  },
+  {
+   "texte": "Panneau de direction bleu",
+   "tag": "Par l’autoroute · vert : grande ville · blanc : tout près · jaune : déviation",
+   "panneau": "X_DBLEU"
   }
  ],
  "scenes": [
@@ -84,7 +99,48 @@
    "eyebrow": "Cours 1 · La circulation routière",
    "titre": "Reconnaître les panneaux",
    "sous": "en un coup d’œil",
-   "dire": "Bienvenue dans ton premier cours de Code de la route ! Aujourd’hui, tu vas apprendre à reconnaître les panneaux de signalisation. À la fin de ce cours, tu sauras identifier les grandes familles de panneaux en un coup d’œil."
+   "dire": "Bienvenue dans ton premier cours de Code de la route ! Aujourd’hui, tu vas apprendre à reconnaître les panneaux de signalisation. À la fin de ce cours, tu sauras identifier les grandes familles de panneaux en un coup d’œil.",
+   "decor": {
+    "env": "route",
+    "camera": "plan",
+    "kmh": 40,
+    "ligne": "discontinue",
+    "signaux": [
+     [
+      "A1a",
+      106,
+      4.6,
+      1.8
+     ],
+     [
+      "B14:50",
+      136,
+      4.6,
+      1.8
+     ],
+     [
+      "B211",
+      166,
+      4.6,
+      1.8
+     ],
+     [
+      "C12",
+      196,
+      4.6,
+      1.8
+     ]
+    ],
+    "acteurs": [
+     {
+      "type": "voiture",
+      "S": 150,
+      "x": -1.75,
+      "couleur": 10134447,
+      "kmh": -40
+     }
+    ]
+   }
   },
   {
    "type": "defile",
@@ -2060,7 +2116,7 @@
       "signaux": [
        [
         "B33:70",
-        136,
+        150,
         4.4,
         1.9
        ]
@@ -2903,7 +2959,7 @@
         1.9
        ]
       ],
-      "ligne": "continue",
+      "ligne": "discontinue",
       "acteurs": [
        {
         "type": "pieton",
@@ -3017,6 +3073,166 @@
      }
     }
    ]
+  },
+  {
+   "type": "panneaux",
+   "ch": 3,
+   "eyebrow": "Sous le panneau",
+   "titre": "Le petit panneau",
+   "dire": "Un petit panneau blanc, juste sous le grand : on l’appelle un panonceau. Il précise le message. 150 mètres, écrit tout seul : le danger commence dans 150 mètres. 150 mètres entre deux flèches : le danger dure 150 mètres.",
+   "ajout": true,
+   "relecture": true,
+   "panneaux": [
+    "X_PAN1",
+    "X_PAN2"
+   ],
+   "etiquettes": [
+    [
+     "Tout seul",
+     "Le danger est dans 150 m"
+    ],
+    [
+     "Entre deux flèches",
+     "Il dure 150 m"
+    ]
+   ],
+   "sync": [
+    2.0,
+    3.0
+   ],
+   "decor": {
+    "env": "route",
+    "camera": "plan",
+    "kmh": 22,
+    "ligne": "discontinue",
+    "signaux": [
+     [
+      "A14",
+      104,
+      4.6,
+      1.8,
+      "150 m"
+     ]
+    ],
+    "acteurs": [
+     {
+      "type": "voiture",
+      "S": 150,
+      "x": -1.75,
+      "couleur": 10134447,
+      "kmh": -50
+     }
+    ]
+   },
+   "plans": [
+    {
+     "p": 3,
+     "decor": {
+      "env": "route",
+      "camera": "plan",
+      "kmh": 22,
+      "ligne": "discontinue",
+      "signaux": [
+       [
+        "A14",
+        62,
+        4.6,
+        1.8,
+        "|150 m"
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 130,
+        "x": -1.75,
+        "couleur": 3829232,
+        "kmh": -50
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "type": "panneaux",
+   "ch": 3,
+   "eyebrow": "Pour trouver ta route",
+   "titre": "La couleur te dit où tu vas",
+   "dire": "Les panneaux de direction ont aussi leur code. Fond bleu : ta route passe par l’autoroute. Fond vert : elle va vers une grande ville. Fond blanc : un endroit tout près. Fond jaune : une déviation, pour le moment.",
+   "ajout": true,
+   "relecture": true,
+   "panneaux": [
+    "X_DBLEU",
+    "X_DVERT",
+    "X_DBLANC",
+    "X_DJAUNE"
+   ],
+   "etiquettes": [
+    [
+     "Bleu",
+     "Par l’autoroute"
+    ],
+    [
+     "Vert",
+     "Une grande ville"
+    ],
+    [
+     "Blanc",
+     "Tout près"
+    ],
+    [
+     "Jaune",
+     "Une déviation"
+    ]
+   ],
+   "sync": [
+    1.0,
+    2.0,
+    3.0,
+    4.0
+   ],
+   "decor": {
+    "env": "route",
+    "camera": "plan",
+    "kmh": 34,
+    "ligne": "discontinue",
+    "signaux": [
+     [
+      "X_DBLEU",
+      78,
+      5.0,
+      2.2
+     ],
+     [
+      "X_DVERT",
+      112,
+      5.0,
+      2.2
+     ],
+     [
+      "X_DBLANC",
+      146,
+      5.0,
+      2.2
+     ],
+     [
+      "X_DJAUNE",
+      180,
+      5.0,
+      2.2
+     ]
+    ],
+    "acteurs": [
+     {
+      "type": "voiture",
+      "S": 210,
+      "x": -1.75,
+      "couleur": 10134447,
+      "kmh": -60
+     }
+    ]
+   }
   },
   {
    "type": "panneaux",
@@ -3153,13 +3369,13 @@
    ],
    "dire": "Bravo ! On revoit les sept règles. Un triangle bordé de rouge : danger. Un rond bordé de rouge : interdiction. Un rond bleu : obligation. Un carré bleu : information. Un panneau de fin : la règle s’arrête. Le stop, le cédez-le-passage et le losange : priorité. Un fond jaune : travaux, pour le moment.",
    "sync": [
-    1.0,
     2.0,
     3.0,
     4.0,
     5.0,
     6.0,
-    7.0
+    7.0,
+    8.0
    ],
    "entier": true
   },
@@ -3178,11 +3394,52 @@
      "étapes"
     ],
     [
-     "13",
+     "14",
      "questions"
     ]
    ],
-   "dire": "Passe à la pratique. À toi de reconnaître les panneaux dans de vraies situations de circulation. Devant chaque panneau, pense : forme, couleur, symbole."
+   "dire": "Passe à la pratique. À toi de reconnaître les panneaux dans de vraies situations de circulation. Devant chaque panneau, pense : forme, couleur, symbole.",
+   "decor": {
+    "env": "route",
+    "camera": "plan",
+    "kmh": 40,
+    "ligne": "discontinue",
+    "signaux": [
+     [
+      "A1a",
+      70,
+      4.6,
+      1.8
+     ],
+     [
+      "B14:50",
+      92,
+      4.6,
+      1.8
+     ],
+     [
+      "B211",
+      114,
+      4.6,
+      1.8
+     ],
+     [
+      "C12",
+      136,
+      4.6,
+      1.8
+     ]
+    ],
+    "acteurs": [
+     {
+      "type": "voiture",
+      "S": 130,
+      "x": -1.75,
+      "couleur": 3829232,
+      "kmh": -40
+     }
+    ]
+   }
   }
  ],
  "piege": [

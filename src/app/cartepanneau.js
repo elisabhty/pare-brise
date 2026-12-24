@@ -17,6 +17,7 @@ const deja = (a, b) => { const B = new Set(mots(b)), A = mots(a); return A.lengt
 const maj = t => t.charAt(0).toUpperCase() + t.slice(1);
 /* ce que le conducteur fait devant ce panneau, en une ligne : affiché quand l'étiquette du cours n'apporte rien de plus */
 const SENS = {
+  B15: 'La flèche rouge, c’est toi : tu attends', C18: 'Ceux d’en face attendent', B6a2: 'Gare-toi de l’autre côté', B6a3: 'Gare-toi de l’autre côté', B6b3: 'Ton disque, à l’heure d’arrivée', C118: 'Souvent pour le covoiturage',
   A14: 'Ralentis et regarde bien', A1a: 'Ralentis avant le virage, pas dedans', A4: 'Ralentis, pas de geste brusque', A13a: 'Ils peuvent surgir : ralentis', A13b: 'Le passage piéton approche : ralentis',
   A7: 'Ralentis : les rails approchent', A8: 'Le train est prioritaire', A17: 'Prépare-toi à t’arrêter', AK5: 'Ralentis, des ouvriers travaillent', AK14: 'Le panneau jaune l’emporte',
   AB1: 'Cède le passage à ta droite', AB2: 'Tu passes à la prochaine intersection', AB25: 'Cède le passage à ceux qui tournent', AB3a: 'Laisse passer, arrête-toi si nécessaire', AB4: 'Arrêt complet, puis cède le passage',

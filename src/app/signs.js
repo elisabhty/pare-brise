@@ -17,6 +17,8 @@ export const CONTOURS = {
   carre: { p: [[6, 6], [94, 6], [94, 94], [6, 94]], r: 4 },
   zone: { p: [[16, 5], [84, 5], [84, 95], [16, 95]], r: 3.6 },
   ville: { p: [[5, 27], [95, 27], [95, 73], [5, 73]], r: 3.6 },
+  panonceau: { p: [[4, 35], [96, 35], [96, 65], [4, 65]], r: 3 },
+  direction: { p: [[4, 30], [80, 30], [96.4, 50], [80, 70], [4, 70]], r: 3 },
   rond: { p: null, r: 49 }
 };
 /* une forme arrondie : le polygone, épaissi d'un trait à joints ronds */
@@ -96,6 +98,15 @@ const montagne = (bord, fin) => cadre('zone', bord, 3.2)
   + `<ellipse cx="66" cy="70.6" rx="12.4" ry="14.6" fill="${K.k}"/><ellipse cx="66" cy="70.6" rx="12.4" ry="14.6" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="1.6 2.6"/><ellipse cx="68" cy="70.6" rx="7.4" ry="10" fill="#fff"/><ellipse cx="68" cy="70.6" rx="5.4" ry="7.8" fill="${K.k}"/><path d="M68 65.6 L71 72.8 H65 Z" fill="#fff"/>`
   + (fin ? barre(18.4, 89.4, 81.6, 12, 10, K.k) + `<rect x="18.6" y="30.4" width="62.8" height="14.6" fill="#fff"/>` + finDeZone(42.4) : '');
 
+/* deux flèches qui se croisent (passage étroit) : la nôtre monte à droite, celle d'en face descend à gauche */
+const droite = (c, x, y0, y1, e, t) => { const s = Math.sign(y1 - y0); return `<path d="M${x} ${y0} V${y1 - s * t * 0.9}" stroke="${c}" stroke-width="${e}" fill="none"/><polygon points="${x},${y1} ${x + t * 0.62},${y1 - s * t} ${x - t * 0.62},${y1 - s * t}" fill="${c}"/>`; };
+/* un disque de stationnement : la fenêtre d'une horloge, sur une plaque bleue */
+const disque = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-12" y="-13" width="24" height="26" rx="2.4" fill="${K.b}"/><circle cy="2" r="8.6" fill="#fff"/><path d="M0 2 V-4.4 M0 2 L4.6 4.4" stroke="${K.b}" stroke-width="2" stroke-linecap="round" fill="none"/></g>`;
+const plaqueDir = c => plaque('direction') + forme('direction', 1.6, c);
+const petit = (dessin, x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${dessin}</g>`;
+/* un panonceau : la petite plaque blanche sous un panneau. « >150 m » : une distance ; « |150 m » : une longueur, entre deux flèches */
+const panonceau = (t = '150 m') => { const long = t[0] === '|', v = t.replace(/^\|/, ''); return plaque('panonceau') + forme('panonceau', 1.1, K.k) + forme('panonceau', 2.6, '#fff') + mot(v, 15.5, K.k, 57.6, { max: long ? 48 : 84, f: 'c' }) + (long ? [15, 85].map(x => droite(K.k, x, 63, 37, 3.4, 9)).join('') : ''); };
+
 const DRAW = {
   A14: () => triUp() + bang(),
   A13a: () => triUp() + enfants(K.k, 51.4, 65.2, 0.86),
@@ -123,6 +134,21 @@ const DRAW = {
   B2a: () => ring() + `<path d="M61.4 76.6 V59 Q61.4 45.6 48 45.6 H38" fill="none" stroke="${K.k}" stroke-width="7.6"/><polygon points="41.6,34.4 23.4,45.6 41.6,56.8" fill="${K.k}"/>` + barre(24.6, 24.6, 75.4, 75.4, 7.4),
   B3: () => ring() + auto(K.r, 35.4, 52.4, 0.96) + auto(K.k, 64.6, 52.4, 0.96),
   B6a1: () => ring(K.b) + barre(24, 24, 76, 76, 8.6),
+  B15: () => ring() + droite(K.k, 38.6, 28, 73, 8.4, 17) + droite(K.r, 61.6, 70, 32, 6, 13),
+  C18: () => square() + droite(K.r, 33, 22, 78, 8, 17) + droite('#fff', 65, 84, 14, 13, 27),
+  B6a2: () => ring(K.b) + barre(24, 24, 76, 76, 8.6) + mot('1-15', 13, '#fff', 41, { cx: 58, f: 'sc', max: 30 }),
+  B6a3: () => ring(K.b) + barre(24, 24, 76, 76, 8.6) + mot('16-31', 13, '#fff', 41, { cx: 59, f: 'sc', max: 32 }),
+  B6b3: () => cadre('zone', K.r, 3.6) + mot('ZONE', 12.4, K.k, 26.6, { esp: 70 }) + petit(`<circle cx="50" cy="50" r="46.6" fill="${K.r}"/><circle cx="50" cy="50" r="33.6" fill="${K.b}"/>` + barre(24, 24, 76, 76, 8.6), 29, 30, 0.42) + disque(50, 80.4, 0.72),
+  C118: () => square() + `<path d="M50 12.8 L72.4 50 L50 87.2 L27.6 50 Z M50 29.4 L37.6 50 L50 70.6 L62.4 50 Z" fill="#fff" fill-rule="evenodd"/>`,
+  M: panonceau,
+  // les couleurs des flèches de direction
+  X_DBLEU: () => plaqueDir(K.b) + mot('LYON', 17, '#fff', 56.2, { cx: 40, esp: 20, max: 62 }),
+  X_DVERT: () => plaqueDir('#0B7A43') + mot('LYON', 17, '#fff', 56.2, { cx: 40, esp: 20, max: 62 }),
+  X_DBLANC: () => plaque('direction') + forme('direction', 1.1, K.k) + forme('direction', 2.8, '#fff') + mot('MILLY', 17, K.k, 56.2, { cx: 40, esp: 20, max: 62 }),
+  X_DJAUNE: () => plaque('direction') + forme('direction', 1.1, K.k) + forme('direction', 2.8, K.y) + mot('DÉVIATION', 13, K.k, 54.9, { cx: 42, max: 66 }),
+  // un panneau et son panonceau, sur la même carte
+  X_PAN1: () => petit(triUp() + bang(), 17, -4, 0.66) + petit(panonceau('150 m'), 17, 36, 0.66),
+  X_PAN2: () => petit(triUp() + bang(), 17, -4, 0.66) + petit(panonceau('|150 m'), 17, 36, 0.66),
   B6d: () => ring(K.b) + barre(24, 24, 76, 76, 8.6) + barre(76, 24, 24, 76, 8.6),
   B211: () => disc() + `<path d="M37.6 82 V56 Q37.6 42 51.6 42 H70" fill="none" stroke="#fff" stroke-width="9.6"/><polygon points="${pts([[82.4, 42], [61, 20.6], [49, 20.6], [66.4, 38], [66.4, 46], [49, 63.4], [61, 63.4]])}" fill="#fff"/>`,
   B21a1: () => disc() + fleche('#fff', 76, 76, 70, 135),
@@ -169,6 +195,9 @@ const META = {
   B2a: ['Interdit de tourner à gauche', 'interdiction'], B6a1: ['Stationnement interdit', 'interdiction'], B6d: ['Arrêt et stationnement interdits', 'interdiction'],
   B211: ['Tourner à droite', 'obligation', null, 'B21c1'], B21a1: ['Contourner par la droite', 'obligation'], B22a: ['Piste cyclable obligatoire', 'obligation'],
   B40: ['Fin de piste cyclable', 'fin'], B33: [v => `Fin de limitation à ${v || 50}`, 'fin'], B31: ['Fin des interdictions', 'fin'],
+  B15: ['Laisse passer ceux d’en face', 'interdiction'], C18: ['Tu passes en premier', 'indication'], B6a2: ['Stationnement interdit du 1er au 15', 'interdiction'], B6a3: ['Stationnement interdit du 16 à la fin du mois', 'interdiction'],
+  B6b3: ['Zone bleue : disque obligatoire', 'interdiction'], C118: ['Voie réservée', 'indication'], M: ['Panonceau', 'indication'],
+  X_DBLEU: ['Direction par l’autoroute', 'indication', null, '04'], X_DVERT: ['Direction d’une grande ville', 'indication', null, '05'], X_DBLANC: ['Direction locale', 'indication', null, '06'], X_DJAUNE: ['Déviation', 'temporaire', null, '07'], X_PAN1: ['Dans 150 mètres', 'danger', null, '08'], X_PAN2: ['Pendant 150 mètres', 'danger', null, '09'],
   C12: ['Sens unique', 'indication'], C20a: ['Passage piétons', 'indication'], C1a: ['Parking', 'indication'], C24a: ['Double sens cyclable', 'indication'],
   EB10: ['Entrée d’agglomération', 'localisation'], EB20: ['Sortie d’agglomération', 'localisation'],
   AB3a: ['Cédez le passage', 'priorite'], AB4: ['Stop', 'priorite'], AB6: ['Route prioritaire', 'priorite'], AB7: ['Fin de route prioritaire', 'fin', null, null, 'priorite'],
@@ -212,7 +241,7 @@ export function genericInner(shape, style, non) {
   return T[shape][style];
 }
 /* la découpe de la plaque d'un panneau (nom dans CONTOURS) : le moteur 3D taille la tôle dessus */
-const DECOUPE = { AB3a: 'triBas', AB4: 'octo', AB6: 'losange', AB7: 'losange', EB10: 'ville', EB20: 'ville', B30: 'zone', B51: 'zone', B56: 'zone', B58: 'zone', B59: 'zone', B52: 'carre', B54: 'carre', X_FORME: 'rond', X_COULEUR: 'rond', X_SORTIE: 'ville' };
+const DECOUPE = { AB3a: 'triBas', AB4: 'octo', AB6: 'losange', AB7: 'losange', EB10: 'ville', EB20: 'ville', B30: 'zone', B51: 'zone', B56: 'zone', B58: 'zone', B59: 'zone', B52: 'carre', B54: 'carre', B6b3: 'zone', M: 'panonceau', X_DBLEU: 'direction', X_DVERT: 'direction', X_DBLANC: 'direction', X_DJAUNE: 'direction', X_FORME: 'rond', X_COULEUR: 'rond', X_SORTIE: 'ville' };
 export function decoupe(id) {
   if (String(id).startsWith('GEN:')) { const [, f, c] = id.split(':'); return f === 'cercle' ? 'rond' : f === 'carre' && (c === 'rouge' || c === 'barre') ? 'ville' : f; }
   const b = parse(id)[0]; return DECOUPE[b] || (/^A/.test(b) ? 'tri' : /^C/.test(b) ? 'carre' : 'rond');

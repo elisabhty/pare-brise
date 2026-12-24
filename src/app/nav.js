@@ -1,5 +1,5 @@
 /* Navigation entre écrans : chaque écran déclare son monde 3D, son ambiance sonore et ses hooks. */
-import { $, $$, wait, haptic, esc } from './util.js';
+import { $, $$, wait, haptic, esc, fr } from './util.js';
 import { has3D, Engine } from './world.js';
 import { Sound } from './sound.js';
 
@@ -99,7 +99,7 @@ let tToast = 0, tNav = 0;
 /* suit : le nombre de changements d'écran auxquels le message survit (1 : on quitte la pratique, il s'affiche sur l'écran d'arrivée) */
 export function toast(t, ms = 1900, { bouton = '', fn = null, bas = false, suit = 0 } = {}) {
   const el = $('#gToast'); if (!el) return; tNav = suit;
-  el.innerHTML = `<span>${esc(t)}</span>${bouton ? `<button type="button">${esc(bouton)}</button>` : ''}`; el.classList.toggle('act', !!bouton); el.classList.toggle('bas', bas);
+  el.innerHTML = `<span>${fr(t)}</span>${bouton ? `<button type="button">${esc(bouton)}</button>` : ''}`; el.classList.toggle('act', !!bouton); el.classList.toggle('bas', bas);
   el.hidden = false; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
   const b = $('button', el); if (b) b.addEventListener('click', () => { haptic(); Sound.ui('tap'); rangeToast(); if (fn) fn(); }, { once: true });
   clearTimeout(tToast); tToast = setTimeout(rangeToast, ms);
@@ -110,7 +110,7 @@ export function rangeToast() { const el = $('#gToast'); if (!el) return; clearTi
 let tBandeau = 0;
 export function bandeau({ titre, texte = '', image = '', action = null }) {
   const el = $('#gBandeau'); if (!el) return;
-  el.innerHTML = `${image ? `<span class="bd-i">${image}</span>` : ''}<span class="bd-t"><b>${esc(titre)}</b>${texte ? `<span>${esc(texte)}</span>` : ''}</span>${action ? `<button type="button" class="bd-a">${esc(action.label)}</button>` : ''}`;
+  el.innerHTML = `${image ? `<span class="bd-i">${image}</span>` : ''}<span class="bd-t"><b>${fr(titre)}</b>${texte ? `<span>${fr(texte)}</span>` : ''}</span>${action ? `<button type="button" class="bd-a">${esc(action.label)}</button>` : ''}`;
   el.hidden = false; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); clearTimeout(tBandeau);
   const range = () => { el.classList.remove('on'); document.removeEventListener('pointerdown', dehors, true); tBandeau = setTimeout(() => { if (!el.classList.contains('on')) el.hidden = true; }, 420); };
   const dehors = e => { if (!el.contains(e.target)) range(); };

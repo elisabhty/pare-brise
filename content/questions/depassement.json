@@ -24,7 +24,7 @@
   "q": "Ce panneau interdit de dépasser :",
   "choix": [
    "tous les véhicules, vélos compris",
-   "tous les véhicules, sauf les deux-roues",
+   "tous les véhicules à moteur, sauf les deux-roues",
    "seulement les camions et les bus"
   ],
   "bonnes": [
@@ -92,7 +92,7 @@
   "bonnes": [
    0
   ],
-  "explication": "Par la droite, parce qu’il tourne à gauche et s’est déporté. C’est l’exception : d’habitude, on dépasse par la gauche."
+  "explication": "Par la droite, parce qu’elle tourne à gauche et s’est déportée. C’est l’exception : d’habitude, on dépasse par la gauche."
  },
  {
   "id": "d08-7",
@@ -113,15 +113,30 @@
   "id": "d08-8",
   "cours": "depassement",
   "type": "qcm",
-  "q": "Je viens de doubler un tracteur. Je reviens à droite :",
+  "q": "Je viens de dépasser un tracteur. Je reviens à droite :",
   "choix": [
-   "quand je le vois dans le rétroviseur du milieu",
+   "quand je le vois dans le rétroviseur intérieur",
    "dès que je l’ai dépassé",
    "quand il me fait un appel de phares"
   ],
   "bonnes": [
    0
   ],
-  "explication": "Quand tu le vois dans le rétroviseur du milieu : là, tu es assez loin devant lui pour revenir sans le gêner."
+  "explication": "Quand tu le vois dans le rétroviseur intérieur, celui du milieu : là, tu es assez loin devant lui pour revenir sans le gêner."
+ },
+ {
+  "id": "dx-etroit",
+  "cours": "depassement",
+  "type": "qcm",
+  "q": "Passage étroit. Un rond bordé de rouge montre deux flèches, une rouge et une noire. Je dois :",
+  "choix": [
+   "laisser passer ceux d’en face",
+   "passer en premier",
+   "faire demi-tour"
+  ],
+  "bonnes": [
+   0
+  ],
+  "explication": "Rond bordé de rouge : tu laisses passer ceux d’en face. La flèche rouge, c’est celui qui attend : ici, c’est toi."
  }
 ]

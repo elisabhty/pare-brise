@@ -329,7 +329,7 @@ export const Player = {
     const e = $('#endcard'); e.hidden = false; this.fete(true);
     e.innerHTML = discret() ? `<p class="sur">Cours ${courseNumber(c)} terminé ✓</p><h1 class="titre">${esc(c.titre)}</h1>` : `<p class="sur">Cours ${courseNumber(c)} terminé ✓</p><h1 class="titre">Bravo !</h1>`;
     e.innerHTML += `
-      ${pr ? '<button class="btn" id="endSerie">Faire la pratique</button>' : ''}<div class="cmds">${nxt ? cmd('Cours suivant', ICO.film, { attr: 'id="endNext"' }) : ''}${cmd('À retenir', ICO.memo, { attr: 'id="endHome"' })}</div>`; poseJauge(e, courseNumber(c) / COURSES.length, { de: (courseNumber(c) - 1) / COURSES.length });
+      ${pr ? '<button class="btn" id="endSerie">Faire la pratique</button>' : ''}<div class="cmds">${nxt ? cmd('Cours suivant', ICO.film, { attr: 'id="endNext"' }) : ''}${cmd('À retenir', ICO.memo, { attr: 'id="endHome"' })}</div>`; poseJauge(e, 1, { de: 1 }); e.classList.add('pleine');   // le cours est fini : la jauge reste pleine
     if (pr) $('#endSerie').addEventListener('click', () => onSerie(pr.id));
     if (nxt) $('#endNext').addEventListener('click', () => { Voice.unlock(); this.load(nxt.id); this.play(); });
     $('#endHome').addEventListener('click', () => onHome(c.id));
@@ -347,7 +347,7 @@ export const Player = {
   /* ---------- le texte du cours : toutes les phrases, la phrase dite en surbrillance, toucher pour y aller ---------- */
   renderText() {
     const ns = notes().filter(n => n.c === this.c.id);
-    $('#txtList').innerHTML = this.scenes.map((sc, i) => `<li class="tx-sc" data-i="${i}"><div class="tx-h"><span>${esc(sc.eyebrow || (this.c.chapitres || [])[sc.ch || 0] || '')}</span><b>${esc(sc.titre || '')}</b>${ns.some(n => n.i === i) ? '<i class="tx-star" aria-label="Passage retenu">★</i>' : ''}</div><p>${sc.sents.map((x, k) => `<button class="tx-s" data-i="${i}" data-k="${k}">${esc(x)}</button>`).join(' ')}</p></li>`).join('');
+    $('#txtList').innerHTML = this.scenes.map((sc, i) => `<li class="tx-sc" data-i="${i}"><div class="tx-h"><span>${esc(sc.eyebrow || (this.c.chapitres || [])[sc.ch || 0] || '')}</span><b>${esc(sc.titre || '')}</b>${ns.some(n => n.i === i) ? '<i class="tx-star" aria-label="Passage retenu">★</i>' : ''}</div><p>${sc.sents.map((x, k) => `<button class="tx-s" data-i="${i}" data-k="${k}">${fr(x)}</button>`).join(' ')}</p></li>`).join('');
     $$('#txtList .tx-sc p').forEach(souligne);
     this.txtAt = null; this.paintText();
   },
@@ -554,7 +554,8 @@ export const Player = {
     $('#exploreHome').addEventListener('click', () => { haptic(); if (inSim()) { SIM.orbit(700, Live.actors); } if (R && R.explore) { R.explore(false); setTimeout(() => this.mode === 'explore' && R.explore(true), 500); } });
     // le texte du cours : une feuille, comme les chapitres
     // une feuille ouverte cache la carte et les étiquettes de la scène : rien ne passe par-dessus le texte
-    const cache = on => $('#s-cours').classList.toggle('feuille', on);
+    const cache = on => $('#s-cours').classList.toggle('feuille', on);   // et la croix de la leçon s'efface : une seule sortie à la fois
+    $('#cVoile').addEventListener('click', () => { haptic(); this.closeText(); this.closeChapters(); });
     const txt = on => { const sh = $('#txtSheet'); sh.hidden = false; cache(on); requestAnimationFrame(() => sh.classList.toggle('on', on)); if (on) { this.txtAt = null; setTimeout(() => this.paintText(), 360); } else setTimeout(() => { if (!sh.classList.contains('on')) sh.hidden = true; }, 320); };
     $('#rText').addEventListener('click', () => { haptic(); Sound.ui('tap'); txt(true); });
     $('#txtClose').addEventListener('click', () => txt(false)); $('#txtFin').addEventListener('click', () => { haptic(); txt(false); });

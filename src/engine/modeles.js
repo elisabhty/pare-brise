@@ -173,9 +173,10 @@ const feuArG = () => geo('feuAr', () => RB(0.44, 0.14, 0.12, 0.055, 3));
 
 const TEINTES_VARIEES = ['citadine', 'berline', 'suv', 'citadine'];
 /* le bandeau bleu du toit : c'est lui qui dit « notre voiture ». « AUTO-ÉCOLE » pour qui apprend ; pour qui a déjà eu un permis, le nom de l'app (Rachid, réunion n° 2) */
-let toitTxt = 'AUTO-ÉCOLE', toitT = null;
+let toitTxt = 'AUTO-ÉCOLE', toitT = null, toitD = null;
 const peintToit = (x, w, hh) => { x.fillStyle = '#0A66FF'; x.fillRect(0, 0, w, hh); x.fillStyle = '#fff'; x.font = '800 74px -apple-system, "SF Pro Display", "Inter Variable", Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(toitTxt, w / 2, hh / 2 + 5, w - 40); };
-export function enseigne(t) { if (t === toitTxt) return; toitTxt = t; if (toitT) { peintToit(toitT.image.getContext('2d'), 512, 128); toitT.needsUpdate = true; } }
+const peintDessus = (x, w, hh) => { x.fillStyle = '#F6F9FF'; x.fillRect(0, 0, w, hh); x.fillStyle = '#0A56DB'; x.font = '800 84px -apple-system, "SF Pro Display", "Inter Variable", Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(toitTxt, w / 2, hh / 2 + 5, w - 24); };
+export function enseigne(t) { if (t === toitTxt) return; toitTxt = t; if (toitD) { peintDessus(toitD.image.getContext('2d'), 512, 144); toitD.needsUpdate = true; } if (toitT) { peintToit(toitT.image.getContext('2d'), 512, 128); toitT.needsUpdate = true; } }
 export function carMesh(color = 0x3A6DF0, o = {}) {
   const g = new THREE.Group(), len = o.long || 4.2, type = o.type || (o.gyro || o.ecole ? 'citadine' : TEINTES_VARIEES[(color ^ (color >> 9)) & 3]);
   const C = caisseDe(type, len, true), h = C.h;
@@ -195,8 +196,10 @@ export function carMesh(color = 0x3A6DF0, o = {}) {
     const s = new THREE.Group(); s.position.set(0, C.S.toit + 0.17, 0.35); g.add(s);
     s.add(mesh(geo('ecolePied', () => fusion([[RB(0.5, 0.08, 0.2, 0.03), 0x20252E, [0, -0.15, 0]]])), vcb()));
     const t = mat('ecoleT', () => { const tx = new THREE.CanvasTexture(canvas(512, 128, peintToit)); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; toitT = tx; return new THREE.MeshStandardMaterial({ map: tx, roughness: 0.35, emissiveMap: tx, emissive: 0xffffff, emissiveIntensity: 0 }); });
-    s.add(mesh(geo('ecole', () => RB(1.04, 0.26, 0.2, 0.07, 3)), mat('ecoleM', () => std(0x0A66FF, { roughness: 0.3 }))));
-    for (const r of [0, Math.PI]) { const p = mesh(geo('ecoleF', () => new THREE.PlaneGeometry(0.92, 0.2)), t); p.rotation.y = r; p.position.z = r ? -0.102 : 0.102; s.add(p); }
+    s.add(mesh(geo('ecole', () => RB(1.06, 0.26, 0.34, 0.07, 3)), mat('ecoleM', () => std(0xF6F9FF, { roughness: 0.35 }))));   // blanc, le mot en bleu sur le dessus : une barre bleue vue d'en haut faisait voiture de police
+    for (const r of [0, Math.PI]) { const p = mesh(geo('ecoleF', () => new THREE.PlaneGeometry(0.92, 0.2)), t); p.rotation.y = r; p.position.z = r ? -0.172 : 0.172; s.add(p); }
+    const d = mat('ecoleD', () => { const tx = new THREE.CanvasTexture(canvas(512, 144, peintDessus)); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; toitD = tx; return new THREE.MeshStandardMaterial({ map: tx, roughness: 0.4 }); });
+    { const p = mesh(geo('ecoleH', () => new THREE.PlaneGeometry(0.96, 0.27).rotateX(-Math.PI / 2)), d); p.position.y = 0.132; s.add(p); }
   }
   if (o.gyro) {
     const bar = new THREE.Group(); bar.position.set(0, C.S.toit + 0.075, 0.25); const orange = o.gyro === 'orange';
@@ -530,6 +533,11 @@ export function lightMesh(o = {}) {
   if (o.fleche) {
     const b = mesh(geo('feuFl', () => RB(0.42, 0.42, 0.2, 0.09, 3)), mat('feuFlM', () => std(0x20252E, { roughness: 0.5 }))); b.position.set(o.fleche === 'g' ? -0.46 : 0.46, 2.23, 0.1); g.add(b);
     const m = carre('feuFlT' + o.fleche, 128, 128, (x, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = '#0D1512'; x.beginPath(); x.arc(64, 64, 58, 0, 7); x.fill(); x.save(); x.translate(64, 64); if (o.fleche === 'g') x.scale(-1, 1); x.strokeStyle = '#3BF08A'; x.lineWidth = 13; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(-34, 0); x.lineTo(32, 0); x.moveTo(8, -26); x.lineTo(34, 0); x.lineTo(8, 26); x.stroke(); x.restore(); }, 0.34, 0.34, 2.23, 0.215); m.position.x = b.position.x;
+  }
+  /* flèche orange clignotante, à côté du feu rouge : on peut aller par là, en cédant le passage */
+  if (o.flecheO) {
+    const gx = o.flecheO === 'g' ? -0.46 : 0.46, b = mesh(geo('feuFl', () => RB(0.42, 0.42, 0.2, 0.09, 3)), mat('feuFlM', () => std(0x20252E, { roughness: 0.5 }))); b.position.set(gx, 2.23, 0.1); g.add(b);
+    const m = carre('feuFlO' + o.flecheO, 128, 128, (x, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = '#16110A'; x.beginPath(); x.arc(64, 64, 58, 0, 7); x.fill(); x.save(); x.translate(64, 64); if (o.flecheO === 'g') x.scale(-1, 1); x.strokeStyle = '#FFB020'; x.lineWidth = 13; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(-34, 0); x.lineTo(32, 0); x.moveTo(8, -26); x.lineTo(34, 0); x.lineTo(8, 26); x.stroke(); x.restore(); }, 0.34, 0.34, 2.23, 0.215); m.position.x = gx; g.userData.flecheO = m;
   }
   if (o.velo) carre('feuVelo', 160, 144, (x, w, h) => { x.clearRect(0, 0, w, h); x.lineJoin = 'round'; x.beginPath(); x.moveTo(14, 12); x.lineTo(146, 12); x.lineTo(80, 128); x.closePath(); x.fillStyle = '#fff'; x.fill(); x.strokeStyle = '#D3112E'; x.lineWidth = 15; x.stroke(); x.strokeStyle = '#F2B200'; x.lineWidth = 5; x.beginPath(); x.arc(62, 54, 10, 0, 7); x.moveTo(98, 54); x.arc(88, 54, 10, 0, 7); x.moveTo(62, 54); x.lineTo(70, 38); x.lineTo(84, 38); x.lineTo(88, 54); x.moveTo(70, 38); x.lineTo(77, 54); x.lineTo(84, 38); x.stroke(); x.lineWidth = 6; x.beginPath(); x.moveTo(66, 80); x.lineTo(92, 80); x.moveTo(83, 71); x.lineTo(93, 80); x.lineTo(83, 89); x.stroke(); }, 0.62, 0.56, 1.62, 0.2);
   return shadowAll(g);

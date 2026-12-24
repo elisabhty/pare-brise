@@ -12,7 +12,7 @@
   "bonnes": [
    0
   ],
-  "explication": "Le limiteur t’empêche d’accélérer au-delà de la vitesse choisie, mais il ne freine pas en descente. Le régulateur, lui, maintient la vitesse que tu as choisie."
+  "explication": "Le limiteur t’empêche d’accélérer au-delà de la vitesse choisie, mais il ne freine pas en descente. En cas de danger, appuyer à fond permet de le dépasser. Le régulateur, lui, maintient la vitesse que tu as choisie."
  },
  {
   "id": "ac24-2",

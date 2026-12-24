@@ -27,8 +27,12 @@
    "tag": "Tu peux la franchir, si c’est sans danger"
   },
   {
-   "texte": "Traits longs et rapprochés",
+   "texte": "Traits longs, avec des flèches",
    "tag": "Une ligne continue arrive"
+  },
+  {
+   "texte": "Traits longs, sans flèches, sur des kilomètres",
+   "tag": "Dissuasion : tu dépasses seulement un véhicule très lent"
   },
   {
    "texte": "Ligne mixte",
@@ -534,11 +538,11 @@
       "ligne": [
        {
         "de": -200,
-        "a": 118,
+        "a": 204,
         "type": "annonce"
        },
        {
-        "de": 118,
+        "de": 204,
         "a": 900,
         "type": "continue"
        }
@@ -584,6 +588,79 @@
        }
       ]
      }
+    }
+   ]
+  },
+  {
+   "type": "situation",
+   "ch": 0,
+   "eyebrow": "Ligne de dissuasion",
+   "titre": "Les mêmes traits, sur des kilomètres",
+   "dire": "Encore des traits longs et rapprochés, mais ils continuent, sans aucune flèche au sol. C’est une ligne de dissuasion : ici, dépasser est risqué. Tu dépasses seulement un véhicule très lent, comme ce tracteur. Et seulement si personne n’arrive en face.",
+   "ajout": true,
+   "relecture": true,
+   "env": "route",
+   "camera": "fixe",
+   "cadre": {
+    "oeil": [
+     -12,
+     1.0,
+     11
+    ],
+    "vise": [
+     18,
+     0.0,
+     0
+    ],
+    "fov": 46,
+    "suit": true,
+    "large": 46
+   },
+   "kmh": 26,
+   "ligne": "annonce",
+   "acteurs": [
+    {
+     "type": "tracteur",
+     "S": 24,
+     "x": 1.75,
+     "kmh": 24
+    }
+   ],
+   "script": [
+    [
+     "p2+1.6",
+     "depasser",
+     0,
+     {
+      "kmh": 54,
+      "marge": 7
+     }
+    ]
+   ],
+   "aides": [
+    {
+     "type": "repere",
+     "ego": true,
+     "dx": -1.75,
+     "dz": 10,
+     "hauteur": 0.5,
+     "p": 0,
+     "fin": 1,
+     "texte": [
+      "Pas de flèches",
+      "elle ne s’arrête pas"
+     ]
+    },
+    {
+     "type": "cible",
+     "rayon": 2.0,
+     "acteur": 0,
+     "p": 1.4,
+     "fin": 2.4,
+     "texte": [
+      "Très lent",
+      "tu peux le dépasser"
+     ]
     }
    ]
   },

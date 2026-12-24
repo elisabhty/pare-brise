@@ -101,5 +101,20 @@
       1
     ],
     "explication": "Ralentis aussi, et cherche la cause : un piéton, un animal ou un obstacle peut être caché."
+  },
+  {
+    "id": "adx-klaxon",
+    "cours": "anticiper-dangers",
+    "type": "qcm",
+    "q": "En ville, le jour, j’utilise le klaxon :",
+    "choix": [
+      "seulement en cas de danger immédiat",
+      "pour saluer un ami",
+      "pour faire avancer la file"
+    ],
+    "bonnes": [
+      0
+    ],
+    "explication": "En ville, le klaxon sert seulement à éviter un danger immédiat. La nuit, préviens plutôt par un appel de phares."
   }
 ]

@@ -35,7 +35,7 @@
   "type": "qcm",
   "q": "En période probatoire :",
   "choix": [
-   "mon taux d’alcool maximal est 0,2 g/L",
+   "je suis en infraction dès 0,2 g/L d’alcool",
    "le disque « A » est obligatoire",
    "je peux rouler à 130 sur autoroute"
   ],
@@ -43,7 +43,7 @@
    0,
    1
   ],
-  "explication": "Deux bonnes réponses : 0,2 gramme d’alcool par litre de sang au maximum, et le disque « A » à l’arrière. Sur autoroute, c’est 110, pas 130."
+  "explication": "Deux bonnes réponses : l’infraction commence à 0,2 gramme d’alcool par litre de sang, et le disque « A » est obligatoire à l’arrière. Sur autoroute, c’est 110, pas 130."
  },
  {
   "id": "pp20-4",

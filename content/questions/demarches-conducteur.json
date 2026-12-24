@@ -5,14 +5,14 @@
     "type": "qcm",
     "q": "Pour conduire une voiture, il faut le permis de catégorie :",
     "choix": [
-      "A",
-      "B",
-      "C"
+      "Permis A",
+      "Permis B",
+      "Permis C"
     ],
     "bonnes": [
       1
     ],
-    "explication": "Le B, pour une voiture. Le A, c’est pour les motos, le C pour les camions."
+    "explication": "Le permis B, pour une voiture. Le A, c’est pour les motos, le C pour les camions."
   },
   {
     "id": "dc35-2",
@@ -103,5 +103,20 @@
       0
     ],
     "explication": "Elle doit être mise à jour : change l’adresse de ta carte grise dans le mois qui suit ton déménagement."
+  },
+  {
+    "id": "dcx-remorque",
+    "cours": "demarches-conducteur",
+    "type": "qcm",
+    "q": "Avec le permis B, je peux toujours tirer une remorque de :",
+    "choix": [
+      "750 kilos",
+      "1 500 kilos",
+      "3 500 kilos"
+    ],
+    "bonnes": [
+      0
+    ],
+    "explication": "750 kilos. Une remorque plus lourde est possible si l’ensemble, voiture et remorque, ne dépasse pas 3,5 tonnes."
   }
 ]

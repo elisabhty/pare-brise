@@ -44,11 +44,12 @@ export function ouvrirSerie({ jouer = null } = {}) {
   if ($('[data-ok]', ov)) $('[data-ok]', ov).addEventListener('click', () => { fermer(); if (!fait && jouer) jouer(); }); $('.sr-x', ov).addEventListener('click', fermer);
 }
 /* une fois par jour, après la première activité, en bandeau ; deja = déjà fêtée autrement */
+let tQuitte = -1e9; if (typeof document !== 'undefined') document.addEventListener('pb:quitte', () => { tQuitte = performance.now(); });
 export function serieDuJour(deja = false) {
   const t = iso(today()); if (!activeToday() || store.get('serieFetee', null) === t) return;
-  store.set('serieFetee', t); if (deja || discret()) return;
+  store.set('serieFetee', t); if (deja || discret() || performance.now() - tQuitte < 9000) return;   // en quittant une pratique en route, la flamme qui s'allume suffit
   const n = streak(); haptic('ok'); Sound.ui('ok');
-  bandeau({ titre: n > 1 ? `${n} jours de suite` : 'Premier jour fait', image: `<span class="bd-fl">${FLAME}</span>`, action: { label: 'Voir', fn: () => ouvrirSerie() } });
+  bandeau({ titre: n > 1 ? `${n} jours de suite` : record() > 1 ? 'C’est reparti' : 'Premier jour fait', image: `<span class="bd-fl">${FLAME}</span>`, action: { label: 'Voir', fn: () => ouvrirSerie() } });
 }
 /* au premier lancement de cette version, la journée déjà faite n'est pas fêtée après coup */
 export const amorceSerie = () => { if (store.get('serieFetee', null) === null) store.set('serieFetee', activeToday() ? iso(today()) : ''); };

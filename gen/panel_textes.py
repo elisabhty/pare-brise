@@ -9,6 +9,7 @@ import json, glob, os, re
 import copy
 import panel_questions as PQ
 import panel_regles as RG
+import panel_examen as PX, panel_ajouts as PA
 
 VOIX = {
 2: [('110 sur autoroute, 100 sur chaussées séparées.', '110 sur autoroute. 100 sur les chaussées séparées, avec un muret au milieu.'),
@@ -98,28 +99,32 @@ def L(texte, tag, panneau=None, n=None, picto=None):
     if n: d['n'] = n
     if picto: d['picto'] = picto
     return d
+PLUS = {   # des lignes ajoutées à la fin d'une fiche écrite ailleurs
+1: [L('150 m, tout seul', 'Le danger est dans 150 mètres', 'X_PAN1'), L('150 m, entre deux flèches', 'Le danger dure 150 mètres', 'X_PAN2'), L('Panneau de direction bleu', 'Par l’autoroute · vert : grande ville · blanc : tout près · jaune : déviation', 'X_DBLEU')],
+31: [L('Losange blanc', 'Voie réservée : seul à bord, tu n’y vas pas', 'C118')],
+}
 FICHES = {
-2: [L('Agglomération, ville ou village', '50 km/h', 'EB10'), L('Route à double sens, rien au milieu', '80 km/h · 90 si un panneau le dit', 'B14:80'), L('Chaussées séparées : un muret au milieu', '110 km/h', 'B14:110'), L('Autoroute', '130 km/h', 'B14:130'),
-    L('Sous la pluie', '110 sur autoroute · 100 sur chaussées séparées · 80 sur les routes à 90'), L('Permis probatoire', '110 · 100 · 80, même par temps sec'), L('Tu vois à moins de 50 m', '50 km/h partout, même sans panneau')],
+2: [L('Agglomération, ville ou village', '50 km/h', 'EB10'), L('Route à double sens, rien au milieu', '80 km/h · 90 si un panneau le dit, ou s’il y a deux voies dans ton sens', 'B14:80'), L('Chaussées séparées : un muret au milieu', '110 km/h', 'B14:110'), L('Autoroute', '130 km/h', 'B14:130'),
+    L('Sous la pluie', '110 sur autoroute · 100 sur chaussées séparées · 80 sur les routes à 90'), L('Permis probatoire', '110 · 100 · 80, même par temps sec'), L('Autoroute déjà limitée à 110', '100 sous la pluie, ou en permis probatoire'), L('Tu vois à moins de 50 m', '50 km/h partout, même sans panneau')],
 3: [L('Ni panneau, ni feu', 'Priorité à droite : tu laisses passer celui de droite'), L('Triangle avec une croix', 'Priorité à droite à la prochaine intersection', 'AB1'), L('Triangle au gros trait noir', 'Tu es prioritaire, une seule fois', 'AB2'),
     L('Losange jaune', 'Tu es prioritaire, jusqu’au panneau de fin', 'AB6'), L('Losange barré', 'Fin de la priorité', 'AB7'), L('Cédez-le-passage', 'Tu laisses passer tout le monde, arrêt si besoin', 'AB3a'), L('Stop', 'Arrêt à la ligne, puis tu laisses passer', 'AB4'),
-    L('Giratoire, ou rond-point', 'Tu laisses passer ceux qui y tournent, à ta gauche', 'AB25'), L('Tu tournes à gauche', 'Ceux d’en face, tout droit, passent d’abord')],
+    L('Giratoire', 'Tu laisses passer ceux qui y tournent, à ta gauche', 'AB25'), L('Tu tournes à gauche', 'Ceux d’en face, tout droit, passent d’abord')],
 4: [L('Distance de réaction', 'Vitesse sans le zéro, × 3 · à 50 : 15 m'), L('Distance d’arrêt, sol sec', 'Vitesse sans le zéro, au carré · à 50 : 25 m'), L('Distance d’arrêt, sol mouillé', '× 1,5 · à 50 : 38 m'), L('Distance de sécurité', '2 secondes au moins')],
 5: [L('Permis définitif', '0,5 g par litre de sang = 0,25 mg par litre d’air'), L('Permis probatoire', '0,2 g par litre de sang = 0,1 mg par litre d’air'), L('0,8 g ou plus', 'Délit, pour tout le monde'), L('Faire baisser l’alcool', 'Seul le temps : ni café, ni eau, ni douche')],
 6: [L('L’agent', 'Il commande avant tout le monde', n=1), L('Les feux', 'Ils passent avant les panneaux', n=2), L('Les panneaux', 'Stop, cédez-le-passage, priorité', n=3), L('La priorité à droite', 'Quand il n’y a rien d’autre', n=4),
-    L('Feu orange fixe', 'Tu t’arrêtes, sauf si c’est dangereux', 'A17'), L('Feu orange clignotant', 'Pas de priorité : suis le panneau, sinon priorité à droite'), L('Giratoire avec cédez-le-passage', 'Ceux qui y tournent passent d’abord', 'AB25'), L('Sas vélo', 'La voiture s’arrête à la première ligne')],
-7: [L('Ligne continue', 'Tu ne passes pas dessus · exception : tes roues de gauche, pour dépasser un vélo'), L('Ligne discontinue', 'Tu peux la franchir, si c’est sans danger'), L('Traits longs et rapprochés', 'Une ligne continue arrive'), L('Ligne mixte', 'Tu regardes la ligne de ton côté'),
+    L('Feu orange fixe', 'Tu t’arrêtes, sauf si c’est dangereux', 'A17'), L('Feu orange clignotant', 'Pas de priorité : suis le panneau, sinon priorité à droite'), L('Flèche orange qui clignote', 'Tu passes dans son sens, après tout le monde'), L('Giratoire avec cédez-le-passage', 'Ceux qui y tournent passent d’abord', 'AB25'), L('Sas vélo', 'La voiture s’arrête à la première ligne')],
+7: [L('Ligne continue', 'Tu ne passes pas dessus · exception : tes roues de gauche, pour dépasser un vélo'), L('Ligne discontinue', 'Tu peux la franchir, si c’est sans danger'), L('Traits longs, avec des flèches', 'Une ligne continue arrive'), L('Traits longs, sans flèches, sur des kilomètres', 'Dissuasion : tu dépasses seulement un véhicule très lent'), L('Ligne mixte', 'Tu regardes la ligne de ton côté'),
     L('Flèches de rabattement', 'Reviens à droite'), L('Ligne jaune continue', 'Arrêt et stationnement interdits', 'B6d'), L('Ligne jaune en pointillés', 'Stationnement interdit, arrêt permis', 'B6a1'), L('Zébras', 'Ni rouler, ni se garer dessus')],
-8: [L('Devant', 'Ligne discontinue, pas de panneau d’interdiction', n=1), L('En face', 'Personne, et tu vois assez loin', n=2), L('Derrière', 'Rétros, clignotant, angle mort', n=3), L('Panneau rond, voiture rouge', 'Interdit de dépasser, sauf les deux-roues', 'B3'),
-    L('Dépasser un vélo', '1 m en agglomération · 1,50 m hors agglomération'), L('On te double', 'N’accélère pas, serre à droite'), L('Croiser sur une route étroite', 'Serre à droite et ralentis')],
+8: [L('Devant', 'Ligne discontinue, pas de panneau d’interdiction', n=1), L('En face', 'Personne, et tu vois assez loin', n=2), L('Derrière', 'Rétros, clignotant, angle mort', n=3), L('Panneau rond, voiture rouge', 'Interdit de dépasser un véhicule à moteur, sauf un deux-roues', 'B3'),
+    L('Dépasser un vélo', '1 m en agglomération · 1,50 m hors agglomération'), L('On te double', 'N’accélère pas, serre à droite'), L('Croiser sur une route étroite', 'Serre à droite et ralentis'), L('Passage étroit, rond bordé de rouge', 'Tu laisses passer ceux d’en face', 'B15'), L('Passage étroit, carré bleu', 'Tu passes en premier', 'C18')],
 9: [L('Arrêt', 'Un court moment, au volant ou juste à côté'), L('Stationnement', 'Tout le reste : tu t’éloignes, ou tu attends longtemps'), L('Une barre', 'Stationnement interdit, arrêt permis', 'B6a1'), L('Une croix', 'Arrêt et stationnement interdits', 'B6d'),
-    L('Toujours interdit, même 10 secondes', 'Passage piéton, trottoir, voie de bus, piste cyclable, place réservée aux personnes handicapées, tunnel, passage à niveau'), L('Place « Livraison »', 'Pour charger ou décharger seulement'), L('Très gênant', '135 €, et la fourrière possible · par exemple un trottoir'), L('Gênant', '35 € · par exemple la double file'), L('Avant d’ouvrir', 'Rétroviseur et angle mort')],
-10: [L('Pour entrer', 'Accélère, puis cède à ceux qui y roulent déjà', 'C107'), L('Vitesse', '130 · 110 sous la pluie ou en probatoire · 50 si tu vois à moins de 50 m', 'B14:130'), L('Ta voie normale', 'Celle de droite · la gauche sert à doubler'), L('Ta distance', 'Deux chevrons, ou deux traits de la bande d’urgence'), L('Sortie ratée', 'Continue jusqu’à la suivante · marche arrière et demi-tour interdits'),
+    L('Toujours interdit, même 10 secondes', 'Passage piéton, trottoir, voie de bus, piste cyclable, place réservée aux personnes handicapées, tunnel, passage à niveau'), L('Place « Livraison »', 'Pour charger ou décharger seulement'), L('Très gênant', '135 €, et la fourrière possible · par exemple un trottoir'), L('Gênant', '35 € · par exemple la double file'), L('Dangereux', '135 € et 3 points · virage, haut de côte, carrefour'), L('Zone bleue', 'Ton disque, à l’heure d’arrivée · sinon 35 €', 'B6b3'), L('On change de côté', 'Du 1er au 15 : numéros impairs · ensuite : pairs', 'B6a2'), L('Avant d’ouvrir', 'Rétroviseur et angle mort')],
+10: [L('Pour entrer', 'Accélère, puis cède à ceux qui y roulent déjà', 'C107'), L('Vitesse', '130 · 110 sous la pluie ou en probatoire (100 si elle est déjà à 110) · 50 si tu vois à moins de 50 m', 'B14:130'), L('Ta voie normale', 'Celle de droite · la gauche sert à doubler'), L('Ta distance', 'Deux chevrons, ou deux traits de la bande d’urgence'), L('Sortie ratée', 'Continue jusqu’à la suivante · marche arrière et demi-tour interdits'),
      L('Panne : la bande d’arrêt d’urgence', 'Feux de détresse allumés', n=1), L('Gilet jaune', 'Avant de sortir, côté droit', n=2), L('Derrière la glissière', 'Tout le monde, à l’abri', n=3), L('Alerter', 'Borne orange, ou 112', n=4), L('Véhicule arrêté au bord', 'Ralentis, puis change de voie ou décale-toi')],
 11: [L('Il traverse, ou il veut traverser', 'Tu t’arrêtes, même hors du passage piéton'), L('Tu ne le laisses pas passer', '135 € et 6 points : fin du permis au début du probatoire'), L('Ballon, école, bus arrêté', 'Ralentis, le pied près du frein', 'A13a'), L('Zone 30', '30 km/h au maximum', 'B30'),
      L('Zone de rencontre', '20 km/h, piétons prioritaires partout', 'B52'), L('Aire piétonne', 'Au pas, seulement si le panneau t’autorise', 'B54')],
 12: [L('Dépasser un vélo ou une trottinette', '1 m en agglomération · 1,50 m hors agglomération'), L('Ligne continue', 'Tes roues de gauche peuvent passer dessus, si personne n’arrive'), L('Avant de tourner à droite', 'Rétroviseur, puis tourne la tête : l’angle mort'), L('Piste cyclable obligatoire', 'Pour les vélos et les trottinettes, jamais pour ta voiture', 'B22a'),
-     L('Trottinette électrique', '14 ans minimum · une seule personne · 25 km/h'), L('Où roule-t-elle ?', 'Sur la piste cyclable, jamais sur le trottoir'), L('Casque à vélo', 'Obligatoire avant 12 ans'), L('Casque à trottinette', 'Obligatoire dans certains départements, conseillé partout')],
+     L('Trottinette électrique', '14 ans minimum · une seule personne · 25 km/h'), L('Où roule-t-elle ?', 'Sur la piste cyclable, jamais sur le trottoir'), L('Casque à vélo', 'Obligatoire avant 12 ans'), L('Casque à trottinette', 'Obligatoire à Paris et autour, avec un gilet réfléchissant · conseillé partout')],
 13: [L('Camion', 'Tu vois son visage dans son rétroviseur ? Alors il te voit'), L('Camion qui tourne', 'Il prend de la place : ne te mets jamais à sa droite'), L('Bus qui quitte son arrêt', 'En agglomération, tu le laisses repartir'), L('Moto', 'Difficile à voir, et plus rapide qu’on le pense'), L('Entre les files', 'Motos et scooters de plus de 50 cm³, à 50 km/h au maximum')],
 14: [L('Feux bleus et sirène à deux tons', 'Police, pompiers, SAMU : ils passent avant tout le monde'), L('Pour les aider', 'Calme, serre à droite, pas de freinage brusque'), L('Au feu rouge', 'Décale-toi, sans franchir le feu'), L('Feux bleus sans sirène', 'Aide-le quand même à passer'), L('Ambulance privée, trois tons', 'Pas prioritaire, mais aide-la à passer'), L('Lumière orange', 'Un danger, pas une priorité : ralentis')],
 15: [L('Feux de position', 'Pour être vu : voiture garée la nuit, route non éclairée'), L('Feux de croisement', '30 m : la nuit, sous la pluie, dans un tunnel'), L('Feux de route', '100 m : route non éclairée, sans éblouir personne'), L('Feux de brouillard avant', 'Brouillard, chute de neige, forte pluie'), L('Feu de brouillard arrière', 'Brouillard ou chute de neige, jamais sous la pluie'), L('On t’éblouit', 'Regarde le bord droit, ralentis')],
@@ -134,18 +139,18 @@ FICHES = {
      L('Zéro point', 'Permis plus valable : 6 mois sans conduire (1 an la 2e fois en 5 ans), puis à repasser'), L('Ton solde', 'Sur le site officiel « Mes points permis »')],
 21: [L('Le siège', 'Pédale de gauche à fond, jambe légèrement fléchie', n=1), L('Le dossier', 'Bras tendus, tes poignets touchent le haut du volant', n=2), L('L’appui-tête', 'Son haut au niveau du haut du crâne', n=3), L('Les rétroviseurs', 'Un petit bout de ta carrosserie sur les côtés', n=4), L('La ceinture', 'Bien à plat, sur l’épaule et le bassin', n=5),
      L('Avant de partir', 'Rétros, clignotant, angle mort'), L('En quittant la voiture', 'Frein serré, rapport engagé, moteur coupé')],
-22: [L('Ceinture', 'Obligatoire à toutes les places'), L('Ta ceinture', 'Oubliée : 135 € et 3 points'), L('Passager de moins de 18 ans', 'Sans ceinture : c’est toi qui paies 135 €, sans perte de points'), L('Enfant de moins de 10 ans', 'Siège auto ou rehausseur, à l’arrière sauf exceptions'), L('Bébé à l’avant', 'Dos à la route, airbag passager désactivé'), L('Coffre', 'Le lourd en bas, rien sur la plage arrière')],
+22: [L('Ceinture', 'Obligatoire à toutes les places'), L('Ta ceinture', 'Oubliée : 135 € et 3 points'), L('Passager de moins de 18 ans', 'Sans ceinture : c’est toi qui paies 135 €, sans perte de points'), L('Enfant de moins de 10 ans', 'Siège auto ou rehausseur, à l’arrière sauf exceptions'), L('Bébé à l’avant', 'Dos à la route, airbag passager désactivé'), L('Coffre', 'Le lourd en bas, rien sur la plage arrière'), L('Ça dépasse derrière', '3 m au plus, et un signal dès 1 m · rien devant')],
 23: [L('Pneus', '1,6 mm de profondeur au minimum'), L('Pression', 'Une fois par mois, pneus froids'), L('Voyant rouge', 'Arrête-toi dès que possible, en sécurité'), L('Voyant orange', 'Fais vérifier rapidement'), L('ABS', 'Tu gardes la direction en freinant fort')],
-24: [L('Limiteur', 'T’empêche de dépasser la vitesse choisie, mais ne freine pas en descente'), L('Régulateur', 'Garde la vitesse choisie'), L('Régulateur adaptatif', 'Garde la vitesse et la distance'), L('Freinage d’urgence', 'Peut freiner si tu ne réagis pas, sans garantie'), L('Toujours', 'Mains sur le volant, yeux sur la route')],
+24: [L('Limiteur', 'T’évite de dépasser la vitesse choisie, mais ne freine pas en descente'), L('Régulateur', 'Garde la vitesse choisie'), L('Régulateur adaptatif', 'Garde la vitesse et la distance'), L('Freinage d’urgence', 'Peut freiner si tu ne réagis pas, sans garantie'), L('Toujours', 'Mains sur le volant, yeux sur la route')],
 25: [L('Protéger', 'Feux de détresse, gilet, triangle à 30 m au moins', n=1), L('Alerter', '112 partout en Europe · 15, 17 ou 18 · 114 si tu n’entends pas', n=2), L('Secourir', 'Seulement les gestes que tu connais', n=3), L('Elle saigne beaucoup', 'Appuie fort sur la plaie'), L('Inconsciente, mais elle respire', 'Sur le côté'), L('Motard blessé', 'Laisse toujours son casque'), L('Ne rien faire', 'Un délit : la non-assistance à personne en danger')],
 26: [L('Contrôle de police', 'Permis et carte grise, en papier ou dans l’appli France Identité'), L('Assurance', 'Obligatoire, au moins pour les dommages aux autres'), L('Contrôle technique', 'Dans les 6 mois avant ses 4 ans, puis tous les 2 ans'), L('Constat amiable', 'À envoyer sous 5 jours ouvrés, les jours de semaine'), L('Tu déménages', 'Un mois pour changer l’adresse de la carte grise')],
 27: [L('Amende de 135 €', '90 € si tu paies vite, 375 € si tu paies trop tard'), L('Stop, feu rouge', '4 points'), L('Piéton que tu ne laisses pas passer', '6 points'), L('50 km/h de trop, ou plus', 'Délit, 6 points'), L('Alcool, dès 0,5 g/L', '135 € et 6 points · dès 0,2 en permis probatoire'), L('Alcool, dès 0,8 g/L', 'Délit : tribunal, 6 points'),
      L('Plusieurs infractions à la fois', '8 points au maximum, 9 pour alcool et drogue ensemble'), L('Suspension', 'On te rend ton permis après un temps'), L('Annulation', 'Tu dois le repasser')],
 30: [L('Les rétros', 'Celui du milieu, puis celui du côté où tu vas', n=1), L('Le clignotant', 'Tôt, avant de ralentir', n=2), L('L’angle mort', 'Tourne la tête vers l’épaule', n=3), L('Tu y vas', 'Seulement si c’est libre', n=4), L('Tu tournes à droite', 'Le vélo et le piéton qui vont tout droit passent d’abord'), L('Tu tournes à gauche', 'Ceux d’en face passent d’abord'), L('Se déporter', 'Décaler ta voiture sur le côté')],
 32: [L('Qui commande ?', 'L’agent, les feux, les panneaux, puis la priorité à droite'), L('Tu tournes à gauche', 'La voiture d’en face, tout droit, passe d’abord'), L('Vous tournez tous les deux à gauche', 'Vous vous croisez, puis chacun tourne derrière l’autre'), L('Tramway', 'Il est prioritaire'), L('Rails', 'Ne t’y arrête jamais'), L('Feu vert, carrefour bouché', 'Tu attends')],
-33: [L('Ballon, camion garé, voiture qui freine', 'Des indices : ralentis'), L('Près d’une école', 'Ralentis, regarde les trottoirs', 'A13a'), L('Route glissante', 'Moins vite, plus de distance', 'A4'), L('Dans l’angle mort d’une voiture', 'N’y reste pas : ralentis, ou dépasse'), L('Ton regard', 'Loin, les côtés, les rétros, et tu recommences')],
+33: [L('Ballon, camion garé, voiture qui freine', 'Des indices : ralentis'), L('Près d’une école', 'Ralentis, regarde les trottoirs', 'A13a'), L('Route glissante', 'Moins vite, plus de distance', 'A4'), L('Dans l’angle mort d’une voiture', 'N’y reste pas : ralentis, ou dépasse'), L('Ton regard', 'Loin, les côtés, les rétros, et tu recommences'), L('Klaxon en ville', 'Danger immédiat seulement · la nuit, appel de phares')],
 34: [L('Pneus', 'Coupures, usure, pression à froid'), L('Feux', 'Avant, arrière, clignotants, feux stop'), L('Vitres et essuie-glaces', 'Propres, balais changés s’ils laissent des traces'), L('Niveaux sous le capot', 'Entre mini et maxi, moteur froid'), L('Voyant rouge', 'Arrête-toi dès que possible'), L('Voyant orange', 'Fais vérifier rapidement'), L('Révision', 'Aux dates du carnet, même si tout va bien')],
-35: [L('Permis B', 'Pour conduire une voiture'), L('Carte grise', 'Son vrai nom : certificat d’immatriculation'), L('Assurance', 'Au moins la responsabilité civile, dite au tiers'), L('Contrôle technique', 'Dans les 6 mois avant ses 4 ans, puis tous les 2 ans'), L('Tu vends', '15 jours pour déclarer la cession, en ligne'), L('Tu achètes, tu déménages', 'Un mois pour mettre la carte grise à jour')],
+35: [L('Permis B', 'Voiture de 3,5 t et 9 places au plus · remorque de 750 kg'), L('Carte grise', 'Son vrai nom : certificat d’immatriculation'), L('Assurance', 'Au moins la responsabilité civile, dite au tiers'), L('Contrôle technique', 'Dans les 6 mois avant ses 4 ans, puis tous les 2 ans'), L('Tu vends', '15 jours pour déclarer la cession, en ligne'), L('Tu achètes, tu déménages', 'Un mois pour mettre la carte grise à jour')],
 }
 
 def _remplace(o, a, b):
@@ -179,6 +184,7 @@ def applique(C):
     for c in C: c['scenes'][0].update(eyebrow=f"Cours {c['ordre']} · {themes[c['theme']]}", titre=c['titre'])
     for n, p in PIEGES.items(): C[n - 1]['piege'] = p
     for n, m in FICHES.items(): C[n - 1]['memo'] = m
+    for n, L_ in PLUS.items(): C[n - 1]['memo'] = [x for x in C[n - 1]['memo'] if x['texte'] not in [y['texte'] for y in L_]] + L_
     return faux
 
 def _reponses(avant, bonnes, choix):
@@ -207,7 +213,7 @@ def regles(RAC, ex):
     def sit(cle):
         o, n = map(int, cle.split('.')); L = ex[C[o]['id']]['situations']; return L[n - 1] if n <= len(L) else None
     for cle, (e, p), k, fin in RG.VS:
-        s = sit(cle); k = dict(k); o = k.pop('source', int(cle.split('.')[0])); sc = C[o]['scenes'][e]; d = sc['plans'][p]['decor'] if p is not None else sc.get('decor') or sc
+        s = sit(cle); k = dict(k); o = k.pop('source', int(cle.split('.')[0])); sc = [x for x in C[o]['scenes'] if not x.get('relecture')][e]; d = sc['plans'][p]['decor'] if p is not None else sc.get('decor') or sc
         if not s: faux.append(f'image {cle}'); continue
         for a in DECOR + ['apres', 'fin', 'bruit', 'loupe', 'accessoires', 'puis', 'compteur', 'limite', 'focus']: s.pop(a, None)
         s.update({a: copy.deepcopy(d[a]) for a in DECOR if a in d})
@@ -240,6 +246,7 @@ def pratiques(RAC, ecrit):
     FQ = {os.path.basename(f)[:-5]: f for f in glob.glob(os.path.join(RAC, 'content', 'questions', '*.json'))}
     BQ = {c: open(f, encoding='utf8').read() for c, f in FQ.items()}; B = {c: json.loads(b) for c, b in BQ.items()}
     ex = {e['cours']: e for e in E if e['meca'] == 'examen'}; serie = {s['cours']: s for s in S}
+    PX.questions(ex, B, -1)
     def banque(cours, id, q, choix, exp):
         t, ok = _reponses(None, [0], choix); B[cours] = [x for x in B[cours] if x['id'] != id] + [dict(id=id, cours=cours, type='qcm', q=q, choix=t, bonnes=ok, explication=exp)]
         if id not in serie[cours]['questions']: serie[cours]['questions'].append(id)
@@ -258,9 +265,10 @@ def pratiques(RAC, ecrit):
             if x.get('fait') or x['q'] not in (ancien, q) or 'choix' not in x: continue
             _pose(x, q, choix, {a: v for a, v in k.items() if a in ('exp', 'rep')}); x['fait'] = True; n += 1
         if not n: faux.append(f'{cours} : « {ancien} »')
-    for cours, id, q, choix, exp, k in PQ.NS:
+    for cours, id, q, choix, exp, k in PQ.NS + [(*x, {'pratique': x[1] not in ('px-dir', 'cfx-fleche')}) for x in PA.QUESTIONS]:
         banque(cours, id, q, choix, exp)
-        if k.get('pratique', True): b = B[cours][-1]; ex[cours]['situations'] = [s for s in ex[cours]['situations'] if s.get('qid') != id]; ex[cours]['situations'].append(dict(q=q, choix=b['choix'][:], bonnes=b['bonnes'][:], explication=exp, qid=id, mode='qcm'))
+        ex[cours]['situations'] = [s for s in ex[cours]['situations'] if s.get('qid') != id]
+        if k.get('pratique', True): b = B[cours][-1]; ex[cours]['situations'].append(dict(q=q, choix=b['choix'][:], bonnes=b['bonnes'][:], explication=exp, qid=id, mode='qcm'))
     for cours, q, exp, ctx in PQ.ES:
         n = 0
         for x in ex[cours]['situations'] + B[cours]:
@@ -271,6 +279,8 @@ def pratiques(RAC, ecrit):
             if v is None: ex[cours]['situations'][n - 1].pop(a, None)
             else: ex[cours]['situations'][n - 1][a] = v
     faux += regles(RAC, ex)
+    faux += PX.questions(ex, B, 1)
+    PX.defis(E, B)
     if faux: raise SystemExit('QUESTIONS INTROUVABLES :\n  ' + '\n  '.join(faux))
     for e in ex.values():
         for s in e['situations']: s.pop('fait', None)

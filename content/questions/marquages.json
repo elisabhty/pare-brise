@@ -73,5 +73,20 @@
    0
   ],
   "explication": "Celle de ton côté : sur une ligne mixte, tu lis toujours la ligne la plus proche de toi."
+ },
+ {
+  "id": "mx-dissuasion",
+  "cours": "marquages",
+  "type": "qcm",
+  "q": "Des traits longs et rapprochés se suivent sur des kilomètres, sans flèche au sol. Je peux dépasser :",
+  "choix": [
+   "seulement un véhicule très lent",
+   "toutes les voitures",
+   "personne"
+  ],
+  "bonnes": [
+   0
+  ],
+  "explication": "C’est une ligne de dissuasion. Tu dépasses seulement un véhicule très lent, comme un tracteur, et si personne n’arrive."
  }
 ]

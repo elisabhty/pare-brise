@@ -292,7 +292,7 @@ function buildSalle() {
     scene: s, plot,
     enter() { mode = 'idle'; dit = 0.5; },
     update(dt, t) {
-      plot.update(dt, t); dit -= dt; if (dit < 0) { dit = 5 + Math.random() * 4; plot.joue(Math.random() < 0.7 ? 'montre' : 'coucou'); }
+      plot.update(dt, t); dit -= dt; if (dit < 0) { dit = 5 + Math.random() * 4; plot.joue(Math.random() < 0.7 ? 'tableau' : 'coucou'); }
       beamMat.uniforms.uTime.value = t;
       for (let i = 0; i < N; i++) {
         const d = seeds[i]; const a = d.a + t * d.sp;
@@ -315,7 +315,7 @@ function buildSalle() {
     setPoster(draw) { draw(posterC.getContext('2d'), posterC.width, posterC.height); posterT.needsUpdate = true; },
     /* s'asseoir : l'allée, le siège, puis l'écran ; durée totale d'environ deux secondes */
     async takeSeat(rapide = 1) {
-      mode = 'seat'; plot.joue('montre');
+      mode = 'seat'; plot.joue('tableau');
       const p0 = rig.pos.clone(), tg0 = rig.target.clone();
       const aisle1 = V(0, rowY(5) + 1.65, rowZ(5) + 0.4), aisle2 = V(0.05, rowY(2) + 1.55, rowZ(2) + 0.75);
       const curve = new THREE.CatmullRomCurve3([p0, aisle1, aisle2, seatEye], false, 'centripetal');

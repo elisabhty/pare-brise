@@ -31,6 +31,7 @@ function markTex(kind, K) {
     else if (kind === 'handicape') { x.fillStyle = '#1F5FD1'; x.beginPath(); x.roundRect ? x.roundRect(14, 60, 164, 264, 18) : x.rect(14, 60, 164, 264); x.fill(); x.fillStyle = '#fff'; x.strokeStyle = '#fff'; x.lineWidth = 14; x.beginPath(); x.arc(84, 104, 15, 0, 7); x.fill(); x.beginPath(); x.moveTo(84, 128); x.lineTo(84, 196); x.lineTo(132, 196); x.lineTo(150, 252); x.stroke(); x.beginPath(); x.moveTo(84, 156); x.lineTo(124, 156); x.stroke(); x.lineWidth = 12; x.beginPath(); x.arc(92, 222, 44, -0.3, Math.PI * 1.35); x.stroke(); }
     else if (kind === 'livraison') { x.strokeStyle = '#FFC91F'; x.fillStyle = '#FFC91F'; x.lineWidth = 12; x.setLineDash([44, 22]); x.strokeRect(14, 12, 164, 360); x.setLineDash([]); x.save(); x.translate(96, 192); x.rotate(-Math.PI / 2); x.font = 'bold 50px Arial, Helvetica, sans-serif'; x.textAlign = 'center'; x.scale(1.02, 1.5); x.fillText('LIVRAISON', 0, 18, 320); x.restore(); }
     else if (kind === 'velo') { x.lineWidth = 12; x.save(); x.translate(96, 192); x.rotate(-Math.PI / 2); x.scale(1.5, 1); x.beginPath(); x.arc(-34, 22, 22, 0, 7); x.stroke(); x.beginPath(); x.arc(34, 22, 22, 0, 7); x.stroke(); x.beginPath(); x.moveTo(-34, 22); x.lineTo(-12, -6); x.lineTo(22, -6); x.lineTo(34, 22); x.moveTo(-12, -6); x.lineTo(4, 22); x.lineTo(22, -6); x.stroke(); x.restore(); }
+    else if (kind === 'losange') { x.lineWidth = 17; x.lineJoin = 'miter'; x.beginPath(); x.moveTo(96, 22); x.lineTo(146, 192); x.lineTo(96, 362); x.lineTo(46, 192); x.closePath(); x.stroke(); }   // voie réservée
     else if (kind === 'zebras') { x.lineWidth = 10; x.strokeRect(8, 8, 176, 368); x.save(); x.beginPath(); x.rect(8, 8, 176, 368); x.clip(); x.lineWidth = 16; for (let y = -200; y < 400; y += 46) { x.beginPath(); x.moveTo(0, y + 192); x.lineTo(192, y); x.stroke(); } x.restore(); }
   });
   const t = K.canvasTex(c); t.anisotropy = 8; return (MARKS[kind] = t);
@@ -127,7 +128,7 @@ export function buildSim(K) {
   let actors = [], ticks = new Set(), pick = [], anchorList = [], ownMats = [], signs = [], chunks = [];
   let camMode = 'cockpit', camT = { pos: V(0, 0, 0), target: V(0, 0, 0), fov: 58 }, camFree = null;
   let camFrom = null, camBlend = 1;
-  let shakeK = 0, envLen = 1600, stopAtEnd = true, timeScale = 1;
+  let garees = [], shakeK = 0, envLen = 1600, stopAtEnd = true, timeScale = 1;
   const tmpA = V(0, 0, 0), tmpB = V(0, 0, 0);
   const guide = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x34C759, transparent: true, opacity: 0.32, depthWrite: false })); guide.visible = false; s.add(guide);
   let guideLen = 0;
@@ -216,7 +217,7 @@ export function buildSim(K) {
     if (K.xfade) K.xfade(460);   // d'un décor à l'autre, toujours en fondu
     clearRun(); finVoie(); charge++; nTemps++; timeScale = butTemps;
     cfg = { env: spec.env || 'route', meteo: spec.meteo || 'jour', ...spec };
-    envLen = spec.longueur || 1600; stopAtEnd = spec.stopFin !== false;
+    garees = []; envLen = spec.longueur || 1600; stopAtEnd = spec.stopFin !== false;
     lightsCfg.clignotant = null; lightsCfg.voyant = null; graineP = spec.graine || 7;
     P.s = spec.depart || 0; P.v = (spec.kmh || 0) / 3.6; P.target = P.v; P.mode = 'auto'; P.gas = P.brake = 0; P.x = spec.voie ?? LANE; P.arc = null;
     corps.cap = corps.tang = corps.roul = 0; corps.px = P.x;
@@ -247,9 +248,9 @@ export function buildSim(K) {
     segs.forEach(sg => {
       // ligne mixte : continue de notre côté, discontinue de l'autre
       if (sg.type === 'mixte' || sg.type === 'mixte-libre') { const ct = sg.type === 'mixte' ? 1 : -1; const m = new THREE.Mesh(geo('cont', () => new THREE.PlaneGeometry(0.15, 1, 1, 200).rotateX(-Math.PI / 2)), white); m.scale.z = sg.a - sg.de; m.position.set(0.16 * ct, 0.012, local((sg.de + sg.a) / 2)); m.receiveShadow = true; run.add(m); for (let S = sg.de; S < sg.a; S += 13) if (free(S)) list.push([S + 1.5, -0.16 * ct]); return; }
-      if (sg.type === 'continue') { const m = new THREE.Mesh(geo('cont', () => new THREE.PlaneGeometry(0.15, 1, 1, 200).rotateX(-Math.PI / 2)), white); m.scale.z = sg.a - sg.de; m.position.set(0, 0.012, local((sg.de + sg.a) / 2)); m.receiveShadow = true; run.add(m); return; }
+      if (sg.type === 'continue') { const m = new THREE.Mesh(geo('cont', () => new THREE.PlaneGeometry(0.15, 1, 1, 200).rotateX(-Math.PI / 2)), white); m.scale.z = sg.a - sg.de; m.position.set(sg.x || 0, 0.012, local((sg.de + sg.a) / 2)); m.receiveShadow = true; run.add(m); return; }
       const per = sg.type === 'annonce' ? 4.33 : 13;
-      for (let S = sg.de; S < sg.a; S += per) if (free(S)) list.push(S + 1.5);
+      for (let S = sg.de; S < sg.a; S += per) if (free(S)) list.push([S + 1.5, sg.x || 0]);
     });
     if (!list.length) return;
     const im = new THREE.InstancedMesh(dashG, white, list.length); const o = new THREE.Object3D();
@@ -360,7 +361,7 @@ export function buildSim(K) {
       const masque = (S2, sd) => (spec.montres || []).some(([S, x]) => Math.sign(x) === sd && Math.abs(x) > 4.4 && S2 > S - 24 && S2 < S + 4);
       for (const sd of [-1, 1]) {
         let S = -210, avant = -1; while (S < L) { let k = (rb() * IMM.length) | 0; if (k === avant) k = (k + 1) % IMM.length; const w = K3.largeurDe(IMM[k][1]); if (free(S) && free(S + w) && free(S + w / 2)) { murs[k].push([sd * 9.5, 0, local(S + w / 2), 1, 1, 1, sd > 0 ? Math.PI : 0, TEINTE[(rb() * TEINTE.length) | 0]]); avant = k; S += w; } else S += free(S) ? 1 : 2; }
-        for (let S2 = -190; S2 < L; S2 += 6 + r() * 7) { if (spec.sansGarees || !free(S2) || r() < 0.35 || reserve.some(q => Math.abs(q - S2) < 9)) continue; parked.push({ S: S2, x: sd * 4.6, c: [0x3A6DF0, 0xE84A4A, 0x2E3440, 0xF4F6FA, 0x9AA3AF, 0x2FA37A, 0xF2B233][(r() * 7) | 0], t: (r() * 3) | 0, sd }); S2 += 3; }
+        for (let S2 = -190; S2 < L; S2 += 6 + r() * 7) { if (spec.sansGarees || !free(S2) || r() < 0.35 || reserve.some(q => Math.abs(q - S2) < 9)) continue; garees.push([S2, sd * 4.6]); parked.push({ S: S2, x: sd * 4.6, c: [0x3A6DF0, 0xE84A4A, 0x2E3440, 0xF4F6FA, 0x9AA3AF, 0x2FA37A, 0xF2B233][(r() * 7) | 0], t: (r() * 3) | 0, sd }); S2 += 3; }
         for (let S2 = -190; S2 < L; S2 += 18) if (free(S2)) { const n0 = [arbres.h0, arbres.h1, arbres.t, taches].map(l => l.length); arbre(sd * 6.75, S2, 1.42 + rb() * 0.22, 2.75); if (masque(S2, sd)) [arbres.h0, arbres.h1, arbres.t, taches].forEach((l, i) => { l.length = n0[i]; }); else fosses.push([sd * 6.75, 0.156, local(S2), 1.1, 1, 1.1]); }
         for (let S2 = -208; S2 < L; S2 += 26) if (free(S2)) { lampP.push([sd * 6.15, 0.1, local(S2), 1, 1, 1, sd > 0 ? 0 : Math.PI]); lampH.push([sd * 6.15, 0.1, local(S2), 1, 1, 1, sd > 0 ? 0 : Math.PI]); pools.push([sd * 4.6, 0.03, local(S2), 10, 1, 10]); taches.push([sd * 6.15, 0.16, local(S2), 0.7, 1, 0.7]); }
         for (let S2 = -196; S2 < L; S2 += 18) { if (!calme(S2) || rb() < 0.3) continue; if (rb() < 0.5) bancs.push([sd * 8.45, 0.15, local(S2), 1, 1, 1, sd > 0 ? 0 : Math.PI]); else jard.push([sd * 8.75, 0.02, local(S2), 1, 1, 1, 0]); taches.push([sd * 8.5, 0.16, local(S2), 1.0, 1, 2.3]); }
@@ -450,7 +451,7 @@ export function buildSim(K) {
     boites.set(g, b); return b;
   };
   const API = {
-    voiture(o = {}) { const g = carMesh(o.couleur ?? [0x3A6DF0, 0xE84A4A, 0x2E3440, 0x9AA3AF, 0x2FA37A][(Math.random() * 5) | 0], { gyro: o.gyro, long: o.long }); return actor(g, { kind: 'voiture', ...o, heading: o.heading ?? (o.sens === -1 ? Math.PI : 0) }); },
+    voiture(o = {}) { const g = carMesh(o.couleur ?? [0x3A6DF0, 0xE84A4A, 0x9AA3AF, 0x2FA37A, 0x2E3440][(graineP * 3 + actors.length * 2) % 5], { gyro: o.gyro, long: o.long }); return actor(g, { kind: 'voiture', ...o, heading: o.heading ?? (o.sens === -1 ? Math.PI : 0) }); },
     ...Object.fromEntries([['ambulance', () => fourgonMesh('ambulance'), 5.4, 2], ['samu', () => fourgonMesh('samu'), 5.4, 2], ['vsav', () => fourgonMesh('vsav'), 5.4, 2], ['fourgon', o => fourgonMesh('fourgon', o.couleur), 5.4, 2], ['police', () => policeMesh(), 4.2, 1.8], ['gendarmerie', () => policeMesh(true), 4.2, 1.8], ['pompiers', () => pompiersMesh(), 7.2, 2.3], ['depanneuse', o => depanneuseMesh(o.charge), 6.2, 2.1]]
       .map(([k, f, len, wid]) => [k, (o = {}) => { const g = f(o); if (o.gyro === false) delete g.userData.gyro; return actor(g, { kind: 'voiture', len, wid, ...o, heading: o.heading ?? (o.sens === -1 ? Math.PI : 0) }); }])),
     // chaque passant a son allure ; la nuit, sans gilet, il est habillé sombre (c'est tout le sujet)
@@ -467,14 +468,16 @@ export function buildSim(K) {
     tram(o = {}) { const g = tramMesh(o.couleur ?? 0x2FA37A); return actor(g, { kind: 'tram', len: 23, wid: 2.5, ...o, heading: o.heading ?? (o.sens === -1 ? Math.PI : 0) }); },
     train(o = {}) { const g = trainMesh(o.couleur ?? 0xC9D0DA); return actor(g, { kind: 'train', len: 35, wid: 2.6, ...o, heading: o.heading ?? (o.sens === -1 ? Math.PI : 0) }); },
     triangle(o = {}) { const g = triangleMesh(); return actor(g, { kind: 'triangle', len: 0.4, wid: 0.6, ...o }); },
-    feu(o = {}) { const g = lightMesh(o); const a = actor(g, { kind: 'feu', len: 0.3, wid: 0.3, x: 4.3, ...o }); a.set = st => setLight(g, st); a.set(o.etat || 'vert'); return a; },
+    feu(o = {}) { const g = lightMesh(o); const a = actor(g, { kind: 'feu', len: 0.3, wid: 0.3, x: 4.3, ...o }); a.set = st => setLight(g, st); a.set(o.etat || 'vert'); const fl = g.userData.flecheO; if (fl) a.tick = (dt, t) => { fl.visible = Math.sin(t * 6) > -0.2; }; return a; },
     portiere(o = {}) {
       const g = carMesh(o.couleur ?? 0x2E3440); const door = new THREE.Group(); door.position.set(-0.92, 0.62, -0.55);
       const d = new THREE.Mesh(geo('door', () => new RoundedBoxGeometry(0.08, 0.95, 1.05, 2, 0.03).translate(0, 0.1, 0.52)), M['paint' + (o.couleur ?? 0x2E3440)]); door.add(d); g.add(door);
       const p = personMesh({ haut: 0x5856D6 }); p.scale.setScalar(0.92); p.position.set(-0.35, -0.55, 0.1); g.add(p);
       const a = actor(g, { kind: 'portiere', x: 4.6, ...o }); a.open = (ms = 650) => K.tween(ms, e => { door.rotation.y = -1.05 * e; }); return a;
     },
-    panneau(id, S, x = 4.3, o = {}) { const g = K.makeSign(id, o.taille || 0.9, o.mat ?? 1.35, 0.15); g.userData.signId = id; g.position.set(x, 0, local(S)); if (o.face) g.rotation.y = o.face; run.add(g); signs.push(g); return g; },
+    panneau(id, S, x = 4.3, o = {}) { const g = K.makeSign(id, o.taille || 0.9, o.mat ?? 1.35, 0.15); g.userData.signId = id; g.position.set(x, 0, local(S)); if (o.face) g.rotation.y = o.face;
+      if (o.pan) { const t = o.taille || 0.9, tp = t * 0.94, h = K.makeSign('M:' + o.pan, tp, 0, 0.15); h.position.set(0, (o.mat ?? 1.35) - t * 0.1 - tp / 2, 0); g.add(h); }   // la petite plaque blanche, dessous : elle précise
+      run.add(g); signs.push(g); return g; },
     /* marquage au sol : flèche ou « BUS », posé dans une voie (x = centre de la voie) */
     marquage(S, x, kind) {
       const m = new THREE.Mesh(geo('mark', () => new THREE.PlaneGeometry(2.25, 4.5).rotateX(-Math.PI / 2)), new THREE.MeshBasicMaterial({ map: markTex(kind, K), transparent: true, depthWrite: false, toneMapped: false, color: cfg.meteo === 'nuit' ? 0x9aa0a8 : 0xffffff }));
@@ -811,7 +814,7 @@ export function buildSim(K) {
       aideTicks.push((dt, t) => { ledM.color.setHSL(0.37, 0.75, 0.35 + 0.2 * Math.sin(t * 3)); });
       return h;
     },
-    /* passage à niveau : demi-barrières, croix de Saint-André, feux rouges clignotants ; « act » baisse les barrières */
+    /* passage à niveau : demi-barrières et feux rouges clignotants, ou (« nues ») croix de Saint-André sans barrières ; « act » baisse les barrières */
     pn(a) {
       const g = new THREE.Group(), post = mat('pnP', () => std(0xEDEFF2, { roughness: 0.5 })), black = mat('dark', () => std(0x222730, { roughness: 0.5, metalness: 0.4 }));
       const armM = new THREE.MeshStandardMaterial({ map: stripeTex('#E3262E', '#FFFFFF', 10), roughness: 0.5 }); ownMats.push(armM);
@@ -824,7 +827,7 @@ export function buildSim(K) {
         piv.rotation.z = sd > 0 ? -1.35 : 1.35;
         // croix de Saint-André et feux
         const pole = new THREE.Mesh(geo('pnPole', () => new THREE.CylinderGeometry(0.07, 0.07, 3.2, 8)), post); pole.position.set(sd * 0.9, 1.6, 0); base.add(pole);
-        const cross = new THREE.Group(); cross.position.set(sd * 0.9, 2.9, 0.06); base.add(cross);
+        const cross = new THREE.Group(); cross.position.set(sd * 0.9, 2.9, 0.06); if (a.nues) base.add(cross);   // la croix dit « pas de barrières » : là où il y en a, elle n'y est pas
         const board = mat('pnX', () => std(0xffffff, { roughness: 0.5 }));
         for (const r of [0.6, -0.6]) { const b = new THREE.Mesh(geo('pnBoard', () => new THREE.BoxGeometry(1.25, 0.2, 0.03)), board); b.rotation.z = r; cross.add(b); const br = new THREE.Mesh(geo('pnBorder', () => new THREE.BoxGeometry(1.3, 0.25, 0.02)), glow(0xD3112E, 0.9)); br.position.z = -0.012; br.rotation.z = r; cross.add(br); }
         if (sd < 0) cross.rotation.y = Math.PI;
@@ -962,16 +965,26 @@ export function buildSim(K) {
       const b = extra.box, on = !!o.coffre;
       if (on) { b.visible = true; K.tween(500, e => { b.scale.setScalar(Math.max(0.01, e)); }, K.ease.out); } else if (b.visible) K.tween(500, e => { b.scale.setScalar(Math.max(0.01, 1 - e)); if (e >= 1) b.visible = false; });
     }
+    // un long chargement : trois planches sur le toit, qui dépassent à l'arrière, avec leur signal rouge et blanc
+    if (o.planches && !extra.planches) { const g = new THREE.Group(), pm = mat('plancheM', () => std(0xC98F4E, { roughness: 0.8 })), pg = geo('plancheG', () => new THREE.BoxGeometry(0.2, 0.07, 4.6)); for (const x of [-0.25, 0, 0.25]) { const p = new THREE.Mesh(pg, pm); p.position.set(x, 1.6, 1.75); g.add(p); }
+      for (const z of [-0.2, 0.85]) { const b = new THREE.Mesh(geo('roofBar', () => new THREE.BoxGeometry(1.45, 0.05, 0.06)), mat('dark', () => std(0x222730))); b.position.set(0, 1.53, z); g.add(b); }
+      const sg = new THREE.Mesh(geo('chargeS', () => new THREE.PlaneGeometry(0.46, 0.46)), new THREE.MeshBasicMaterial({ map: ctex('chargeT', 64, 64, (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.strokeStyle = '#D3112E'; x.lineWidth = 11; for (let k = -64; k < 128; k += 26) { x.beginPath(); x.moveTo(k, 64); x.lineTo(k + 64, 0); x.stroke(); } }), side: THREE.DoubleSide, toneMapped: false })); sg.position.set(0, 1.42, 4.07); g.add(sg); shadowAll(g); me.add(g); extra.planches = g; }
+    if (extra.planches) extra.planches.visible = !!o.planches;
+    // une petite remorque attelée
+    if (o.remorque && !extra.remorque) { const g = new THREE.Group(), c = new THREE.Mesh(geo('remC', () => new RoundedBoxGeometry(1.5, 0.62, 2.1, 3, 0.07)), mat('remM', () => std(0x5C6B80, { roughness: 0.5, metalness: 0.25 }))), f = new THREE.Mesh(geo('remF', () => new THREE.BoxGeometry(0.09, 0.09, 1.3)), mat('dark', () => std(0x222730))), b = new THREE.Mesh(geo('remB', () => new RoundedBoxGeometry(1.42, 0.24, 2.02, 3, 0.1)), mat('remBM', () => std(0x2E7BFF, { roughness: 0.75 })));
+      c.position.set(0, 0.72, 4.15); f.position.set(0, 0.45, 2.6); b.position.set(0, 1.12, 4.15); g.add(c, f, b); for (const x of [-0.86, 0.86]) { const w = new THREE.Mesh(geo('remR', () => new THREE.CylinderGeometry(0.31, 0.31, 0.18, 24).rotateZ(Math.PI / 2)), mat('dark', () => std(0x222730))); w.position.set(x, 0.31, 4.25); g.add(w); }
+      for (const x of [-0.58, 0.58]) { const l = new THREE.Mesh(geo('remL', () => new THREE.BoxGeometry(0.24, 0.12, 0.03)), mat('remLM', () => std(0xC8102E, { emissive: 0xff1a2a, emissiveIntensity: 0.5 }))); l.position.set(x, 0.62, 5.21); g.add(l); } shadowAll(g); me.add(g); extra.remorque = g; }
+    if (extra.remorque) extra.remorque.visible = !!o.remorque;
     if ('porte' in o) {
       if (!extra.porte && o.porte) { const d = new THREE.Group(); d.position.set(-0.9, 0.62, -0.5); const m = new THREE.Mesh(geo('egoPorte', () => new RoundedBoxGeometry(0.09, 0.62, 1.08, 2, 0.04).translate(0, 0.02, 0.54)), K3.peinture(0xF4F6FA)); d.add(m); const v = new THREE.Mesh(geo('egoVitre', () => new RoundedBoxGeometry(0.05, 0.34, 0.86, 2, 0.03).translate(0.03, 0.5, 0.56)), mat('egoVitreM', () => std(0x27313F, { roughness: 0.1, metalness: 0.4 }))); d.add(v); shadowAll(d); me.add(d); extra.porte = d; }
       const d = extra.porte; if (d) { const de = d.rotation.y, but = o.porte ? -1.1 : 0; if (o.porte) d.visible = true; K.tween(o.porte === 'net' ? 10 : 650, e => { d.rotation.y = lerp(de, but, e); if (e >= 1 && !o.porte) d.visible = false; }, K.ease.io); }
     }
     if ('pneu' in o) { const w = me.userData.wheels[1]; if (w) { const flat = o.pneu === 'degonfle'; w.scale.set(1, flat ? 0.78 : 1, flat ? 1.12 : 1); w.position.y = flat ? 0.29 : 0.35; } }
   }
-  function egoReset() { egoSet({ disqueA: false, pneu: 'ok' }); if (extra.porte) { extra.porte.visible = false; extra.porte.rotation.y = 0; } if (extra.box) { extra.box.visible = false; } }
+  function egoReset() { egoSet({ disqueA: false, pneu: 'ok' }); if (extra.porte) { extra.porte.visible = false; extra.porte.rotation.y = 0; } if (extra.box) { extra.box.visible = false; } if (extra.planches) extra.planches.visible = false; if (extra.remorque) extra.remorque.visible = false; }
 
   /* les gestes d'un agent, ou d'un passant : bras levé, bras écartés, un signe de la main, le téléphone à l'oreille */
-  const GESTES = { leve: [[0, 0], [Math.PI * 0.98, 0.06]], ecartes: [[0, -1.5], [0, 1.5]], signe: [[0, 0], [2.5, 0.25]], telephone: [[0, 0], [2.35, -0.5]], bas: [[0, 0], [0, 0]] };
+  const GESTES = { appelle: [[0, 0], [1.5, -0.05]], leve: [[0, 0], [Math.PI * 0.98, 0.06]], ecartes: [[0, -1.5], [0, 1.5]], signe: [[0, 0], [2.5, 0.25]], telephone: [[0, 0], [2.35, -0.5]], bas: [[0, 0], [0, 0]] };
   function gestes(an, nom, dt) { const G = GESTES[nom] || GESTES.bas, k = 1 - Math.exp(-6 * dt); an.arms.forEach((p, i) => { p.userData.r = (p.userData.r || 0) + (G[i][0] - (p.userData.r || 0)) * k; p.userData.z = (p.userData.z || 0) + (G[i][1] - (p.userData.z || 0)) * k; p.rotation.x = p.userData.r; p.rotation.z = p.userData.z; }); }
 
   /* Un chemin de points [S, x], arrondi comme un vrai coup de volant : la courbe passe par les points, puis elle est lissée, pour que le volant
@@ -1203,6 +1216,9 @@ export function buildSim(K) {
     orbit(ms = 900, acts = null) { if (acts) orbNeuf(acts); const p = pose(orbitPose, ms); camMode = 'libre'; return p; },
     orbitBy(dyaw, dpitch, kz = 1) { orb.yaw += dyaw; orb.pitch = Math.max(0.06, Math.min(1.45, orb.pitch + dpitch)); orb.dist = Math.max(4, Math.min(70, orb.dist * kz)); },
     get camMode() { return camMode; },
+    get garees() { return garees; }, get longueur() { return envLen; },   // les voitures garées du décor : [S, x]
+    /* un agent est vu tout de suite dans son geste, même sur une image arrêtée */
+    poseGeste(a) { if (a.geste && a.g.userData.anim) gestes(a.g.userData.anim, a.geste, 9); },
     /* une manœuvre est en cours, la nôtre ou celle d'un autre : l'image attend qu'elle se termine (player.js) */
     manoeuvre: () => !!(P.arc && P.arc.c && tourneEncore(P.arc.c, P.arc.u, P.v)) || !!(P.lat && P.v > 2 && Math.abs(P.lat.x1 - P.lat.x0) > 0.5) || actors.some(a => a.alive && !a.hidden && a.vire && Math.abs(a.S - P.s) < 60),
     get capNous() { return me.rotation.y; },   // pour les tests : vers où pointe notre voiture

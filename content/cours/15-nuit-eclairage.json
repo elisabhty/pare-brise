@@ -852,7 +852,7 @@
        {
         "type": "bandes",
         "reac": 15,
-        "frein": 14,
+        "frein": 10,
         "p": 3,
         "textes": [
          [
@@ -860,7 +860,7 @@
           "15 m de réaction"
          ],
          [
-          "14 m",
+          "10 m",
           "arrêté dans la lumière"
          ]
         ]

@@ -50,7 +50,7 @@
     "bonnes": [
       1
     ],
-    "explication": "Oui : une seule barre, c’est le stationnement qui est interdit. Tu peux t’arrêter un instant pour déposer quelqu’un, en restant au volant ou juste à côté."
+    "explication": "Non : la croix interdit l’arrêt et le stationnement, même un instant. Avec une seule barre, tu pourrais t’arrêter pour déposer quelqu’un."
   },
   {
     "id": "p04",
@@ -141,7 +141,7 @@
     "bonnes": [
       1
     ],
-    "explication": "À gauche, un triangle : il annonce un virage, c’est un danger. À droite, un rond bleu : tourner à droite est obligatoire."
+    "explication": "Le triangle annonce un virage : c’est un danger. Le rond bleu, lui, t’oblige à tourner à droite."
   },
   {
     "id": "p09",
@@ -176,7 +176,7 @@
     "bonnes": [
       0
     ],
-    "explication": "À gauche, rond rouge : sens interdit. À droite, carré bleu : sens unique. Ils se ressemblent, la forme tranche."
+    "explication": "Le rond rouge avec une barre blanche, c’est le sens interdit : une interdiction. Le carré bleu, sens unique, donne une indication. Ils se ressemblent, la forme les sépare."
   },
   {
     "id": "p11",
@@ -202,5 +202,35 @@
       ]
     ],
     "explication": "Barre = stationnement, croix = arrêt et stationnement. Triangle inversé = cédez. Rond bleu = obligation."
+  },
+  {
+    "id": "px-pan",
+    "cours": "panneaux",
+    "type": "qcm",
+    "q": "Sous un panneau de danger, un petit panneau indique 150 m entre deux flèches. Cela veut dire :",
+    "choix": [
+      "le danger dure 150 mètres",
+      "le danger commence dans 150 mètres",
+      "je dois m’arrêter dans 150 mètres"
+    ],
+    "bonnes": [
+      0
+    ],
+    "explication": "Entre deux flèches, c’est une longueur : le danger dure 150 mètres. Écrit tout seul, ce serait une distance : il commence dans 150 mètres."
+  },
+  {
+    "id": "px-dir",
+    "cours": "panneaux",
+    "type": "qcm",
+    "q": "Un panneau de direction à fond bleu m’indique :",
+    "choix": [
+      "une route qui passe par l’autoroute",
+      "une déviation",
+      "un village tout près"
+    ],
+    "bonnes": [
+      0
+    ],
+    "explication": "Bleu, c’est l’autoroute. Vert, une grande ville. Blanc, un endroit tout près. Jaune, une déviation."
   }
 ]

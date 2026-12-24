@@ -6,9 +6,10 @@ const VERT = 0x2FA37A, GRIS = 0x9AA3AF, BLEU = 0x3A6DF0, ROUGE = 0xE84A4A;
 /* ---------- cours 2 : les limitations de vitesse ---------- */
 async function ville(T) {
   const { dis, quand, W } = T;
-  T.decor({ env: 'ville', graine: 5, libre: [-30, -16, 0, 14, 28, 520, 540, 560, 580], signaux: [['B30', 300, 5.6, 1.6], ['B51', 430, 5.6, 1.6], ['EB20', 760, 5.6, 1.7]], acteurs: [{ type: 'pieton', S: 330, x: 7.2, kmh: 3.2 }, { type: 'pieton', S: 380, x: -7.2, kmh: -3 }] }, { voies: [4.6, 1.75], bornes: [4.6, 4.6], v: 0, voie: 4.6 });
-  const passe = W.voiture({ S: -46, x: 1.75, couleur: ROUGE }); W.camion({ S: 552, x: 1.9, couleur: 0xF4F6FA }).brake = true;
-  T.vise('g'); dis('On part ! Clignotant à gauche.'); await quand(() => T.cl === 'g', 'La flèche de gauche, au-dessus du volant.', 5);
+  const rue = (depart, v) => { T.decor({ env: 'ville', depart, graine: 5, libre: [-30, -16, 0, 14, 28, 520, 540, 560, 580], signaux: [['B30', 300, 5.6, 1.6], ['B51', 430, 5.6, 1.6], ['EB20', 760, 5.6, 1.7]], acteurs: [{ type: 'pieton', S: 330, x: 7.2, kmh: 3.2 }, { type: 'pieton', S: 380, x: -7.2, kmh: -3 }] }, depart ? { voies: [1.75, -1.75], bornes: [-1.9, 2.3], v, voie: 1.75 } : { voies: [4.6, 1.75], bornes: [4.6, 4.6], v: 0, voie: 4.6 }); W.camion({ S: 552, x: 1.9, couleur: 0xF4F6FA }).brake = true; };
+  rue(0, 0); const passe = W.voiture({ S: -46, x: 1.75, couleur: ROUGE });
+  T.limite(50, { vue: false }); T.retenue = 'D’abord le clignotant : la flèche de gauche.';
+  T.vise('g'); dis('On part ! Clignotant à gauche.'); await quand(() => T.cl === 'g', 'La flèche de gauche, au-dessus du volant.', 5); T.retenue = '';
   // celui qui part laisse passer
   passe.go(11.5); T.bornes = [1.2, 4.6]; dis('Attends : une voiture arrive derrière.');
   await quand(() => passe.S > T.s + 9 || T.x < 3.7); const patient = passe.S > T.s + 4; T.noter('depart', patient);
@@ -20,10 +21,14 @@ async function ville(T) {
   await quand(() => T.s >= 298); const k = Math.round(T.k); T.vise(); T.noter('zone30', k <= 35); T.limite(30, { grace: 3 }); T.avance(0.11);
   dis(k <= 35 ? `${k} au panneau : parfait.` : `${k} au panneau : trop tard. On freine avant, pas après.`);
   await quand(() => T.s >= 428); T.limite(50); dis('Fin de la zone 30 : tu peux reprendre à 50.');
-  await quand(() => T.s > 468); T.voies = [1.75, -1.75]; T.bornes = [-1.9, 2.3]; T.vise('g'); T.avance(0.17); dis('Un camion bloque, personne en face : clignotant, puis à gauche.');
-  await quand(() => T.x < 0, 'Clignotant à gauche, puis tourne le volant à gauche.', 7);
-  T.vise('d'); dis('Une fois devant : clignotant à droite, rabats-toi.');
-  await quand(() => T.s > 562 && T.x > 1, 'Clignotant à droite, et reviens dans ta voie.', 9);
+  await quand(() => T.s > 468);
+  for (;;) {   // resté à gauche jusqu'au bout de la rue ? On la refait, depuis le camion
+    T.voies = [1.75, -1.75]; T.bornes = [-1.9, 2.3]; T.vise('g'); T.avance(0.17); dis('Un camion bloque, personne en face : clignotant, puis à gauche.');
+    await quand(() => T.x < 0, 'Accélère un peu, et tourne le volant à gauche.', 7);
+    T.vise('d'); dis('Une fois devant : clignotant à droite, rabats-toi.');
+    let rate = false; await quand(() => (T.s > 562 && T.x > 1) || (rate = T.s > 672), 'Clignotant à droite, et reviens dans ta voie.', 9); if (!rate) break;
+    rue(478, Math.min(T.k, 45)); T.limite(50, { grace: 4 }); await dis('Tu es resté à gauche : on la refait.');
+  }
   T.vise(); T.voies = [1.75]; T.bornes = [1.2, 2.3]; T.avance(0.21); dis('Bien joué.');
   await quand(() => T.s > 690); dis('Le nom barré de rouge : tu sors de la ville.'); await quand(() => T.s > 758);
 }

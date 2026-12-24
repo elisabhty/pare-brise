@@ -15,7 +15,7 @@ export function validate(root = '.') {
   const exercices = fs.existsSync(P('content/exercices.json')) ? read(P('content/exercices.json')) : [];
   const TYPES = [...fs.readFileSync(P('src/app/scenes.js'), 'utf8').matchAll(/^  (\w+): \{$/gm)].map(m => m[1]);
   const ACTEURS = ['voiture', 'trottinette', 'velo', 'pieton', 'enfant', 'bus', 'camion', 'tracteur', 'tram', 'train', 'moto', 'biche', 'ambulance', 'police', 'pompiers', 'samu', 'vsav', 'gendarmerie', 'fourgon', 'depanneuse', 'triangle', 'portiere', 'feu', 'ballon'];
-  const MARQUES = ['tout-droit', 'gauche', 'droite', 'tout-droit-gauche', 'tout-droit-droite', 'rabat-droite', 'rabat-gauche', 'bus', 'handicape', 'velo', 'zebras', 'livraison'];
+  const MARQUES = ['tout-droit', 'gauche', 'droite', 'tout-droit-gauche', 'tout-droit-droite', 'rabat-droite', 'rabat-gauche', 'bus', 'handicape', 'velo', 'zebras', 'losange', 'livraison'];
   const CAMS = ['vue', 'cockpit', 'poursuite', 'drone', 'haut', 'cote', 'bilan', 'arriere', 'plan', 'proche', 'garee', 'derriere', 'enfilade', 'fixe'];
   // aides visuelles du simulateur (engine/sim.js, AIDES) et illustrations d'écran (app/illu.js, ILLU)
   const AIDES = ['zone', 'bandes', 'faisceau', 'radar', 'champ', 'fleche', 'cible', 'repere', 'mesure', 'radarfixe', 'borne', 'pn', 'plots', 'manche', 'eau', 'victime', 'table', 'sos', 'issue', 'balises', 'affichette', 'sirene', 'poteau', 'pont', 'incendie', 'parking'];
@@ -35,7 +35,7 @@ export function validate(root = '.') {
       if (a.texte && a.type !== 'affichette' && !(Array.isArray(a.texte) && a.texte.length === 2)) warn(`${v} : texte = [titre, sous-titre]`);
     });
     (stg.script || []).forEach(st => { if (['montrer', 'cacher'].includes(st[1]) && !(st[2] >= 0 && st[2] < n)) warn(`${w} : « ${st[1]} » sur un acteur inexistant`); if (st[1] === 'aide' && !(st[2] >= 0 && st[2] < (stg.aides || []).length)) warn(`${w} : « aide » ${st[2]} inexistante`); });
-    if (stg.ego && Object.keys(stg.ego).some(x => !['disqueA', 'coffre', 'pneu', 'porte'].includes(x))) warn(`${w} : ego accepte disqueA, coffre, pneu, porte`);
+    if (stg.ego && Object.keys(stg.ego).some(x => !['disqueA', 'coffre', 'planches', 'remorque', 'pneu', 'porte'].includes(x))) warn(`${w} : ego accepte disqueA, coffre, planches, remorque, pneu, porte`);
     if (stg.camera === 'fixe' && !(stg.cadre && [stg.cadre.oeil, stg.cadre.vise].every(q => Array.isArray(q) && q.length === 3))) warn(`${w} : une caméra « fixe » a besoin de son cadre (oeil et vise en [S, x, hauteur])`);
     (stg.loupes || []).forEach((q, j) => { if (!((q.p ?? 0) >= 0 && (q.p ?? 0) < k)) warn(`${w} loupe ${j} : phrase ${q.p} hors du texte (0 à ${k - 1})`); if (!q.feu && !q.signe && !DESSINS.includes(q.dessin)) warn(`${w} loupe ${j} : un feu ou un panneau attendu`); checkSigns([].concat(q.signe || []), `${w} loupe ${j}`); });
     (stg.acteurs || []).forEach((a, j) => { if (a.anneau && !stg.giratoire) warn(`${w} : l'usager ${j} tourne dans un giratoire qui n'existe pas`); });

@@ -9,7 +9,7 @@ from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 R = sys.argv[1]
 SRC = {'sc': 'barlow-semi-condensed', 'c': 'barlow-condensed'}
-CH = {'sc': '0123456789%P ?', 'c': "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -'’ÉÈÊÀÂÎÔÇŒ.%"}
+CH = {'sc': '0123456789%P ?-', 'c': "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -'’ÉÈÊÀÂÎÔÇŒ.%mhà+"}
 out = {}
 for k, n in SRC.items():
     f = TTFont(f'{R}/@fontsource/{n}/files/{n}-latin-700-normal.woff2'); gs, cm = f.getGlyphSet(), f.getBestCmap(); t = {}

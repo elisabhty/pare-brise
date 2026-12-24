@@ -57,7 +57,7 @@
    "panneau": "AB4"
   },
   {
-   "texte": "Giratoire, ou rond-point",
+   "texte": "Giratoire",
    "tag": "Tu laisses passer ceux qui y tournent, à ta gauche",
    "panneau": "AB25"
   },
@@ -140,8 +140,8 @@
       "rayon": 1.6,
       "p": 3,
       "texte": [
-       "Qui passe ?",
-       "en premier"
+       "Qui passe",
+       "en premier ?"
       ],
       "hauteur": 1.2
      }
@@ -169,12 +169,12 @@
     "cadre": {
      "oeil": [
       22,
-      4.5,
-      13
+      6.2,
+      14.5
      ],
      "vise": [
-      46.5,
-      3.0,
+      46.6,
+      5.2,
       0
      ],
      "fov": 42,
@@ -185,6 +185,8 @@
      "S": 46
     },
     "libre": [
+     14,
+     22,
      30,
      38
     ],
@@ -192,9 +194,9 @@
      {
       "type": "voiture",
       "S": 47.75,
-      "x": 55,
+      "x": 21,
       "couleur": 15223370,
-      "vx": -5.2
+      "vx": -6
      }
     ],
     "script": [
@@ -202,6 +204,22 @@
       0.2,
       "arret",
       40.5
+     ],
+     [
+      0.3,
+      "vers",
+      0,
+      0,
+      0,
+      1.7
+     ],
+     [
+      "p2+2.6",
+      "vers",
+      0,
+      0,
+      -6,
+      1.6
      ]
     ],
     "aides": [
@@ -398,6 +416,12 @@
       ]
      }
     }
+   ],
+   "etiquettes": [
+    [
+     "Prochaine intersection",
+     "Laisse passer ceux de droite"
+    ]
    ]
   },
   {
@@ -858,10 +882,10 @@
      "À l’entrée"
     ]
    ],
-   "dire": "Ce triangle avec trois flèches en cercle annonce un rond-point : au code, on dit un giratoire. À l’entrée, il y a presque toujours un cédez le passage. Sans lui, c’est la priorité à droite, mais c’est très rare. Avec lui, tu laisses passer ceux qui tournent déjà dans le giratoire : ils arrivent de ta gauche. Ton réflexe à l’entrée ? Un regard à gauche.",
+   "dire": "Ce triangle avec trois flèches en cercle annonce un giratoire. À l’entrée, un cédez le passage : tu laisses passer ceux qui tournent déjà. Ils arrivent de ta gauche. Ni ce triangle, ni cédez le passage ? C’est un vrai rond-point : priorité à droite, mais c’est très rare. Ton réflexe à l’entrée ? Un regard à gauche.",
    "sync": [
     0.56,
-    1.67
+    1.25
    ],
    "decor": {
     "env": "route",
@@ -939,14 +963,16 @@
       ],
       "aides": [
        {
-        "type": "cible",
-        "rayon": 1.7,
-        "acteur": 0,
-        "p": 3,
+        "type": "repere",
+        "hauteur": 1.6,
         "texte": [
-         "À ta gauche",
-         "il passe avant toi"
-        ]
+         "De ta gauche",
+         "ils passent avant toi"
+        ],
+        "p": 1,
+        "fin": 3,
+        "S": 55,
+        "x": -11
        },
        {
         "type": "fleche",
@@ -969,7 +995,8 @@
          ]
         ],
         "couleur": "rouge",
-        "p": 3
+        "p": 1,
+        "fin": 3
        }
       ]
      }

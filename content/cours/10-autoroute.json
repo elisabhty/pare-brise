@@ -26,7 +26,7 @@
   },
   {
    "texte": "Vitesse",
-   "tag": "130 · 110 sous la pluie ou en probatoire · 50 si tu vois à moins de 50 m",
+   "tag": "130 · 110 sous la pluie ou en probatoire (100 si elle est déjà à 110) · 50 si tu vois à moins de 50 m",
    "panneau": "B14:130"
   },
   {
@@ -511,7 +511,7 @@
    "sync": [
     0.42,
     1.03,
-    2.47,
+    2.05,
     5.1,
     7.05
    ],

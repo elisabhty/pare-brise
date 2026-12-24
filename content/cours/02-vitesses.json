@@ -28,7 +28,7 @@
   },
   {
    "texte": "Route à double sens, rien au milieu",
-   "tag": "80 km/h · 90 si un panneau le dit",
+   "tag": "80 km/h · 90 si un panneau le dit, ou s’il y a deux voies dans ton sens",
    "panneau": "B14:80"
   },
   {
@@ -48,6 +48,10 @@
   {
    "texte": "Permis probatoire",
    "tag": "110 · 100 · 80, même par temps sec"
+  },
+  {
+   "texte": "Autoroute déjà limitée à 110",
+   "tag": "100 sous la pluie, ou en permis probatoire"
   },
   {
    "texte": "Tu vois à moins de 50 m",
@@ -607,10 +611,10 @@
     [
      "90",
      "km/h",
-     "seulement si un panneau le dit"
+     "si un panneau le dit, ou à deux voies dans ton sens"
     ]
    ],
-   "dire": "Tu roules sur une route à double sens, rien au milieu : depuis 2018, c’est 80. Mais certains départements en ont remonté une partie à 90. Dans ce cas, un panneau 90 te le dit toujours. Sans panneau 90, c’est 80.",
+   "dire": "Tu roules sur une route à double sens, rien au milieu : depuis 2018, c’est 80. Mais certains départements en ont remonté une partie à 90. Dans ce cas, un panneau 90 te le dit toujours. Autre cas : deux voies dans ton sens, rien au milieu. Sur ces deux voies, c’est 90, et 80 sous la pluie.",
    "decor": {
     "env": "route",
     "camera": "plan",
@@ -661,6 +665,93 @@
    "sync": [
     0.9,
     1.9
+   ],
+   "plans": [
+    {
+     "p": 3,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 84,
+      "cadre": {
+       "oeil": [
+        -14,
+        1.8,
+        11.5
+       ],
+       "vise": [
+        17,
+        1.4,
+        0
+       ],
+       "fov": 46,
+       "suit": true,
+       "large": 48
+      },
+      "chaussee": 10.8,
+      "voie": 3.5,
+      "ligne": [
+       {
+        "de": -200,
+        "a": 1200,
+        "type": "continue",
+        "x": -1.75
+       },
+       {
+        "de": -200,
+        "a": 1200,
+        "type": "discontinue",
+        "x": 1.75
+       }
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 34,
+        "x": 3.5,
+        "couleur": 10134447,
+        "kmh": 84
+       },
+       {
+        "type": "voiture",
+        "S": -6,
+        "x": 0.0,
+        "couleur": 15223370,
+        "kmh": 88
+       },
+       {
+        "type": "voiture",
+        "S": 150,
+        "x": -3.6,
+        "couleur": 3829232,
+        "kmh": -80
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Deux voies",
+         "dans ton sens"
+        ],
+        "ego": true,
+        "p": 3,
+        "fin": 4
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "90 km/h",
+         "80 sous la pluie"
+        ],
+        "ego": true,
+        "p": 4
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -686,7 +777,7 @@
      "route à double sens, même celles à 90"
     ]
    ],
-   "dire": "La pluie tombe sur ton pare-brise : il te faut plus de mètres pour t’arrêter. Sur autoroute : 110 au lieu de 130. Sur route à chaussées séparées : 100 au lieu de 110. Sur les routes à 80, tu restes à 80. Et les routes à 90 descendent à 80.",
+   "dire": "La pluie tombe sur ton pare-brise : il te faut plus de mètres pour t’arrêter. Sur autoroute : 110 au lieu de 130, et 100 si elle est déjà limitée à 110. Sur route à chaussées séparées : 100 au lieu de 110. Sur les routes à 80, tu restes à 80. Et les routes à 90 descendent à 80.",
    "decor": {
     "env": "autoroute",
     "camera": "plan",
@@ -804,13 +895,13 @@
       "signaux": [
        [
         "B14:80",
-        70,
+        90,
         4.4,
         1.8
        ],
        [
         "B14:90",
-        142,
+        160,
         4.4,
         1.8
        ]
@@ -828,7 +919,7 @@
        {
         "type": "cible",
         "rayon": 1.1,
-        "S": 70,
+        "S": 90,
         "x": 4.4,
         "hauteur": 4.2,
         "p": 3,
@@ -841,7 +932,7 @@
        {
         "type": "cible",
         "rayon": 1.1,
-        "S": 142,
+        "S": 160,
         "x": 4.4,
         "hauteur": 4.2,
         "p": 4,
@@ -1088,7 +1179,7 @@
      "route à double sens"
     ]
    ],
-   "dire": "Tu viens d’avoir ton permis : il est probatoire, c’est-à-dire à l’essai, même si tu as 40 ans. Il dure trois ans, ou deux ans après la conduite accompagnée. Regarde : tu poses le disque « A » à l’arrière de ta voiture, pour prévenir les autres. Tes vitesses maximales : 110 sur autoroute. 100 sur les chaussées séparées, avec un muret au milieu. Et 80 sur les routes à double sens, même celles remontées à 90. Facile à retenir : ce sont les chiffres de la pluie.",
+   "dire": "Tu viens d’avoir ton permis : il est probatoire, c’est-à-dire à l’essai, même si tu as 40 ans. Il dure trois ans, ou deux ans après la conduite accompagnée. Regarde : tu poses le disque « A » à l’arrière de ta voiture, pour prévenir les autres. Tes vitesses maximales : 110 sur autoroute, 100 si elle est déjà limitée à 110. 100 sur les chaussées séparées, avec un muret au milieu. Et 80 sur les routes à double sens, même celles remontées à 90. Facile à retenir : ce sont les chiffres de la pluie.",
    "decor": {
     "env": "route",
     "camera": "derriere",

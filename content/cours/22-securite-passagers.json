@@ -40,6 +40,10 @@
   {
    "texte": "Coffre",
    "tag": "Le lourd en bas, rien sur la plage arrière"
+  },
+  {
+   "texte": "Ça dépasse derrière",
+   "tag": "3 m au plus, et un signal dès 1 m · rien devant"
   }
  ],
  "scenes": [
@@ -376,6 +380,86 @@
        }
       ]
      }
+    }
+   ]
+  },
+  {
+   "type": "situation",
+   "ch": 2,
+   "eyebrow": "Le chargement",
+   "titre": "Quand ça dépasse derrière",
+   "dire": "Ces planches sont plus longues que ta voiture. À l’arrière, elles peuvent dépasser de 3 mètres au plus. Dès qu’elles dépassent d’un mètre, tu les signales : ici, un carré rouge et blanc. À l’avant, rien ne doit dépasser.",
+   "ajout": true,
+   "relecture": true,
+   "env": "route",
+   "camera": "fixe",
+   "cadre": {
+    "oeil": [
+     -10.5,
+     -5.2,
+     4.4
+    ],
+    "vise": [
+     0.6,
+     2.0,
+     0.7
+    ],
+    "fov": 42,
+    "suit": true,
+    "large": 44
+   },
+   "kmh": 44,
+   "ligne": "discontinue",
+   "ego": {
+    "planches": true
+   },
+   "acteurs": [
+    {
+     "type": "voiture",
+     "S": 150,
+     "x": -1.75,
+     "couleur": 10134447,
+     "kmh": -60
+    }
+   ],
+   "aides": [
+    {
+     "type": "repere",
+     "ego": true,
+     "dz": -2.6,
+     "dx": 0,
+     "hauteur": 1.9,
+     "p": 1,
+     "fin": 2,
+     "texte": [
+      "3 mètres",
+      "au plus"
+     ]
+    },
+    {
+     "type": "repere",
+     "ego": true,
+     "dz": -3.2,
+     "dx": 0,
+     "hauteur": 1.7,
+     "p": 2,
+     "fin": 3,
+     "texte": [
+      "Plus d’un mètre",
+      "tu le signales"
+     ]
+    },
+    {
+     "type": "repere",
+     "ego": true,
+     "dz": 3.4,
+     "dx": 0,
+     "hauteur": 1.6,
+     "p": 3,
+     "texte": [
+      "À l’avant",
+      "rien"
+     ]
     }
    ]
   },

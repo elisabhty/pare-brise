@@ -97,6 +97,8 @@ export function creerPlot({ ombrePortee = true } = {}) {
     decu: { d: 1.9, hum: 'triste', f(o, t) { const k = dans(t, 0, 0.3) * (1 - dans(t, 1.5, 1.9)); o.ry = Math.sin(t * 9) * 0.2 * k * (1 - dans(t, 0.7, 1.2)); o.sy = 1 - 0.07 * k; o.sx = 1 + 0.035 * k; o.rx = 0.12 * k; for (const i of [0, 1]) o.e[i] = [0.16 * k, 0, (i ? 1 : -1) * lerp(0.42, 0.2, k)]; } },
     pense: { d: 3.2, hum: 'pense', f(o, t) { const k = dans(t, 0, 0.35) * (1 - dans(t, 2.8, 3.2)); o.e[1] = [lerp(0.06, -1.2, k), 0, lerp(0.42, -0.1, k)]; o.c[1] = [lerp(-0.25, -1.5, k), 0, lerp(-0.12, -0.45, k)]; o.e[0] = [lerp(0.06, -0.5, k), 0, lerp(-0.42, -0.1, k)]; o.c[0] = [lerp(-0.25, -1.3, k), 0, lerp(0.12, 0.9, k)]; o.rz = (0.07 + 0.015 * Math.sin(t * 3)) * k; } },
     montre: { d: 2.4, hum: 'content', f(o, t) { const k = dans(t, 0, 0.3) * (1 - dans(t, 2.05, 2.4)), r = Math.sin(t * 7) * 0.06 * k; o.e[1] = [lerp(0.06, -0.5, k), 0, lerp(0.42, 1.55 + r, k)]; o.c[1] = [lerp(-0.25, 0, k), 0, lerp(-0.12, 0.1, k)]; o.ry = 0.2 * k; o.rz = -0.05 * k; } },
+    // devant un tableau à sa droite (à gauche de l'image)
+    tableau: { d: 2.4, hum: 'content', f(o, t) { const k = dans(t, 0, 0.3) * (1 - dans(t, 2.05, 2.4)), r = Math.sin(t * 7) * 0.06 * k; o.e[0] = [lerp(0.06, -0.5, k), 0, lerp(-0.42, -1.55 - r, k)]; o.c[0] = [lerp(-0.25, 0, k), 0, lerp(0.12, -0.1, k)]; o.ry = -0.2 * k; o.rz = 0.05 * k; } },
     surprise: { d: 1.0, hum: 'surpris', f(o, t) { const h = pic(t, 0.05, 0.42); o.y = 0.16 * h; o.sy = 1 + 0.08 * h - 0.09 * pic(t, 0.42, 0.7); const k = pic(t, 0, 0.9); for (const i of [0, 1]) o.e[i] = [0, 0, (i ? 1 : -1) * lerp(0.42, 1.3, k)]; } }
   };
   const A = {

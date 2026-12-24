@@ -49,7 +49,7 @@
   },
   {
    "texte": "Casque à trottinette",
-   "tag": "Obligatoire dans certains départements, conseillé partout"
+   "tag": "Obligatoire à Paris et autour, avec un gilet réfléchissant · conseillé partout"
   }
  ],
  "scenes": [
@@ -1044,12 +1044,12 @@
      "Pour la conduire"
     ],
     [
-     "25 km/h maximum",
-     "Elle ne peut pas aller plus vite"
-    ],
-    [
      "Une seule personne",
      "Pas de passager"
+    ],
+    [
+     "25 km/h maximum",
+     "Elle ne peut pas aller plus vite"
     ],
     [
      "Pas sur le trottoir",
@@ -1130,9 +1130,9 @@
    },
    "sync": [
     1.27,
+    1.72,
     2.0,
-    3.77,
-    5.53
+    3.55
    ],
    "plans": [
     {

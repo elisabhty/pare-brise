@@ -54,6 +54,20 @@
    "tag": "35 € · par exemple la double file"
   },
   {
+   "texte": "Dangereux",
+   "tag": "135 € et 3 points · virage, haut de côte, carrefour"
+  },
+  {
+   "texte": "Zone bleue",
+   "tag": "Ton disque, à l’heure d’arrivée · sinon 35 €",
+   "panneau": "B6b3"
+  },
+  {
+   "texte": "On change de côté",
+   "tag": "Du 1er au 15 : numéros impairs · ensuite : pairs",
+   "panneau": "B6a2"
+  },
+  {
    "texte": "Avant d’ouvrir",
    "tag": "Rétroviseur et angle mort"
   }
@@ -593,6 +607,222 @@
    ]
   },
   {
+   "type": "panneaux",
+   "ch": 1,
+   "eyebrow": "Zone bleue",
+   "titre": "Avec un disque",
+   "dire": "Ce panneau annonce une zone bleue : te garer est permis, mais pas longtemps. Pose ton disque derrière le pare-brise, réglé sur ton heure d’arrivée. Pas de disque, ou temps dépassé : 35 euros.",
+   "ajout": true,
+   "relecture": true,
+   "panneaux": [
+    "B6b3"
+   ],
+   "etiquettes": [
+    [
+     "Zone bleue",
+     "Disque obligatoire"
+    ]
+   ],
+   "sync": [
+    0.5
+   ],
+   "decor": {
+    "env": "ville",
+    "camera": "fixe",
+    "kmh": 20,
+    "cadre": {
+     "oeil": [
+      16,
+      -1.6,
+      4.6
+     ],
+     "vise": [
+      31,
+      4.7,
+      0.9
+     ],
+     "fov": 42,
+     "large": 44
+    },
+    "depart": 4,
+    "libre": [
+     16,
+     24,
+     32,
+     40
+    ],
+    "signaux": [
+     [
+      "B6b3",
+      35,
+      6.3,
+      1.7
+     ]
+    ],
+    "script": [
+     [
+      0,
+      "clignotant",
+      "d"
+     ],
+     [
+      0.2,
+      "voie",
+      4.3,
+      1900
+     ],
+     [
+      0.4,
+      "arret",
+      31
+     ],
+     [
+      "p1",
+      "clignotant",
+      null
+     ]
+    ],
+    "acteurs": [
+     {
+      "type": "pieton",
+      "S": 40,
+      "x": 7.0,
+      "kmh": -2
+     }
+    ],
+    "aides": [
+     {
+      "type": "repere",
+      "hauteur": 2.0,
+      "texte": [
+       "Ton disque",
+       "à l’heure d’arrivée"
+      ],
+      "ego": true,
+      "p": 1,
+      "fin": 2
+     }
+    ]
+   }
+  },
+  {
+   "type": "panneaux",
+   "ch": 1,
+   "eyebrow": "Chacun son tour",
+   "titre": "Un côté, puis l’autre",
+   "dire": "Dans certaines rues, on change de côté deux fois par mois. 1-15 : interdit de se garer de ce côté, du 1er au 15. 16-31 : interdit de ce côté, du 16 à la fin du mois. On déplace sa voiture le dernier jour, entre 20 h 30 et 21 h.",
+   "ajout": true,
+   "relecture": true,
+   "panneaux": [
+    "B6a2",
+    "B6a3"
+   ],
+   "etiquettes": [
+    [
+     "1-15",
+     "Interdit ici du 1er au 15"
+    ],
+    [
+     "16-31",
+     "Interdit ici du 16 à la fin"
+    ]
+   ],
+   "sync": [
+    1.0,
+    2.0
+   ],
+   "decor": {
+    "env": "ville",
+    "camera": "fixe",
+    "kmh": 0,
+    "cadre": {
+     "oeil": [
+      12,
+      0,
+      4.6
+     ],
+     "vise": [
+      30,
+      5.0,
+      1.6
+     ],
+     "fov": 40,
+     "large": 42
+    },
+    "depart": -20,
+    "libre": [
+     16,
+     24,
+     32,
+     40
+    ],
+    "signaux": [
+     [
+      "B6a2",
+      30,
+      6.3,
+      1.9
+     ]
+    ],
+    "acteurs": [
+     {
+      "type": "pieton",
+      "S": 34,
+      "x": 7.3,
+      "kmh": -2
+     }
+    ]
+   },
+   "plans": [
+    {
+     "p": 2,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        12,
+        0,
+        4.6
+       ],
+       "vise": [
+        30,
+        5.0,
+        1.6
+       ],
+       "fov": 40,
+       "large": 42
+      },
+      "depart": -20,
+      "libre": [
+       16,
+       24,
+       32,
+       40
+      ],
+      "signaux": [
+       [
+        "B6a3",
+        30,
+        6.3,
+        1.9
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 28,
+        "x": 7.3,
+        "kmh": 2,
+        "haut": 16743050
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
    "type": "liste",
    "ch": 1,
    "eyebrow": "Toujours interdit",
@@ -603,7 +833,7 @@
      "Arrêt et stationnement : très gênant"
     ],
     [
-     "Places handicapé",
+     "Places réservées",
      "Sans la carte : très gênant, même un arrêt"
     ],
     [
@@ -615,7 +845,7 @@
      "Interdits, sauf urgence"
     ]
    ],
-   "dire": "Tu veux t’arrêter dix secondes, juste pour déposer quelqu’un. Même sans panneau, certains endroits sont toujours interdits. Le passage piéton, le trottoir, la voie de bus et la piste cyclable. La place handicapé aussi, sauf avec la carte de stationnement pour personnes handicapées. Là, t’arrêter ou te garer est très gênant : tu prends la place des autres. Tes feux de détresse n’y changent rien : l’arrêt reste interdit. Sur autoroute ou dans un tunnel : interdit, sauf urgence. Pareil sur un passage à niveau, là où la route croise une voie ferrée.",
+   "dire": "Tu veux t’arrêter dix secondes, juste pour déposer quelqu’un. Même sans panneau, certains endroits sont toujours interdits. Le passage piéton, le trottoir, la voie de bus et la piste cyclable. La place réservée aux personnes handicapées aussi, sauf avec la carte de stationnement. Là, t’arrêter ou te garer est très gênant : tu prends la place des autres. Tes feux de détresse n’y changent rien : l’arrêt reste interdit. Sur autoroute ou dans un tunnel : interdit, sauf urgence. Pareil sur un passage à niveau, là où la route croise une voie ferrée.",
    "decor": {
     "env": "ville",
     "camera": "fixe",
@@ -1084,7 +1314,7 @@
      "gênant : double file"
     ]
    ],
-   "dire": "Passage piéton, trottoir, voie de bus, piste cyclable, place handicapé : ces endroits sont très gênants. T’y arrêter ou t’y garer coûte 135 euros. Et ta voiture peut partir à la fourrière : la police la fait enlever, et tu paies pour la récupérer. En double file, à côté des voitures garées, c’est seulement gênant : 35 euros. Retiens : très gênant, 135 euros ; gênant, 35 euros. Une place « Livraison » ? Tu peux t’y arrêter pour vraiment charger ou décharger, même avec ta voiture. T’y garer pour autre chose, c’est gênant : 35 euros.",
+   "dire": "Passage piéton, trottoir, voie de bus, piste cyclable, place réservée aux personnes handicapées : ces endroits sont très gênants. T’y arrêter ou t’y garer coûte 135 euros. Et ta voiture peut partir à la fourrière : la police la fait enlever, et tu paies pour la récupérer. En double file, à côté des voitures garées, c’est seulement gênant : 35 euros. Retiens : très gênant, 135 euros ; gênant, 35 euros. Une place « Livraison » ? Tu peux t’y arrêter pour vraiment charger ou décharger, même avec ta voiture. T’y garer pour autre chose, c’est gênant : 35 euros.",
    "vitesse": 0,
    "decor": {
     "env": "ville",
@@ -1460,6 +1690,99 @@
      }
     }
    ]
+  },
+  {
+   "type": "chiffres",
+   "ch": 1,
+   "eyebrow": "Le plus grave",
+   "titre": "Se garer là où on ne voit plus",
+   "dire": "Mal garée, ta voiture peut aussi cacher la route. En haut d’une côte, dans un virage, près d’un carrefour ou d’un passage à niveau : on ne voit plus qui arrive. C’est un stationnement dangereux. 135 euros, et 3 points en moins.",
+   "ajout": true,
+   "relecture": true,
+   "items": [
+    [
+     "135",
+     "€",
+     "l’amende"
+    ],
+    [
+     "3",
+     "points",
+     "en moins sur ton permis"
+    ]
+   ],
+   "sync": [
+    3.0,
+    3.42
+   ],
+   "vitesse": 0,
+   "decor": {
+    "env": "route",
+    "camera": "fixe",
+    "kmh": 0,
+    "cadre": {
+     "oeil": [
+      -6,
+      6.4,
+      8.4
+     ],
+     "vise": [
+      28,
+      -0.4,
+      0
+     ],
+     "fov": 46,
+     "large": 48
+    },
+    "depart": -40,
+    "ligne": "continue",
+    "virage": -2.6,
+    "acteurs": [
+     {
+      "type": "voiture",
+      "S": 20,
+      "x": 2.6,
+      "couleur": 15223370
+     },
+     {
+      "type": "voiture",
+      "S": -10,
+      "x": 1.75,
+      "couleur": 10134447,
+      "kmh": 22
+     },
+     {
+      "type": "voiture",
+      "S": 66,
+      "x": -1.75,
+      "couleur": 3829232,
+      "kmh": -26
+     }
+    ],
+    "aides": [
+     {
+      "type": "cible",
+      "rayon": 1.9,
+      "acteur": 0,
+      "p": 1,
+      "couleur": "rouge",
+      "texte": [
+       "Dans un virage",
+       "on ne voit plus rien"
+      ]
+     }
+    ],
+    "script": [
+     [
+      "p0+3",
+      "vers",
+      1,
+      0,
+      0,
+      3
+     ]
+    ]
+   }
   },
   {
    "type": "situation",

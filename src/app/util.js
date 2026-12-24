@@ -12,6 +12,7 @@ export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': 
    un nombre reste collé à ses milliers et à son unité (« 2 000 », « 50 m » ne se coupent plus en fin de ligne) ;
    le terme officiel entre guillemets (« à froid », « Se déporter », « Mes points permis ») s'affiche en gras, d'un seul tenant */
 export const fr = t => esc(t).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0')
+  .replace(/-(?=(?:toi|moi|le|la|les|lui|leur|y|en|tu|t|il|elle|on|ils|elles|nous|vous|ce|là|ci)(?![\wà-ÿ]))/g, '-\u2060')   // « serre-toi » ne se coupe pas
   .replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0')
   .replace(/(\d) (?=(?:m|km|mm|cm|s|h|min|€|ans?|mois|jours?|mètres?|kilomètres?|millimètres?|centimètres?|secondes?|minutes?|heures?|points?|euros?|grammes?|litres?|g|mg)(?![\wà-ÿ]))/g, '$1\u00a0')
   .replace(/«\u00a0([^«»<]{1,40}?)\u00a0»/g, (m, t) => `«\u00a0<b class="terme">${t.length <= 24 ? t.replace(/ /g, '\u00a0') : t}</b>\u00a0»`);

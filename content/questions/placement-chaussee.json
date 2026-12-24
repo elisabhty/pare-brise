@@ -36,7 +36,7 @@
     "choix": [
       "oui, tant qu’elle est vide",
       "non, elle est réservée",
-      "oui, pour doubler une file"
+      "oui, pour dépasser une file"
     ],
     "bonnes": [
       1
@@ -102,9 +102,24 @@
     "bonnes": [
       0
     ],
-    "explication": "Une chaussée rétrécie par la gauche : la voie de gauche va s’arrêter. Prépare-toi à te rabattre sur la droite.",
+    "explication": "La route se resserre du côté gauche : ralentis et serre à droite. S’il y a deux voies dans ton sens, celle de gauche va s’arrêter.",
     "panneaux": [
       "A3b"
     ]
+  },
+  {
+    "id": "pcx-losange",
+    "cours": "placement-chaussee",
+    "type": "qcm",
+    "q": "Une voie est marquée d’un losange blanc, pour le covoiturage. Je suis seul à bord :",
+    "choix": [
+      "je reste sur les autres voies",
+      "je l’emprunte si elle est vide",
+      "je l’emprunte avec mes feux de détresse"
+    ],
+    "bonnes": [
+      0
+    ],
+    "explication": "Un losange blanc, c’est une voie réservée. Seul à bord, tu n’y vas pas, même si elle est vide : 135 euros."
   }
 ]

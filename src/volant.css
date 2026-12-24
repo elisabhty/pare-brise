@@ -342,7 +342,7 @@ html:not(.grand) .xcard .xan:not(.xsg),html:not(.grand) .ex-opts:not(.sg) .ex-op
 .cd-ped{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding:14px 4px 12px;border:0;border-radius:20px;font-family:var(--fd);font-size:17px;font-weight:700;transition:transform .08s ease,background .12s}
 .cd-ped i{flex:1;width:44px;border-radius:9px;background:repeating-linear-gradient(0deg,currentColor 0 3px,transparent 3px 11px);opacity:.42}
 .cd-ped.frein{background:var(--touche);color:#fff}.cd-ped.gaz{background:#fff;color:var(--bleu)}
-.cd-ped.la{transform:translateY(4px) scale(.97)}.cd-ped.frein.la{background:#C81E36}.cd-ped.gaz.la{background:#CFE0FF}
+.xcond.retenue .cd-ped.gaz{background:var(--touche);color:#fff}.cd-ped.la{transform:translateY(4px) scale(.97)}.cd-ped.frein.la{background:#C81E36}.cd-ped.gaz.la{background:#CFE0FF}
 /* la commande dont Plot parle : elle appelle le doigt */
 .vise{animation:cdVise .8s ease-in-out infinite alternate}@keyframes cdVise{from{box-shadow:0 0 0 0 rgba(255,154,61,0)}to{box-shadow:0 0 0 5px var(--orange)}}
 #s-exo.route .xtop #xVoix{display:grid}#s-exo.route .xcard :is(.jauge,.j-p){pointer-events:none}
@@ -366,3 +366,55 @@ html,body,#app{touch-action:pan-x pan-y}
 /* le texte d'avant, qui s'efface sous le nouveau */
 .fantome{pointer-events:none!important;animation:fantome .26s ease both!important}.fantome *{animation:none!important;transition:none!important}
 @keyframes fantome{from{opacity:1}to{opacity:0}}
+
+/* ============================== Relecture du 24 décembre 2026 : expert en interface, examinateur du permis ============================== */
+/* après une erreur, la bonne réponse est la ligne la plus lisible de l'écran (elle était bleu nuit sur bleu) */
+.xcard .xan.good,.xcard.xqcm .xan.good,.xcard.fini.xqcm .xan.good,.ex-opt.good{background:#fff!important}
+/* une feuille ouverte dans la leçon : le même voile que partout, et une seule croix */
+.cvoile{position:absolute;inset:0;z-index:11;border:0;padding:0;background:rgba(10,18,36,.38);opacity:0;pointer-events:none;transition:opacity .3s}
+#s-cours.feuille .cvoile{opacity:1;pointer-events:auto}#s-cours.feuille .topbar .rond{visibility:hidden}
+/* le nom du panneau garde ses distances avec la croix */
+#s-cours .lower3:has(.pc){right:calc(var(--marge) + 62px)!important}
+/* les outils : deux rangées pleines, des mots lisibles */
+#s-cours .ptools{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}#s-cours .ptools .rbtn{min-height:70px}#s-cours .ptools .rbtn i svg{width:26px;height:26px}#s-cours .ptools .rbtn span{font-size:13px;font-weight:600;overflow:visible}
+/* le chrono de l'examen blanc : le même cercle que l'examen rapide */
+.xchrono{position:absolute;right:var(--marge);top:4px;width:44px;height:44px;display:grid;place-items:center;transition:opacity .2s}.xchrono svg{position:absolute;inset:0;transform:rotate(-90deg)}.xchrono circle{fill:none;stroke:var(--touche);stroke-width:4}.xchrono #xQbar{stroke:#fff;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:0}
+.xchrono b{font-size:16px;font-weight:700;color:#fff}.xchrono.vite #xQbar{stroke:#FF9A3D}.xchrono.vite b{color:#FFB46B}.xcard.regarde .xchrono{opacity:0}.xc-in{position:relative}.xc-in:has(.xchrono) .sur{padding-right:56px;min-height:40px}
+.xbtns:not(:has(.cmdi:not([hidden]))) .btn{margin-left:0}
+.xq b,.st-t,.xexp{text-wrap:pretty}
+
+/* la jauge : pleine et sans point quand c'est fini ; la barre à passer, un trait et son chiffre */
+.endcard.pleine>.j-p{display:none}
+.j-b{position:absolute;z-index:3;width:3px;height:16px;margin:-8px 0 0 -1.5px;border-radius:2px;background:#fff;font-style:normal;pointer-events:none}.j-b b{position:absolute;left:50%;bottom:19px;transform:translateX(-50%);font-size:15px;font-weight:700;color:#fff;text-shadow:0 1px 6px rgba(8,16,32,.55)}
+/* la liste des cours : le numéro à gauche, l'état à droite, en toutes lettres */
+.liste h3.suite{height:10px;margin:0;padding:0}.rg-e{display:grid;place-items:center;color:#0E7A3E!important}.rg-e svg{width:22px;height:22px}.rg-e.a{color:#B4540A!important;font-weight:600;white-space:nowrap}
+.rang.e-fait .rg-n,.rang.e-pratique .rg-n{color:var(--gris)}
+/* un point, pas un chiffre : rien à compter */
+.tpoint{position:absolute;top:4px;left:calc(50% + 12px);width:10px;height:10px;border-radius:50%;background:var(--orange)}.tpoint[hidden]{display:none}.tabbar button[aria-current="page"] .tpoint{display:none}
+.ini svg{width:58%;height:58%}
+/* une case vide a l'air vide */
+#jjCp::placeholder{color:#5B6472}#jjCp{border-bottom:2px solid var(--bleu);border-radius:0;max-width:112px}.rang.manque b{color:#B4540A}
+/* « Tous les cours » : ce qu'on vient chercher dans cet onglet se voit comme un bouton */
+#s-parcours #pvListe{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:14px;background:var(--touche);color:#fff;font-size:17px;font-weight:600}
+
+/* les défis 3D : la même planche bleue, le même bouton, aucun cadre blanc sur la route */
+.xctl:has(#xBrake){left:0;right:0;bottom:0;padding:14px var(--marge) calc(env(safe-area-inset-bottom) + 18px);background:var(--bleu)}
+.xctl:has(#xBrake)::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:20px;background:var(--bleu);-webkit-mask:var(--bord) 0 0/100% 100% no-repeat;mask:var(--bord) 0 0/100% 100% no-repeat}
+#xBrake{min-height:72px;font-size:21px;touch-action:none}#xBrake::before{inset:0 36px 0 0}#xBrake::after{width:50.9px;height:50.9px;margin-top:-25.45px;inset:50% 10.55px auto auto}#xBrake.down{transform:scale(.98)}
+.xmsg{background:none!important;box-shadow:none!important;border-radius:0;padding:0}.xmsg :is(b,span,em){color:#fff!important;text-shadow:var(--lisere)}.xmsg b{font-size:22px;line-height:1.15}.xmsg span{font-size:17px;font-weight:600}
+#s-exo:not(.enq) .xspeed{background:none!important;box-shadow:none!important;padding:0}#s-exo:not(.enq) .xspeed :is(b,span){color:#fff!important;text-shadow:var(--lisere)}
+
+/* une étiquette ne cache pas ce qu'elle montre : elle s'écrit plus petit */
+.lab.mini :is(code,span){font-size:13px}
+/* gros texte : trois commandes par rangée, des mots entiers, des chiffres qui ne se touchent pas */
+.cmds{align-items:start}
+html.grand .cmds:has(>.cmd:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))}html.grand .cmd>span{hyphens:manual;overflow-wrap:normal}
+html.grand #s-cours .ovt .nums.n3 b{font-size:30px}html.grand #s-cours .ovt .nums.n4 b{font-size:24px}html.grand #s-cours .ovt .nums:is(.n3,.n4) small{display:block;margin:1px 0 0;font-size:14px}
+/* le bouton du planning reste sous le pouce, au-dessus des onglets */
+#plCreate,#s-planning #plBody>.btn:last-of-type{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 86px);z-index:4;box-shadow:0 0 0 10px var(--bleu),0 44px 0 10px var(--bleu)}
+@media(max-height:700px){#s-planning.neuf #v-planning{min-height:112px;height:112px}}
+/* les outils ouverts : on garde la phrase sous les yeux, et aucune étiquette par-dessus */
+#app:has(#s-cours.active #cRail:not([hidden])) #labels{opacity:0}
+#s-cours:has(#cRail:not([hidden])) .caption{visibility:visible}#s-cours .ptools #cRate{width:100%;margin:0;padding:0;justify-self:stretch}
+/* les onglets : les quatre icônes sur la même ligne, un mot par onglet même en gros texte */
+.tabbar button{align-content:start}.tabbar button>span:not(.tpoint){white-space:nowrap}html.grand .tabbar{padding-inline:4px}html.grand .tabbar button{font-size:12px;padding-inline:0}

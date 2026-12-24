@@ -29,7 +29,7 @@ test('le poste de conduite : vraie 3D, et un rétroviseur qui montre l’arrièr
   assert.ok(!html.includes('class="dash'), 'plus de tableau de bord plat');
 });
 test('chaque geste demandé à Plot existe', () => {
-  const p3 = lis('src/engine/plot3d.js'), gestes = ['coucou', 'joie', 'pouce', 'decu', 'pense', 'montre', 'surprise'];
+  const p3 = lis('src/engine/plot3d.js'), gestes = ['coucou', 'joie', 'pouce', 'decu', 'pense', 'montre', 'tableau', 'surprise'];
   gestes.forEach(g => assert.ok(new RegExp(`\\b${g}\\b`).test(p3), g));
   for (const src of [exos, fete, parcours, profil, moteur, monde]) for (const m of src.matchAll(/plot\.joue\('(\w+)'\)/g)) assert.ok(gestes.includes(m[1]), m[1]);
 });

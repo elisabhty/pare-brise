@@ -96,7 +96,7 @@ export function persoSvg(id) {
 }
 export const avatarHTML = (id, cls = '') => `<span class="av ${cls}">${persoSvg(id)}</span>`;
 /* le personnage choisi, ou l'initiale tant qu'il n'y en a pas */
-export const moiHTML = (p, cls = '') => (p && p.perso ? avatarHTML(p.perso, cls) : `<b class="ini ${cls}">${esc(((p && p.prenom) || 'P')[0].toUpperCase())}</b>`);
+export const moiHTML = (p, cls = '') => (p && p.perso ? avatarHTML(p.perso, cls) : `<b class="ini ${cls}">${p && p.prenom ? esc(p.prenom[0].toUpperCase()) : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8.2" r="4.2"/><path d="M3.8 20.4c.6-4.4 4-6.9 8.2-6.9s7.600 2.5 8.2 6.900Z"/></svg>'}</b>`);
 
 /* ---------- arrivée (premier lancement) ---------- */
 const STEPS = ['bienvenue', 'but', 'qui'];

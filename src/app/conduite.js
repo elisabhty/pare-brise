@@ -54,18 +54,20 @@ export async function conduire(ex, X, K) {
   ecoute(document, 'keyup', e => { if (touches[e.key]) touches[e.key][1](); else if (sens[e.key]) C.main = false; });
 
   /* ---------- la voiture, et ce que la route remarque ---------- */
-  const T = { W, X, note: [], cligno: [], flashs: 0, voies: [1.75], bornes: [1.2, 2.3], lim: null, grace: 0, voie: 1.75, bandes: false };
-  let trop = 0, repos = 0, batAv = false, chocT = 0, H0 = [], hT = 0, dernierK = -1, clAvant = null;
+  const T = { W, X, retenue: '', decal: 0, plantee: 0, note: [], cligno: [], flashs: 0, voies: [1.75], bornes: [1.2, 2.3], lim: null, grace: 0, voie: 1.75, bandes: false };
+  let tRetenue = 0, trop = 0, repos = 0, batAv = false, chocT = 0, H0 = [], hT = 0, dernierK = -1, clAvant = null;
   const num = $('#cdV', c), roue = vol.firstElementChild, lampes = [$('#cdG', c), $('#cdD', c)];
   const plusProche = x => T.voies.reduce((a, b) => (Math.abs(b - x) < Math.abs(a - x) ? b : a));
   X.suivre(dt => {
     if (T.auto || !dt) return;
-    const v = P.v;
+    const v = P.v; c.classList.toggle('retenue', !!T.retenue);
     // les pédales : on accélère comme une voiture de tous les jours, et sans pied elle ralentit à peine
-    if (C.frein) W.auto(0, 6.4); else if (C.gaz) W.auto(150, v < 14 ? 3.6 : v < 24 ? 3.1 : 2.4); else W.auto(0, 0.32);
+    // frein à main : tant que Plot n'a pas eu ce qu'il demande, la voiture ne part pas, et il dit pourquoi
+    if (T.retenue && C.gaz && !tRetenue) { tRetenue = 3; haptic('ko'); T.dis(T.retenue, true); } tRetenue = Math.max(0, tRetenue - dt);
+    if (T.retenue) W.auto(0, 9); else if (C.frein) W.auto(0, 6.4); else if (C.gaz) W.auto(150, v < 14 ? 3.6 : v < 24 ? 3.1 : 2.4); else W.auto(0, 0.32);
     // le volant : il déporte la voiture ; lâché, il revient droit et la voiture se recale dans sa voie
     if (!C.main) C.vol += (0 - C.vol) * Math.min(1, dt * 9); if (Math.abs(C.vol) < 0.004) C.vol = 0;
-    const x0 = P.x; let x = x0 + C.vol * Math.min(v, 15) * 0.3 * dt;
+    const x0 = P.x, vb = C.gaz && !T.retenue ? Math.max(v, 3) : v; let x = x0 + C.vol * Math.min(vb, 15) * 0.3 * dt;   // bloquée derrière quelqu'un, elle peut encore se dégager
     if (Math.abs(C.vol) < 0.08) { const but = plusProche(x); x += Math.max(-1.3, Math.min(1.3, (but - x) * 1.7)) * Math.min(1, v / 5) * dt; }
     x = Math.max(T.bornes[0], Math.min(T.bornes[1], x));
     // jamais à travers quelqu'un : la voiture s'arrête derrière, et on n'entre pas dans son flanc
@@ -73,6 +75,8 @@ export async function conduire(ex, X, K) {
       if (!a.alive || a.hidden || a.kind === 'feu' || a.kind === 'pieton') return; const d = a.S - P.s, l = a.len / 2 + 2.2, dx = Math.abs(a.x - x);
       if (dx < (a.wid || 1.8) / 2 + 0.95) { if (Math.abs(d) < l - 0.4 && Math.abs(a.x - x0) > dx) x = x0; else if (d > 0 && d < l + 1.6 + Math.max(0, v - a.vS) * 0.28) contre = a; }
     });
+    // les voitures garées du décor comptent aussi
+    if (!contre && Math.abs(x) > 2.4) { const g = (W.garees || []).find(([S, gx]) => Math.abs(gx - x) < 1.8 && S - P.s > 0 && S - P.s < 5.4 + v * 0.3); if (g) contre = { vS: 0 }; }
     if (contre && v > contre.vS + 0.2) { P.v = Math.max(contre.vS, v - 22 * dt); if (!chocT && v - contre.vS > 4) { chocT = 4; W.shake(0.5); haptic('heavy'); Sound.ui('brake'); T.dis('Trop près ! Freine plus tôt.', true); noter('distance', false); } }
     chocT = Math.max(0, chocT - dt); P.x = x;
     // un clignotant avant de changer de voie : sinon, on se fait klaxonner
@@ -90,13 +94,18 @@ export async function conduire(ex, X, K) {
     const kk = Math.round(k); if (kk !== dernierK) { dernierK = kk; num.textContent = kk; }
     roue.style.transform = `rotate(${(C.vol * 92).toFixed(1)}deg)`; const on = W.battement; if (on && !batAv && C.cl) Sound.ui('blink'); batAv = on; lampes.forEach((b, i) => b.classList.toggle('lum', C.cl === 'gd'[i] && on));
   });
+  // la route ne finit jamais sous nos roues : bien avant le bout, un fondu nous repose plus tôt sur la même route, et le compte des mètres continue
+  X.suivre(() => {
+    const L = W.longueur || 0; if (T.auto || !L || T.env === 'ville' || P.s < L - 260 || P.s < T.plantee + 30) return;
+    const saut = P.s - 440; if (saut < 200) return; if (Engine.xfade) Engine.xfade(620); P.s -= saut; T.decal += saut; W.actors.forEach(a => { if (a.alive && a.S > P.s + saut - 200) a.S -= saut; });
+  });
   X.suivre(() => K.etiquettes(c));
   const noter = (id, ok) => { if (!T.note.some(n => n.id === id)) T.note.push({ id, ok }); };
 
   /* ---------- ce qu'un trajet peut dire et attendre ---------- */
   let nDit = 0, libre = 0, tRalenti = 0;   // « libre » : l'instant où Plot aura fini sa phrase
   Object.defineProperties(T, Object.getOwnPropertyDescriptors({
-    noter, get s() { return P.s; }, get x() { return P.x; }, get k() { return P.v * 3.6; }, get cl() { return C.cl; },
+    noter, get s() { return P.s + T.decal; }, get x() { return P.x; }, get k() { return P.v * 3.6; }, get cl() { return C.cl; },
     /* Plot parle : une phrase courte, jamais deux à la fois (seuls un klaxon ou un radar lui coupent la parole). Pendant qu'il parle, le temps
        passe au ralenti : on a le temps de comprendre, puis de faire. Rend la main quand la phrase est dite. */
     async dis(t, route = false) {
@@ -106,17 +115,17 @@ export async function conduire(ex, X, K) {
       const p = $('#cdDit', c); p.innerHTML = fr(t); p.classList.remove('neuf'); void p.offsetWidth; p.classList.add('neuf'); lire(t); await X.sleep(ms); return n === nDit;
     },
     /* attendre que la route en soit là ; si ça tarde, Plot aide */
-    async quand(ok, aide = '', s = 6) { let t = 0, dit = false; await X.tick(dt => { if (ok(dt)) return true; t += dt; if (aide && !dit && t > s) { dit = true; T.aide = true; T.dis(aide); } return false; }); const a = dit; return !a; },
+    async quand(ok, aide = '', s = 6) { let t = 0, dit = false; await X.tick(dt => { if (ok(dt)) return true; t += dt; if (aide && t > s) { t = s - 9; dit = true; T.aide = true; T.dis(aide); } return false; }); return !dit; },   // et il le redit toutes les 9 secondes
     /* tenir une vitesse un instant, pour de bon */
     async tient(ok, aide, s, duree = 1.2) { let t = 0; return T.quand(dt => { t = ok() ? t + dt : 0; return t > duree; }, aide, s); },
     vise(...q) { $$('.vise', c).forEach(b => b.classList.remove('vise')); q.forEach(k => $({ g: '#cdG', d: '#cdD', gaz: '#cdA', frein: '#cdF', volant: '#cdVol' }[k], c).classList.add('vise')); },
     /* la limite, posée à côté de la vitesse une fois qu'on la connaît ; null : à toi de savoir */
     affiche(v) { const q = $('#cdLim', c); q.innerHTML = v ? sign('B14:' + v) : ''; q.classList.remove('neuf'); void q.offsetWidth; q.classList.toggle('neuf', !!v); },
     limite(v, { vue = true, grace = 5 } = {}) { T.lim = v; T.grace = grace; trop = 0; T.affiche(vue ? v : null); },
-    plante: (id, d, x, t = 1.7) => W.panneau(id, P.s + d, x ?? (T.env === 'ville' ? 5.6 : T.env === 'autoroute' ? 7.4 : 4.4), { taille: t }),
+    plante: (id, d, x, t = 1.7) => (T.plantee = P.s + d) && W.panneau(id, P.s + d, x ?? (T.env === 'ville' ? 5.6 : T.env === 'autoroute' ? 7.4 : 4.4), { taille: t }),
     /* un nouveau décor, en fondu, sans quitter le volant : même vitesse, même place sur la route */
     decor(d, { voies = [1.75], bornes = [1.2, 2.3], v = P.v * 3.6, voie = null } = {}) {
-      const xx = voie ?? (P.x > voies[0] + 1.6 ? voies[0] : Math.max(bornes[0], Math.min(bornes[1], P.x))); if (Engine.xfade) Engine.xfade(620); T.env = d.env; T.bandes = false; H0 = []; T._q = -1;
+      const xx = voie ?? (P.x > voies[0] + 1.6 ? voies[0] : Math.max(bornes[0], Math.min(bornes[1], P.x))); if (Engine.xfade) Engine.xfade(620); T.env = d.env; T.decal = 0; T.plantee = 0; T.bandes = false; H0 = []; T._q = -1;
       const st = K.ouvre(X, () => { const o = K.stage(W, Object.assign({ kmh: 0, depart: 0, longueur: 1800, stopFin: false }, d, { camera: 'poursuite', voie: xx }), 0); W.slow(1, 0); P.v = v / 3.6; P.x = xx; X.speedo(false, null); return o; }, H);
       T.voies = voies; T.bornes = bornes; T.voie = plusProche(xx); W.lights({ clignotant: C.cl }); return st;
     },
