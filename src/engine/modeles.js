@@ -121,7 +121,7 @@ function carrosserie(type, len, fin) {
   // passages de roue : une lèvre peinte, un fond sombre
   for (const sx of [-1, 1]) for (const z of [-wz, wz + 0.05]) peint.push([geo('aile' + fin, () => new THREE.TorusGeometry(0.4, 0.05, fin ? 8 : 4, fin ? 24 : 8, Math.PI * 1.06).rotateZ(-Math.PI * 0.03)), 0xffffff, [sx * (W - 0.045), 0.36, z], [0, Math.PI / 2, 0], [1, 1, 1.15]]);
   // rétroviseurs
-  for (const sx of [-1, 1]) peint.push([geo('retroC' + fin, () => new THREE.SphereGeometry(0.1, fin ? 14 : 7, fin ? 10 : 5)), 0xffffff, [sx * (W + 0.075), S.toit - 0.45, S.F0 + 0.42], [0, 0, 0], [1.05, 0.72, 0.62]]);
+  for (const sx of [-1, 1]) peint.push([geo('retroC' + fin, () => new THREE.SphereGeometry(0.1, fin ? 14 : 7, fin ? 10 : 5)), 0xffffff, [sx * (W + 0.005), S.toit - 0.46, S.F0 + 0.42], [0, 0, 0], [1.5, 0.72, 0.62]]);
   // pièces : bas de caisse, calandre, joints de portes, poignées, plaques
   const N = 0x14181F, flanc = (y, z) => { let lo = 0, hi = 0.5; for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; if (caisse(Math.asin(clamp(z / h, -1, 1)) / Math.PI + 0.5, 0.25 + m * 0.5)[1] < y) lo = m; else hi = m; } return caisse(Math.asin(z / h) / Math.PI + 0.5, 0.25 + lo * 0.5)[0]; };
   const det = [], RB = (w, h2, d, r, s2 = 2) => (fin ? new RoundedBoxGeometry(w, h2, d, s2, r) : new THREE.BoxGeometry(w, h2, d));

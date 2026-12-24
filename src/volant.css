@@ -438,7 +438,7 @@ html.grand #s-cours .ovt .nums.n3 b{font-size:30px}html.grand #s-cours .ovt .num
 .rf-th{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.rf-th button{min-height:44px;padding:8px 16px;border:0;border-radius:22px;background:#EEF3FB;color:var(--encre-b);font-size:16px;font-weight:600;text-align:left}.rf-th button[aria-pressed="true"]{background:var(--bleu);color:#fff}.rf-q>.note{margin:2px 0 0}
 
 /* ============================== CONDUIRE (app/auvolant.js, app/commandes.js) ============================== */
-.tabbar{padding-inline:4px}.tabbar button svg{padding-inline:13px}
+.tabbar{padding-inline:4px}.tabbar button{font-size:12px}.tabbar button svg{padding-inline:13px}
 #s-conduire,#s-piste{padding:0;background:none}#v-conduire,#v-piste{width:100%;height:auto;margin:0;border-radius:0}#v-conduire{flex:1 0 auto;min-height:max(220px,calc(100% - 384px))}#s-conduire>.pied{min-height:min(370px,56%)}#s-conduire>.pied.choix{min-height:0}
 .bte b{display:grid;gap:1px}.bte b small{font-size:15px;font-weight:500;line-height:1.25;color:#5B6472}.pied .bte b small{color:var(--second)}
 .pi-aideb{display:grid;gap:12px;margin:0 0 10px}.pi-aideb p{margin:0;font-size:17px;line-height:1.4;color:var(--encre-b)}
