@@ -10,6 +10,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { buildSim } from './sim.js';
 import { buildMonde } from './monde.js';
+import { buildPiste } from './piste.js';
 import { buildPlateau } from './plateau.js';
 import { creerPassager } from './passager.js';
 import { creerPlot } from './plot3d.js';
@@ -648,7 +649,7 @@ function setFov(fovRegion, brut) {
   const rTop = region.top * H, rH = Math.max(1, region.height * H);
   // simulateur en portrait : le centre optique remonte (comme un objectif décentrable), l'horizon passe vers le tiers haut
   // (progressivement : quand la carte d'une question réduit la fenêtre, le passage de l'un à l'autre ne doit pas se voir)
-  const rE = echelle && (worldName === 'sim' || worldName === 'monde' || brut) ? (brut || worldName === 'monde' ? Math.min(echelle * H, rH * (brut ? 1.25 : 1.6)) : echelle * H) : rH, bias = brut ? 0 : biais(W / rE);
+  const rE = echelle && worldName !== 'piste' && (worldName === 'sim' || worldName === 'monde' || brut) ? (brut || worldName === 'monde' ? Math.min(echelle * H, rH * (brut ? 1.25 : 1.6)) : echelle * H) : rH, bias = brut ? 0 : biais(W / rE);
   const yc = rTop + rH * (0.5 - bias);
   const pxPerTan = rE / (2 * Math.tan(THREE.MathUtils.degToRad(fovRegion) / 2));
   let Hf, y0;
@@ -687,7 +688,7 @@ function peint(w, dt) {
   if (bloomOn) composer.render(); else renderer.render(w.scene, camera);
   if (pli) P[3] = P[7] = 0;
   if (w.apres) w.apres(dt, renderer, W, H, region);
-  if (passager && worldName === 'sim') passager.dessine(renderer, dt, performance.now() / 1000, W, H, region);
+  if (passager && (worldName === 'sim' || worldName === 'piste')) passager.dessine(renderer, dt, performance.now() / 1000, W, H, region);
 }
 function image(now) {
   if (!paused && worldName === 'monde' && !worlds.monde.vif && last && now - last < 28) return;   // au repos, 30 images par seconde suffisent
@@ -737,7 +738,8 @@ E.init = cv => {
   });
   plateau = buildPlateau({ camera: () => camera, setFov });
   worlds.monde = buildMonde({ camera: () => camera, setFov, tween, ease, fenetre });
-  { const rf = worlds.sim.reflets('jour'); worlds.monde.reflets(rf); plateau.scene.environment = rf; plateau.scene.environmentIntensity = 0.55; worlds.route.scene.environment = rf; worlds.route.scene.environmentIntensity = 0.6; worlds.salle.scene.environment = rf; worlds.salle.scene.environmentIntensity = 0.35; }
+  worlds.piste = buildPiste({ camera: () => camera, setFov, tween, ease, fenetre });
+  { const rf = worlds.sim.reflets('jour'); worlds.monde.reflets(rf); worlds.piste.reflets(rf); plateau.scene.environment = rf; plateau.scene.environmentIntensity = 0.55; worlds.route.scene.environment = rf; worlds.route.scene.environmentIntensity = 0.6; worlds.salle.scene.environment = rf; worlds.salle.scene.environmentIntensity = 0.35; }
   resize();
   if ('ResizeObserver' in window) new ResizeObserver(recadre).observe(canvas); else window.addEventListener('resize', recadre);
   E.ok = true;
@@ -763,7 +765,7 @@ E.get = n => worlds[n];
 const envoyees = new WeakSet();
 function textures(sc) { sc.traverse(o => { const L = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of L) for (const k of ['map', 'roughnessMap', 'metalnessMap', 'alphaMap']) { const t = m[k]; if (t && t.image && !t.isRenderTargetTexture && !envoyees.has(t)) { envoyees.add(t); try { renderer.initTexture(t); } catch (e) {} } } }); }
 /* tout ce qu'on pourra voir ensuite se prépare au repos, un décor à la fois : aucun écran n'attend sa 3D */
-E.prepare = (d = 900) => { ['plateau', 'salle', 'route', 'monde', 'poste', 'studio'].forEach((n, i) => setTimeout(() => { if (n === worldName) return; const p = n === 'plateau' ? plateau : n === 'poste' ? worlds.sim.cockpit : null; if (p) { try { renderer.compile(p.scene, p.camera || camera); textures(p.scene); } catch (e) {} } else E.warm(n); }, d * (i + 1))); };
+E.prepare = (d = 900) => { ['plateau', 'salle', 'route', 'monde', 'poste', 'studio', 'piste'].forEach((n, i) => setTimeout(() => { if (n === worldName) return; const p = n === 'plateau' ? plateau : n === 'poste' ? worlds.sim.cockpit : null; if (p) { try { renderer.compile(p.scene, p.camera || camera); textures(p.scene); } catch (e) {} } else E.warm(n); }, d * (i + 1))); };
 let bloomWarm = false, emptyScene = null;
 E.warm = n => {
   const w = worlds[n]; if (!w || !renderer) return;

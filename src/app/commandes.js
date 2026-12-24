@@ -1,0 +1,65 @@
+/* Les commandes de la voiture, au doigt : le volant qu'on tourne vraiment, les pédales qui restent là où on laisse le pied, le levier.
+   Le pouce gauche fait le pied gauche, le pouce droit le pied droit. L'accélérateur, lui, remonte dès qu'on le lâche.
+   Ce fichier ne sait rien des leçons : il lit et il montre. C : { vol, emb, frein, gaz }, de 0 (relâché) à 1 (au plancher). */
+import { $, $$, haptic } from './util.js';
+
+const TOUR = 270;   // du milieu à la butée : trois quarts de tour
+const VOLANT = '<svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="67" fill="none" stroke="currentColor" stroke-width="17"/><path d="M80 92v52M60 77 16 66M100 77l44-11" stroke="currentColor" stroke-width="13" stroke-linecap="round" fill="none"/><circle cx="80" cy="80" r="21" fill="currentColor"/><path d="M69.5 13.9A67 67 0 0 1 90.5 13.9" stroke="#FF9A3D" stroke-width="17" fill="none"/></svg>';
+const NOMS = { emb: 'Embrayage', frein: 'Frein', gaz: 'Accélérer' };
+const ped = k => `<div class="pi-ped ${k}" data-p="${k}" role="slider" tabindex="0" aria-label="${NOMS[k]}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="pi-rail"><u hidden></u><i></i></div><span aria-hidden="true">${NOMS[k]}</span></div>`;
+/* la grille d'une boîte manuelle, telle qu'elle est gravée sur le pommeau */
+const PLACES = { 1: [0, 0], 3: [1, 0], 5: [2, 0], N: [1, 1], 2: [0, 2], 4: [1, 2], R: [2, 2] };
+const NOM_R = { P: 'P, stationnement', R: 'R, marche arrière', N: 'N, point mort', D: 'D, marche avant', 1: 'Première', 2: 'Deuxième', 3: 'Troisième', 4: 'Quatrième', 5: 'Cinquième' };
+const btn = (r, cls = '', st = '') => `<button type="button" role="radio" class="pi-r ${cls}" data-r="${r}" aria-checked="false" aria-label="${NOM_R[r]}"${st ? ` style="${st}"` : ''}>${r}</button>`;
+const levier = l => (l === 'grille' ? `<div class="pi-gr" role="radiogroup" aria-label="Levier de vitesses"><svg viewBox="0 0 120 120" preserveAspectRatio="none" aria-hidden="true"><path d="M20 20v80M60 20v80M100 20v80M20 60h80" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>${Object.entries(PLACES).map(([r, [c, l2]]) => btn(r, '', `grid-area:${l2 + 1}/${c + 1}`)).join('')}</div>` : `<div class="pi-lev" role="radiogroup" aria-label="Levier de vitesses">${l.map(r => btn(r)).join('')}</div>`);
+const FAM = '<button type="button" class="pi-fam" aria-pressed="false" aria-label="Frein à main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 9v3.6M12 15.2h.01M4.4 6.4a9.4 9.4 0 0 0 0 11.2M19.6 6.4a9.4 9.4 0 0 1 0 11.2"/></svg></button>';
+
+/* conf : { volant, pedales: ['emb', …], levier: ['P', …] | 'grille' | null, fam } ; sur : ce que la leçon veut savoir ({ passe(r), fam(on), touche(k) }) */
+export function commandes(el, conf, sur) {
+  el.innerHTML = `${conf.volant ? `<div class="pi-vol" role="slider" tabindex="0" aria-label="Volant" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><div class="pi-roue">${VOLANT}</div><svg class="pi-but" viewBox="0 0 160 160" aria-hidden="true" hidden><path fill="none" stroke="#FF9A3D" stroke-width="6" stroke-linecap="round"/><circle r="8" fill="#FF9A3D"/></svg></div>` : ''}${conf.volant && conf.levier ? levier(conf.levier) : ''}<div class="pi-peds">${conf.pedales.map(ped).join('')}</div>${!conf.volant && conf.levier ? `<div class="pi-dr">${conf.fam ? FAM : ''}${levier(conf.levier)}</div>` : ''}`;
+  el.dataset.n = conf.pedales.length; el.classList.toggle('sans', !conf.volant); el.classList.toggle('gril', conf.levier === 'grille');
+  const C = { vol: 0, emb: 0, frein: 0, gaz: 0, tient: null, libre: true, volLibre: true }, pris = [], P = {};
+  const ecoute = (e, ev, f, o) => { e.addEventListener(ev, f, o); pris.push(() => e.removeEventListener(ev, f, o)); };
+  ecoute(el, 'touchstart', e => { if (!e.target.closest('button')) e.preventDefault(); }, { passive: false });
+
+  /* ---------- les pédales ---------- */
+  $$('.pi-ped', el).forEach(d => {
+    const k = d.dataset.p, rail = $('.pi-rail', d); let doigt = null, y0 = 0, v0 = 0, bouge = 0, t0 = 0; P[k] = d;
+    const pose = v => { C[k] = Math.max(0, Math.min(1, v)); if (k === 'frein' && C.frein > 0.06) C.gaz = 0; if (k === 'gaz' && C.gaz > 0.04) C.frein = 0; C.maj(); };   // un seul pied droit : sur le frein, il quitte l'accélérateur
+    ecoute(d, 'pointerdown', e => { e.preventDefault(); if (!C.libre) { sur.touche && sur.touche(k); return; } try { d.setPointerCapture(e.pointerId); } catch (x) {} doigt = e.pointerId; y0 = e.clientY; v0 = C[k]; bouge = 0; t0 = performance.now(); C.tient = k; d.classList.add('la'); if (k === 'gaz') pose(0.35); haptic(); sur.touche && sur.touche(k); });
+    ecoute(d, 'pointermove', e => { if (e.pointerId !== doigt) return; const H = Math.max(60, rail.offsetHeight - 40), dy = (e.clientY - y0) / H; bouge = Math.max(bouge, Math.abs(e.clientY - y0)); if (k === 'gaz') pose(0.35 + dy * 1.1); else if (bouge > 3) pose(v0 + dy); });
+    const fin = e => { if (e.pointerId !== doigt) return; doigt = null; C.tient = null; d.classList.remove('la'); if (k === 'gaz') pose(0); else if (bouge <= 6 && performance.now() - t0 < 350) { pose(1); haptic('heavy'); } };   // un toucher bref : à fond
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => ecoute(d, n, fin)); d._lache = () => { doigt = null; d.classList.remove('la'); };
+    ecoute(d, 'keydown', e => { const q = { ArrowDown: 0.08, ArrowUp: -0.08, End: 1, Home: -1 }[e.key]; if (q === undefined || !C.libre) return; e.preventDefault(); sur.touche && sur.touche(k); pose(C[k] + q); });
+  });
+  /* ---------- le volant ---------- */
+  const vol = $('.pi-vol', el), roue = vol && $('.pi-roue', vol), but = vol && $('.pi-but', vol); let cran = 0;
+  const tourne = v => { const a = Math.abs(v) < 0.035 ? 0 : v; C.vol = Math.max(-1, Math.min(1, C.vise !== undefined && C.vise !== null && Math.abs(a - C.vise) < 0.05 ? C.vise : a)); const n = Math.abs(C.vol) === 1 ? 2 : C.vol === 0 ? 1 : 0; if (n && n !== cran) haptic(n === 2 ? 'heavy' : undefined); cran = n; C.maj(); };
+  if (vol) {
+    let doigt = null, a0 = 0, v0 = 0; const angle = e => { const q = vol.getBoundingClientRect(); return Math.atan2(e.clientY - q.top - q.height / 2, e.clientX - q.left - q.width / 2); };
+    ecoute(vol, 'pointerdown', e => { e.preventDefault(); if (!C.volLibre) { sur.touche && sur.touche('vol'); return; } try { vol.setPointerCapture(e.pointerId); } catch (x) {} doigt = e.pointerId; a0 = angle(e); v0 = C.vol; C.main = true; sur.touche && sur.touche('vol'); });
+    ecoute(vol, 'pointermove', e => { if (e.pointerId !== doigt) return; const a = angle(e); let d = a - a0; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; a0 = a; v0 = Math.max(-1.08, Math.min(1.08, v0 + d * 180 / Math.PI / TOUR)); tourne(v0); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => ecoute(vol, n, () => { doigt = null; C.main = false; })); vol._lache = () => { doigt = null; C.main = false; };
+    ecoute(vol, 'keydown', e => { const q = { ArrowRight: 0.1, ArrowLeft: -0.1, Home: -2, End: 2 }[e.key]; if (q === undefined || !C.volLibre) return; e.preventDefault(); sur.touche && sur.touche('vol'); tourne(C.vol + q); });
+  }
+  /* ---------- le levier, le frein à main ---------- */
+  $$('.pi-r', el).forEach(b => ecoute(b, 'click', () => { if (!C.libre) { sur.touche && sur.touche('lev'); return; } sur.passe(b.dataset.r); }));
+  const fam = $('.pi-fam', el); if (fam) ecoute(fam, 'click', () => { if (C.libre) sur.fam(); });
+
+  const vu = {};
+  C.maj = () => {
+    for (const k in P) { const v = Math.round(C[k] * 100); if (vu[k] === v) continue; vu[k] = v; P[k].style.setProperty('--p', C[k].toFixed(3)); P[k].setAttribute('aria-valuenow', v); }
+    if (roue && vu.vol !== C.vol) { vu.vol = C.vol; roue.style.transform = `rotate(${(C.vol * TOUR).toFixed(1)}deg)`; vol.setAttribute('aria-valuenow', Math.round(C.vol * 100)); vol.setAttribute('aria-valuetext', C.vol === 0 ? 'droit' : `${Math.abs(C.vol) === 1 ? 'à fond ' : Math.round(Math.abs(C.vol) * 100) + ' % '}à ${C.vol > 0 ? 'droite' : 'gauche'}`); C.butVol(C.vise); }
+  };
+  /* là où le volant doit aller : un point orange sur la jante, et l'arc qui y mène */
+  C.butVol = v => { C.vise = v; if (!but) return; const on = v !== null && v !== undefined && Math.abs(v - C.vol) > 0.02; but.toggleAttribute('hidden', !on); if (!on) return; const a = q => (q * TOUR - 90) * Math.PI / 180, r = 78, A = a(C.vol), B = a(v), g = Math.abs(v - C.vol) * TOUR > 180 ? 1 : 0, pt = q => `${(80 + r * Math.cos(q)).toFixed(1)} ${(80 + r * Math.sin(q)).toFixed(1)}`; $('path', but).setAttribute('d', `M${pt(A)}A${r} ${r} 0 ${g} ${v > C.vol ? 1 : 0} ${pt(B)}`); const c = $('circle', but), [x, y] = pt(B).split(' '); c.setAttribute('cx', x); c.setAttribute('cy', y); };
+  /* la zone où poser le pied : [de, à], ou rien */
+  C.zone = (k, z) => { for (const q in P) { const u = $('u', P[q]); u.hidden = q !== k || !z; if (q === k && z) { u.style.setProperty('--a', z[0]); u.style.setProperty('--b', z[1]); } } };
+  C.rapport = r => { $$('.pi-r', el).forEach(b => b.setAttribute('aria-checked', String(b.dataset.r === String(r)))); };
+  C.main2 = on => { if (fam) { fam.setAttribute('aria-pressed', String(!!on)); } };
+  C.montre = k => { $$('.vise', el).forEach(e => e.classList.remove('vise')); const e = k === 'vol' ? vol : k === 'lev' ? null : k === 'fam' ? fam : P[k]; if (e) e.classList.add('vise'); if (k && k[0] === '=') { const b = $(`.pi-r[data-r="${k.slice(1)}"]`, el); if (b) b.classList.add('vise'); } };
+  C.lache = () => { Object.values(P).forEach(d => d._lache()); if (vol) vol._lache(); C.tient = null; C.main = false; };
+  C.tourne = v => { C.vol = v; C.maj(); };
+  C.jette = () => { pris.forEach(f => f()); el.innerHTML = ''; };
+  C.maj(); return C;
+}

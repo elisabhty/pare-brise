@@ -188,6 +188,22 @@
     </div>
   </section>
 
+  <!-- ================= CONDUIRE : la prochaine leçon de conduite ================= -->
+  <section class="screen" id="s-conduire" aria-label="Conduire">
+    <div class="view3d" id="v-conduire"><div class="fb"></div></div>
+    <div class="pied"></div>
+  </section>
+  <!-- ================= UNE LEÇON DE CONDUITE : la piste en haut, le volant et les pédales en bas ================= -->
+  <section class="screen" id="s-piste" aria-label="Leçon de conduite">
+    <div class="view3d" id="v-piste"></div>
+    <header class="ac-top"><button class="rond" id="piQuit" aria-label="Quitter la leçon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="pi-compt" id="piCompt" hidden></div><button class="rond mot" id="piOeil" hidden></button><button class="rond" id="piVue"></button></header>
+    <div class="pied pi" id="piPied">
+      <div id="piHaut"><p class="sur"><span id="piK"></span><button type="button" class="pi-lien" id="piPasser" hidden></button></p><p class="pi-dit" id="piDit" aria-live="polite"></p><p class="pi-aide" id="piAide" aria-live="polite"></p></div>
+      <div class="pi-bord" id="piBord"></div>
+      <div id="piFin" hidden></div>
+    </div>
+  </section>
+
   <!-- ================= RÉSERVER (le vrai examen : NEPH, niveau, réservation, session, jour J) ================= -->
   <section class="screen" id="s-jourj" aria-label="Mon examen">
     <div class="view3d" id="v-jourj"><div class="fb" id="fb-jourj"></div></div>
@@ -236,7 +252,8 @@
   <nav class="tabbar" id="tabbar" aria-label="Navigation">
     <button data-go="salle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3.5 10.5 12 4l8.5 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-6v6H5A1.5 1.5 0 0 1 3.5 19v-8.5Z"/></svg><span>Accueil</span></button>
     <button data-go="parcours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H5.5A1.5 1.5 0 0 1 4 16.5v-11ZM20 5.5A1.5 1.5 0 0 0 18.5 4H14a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h4.5a1.5 1.5 0 0 0 1.5-1.5v-11Z"/></svg><span>Cours</span></button>
-    <button data-go="entrainer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.4"/><path d="M12 3.5v6.1M4.2 15.4l5.5-2.6M19.8 15.4l-5.5-2.6"/></svg><span>S’entraîner</span></button>
+    <button data-go="entrainer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="m8.2 12.4 2.6 2.6 5-5.6"/></svg><span>S’entraîner</span></button>
+    <button data-go="conduire"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.4"/><path d="M12 14.4v6.1M4.2 9.9l5.5 1.5M19.8 9.9l-5.5 1.5"/></svg><span>Conduire</span></button>
     <button data-go="jourj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h11A2.5 2.5 0 0 1 20 8.5v1.2a2.3 2.3 0 0 0 0 4.6v1.2a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 15.5v-1.2a2.3 2.3 0 0 0 0-4.6V8.5Z"/><path d="m9.3 12.2 1.9 1.9 3.6-3.9"/></svg><i class="tpoint" id="jjPoint" hidden></i><span id="jjTab">Mon examen</span></button>
   </nav>
 

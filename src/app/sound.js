@@ -55,6 +55,10 @@ export const Sound = {
       case 'pass': this.noise(0.45, 1800, 400, 0.05, 2); break;
       case 'pair': this.tone(880, 0.1, 'triangle', 0.05); break;
       case 'brake': this.noise(0.9, 2600, 1500, 0.05, 9); this.noise(0.5, 700, 300, 0.04, 1); break;
+      // le moteur cale : un hoquet, puis plus rien
+      case 'cale': this.tone(62, 0.16, 'sawtooth', 0.09, 0.6); this.tone(48, 0.22, 'sine', 0.14, 0.5, 0.12); this.noise(0.16, 420, 120, 0.05, 1); break;
+      case 'demarreur': for (let i = 0; i < 4; i++) this.tone(96 + i * 6, 0.09, 'sawtooth', 0.035, 1.12, i * 0.1); break;
+      case 'levier': this.tone(420, 0.03, 'square', 0.03, 0.7); this.noise(0.05, 1500, 600, 0.03, 1.5); break;
       // un paquet de neige qui tombe : un froissement, puis un coup sourd
       case 'neige': this.noise(0.5, 2400, 700, 0.03, 0.8); setTimeout(() => { this.tone(88, 0.22, 'sine', 0.13, 0.6); this.noise(0.18, 500, 180, 0.05, 0.9); }, 620); break;
       case 'crash': this.noise(0.7, 900, 90, 0.22, 0.8); this.tone(60, 0.5, 'sine', 0.2, 0.5); this.noise(1.2, 4000, 2500, 0.05, 3); break;
@@ -94,6 +98,13 @@ export const Sound = {
     a.osc.frequency.setTargetAtTime(28 + k * 70, c.currentTime, 0.2);
     a.olp.frequency.setTargetAtTime(140 + k * 500, c.currentTime, 0.2);
   },
+  /* le moteur de la piste : sa note descend quand l'embrayage mord, monte quand on accélère. C'est à l'oreille qu'on trouve le point de patinage. */
+  moteur(on) {
+    const c = this.ctx; if (this.mot) { const m = this.mot; this.mot = null; m.g.gain.setTargetAtTime(0.0001, c.currentTime, 0.12); setTimeout(() => m.n.forEach(o => { try { o.stop(); } catch (e) {} }), 700); }
+    if (!on || !c) return; const g = c.createGain(), lp = c.createBiquadFilter(), n = []; g.gain.value = 0.0001; lp.type = 'lowpass'; lp.frequency.value = 240; lp.Q.value = 1.2; lp.connect(g).connect(this.duckG);
+    const f = [[1, 'sawtooth', 0.5], [2, 'triangle', 0.6], [0.5, 'sine', 0.5]].map(([k, t, v]) => { const o = c.createOscillator(), a = c.createGain(); o.type = t; o.frequency.value = 28 * k; a.gain.value = v; o.connect(a).connect(lp); o.start(); n.push(o); return [o, k]; }); this.mot = { g, lp, f, n };
+  },
+  regime(tours, charge) { const m = this.mot, c = this.ctx; if (!m || !c) return; const t = c.currentTime, f = Math.max(12, tours / 30); m.f.forEach(([o, k]) => o.frequency.setTargetAtTime(f * k, t, 0.05)); m.lp.frequency.setTargetAtTime(170 + tours * 0.11 + charge * 420, t, 0.08); m.g.gain.setTargetAtTime(tours < 100 ? 0.0001 : 0.05 + charge * 0.05 + tours / 60000, t, 0.08); },
   duck(v) { if (this.duckG && this.ctx) this.duckG.gain.setTargetAtTime(v ? 0.45 : 1, this.ctx.currentTime, 0.15); }
 };
 document.addEventListener('pointerdown', () => Sound.init(), { capture: true });

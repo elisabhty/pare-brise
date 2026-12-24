@@ -78,7 +78,7 @@ export async function show(name, opts = {}) {
 }
 
 /* l'écran quitté reste visible un instant dessous, le nouveau arrive en fondu ; il glisse un peu si l'on avance ou si l'on revient */
-const RANG = { salle: 0, planning: 1, parcours: 0, fiche: 1, entrainer: 0, pieges: 1, lexique: 1, decodeur: 1, jourj: 0, nouveautes: 1, cours: 2, exo: 2, serie: 2, bienvenue: 0 };
+const RANG = { salle: 0, planning: 1, parcours: 0, fiche: 1, entrainer: 0, pieges: 1, lexique: 1, decodeur: 1, conduire: 0, jourj: 0, nouveautes: 1, cours: 2, exo: 2, piste: 2, serie: 2, bienvenue: 0 };
 function passage(de, vers, anime) {
   $$('.screen.sort, .screen.entre').forEach(e => e.classList.remove('sort', 'entre', 'avance', 'recule'));
   if (!anime || !de || de === vers) return;

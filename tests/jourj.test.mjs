@@ -6,12 +6,12 @@ import { lire, PRIX, OPERATEURS, ANTS, AGES, DOCS, ageOk, docsNeph, docsPrets, N
 import { fromIso, iso } from '../src/app/dates.js';
 
 const html = fs.readFileSync('src/index.html', 'utf8'), nav = fs.readFileSync('src/app/nav.js', 'utf8');
-const src = ['screens', 'exos', 'jourj', 'planning', 'main', 'scenes'].map(f => fs.readFileSync(`src/app/${f}.js`, 'utf8')).join('\n');
+const src = ['screens', 'exos', 'jourj', 'planning', 'main', 'scenes', 'auvolant'].map(f => fs.readFileSync(`src/app/${f}.js`, 'utf8')).join('\n');
 const VEN = fromIso('2026-11-13');
 const tabs = [...html.match(/<nav class="tabbar"[\s\S]*?<\/nav>/)[0].matchAll(/data-go="(\w+)"[\s\S]*?<span[^>]*>([^<]+)<\/span>/g)].map(m => [m[1], m[2]]);
 
-test('quatre onglets pensés pour réussir : Accueil, Cours, S’entraîner, Mon examen', () => {
-  assert.deepEqual(tabs, [['salle', 'Accueil'], ['parcours', 'Cours'], ['entrainer', 'S’entraîner'], ['jourj', 'Mon examen']]);
+test('cinq onglets : Accueil, Cours, S’entraîner, Conduire, Mon examen', () => {
+  assert.deepEqual(tabs, [['salle', 'Accueil'], ['parcours', 'Cours'], ['entrainer', 'S’entraîner'], ['conduire', 'Conduire'], ['jourj', 'Mon examen']]);
   tabs.forEach(([id]) => { assert.ok(html.includes(`id="s-${id}"`), `écran ${id}`); assert.ok(src.includes(`register('${id}'`), `écran ${id} enregistré`); });
   // le planning est une page de l'accueil : le calendrier de l'accueil y mène, un rond en ramène, et l'onglet Accueil reste allumé
   assert.ok(html.includes('id="plBtn" data-go="planning"'));

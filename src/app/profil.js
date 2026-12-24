@@ -14,6 +14,8 @@ import { neigePossible, poseNeige, quitteNeige, pageNeige } from './neige.js';
 import { openSheet } from './planning.js';
 import { activeToday } from './streak.js';
 import { ICO } from './icones.js';
+import { boite, poseBoite, boitesHTML, lierBoites, aideBoite } from './auvolant.js';
+import { BOITES } from './lecons.js';
 
 export const getProfil = () => store.get('profil', null);
 const saveProfil = p => { store.set('profil', p); try { document.dispatchEvent(new CustomEvent('pb:profil')); } catch (e) {} };
@@ -104,7 +106,7 @@ export const moiHTML = (p, cls = '') => (p && p.perso ? avatarHTML(p.perso, cls)
 /* ---------- arrivée (premier lancement) ---------- */
 /* deux panneaux sous la neige (neige.js), puis pour quoi il vient ; le prénom se demande plus tard, une fois qu'il a quelque chose à garder.
    Sans 3D : Plot dit bonjour, puis la même question. */
-const STEPS = neigePossible() ? ['neige0', 'neige1', 'but'] : ['bienvenue', 'but'];
+const STEPS = neigePossible() ? ['neige0', 'neige1', 'but', ...(has3D ? ['boite'] : [])] : ['bienvenue', 'but', ...(has3D ? ['boite'] : [])];
 /* pour quoi tu es là : chacun a son parcours (l'accueil et « Mon examen » s'y adaptent) */
 export const BUTS = [
   { id: 'code', t: 'Je prépare le code', ic: ICO.examen },
@@ -126,16 +128,20 @@ function paint() {
   c.classList.remove('in'); void c.offsetWidth; c.classList.add('in');
   c.dataset.step = k; $('#s-bienvenue').dataset.step = k; $('#s-bienvenue').scrollTop = 0; suisCadre(); taire();
   if (MONDE && k === 'but') MONDE.plot.joue('montre');
-  $('#obRetour').hidden = k !== 'but' || STEPS[0] !== 'bienvenue';
+  $('#obRetour').hidden = k !== 'boite' && (k !== 'but' || STEPS[0] !== 'bienvenue');
   const btn = (mot, fn) => { c.insertAdjacentHTML('beforeend', `<button class="btn" id="obGo">${mot}</button>`); $('#obGo').addEventListener('click', () => { haptic(); Sound.ui('tap'); fn(); }); };
   if (/^neige/.test(k)) pageNeige(c, +k.slice(5), () => goto(step + 1), store.get('lf', false) ? t => lire(t, true) : null);
   else if (k === 'bienvenue') {
     c.innerHTML = `${MONDE ? '' : `<div class="ob-hero">${plot({ size: 160, pose: 'coucou' })}</div>`}<h1 class="titre">Salut, moi c’est Plot</h1>`;
     btn('C’est parti', () => goto(1)); c.insertAdjacentHTML('beforeend', reglageHTML('lf'));
+  } else if (k === 'boite') {
+    // il apprendra aussi à conduire : les pédales et les leçons suivent sa boîte
+    c.innerHTML = `<p class="sur">Pour apprendre à conduire</p><h1 class="titre">Auto ou manuelle&nbsp;?</h1>${boitesHTML(boite())}`;
+    let vu = false; lierBoites(c, b => { if (vu) return; vu = true; if (b !== 'indecis') poseBoite(b); setTimeout(finish, 320); });
   } else {
     c.style.minHeight = ''; c.innerHTML = `${STEPS[0] === 'neige0' ? '<p class="sur">Deux panneaux lus sous la neige ✓</p>' : ''}<h1 class="titre">Tu viens pour quoi&nbsp;?</h1>${butsHTML(draft.but)}`;
     // toucher suffit : la ligne se coche, et l'accueil arrive
-    let vu = false; bindButs(c, id => { draft.but = id; if (vu) return; vu = true; setTimeout(finish, 320); });
+    let vu = false; bindButs(c, id => { draft.but = id; if (vu) return; vu = true; setTimeout(() => (STEPS[step + 1] ? goto(step + 1) : finish()), 320); });
   }
   // chaque page peut s'écouter ; avec la lecture facile, elle se lit toute seule
   if (step && store.get('lf', false)) setTimeout(() => { if (c.dataset.step === k) lireEtape(c); }, 420);
@@ -168,8 +174,9 @@ document.addEventListener('click', e => {
 export function openProfil(openSheet, after) {
   const p = Object.assign({ prenom: '', pseudo: '' }, getProfil() || {}), b = BUTS.find(x => x.id === but()) || BUTS[0], encore = () => { after && after(); openProfil(openSheet, after); };
   openSheet(`<div class="pf-moi" id="pfHead">${moiHTML(p, 'xxl')}<h2>${esc(p.prenom || 'Mon profil')}</h2><button class="lien" id="pfMod">Modifier</button></div>
-    ${ligne('Mon objectif', { droite: b.t.replace(/^(Je |J’ai )/, x => x), attr: 'id="pfBut"' })}${['lf', 'voix', 'sons', 'discret'].map(reglageHTML).join('')}`, sh => {
+    ${ligne('Mon objectif', { droite: b.t.replace(/^(Je |J’ai )/, x => x), attr: 'id="pfBut"' })}${has3D ? ligne('Ma boîte', { droite: boite() ? BOITES[boite()].replace('Boîte ', '').replace(/^./, x => x.toUpperCase()) : 'À choisir', attr: 'id="pfBoite"' }) : ''}${['lf', 'voix', 'sons', 'discret'].map(reglageHTML).join('')}`, sh => {
     $('#pfMod', sh).addEventListener('click', () => { haptic(); Sound.ui('tap'); modifier(openSheet, encore); });
+    if ($('#pfBoite', sh)) $('#pfBoite', sh).addEventListener('click', () => { haptic(); Sound.ui('tap'); aideBoite(encore); });
     $('#pfBut', sh).addEventListener('click', () => { haptic(); Sound.ui('tap');
       openSheet(`${tete('Mon objectif')}${butsHTML(but())}`, s2 => bindButs(s2, id => { if (id !== but()) { saveProfil(Object.assign({}, getProfil(), { but: id })); poseBut(id); } setTimeout(encore, 260); })); });
   });

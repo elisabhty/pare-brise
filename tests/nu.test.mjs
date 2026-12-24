@@ -21,8 +21,8 @@ test('plus de cartes : ni verre, ni ombre portée sur les pages', () => {
   assert.ok(!/class="[^"]*\bglass\b/.test(['screens', 'planning', 'profil', 'fete', 'jourj', 'lire', 'nouveautes', 'duel', 'decoder', 'serie'].map(f => lis(`src/app/${f}.js`)).join('\n')));
   ['salle', 'parcours', 'planning', 'fiche', 'entrainer', 'jourj', 'pieges', 'lexique', 'nouveautes', 'decodeur', 'serie'].forEach(id => assert.ok(!/\bglass\b/.test(ecran(id)), id));
 });
-test('l’arrivée : deux panneaux sous la neige, puis pour quoi ; le prénom vient plus tard', () => {
-  const p = lis('src/app/profil.js'); assert.match(p, /const STEPS = neigePossible\(\) \? \['neige0', 'neige1', 'but'\] : \['bienvenue', 'but'\];/); assert.match(p, /store\.get\('prenomVu', false\) \|\| !activeToday\(\)/, 'une seule fois, après une première activité');
+test('l’arrivée : deux panneaux sous la neige, puis pour quoi, puis auto ou manuelle ; le prénom vient plus tard', () => {
+  const p = lis('src/app/profil.js'); assert.match(p, /const STEPS = neigePossible\(\) \? \['neige0', 'neige1', 'but', \.\.\.\(has3D \? \['boite'\] : \[\]\)\]/, 'puis auto ou manuelle'); assert.match(p, /store\.get\('prenomVu', false\) \|\| !activeToday\(\)/, 'une seule fois, après une première activité');
   assert.ok(!/obHint|ob-dots/.test(p), 'ni points de progression, ni consigne'); assert.ok(/pseudoAuto/.test(p) && /!\(p\.prenom \|\| p\.cree\)/.test(p), 'le prénom est facultatif, le pseudo se crée tout seul');
 });
 test('une pratique démarre d’un toucher, sans page de présentation', () => {

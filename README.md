@@ -527,6 +527,25 @@ Décor en plus : `carrefour` (nombre ou `{ "S", "forme": "T-droite" | "T-gauche"
 (`[S, x, type]` : `tout-droit`, `gauche`, `droite`, `tout-droit-gauche`, `tout-droit-droite`, `rabat-droite`, `rabat-gauche`, `bus`).
 Une rue à sens unique à deux voies : `env: "ville"`, le panneau `C12`, et notre voiture à `voie: -1.75` ou `1.75`.
 
+## Conduire : apprendre à conduire, en boîte auto ou manuelle
+
+Un onglet à part, sans une seule question. La boîte se choisit à l'arrivée (« Auto ou manuelle ? »), se change dans l'onglet et dans le profil ; elle est rangée dans `conduite.boite`. Elle change les leçons (12 en manuelle, 11 en auto), les pédales, le levier et les phrases.
+
+Chaque leçon se fait en trois fois : **on regarde Plot**, **on le fait avec lui** (un geste à la fois, il freine au repère), puis **tout seul** (bilan de trois à cinq lignes, de une à trois étoiles). Seul, il faut avoir regardé derrière soi, un piéton peut passer, et Plot freine avant qu'on touche quoi que ce soit.
+
+| Fichier | Ce qu'il fait |
+|---|---|
+| `src/engine/conduite-core.js` | la voiture, sans image : braquage (10,5 m entre trottoirs), embrayage qui patine, calage, boîte auto qui avance seule, pente, distances |
+| `src/app/lecons.js` | les leçons : décor, gestes, repères, phrases pour chaque boîte, bilan. Les trajectoires sont calculées, jamais dessinées à la main |
+| `src/engine/piste.js` | la piste en 3D : parking, rue, carrefour, ville, route, côte ; la vue d'en haut, la vue du siège, les vrais rétroviseurs |
+| `src/app/commandes.js` | le volant, les pédales (elles restent où on les laisse, sauf l'accélérateur), le levier, le frein à main |
+| `src/app/auvolant.js` | l'onglet, les trois étapes, le choix de la boîte |
+| `tests/piste.test.mjs` | rien n'est touché, les repères tombent juste, les phrases suivent la boîte |
+
+Ajouter une manœuvre : une fonction dans `lecons.js` qui rend un décor, une pose de départ et une suite de gestes (`vol`, `va`, `rap`, `oeil`). Le test vérifie seul la marge avec les voitures (25 cm) et le trottoir (20 cm).
+
+Chiffres vérifiés en décembre 2026 (ministère de l'Intérieur, Codes Rousseau) : 13 h de conduite minimum en boîte auto, 20 h en manuelle, 7 h de formation pour passer de l'auto à la manuelle. L'application ne remplace pas ces heures.
+
 ## Ce que propose l'accueil, et la mémoire (relecture de trente spécialistes simulés)
 
 Rapports et décisions : `gen/trente-specialistes/` (une IA a joué les rôles ; aucun vrai élève).
