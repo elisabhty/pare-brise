@@ -847,6 +847,9 @@ E.muet = v => { if (!renderer._r) renderer._r = renderer.render.bind(renderer); 
 /* pour les tests : dessiner n images à la demande (la boucle est en pause), sans attendre l'écran */
 E.dessine = (n = 1, dt = 0.033) => { const p = paused; paused = false; for (let i = 0; i < n; i++) { last = performance.now() - dt * 1000; cadence = dt; image(performance.now()); } paused = p; };
 E.xfInfo = () => xf && { on: xf.on, hold: xf.hold, op: xf.mat.uniforms.opacity.value, w: xf.size.x, h: xf.size.y };
+/* pour les tests de fluidité : où est la caméra (dans le repère de notre voiture), vers où elle regarde, et son angle */
+E.oeil = () => { const p = camera.position, d = camera.getWorldDirection(new THREE.Vector3()); return [p.x, p.y, p.z, d.x, d.y, d.z, camera.fov]; };
+E.allure = allure;
 E.xfadeStop = () => { if (xf) xf.on = false; };
 /* Pause du rendu quand l'écran couvre entièrement la 3D (listes, catalogue…) : batterie et fluidité */
 E.pause = v => { paused = !!v; if (!v) last = 0; else if (xf) xf.on = false; };

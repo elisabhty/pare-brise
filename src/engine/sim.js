@@ -214,7 +214,7 @@ export function buildSim(K) {
   const roadX = { route: 0, ville: 0, autoroute: 1.25 };
   function load(spec = {}) {
     if (K.xfade) K.xfade(460);   // d'un décor à l'autre, toujours en fondu
-    clearRun(); nVoie++; nTemps++; timeScale = butTemps;
+    clearRun(); finVoie(); charge++; nTemps++; timeScale = butTemps;
     cfg = { env: spec.env || 'route', meteo: spec.meteo || 'jour', ...spec };
     envLen = spec.longueur || 1600; stopAtEnd = spec.stopFin !== false;
     lightsCfg.clignotant = null; lightsCfg.voyant = null; graineP = spec.graine || 7;
@@ -563,12 +563,12 @@ export function buildSim(K) {
     },
     /* un autre véhicule suit un chemin de points [S, x], depuis l'endroit où il est : un camion qui s'écarte avant de tourner, une voiture qui se gare */
     trajet(a, pts, kmh = 15) {
-      const c = new THREE.CatmullRomCurve3([[a.S, a.x], ...pts].map(([S, x]) => V(x, 0, -S)), false, 'centripetal'); c.arcLengthDivisions = 300;
-      const L = c.getLength(), v = Math.abs(kmh) / 3.6, rec = kmh < 0; let u = 0, w = Math.hypot(a.vS, a.vx); a.but = null; a.vS = a.vx = 0; a.fixedHeading = true; a.brake = false;
+      const v = Math.abs(kmh) / 3.6, rec = kmh < 0, r0 = a.g.rotation.y + (rec ? Math.PI : 0), cs = Math.cos(r0), sn = -Math.sin(r0), Q = pts.slice(); while (Q.length > 1 && (Q[0][0] - a.S) * cs + (Q[0][1] - a.x) * sn < 0.8) Q.shift();
+      const c = chemin([[a.S, a.x], [a.S + cs * 0.5, a.x + sn * 0.5], ...Q], r0), L = c.L; let u = 0, w = Math.hypot(a.vS, a.vx); a.but = null; a.vS = a.vx = 0; a.fixedHeading = true; a.brake = false;
       a.tick = dt => {
-        w += clamp(v - w, -3 * dt, 2 * dt); u += w * dt; const k = Math.min(1, u / L), q = c.getPointAt(k), t = c.getTangentAt(k), s = rec ? -1 : 1; a.x = q.x; a.S = -q.z; a.g.rotation.y = Math.atan2(-t.x * s, -t.z * s);
-        (a.g.userData.wheels || []).forEach(r => { r.rotation.x -= s * w * dt / 0.4; });
-        if (k >= 1) { a.tick = null; if (rec || v < 0.3) return; a.fixedHeading = false; a.vS = -t.z * w; a.vx = t.x * w; }
+        w += clamp(v - w, -3 * dt, 2 * dt); u += w * dt; const q = c.pose(Math.min(u, L)); a.x = q.x; a.S = q.S; a.sur = w; a.g.rotation.y = q.cap + (rec ? Math.PI : 0);
+        (a.g.userData.wheels || []).forEach(r => { r.rotation.x -= (rec ? -1 : 1) * w * dt / 0.4; });
+        if (u >= L) { a.tick = null; a.sur = undefined; if (rec || v < 0.3) return; a.fixedHeading = false; a.vS = Math.cos(q.cap) * w; a.vx = -Math.sin(q.cap) * w; }
       };
       return a;
     },
@@ -974,12 +974,52 @@ export function buildSim(K) {
   const GESTES = { leve: [[0, 0], [Math.PI * 0.98, 0.06]], ecartes: [[0, -1.5], [0, 1.5]], signe: [[0, 0], [2.5, 0.25]], telephone: [[0, 0], [2.35, -0.5]], bas: [[0, 0], [0, 0]] };
   function gestes(an, nom, dt) { const G = GESTES[nom] || GESTES.bas, k = 1 - Math.exp(-6 * dt); an.arms.forEach((p, i) => { p.userData.r = (p.userData.r || 0) + (G[i][0] - (p.userData.r || 0)) * k; p.userData.z = (p.userData.z || 0) + (G[i][1] - (p.userData.z || 0)) * k; p.rotation.x = p.userData.r; p.rotation.z = p.userData.z; }); }
 
-  /* notre voiture suit un chemin (une courbe de points [S, x]) : tourner à une intersection, faire le tour d'un giratoire. Elle pointe là où elle va ;
-     au bout, elle continue tout droit. Le chemin commence là où il rejoint notre voie : elle y arrive en roulant. */
-  function virage(d) {
-    const A = P.arc; if (!A.lance) { if (P.s < A.S0) return; A.lance = true; A.u = P.s - A.S0; } else A.u += d;
-    const k = Math.min(1, A.u / A.L), reste = Math.max(0, A.u - A.L), q = A.c.getPointAt(k), t = A.c.getTangentAt(k);
-    P.s = -q.z - t.z * reste; P.x = q.x + t.x * reste; const cap = Math.atan2(-t.x, -t.z); A.cap += Math.atan2(Math.sin(cap - A.cap), Math.cos(cap - A.cap));
+  /* Un chemin de points [S, x], arrondi comme un vrai coup de volant : la courbe passe par les points, puis elle est lissée, pour que le volant
+     tourne et revienne peu à peu (sans lissage, la voiture pivote d'un coup à chaque point). « cap0 » : le sens où elle roule au départ. */
+  function chemin(pts, cap0, v = 0) {
+    const LISSE = Math.max(1.2, v * 0.22), PAS = LISSE * 0.3;   // plus on roule vite, plus le coup de volant est long
+    const Q = pts.filter((p, n) => !n || Math.hypot(p[0] - pts[n - 1][0], p[1] - pts[n - 1][1]) > 0.25);
+    const c = new THREE.CatmullRomCurve3(Q.map(([S, x]) => V(S, 0, x)), false, 'centripetal'); c.arcLengthDivisions = 400;
+    const n = Math.max(8, Math.ceil(c.getLength() / PAS)), P0 = c.getSpacedPoints(n).map(q => [q.x, q.z]), r = Math.ceil(3 * LISSE / PAS), h = c.getLength() / n, m = P0.length;
+    const t0 = cap0 === undefined ? [P0[1][0] - P0[0][0], P0[1][1] - P0[0][1]].map(v => v / h) : [Math.cos(cap0), -Math.sin(cap0)], t1 = [P0[m - 1][0] - P0[m - 2][0], P0[m - 1][1] - P0[m - 2][1]].map(v => v / h);
+    const at = k => (k < 0 ? [P0[0][0] + t0[0] * k * h, P0[0][1] + t0[1] * k * h] : k >= m ? [P0[m - 1][0] + t1[0] * (k - m + 1) * h, P0[m - 1][1] + t1[1] * (k - m + 1) * h] : P0[k]);
+    // au départ, le lissage monte peu à peu : le chemin commence pile là où est la voiture, pile dans son sens
+    const lis = k => { const l = Math.min(LISSE, 0.05 + Math.max(0, k) * h * 0.5); let S = 0, x = 0, som = 0; for (let q = -r; q <= r; q++) { const p = at(k + q), g = Math.exp(-0.5 * (q * h / l) ** 2); S += p[0] * g; x += p[1] * g; som += g; } return [S / som, x / som]; };
+    const R = []; for (let k = 0; k < m; k++) R.push(lis(k));
+    return parcours(R, cap0);
+  }
+  /* des points serrés [S, x] : la place et le sens de la voiture après « u » mètres */
+  function parcours(R, cap0) {
+    const m = R.length, U = [0], C = []; for (let k = 1; k < m; k++) U.push(U[k - 1] + Math.hypot(R[k][0] - R[k - 1][0], R[k][1] - R[k - 1][1]));
+    for (let k = 0; k < m; k++) { const a = R[Math.max(0, k - 1)], b = R[Math.min(m - 1, k + 1)], cap = k || cap0 === undefined ? Math.atan2(-(b[1] - a[1]), b[0] - a[0]) : cap0; C.push(k ? C[k - 1] + Math.atan2(Math.sin(cap - C[k - 1]), Math.cos(cap - C[k - 1])) : cap); }
+    const L = U[m - 1];
+    return { L, pose(u) { if (u >= L) { const p = R[m - 1], cap = C[m - 1]; return { S: p[0] + Math.cos(cap) * (u - L), x: p[1] - Math.sin(cap) * (u - L), cap }; } let k = Math.min(m - 2, Math.max(0, Math.floor(u / L * (m - 1)))); while (k > 0 && U[k] > u) k--; while (k < m - 2 && U[k + 1] < u) k++; const f = (u - U[k]) / Math.max(1e-6, U[k + 1] - U[k]); return { S: lerp(R[k][0], R[k + 1][0], f), x: lerp(R[k][1], R[k + 1][1], f), cap: lerp(C[k], C[k + 1], f) }; } };
+  }
+  /* un quart de tour : le volant tourne puis revient peu à peu, et la voiture finit au milieu de sa voie. D : les mètres qui restent avant cette voie. */
+  const VOLANT = v => v * v * (3 - 2 * v) * Math.PI / 2, PLACE = (() => { let I = 0; for (let k = 0; k < 400; k++) I += Math.cos(VOLANT((k + 0.5) / 400)) / 400; return I; })();
+  function quart(S0, x0, D, sd) { const L = D / PLACE, n = 60, R = [[S0, x0]]; for (let k = 0; k < n; k++) { const a = VOLANT((k + 0.5) / n), p = R[k]; R.push([p[0] + Math.cos(a) * L / n, p[1] + sd * Math.sin(a) * L / n]); } return parcours(R, 0); }
+  /* notre voiture suit un chemin : tourner à une intersection, faire le tour d'un giratoire. Elle pointe là où elle va ; au bout, elle continue tout droit.
+     Il commence là où elle est quand elle y arrive, dans le sens où elle roule : elle n'est jamais posée d'un coup sur la courbe. */
+  function virage(d, dt) {
+    const A = P.arc;
+    // on tourne lentement, et on ralentit avant : 12 km/h à droite, 17 à gauche
+    if (A.tour && P.mode === 'auto' && (!A.c || A.u < A.c.L * 0.8)) { const v = A.tour.sd > 0 ? 3.4 : 4.8, av = A.c ? 0 : A.tour.S0 - P.s; if (P.v > v && av < (P.v * P.v - v * v) / 5) P.v = Math.max(v, P.v - (2.5 + 2.4) * dt); }
+    if (!A.c) {
+      if (P.s < (A.tour ? A.tour.S0 : A.pts[0][0]) - 0.01) return;
+      if (A.tour) { A.c = quart(P.s, P.x, Math.max(3.6, A.tour.but - P.s), A.tour.sd); A.lance = true; finVoie(); return; }
+      const cs = Math.cos(corps.cap), sn = -Math.sin(corps.cap), L = A.pts.slice(); while (L.length > 1 && (L[0][0] - P.s) * cs + (L[0][1] - P.x) * sn < Math.max(1.4, P.v * 0.6)) L.shift();
+      const d0 = Math.max(0.7, P.v * 0.2); A.c = chemin([[P.s, P.x], [P.s + cs * d0, P.x + sn * d0], ...L], corps.cap, P.v); A.u = 0; A.lance = true; finVoie();
+    } else A.u += d;
+    const q = A.c.pose(A.u); P.s = q.S; P.x = q.x; A.cap = q.cap;
+  }
+  /* changer de voie : la voiture avance en se décalant, elle ne glisse pas de côté. Plus elle roule vite, moins elle se met en travers
+     (28° pour se garer, 5° sur autoroute) ; arrêtée, elle ne se décale pas. */
+  const travers = v => clamp(28 - (v - 3) * 1.9, 5, 28) * Math.PI / 180;
+  const finVoie = () => { const L = P.lat; P.lat = null; if (L) L.fini(); };
+  function decale(dt) {
+    const L = P.lat, D = Math.abs(L.x1 - L.x0), long = D * 1.875 / Math.tan(travers(P.v));   // les mètres qu'il lui faut, à cette vitesse, pour ne pas dépasser cet angle
+    const du = Math.min(1 / L.T, P.v / long); if (L.k === undefined) L.k = du > 0.01 ? clamp((P.vx || 0) / du, -2.5, 2.5) : 0;   // s'il se décalait déjà, il continue sur sa lancée
+    const e = L.u = Math.min(1, L.u + dt * du); P.x = lerp(L.x0, L.x1, e * e * e * (e * (e * 6 - 15) + 10)) + L.k * e * (1 - e) ** 3; if (e >= 1) { P.x = L.x1; finVoie(); }
   }
   function updateActors(dt, t) {
     for (const a of actors) {
@@ -994,12 +1034,12 @@ export function buildSim(K) {
       const dS = a.vS * dt, dx = a.vx * dt;
       a.S += dS; a.x += dx;
       const g = a.g; g.position.set(a.x, a.y, local(a.S));
-      const sp = Math.hypot(a.vS, a.vx);
+      const sp = a.sur ?? Math.hypot(a.vS, a.vx);   // « sur » : sa vitesse le long d'un chemin (trajet)
       if (sp > 0.05 && !a.fixedHeading) {
         // un usager tourne, il ne pivote pas d'un coup : une voiture d'autant plus vite qu'elle roule, un piéton presque aussitôt
         const cap = Math.atan2(-a.vx, a.vS);
         if (!a.vu) g.rotation.y = cap;
-        else if (dt > 0) { const e = Math.atan2(Math.sin(cap - g.rotation.y), Math.cos(cap - g.rotation.y)), r = a.kind === 'pieton' || a.kind === 'ballon' ? 11 : Math.min(6, 0.6 + sp); g.rotation.y += e * (1 - Math.exp(-r * dt)); }
+        else if (dt > 0) { const e = Math.atan2(Math.sin(cap - g.rotation.y), Math.cos(cap - g.rotation.y)), vif = a.kind === 'pieton' || a.kind === 'ballon', w = (a.kind === 'velo' || a.kind === 'moto' ? 2.4 : 1.4) * dt; g.rotation.y += vif ? e * (1 - Math.exp(-11 * dt)) : clamp(e * (1 - Math.exp(-14 * dt)), -w, w); }
       }
       a.vu = true;
       const dist = sp * dt;
@@ -1069,7 +1109,7 @@ export function buildSim(K) {
   const montrePoste = net => cockpit && cockpit.montre(poste && dedans(camMode), net);
   /* un mouvement chassé par un autre (ou par un changement de scène) s'arrête là : sans cela, une voiture qui changeait de voie
      dans la situation d'avant continuait de se décaler dans la suivante */
-  let nVoie = 0, nTemps = 0, nCam = 0, butTemps = 1;
+  let charge = 0, nTemps = 0, nCam = 0, butTemps = 1;
   function pose(name, ms = 1100) {
     const to = typeof name === 'string' ? POSES[name] : typeof name === 'function' ? name : () => name;
     if (typeof name === 'string') { if (ms) passe(name); camMode = name; }
@@ -1146,21 +1186,22 @@ export function buildSim(K) {
     emergency() { P.mode = 'code'; },
     kmh: () => P.v * 3.6,
     /* reculer de « m » mètres, en « ms » : la voiture qui laisse le passage */
-    recule(m, ms = 3000) { const s0 = P.s; let u0 = 0; P.v = 0; P.mode = 'auto'; P.target = 0; return K.tween(ms, e => { P.s = s0 - m * e; const d = m * (e - u0); u0 = e; me.userData.wheels.forEach(w => { w.rotation.x += d / 0.35; }); }, K.ease.io); },
-    lane(x, ms = 1600) { const x0 = P.x, n = ++nVoie; return K.tween(ms, e => { if (n === nVoie) P.x = lerp(x0, x, e); }, K.ease.io); },
+    recule(m, ms = 3000) { const s0 = P.s, c = charge; let u0 = 0; P.v = 0; P.mode = 'auto'; P.target = 0; return K.tween(ms, e => { if (c !== charge) return; P.s = s0 - m * e;   // une autre scène est arrivée : elle a sa propre voiture
+      const d = m * (e - u0); u0 = e; me.userData.wheels.forEach(w => { w.rotation.x += d / 0.35; }); }, K.ease.io); },
+    lane(x, ms = 1600) { finVoie(); return new Promise(fini => { if (Math.abs(x - P.x) < 0.01) { fini(); return; } P.lat = { x0: P.x, x1: x, u: 0, T: ms / 1000 * 1.25, fini }; }); },
     shake(k = 1) { shakeK = Math.max(shakeK, k); },
     /* tourner à droite ou à gauche à l'intersection S : on commence le quart de tour juste assez tôt pour finir dans la bonne voie */
     tourne(sens, S, o = {}) {
-      const sd = sens === 'g' ? -1 : 1, R = o.rayon || (sd > 0 ? 5 : 7.4), S0 = S - sd * 1.75 - R, L = [];
-      for (let i = 0; i <= 8; i++) { const th = i / 8 * Math.PI / 2; L.push([S0 + R * Math.sin(th), P.x + sd * R * (1 - Math.cos(th))]); } L.push([S - sd * 1.75, P.x + sd * (R + 6)]); W.suivre(L);
+      const sd = sens === 'g' ? -1 : 1, but = S - sd * 1.75; P.arc = { tour: { sd, but, S0: but - (o.rayon || (sd > 0 ? 6.2 : 8.6)) }, c: null, u: 0, cap: 0, lance: false };
     },
     /* suivre un chemin : points [S, x], le premier sur notre voie, devant nous */
-    suivre(pts) { const c = new THREE.CatmullRomCurve3(pts.map(([S, x]) => V(x, 0, -S)), false, 'centripetal'); c.arcLengthDivisions = 400; P.arc = { c, L: c.getLength(), S0: pts[0][0], u: 0, cap: 0, lance: false }; },
+    suivre(pts) { P.arc = { pts, c: null, u: 0, cap: 0, lance: false }; },
     cadre(c) { cfg.cadre = c; },
     showMe(v) { me.visible = v; },
     orbit(ms = 900, acts = null) { if (acts) orbNeuf(acts); const p = pose(orbitPose, ms); camMode = 'libre'; return p; },
     orbitBy(dyaw, dpitch, kz = 1) { orb.yaw += dyaw; orb.pitch = Math.max(0.06, Math.min(1.45, orb.pitch + dpitch)); orb.dist = Math.max(4, Math.min(70, orb.dist * kz)); },
     get camMode() { return camMode; },
+    get capNous() { return me.rotation.y; },   // pour les tests : vers où pointe notre voiture
     get signs() { return signs; },
     setPick(list) { pick = list; },
     pickables: () => pick,
@@ -1226,14 +1267,16 @@ export function buildSim(K) {
       if (stopAtEnd && P.s > envLen - 60) P.v = Math.max(0, P.v - 8 * dt);
       P.lastA = (P.v - v0) / Math.max(dt, 1e-4);
       P.s += P.v * dt;
-      if (P.arc) virage(P.v * dt);
+      if (P.lat) decale(dt);
+      if (P.arc) virage(P.v * dt, dt);
       root.position.z = P.s; defile.value = P.s % 48; vent.value = t;
       // la caisse suit la conduite : cap vers la trajectoire, nez qui plonge au freinage, léger roulis en changeant de voie
       if (dt > 1e-4) {
-        const vx = (P.x - corps.px) / dt, cap = clamp(-Math.atan2(vx, Math.max(P.v, 4)), -0.3, 0.3), k = 1 - Math.exp(-8 * dt);
+        const vx = (P.x - corps.px) / dt, m = P.mode === 'auto' ? 0.55 : 0.3, cap = P.arc && P.arc.lance ? 0 : clamp(-Math.atan2(vx, Math.max(P.v, P.mode === 'auto' ? 1 : 4)), -m, m), k = 1 - Math.exp(-(P.mode === 'auto' ? 22 : 8) * dt);
         corps.roul += (clamp((corps.cap - cap) * 0.35, -0.035, 0.035) - corps.roul) * k;
         corps.cap += (cap - corps.cap) * k; corps.tang += (clamp(P.lastA, -8, 3) * 0.0042 - corps.tang) * (1 - Math.exp(-6 * dt));
       }
+      if (dt > 1e-4) P.vx = (P.x - corps.px) / dt;
       corps.px = P.x;
       for (const c of chunks) c.m.visible = c.S1 > P.s - (poste ? 110 : 40) && c.S0 < P.s + 360;
       const ox = roadX[cfg.env] || 0;

@@ -1,7 +1,7 @@
 /* Registre des types de scènes d'un cours.
    Un cours (JSON) est une suite de scènes ; chaque scène a un "type" défini ici.
    Ajouter un type = ajouter une entrée : { enter(scene, ctx) } ou { question: true, enter }. */
-import { $, esc, fr } from './util.js';
+import { $, esc, fr, fantome } from './util.js';
 import { R, SIM, Engine, has3D } from './world.js';
 import { sign } from './signs.js';
 import { Labels } from './labels.js';
@@ -12,7 +12,7 @@ import { base, SOUFFLE } from './rythme.js';
 import { heure, plusTard, attends } from './horloge.js';
 
 export const ov = {
-  clear() { $('#ovt').innerHTML = ''; $('#lower3').innerHTML = ''; Illu.clear(); $('#verdictBox').innerHTML = ''; $('#tapHint').hidden = true; Loupe.montre(null); if (SIM && SIM.poste) SIM.poste(false); },
+  clear() { fantome($('#ovt')); fantome($('#lower3')); $('#ovt').innerHTML = ''; $('#lower3').innerHTML = ''; Illu.clear(); $('#verdictBox').innerHTML = ''; $('#tapHint').hidden = true; Loupe.montre(null); if (SIM && SIM.poste) SIM.poste(false); },
   title(html) { $('#ovt').innerHTML = html; },
   lower(html) { $('#lower3').innerHTML = html; }
 };
@@ -105,11 +105,13 @@ export const Frame = {
     const top = Math.min(o.getBoundingClientRect().bottom + 6, bottom - 150); poseLoupe(o);
     const ib = illuBottom(s, bottom);                                              // l'illustration se pose au-dessus d'un sous-titre de trois lignes
     Illu.place(o.getBoundingClientRect().bottom + 8, ib);                          // jamais sur la carte
-    const ih = Illu.height(); const b3 = ih && ib - ih - 8 - top >= 80 ? ib - ih - 8 : bottom;
+    const b3 = bottom;   // une illustration couvre tout l'écran : dessous, la 3D garde son cadrage, elle ne bouge pas quand l'illustration s'en va
+    // un titre qui passe d'une à deux lignes ne fait pas bouger la caméra ; quand il le faut vraiment, elle glisse lentement, sans à-coup
+    if (this.cur && this.to && Math.abs(top - this.to[0]) < 64 && Math.abs(b3 - this.to[1]) < 24) return;
     this.to = [top, b3]; bottom = b3;
     if (!this.cur) { this.cur = this.to.slice(); Engine.regionPx(top, bottom); return; }
     cancelAnimationFrame(this.raf); const from = this.cur.slice(), t0 = performance.now();
-    const step = () => { const e = Math.min(1, (performance.now() - t0) / 600), k = 1 - Math.pow(1 - e, 3);
+    const step = () => { const e = Math.min(1, (performance.now() - t0) / 1100), k = e * e * (3 - 2 * e);
       this.cur = [from[0] + (this.to[0] - from[0]) * k, from[1] + (this.to[1] - from[1]) * k]; Engine.regionPx(this.cur[0], this.cur[1]);
       if (e < 1 && this.on) this.raf = requestAnimationFrame(step); };
     this.raf = requestAnimationFrame(step);
@@ -131,7 +133,9 @@ const ACT = { trottinette: 'trottinette', moto: 'moto', tram: 'tram', train: 'tr
 
 /* Monte une mise en scène dans le simulateur : celle d'une mise en situation, ou le décor d'un écran (liste, chiffres,
    titre, fin) pour que l'image parle de la même chose que la voix. */
-function stage(sc, ctx) {
+function stage(sc, ctx0) {
+  // le scénario d'une image s'arrête avec elle : après un retour de 5 secondes, celui du premier plan freinait encore dans le troisième
+  const n0 = planCur, ctx = Object.assign({}, ctx0, { live: () => ctx0.live() && planCur === n0 });
   useWorld('sim'); Live.sc = sc; Live.actors = [];
   const actors = build(sc);
   Live.aides = SIM.aide ? (sc.aides || []).map(sp => { const h = SIM.aide(sp, actors); if (h) { h.spec = sp; h.onChange = () => { labelsFor.key = null; labelsFor(sc, Live.k); }; } return h; }) : [];
@@ -176,6 +180,7 @@ function build(sc) {
     const a = o.type === 'feu' ? SIM.feu({ S: o.S, x: o.x ?? 5.2, etat: o.etat === 'clignotant' ? 'eteint' : o.etat || 'vert', fleche: o.fleche, velo: o.velo }) : fn({ S: o.S || 20, x: o.x ?? 1.75, couleur: o.couleur, gilet: o.gilet, gyro: o.gyro, enfant: o.enfant, haut: o.haut, convoi: o.convoi, charge: o.charge, sens: (o.kmh || 0) < 0 ? -1 : 1 });
     if (o.kmh) a.vS = o.kmh / 3.6;
     if (o.vx) a.vx = o.vx;
+    else if (o.cap === undefined && a.g.userData.wheels && !o.kmh && Math.abs(o.x || 0) > 7 && cars.some(c => Math.abs(c.S - o.S) < 3.6)) { a.g.rotation.y = Math.sign(o.x) * Math.PI / 2; a.vu = true; }
     if (o.cap !== undefined) { a.g.rotation.y = o.cap * Math.PI / 180; a.fixedHeading = true; }
     if (o.freine) a.brake = true;
     if (o.type === 'portiere' && o.ouverte) a.open(10);
@@ -204,7 +209,7 @@ function planDe(sc, k) { let n = 0; (sc.plans || []).forEach((q, i) => { if (Mat
 function changePlan(sc, n, ctx, fondu = true) {
   if (n === planCur) return; planCur = n; const pl = n ? sc.plans[n - 1] : null, d = pl ? pl.decor : baseDe(sc);
   if (fondu && has3D && Engine.xfade) Engine.xfade(560);
-  if (d && has3D && SIM) stage(d, { live: () => ctx.live() && planCur === n, phrase: ctx.phrase });
+  if (d && has3D && SIM) stage(d, ctx);
   const T = pl || sc, b = $('#s-cours #lower3');   // le titre de l'écran suit : il dit toujours ce qu'on voit
   if (sc.type === 'situation' && (sc.plans || []).some(q => q.titre)) { ov.lower(lower3({ eyebrow: T.eyebrow || sc.eyebrow, titre: T.titre || sc.titre, puce: T.titre ? T.puce : T.puce || sc.puce, couleur: sc.couleurTitre })); b && b.classList.add('change'); }
   Frame.apply();
@@ -277,7 +282,7 @@ function revealAt(sc, k, ctx, dur, apply, chan = 'liste') {
     const el = heure() - t0, shown = sc.sync.map(v => { const f = v - Math.floor(v); return Math.floor(v) < k || (Math.floor(v) === k && el >= (f < 0.13 ? 0 : f * dur)); });
     // l'élément « en cours » est le dernier dit par la voix (pas forcément le dernier de la liste : « 135 euros et 4 points »)
     let cur = -1; shown.forEach((on, n) => { if (on && (cur < 0 || sc.sync[n] >= sc.sync[cur])) cur = n; });
-    apply(shown, k >= 999 ? -1 : cur);
+    apply(shown, k >= 999 && !(ctx.joue && ctx.joue()) ? -1 : cur);   // en lecture, la fin d'un écran garde le dernier élément : la liste entière ne déboule pas, l'image ne bouge pas
     const next = sc.sync.map(v => (Math.floor(v) === k ? (v - Math.floor(v)) * dur - el : -1)).filter(x => x > 0);
     if (next.length && shown.filter(Boolean).length < all) plusTard(step, Math.min(...next) + 20);
   };
@@ -307,6 +312,7 @@ function route(sc, ctx) {
   useWorld('route'); R.rouler(sc.panneaux, delais(sc), dureeScene(sc) + 1);
 }
 function nommer(sc, k, ctx, dur) {
+  if (k >= 999 && ctx.joue && ctx.joue()) return;   // la voix se tait : le panneau dont elle vient de parler reste
   const enScene = !!sc.decor && has3D;
   const dire = n => { if (!ctx.live()) return; const note = !!$('.pc.note'); Carte.montre(n); if (note) Frame.apply(); if (R.nomme && !enScene) R.nomme(n); };
   if (R.caler && k < 999 && !enScene) R.caler(delais(sc, k));
@@ -422,7 +428,7 @@ async function playSteps(steps, actors, ctx, now, debut) {
   const until = async f => { while (live() && !f()) await attends(60); };
   const depasser = async (a, { x = -SIM.LANE, kmh = 65, marge = 9, retour = SIM.LANE } = {}) => {
     SIM.lights({ clignotant: 'g' }); await attends(700); if (!live()) return;
-    SIM.lane(x, 1400); SIM.auto(kmh, 3.2); await attends(1200); SIM.lights({ clignotant: null });
+    SIM.lane(x, 1400); await attends(500); SIM.auto(kmh, 3.2); await attends(900); SIM.lights({ clignotant: null });
     await until(() => SIM.player.s - SIM.FRONT > a.S + (a.len || 4) / 2 + marge); if (!live()) return;
     SIM.lights({ clignotant: 'd' }); await attends(700); SIM.lane(retour, 1600); await attends(1700); SIM.lights({ clignotant: null });
   };
@@ -440,7 +446,7 @@ async function playSteps(steps, actors, ctx, now, debut) {
     else if (act === 'feux') SIM.lights(p[0]);
     else if (act === 'meteo') SIM.meteo(p[0]);
     else if (act === 'arret') { const d = Math.max(1.5, p[0] - SIM.FRONT - SIM.player.s), v = SIM.player.v; SIM.auto(0, Math.max(0.5, v * v / (2 * d))); }
-    else if (act === 'acteur' && a) { a.frein = null; a.go((p[1] || 0) / 3.6, p[2] || 0); }
+    else if (act === 'acteur' && a) { a.frein = null; if (!['pieton', 'ballon', 'tram', 'train'].includes(a.kind) && Math.hypot((p[1] || 0) / 3.6 - a.vS, (p[2] || 0) - a.vx) > 2) a.vers((p[1] || 0) / 3.6, p[2] || 0, 6); else a.go((p[1] || 0) / 3.6, p[2] || 0); }
     else if (act === 'avec' && a) { a.frein = null; avec(a, p[1] || 0, p[2] ?? 1.9); }
     else if (act === 'vers' && a) { a.frein = null; a.brake = false; a.avec = null; a.fixedHeading = false; a.vers((p[1] || 0) / 3.6, p[2] || 0, p[3] || 3); }   // il accélère ou freine comme un vrai usager
     else if (act === 'tourne') SIM.tourne(p[0], p[1], p[2]);

@@ -59,3 +59,8 @@ export function haptic(kind) {
     else H.impact({ style: kind === 'heavy' ? 'HEAVY' : 'LIGHT' });
   } catch (e) {}
 }
+/* le texte d'avant s'efface pendant que le nouveau arrive : jamais un trou, jamais un clignotement */
+export function fantome(el) {
+  if (fantome.non || !el || !el.innerHTML || calme() || getComputedStyle(el).visibility === 'hidden') return; const g = el.cloneNode(true); g.removeAttribute('id'); g.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+  g.classList.add('fantome'); g.setAttribute('aria-hidden', 'true'); el.after(g); setTimeout(() => g.remove(), 280);
+}

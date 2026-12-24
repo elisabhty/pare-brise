@@ -72,6 +72,17 @@ Elisa, le 24 décembre 2026 : « C'est trop rapide pour chaque situation, on n'a
 - **La voix** parle à 0,88 (`Voice.pose`) ; l'élève peut la mettre à 0,75× dans les outils, et la scène ralentit avec elle.
 - **Au volant**, le monde passe à 0,4 pendant que Plot parle, et Plot finit toujours sa phrase (`conduite.js`). **En pratique**, la question attend que la situation soit dite.
 
+## Virages, changements de voie, passages
+
+Elisa, le 24 décembre 2026 : « Là quand il tourne c'est pas fluide et ça fonce dans le trottoir, vérifie qu'on n'a pas ça ailleurs. »
+
+- **Un virage part d'où est la voiture** (`virage`, `quart`, `parcours` dans `src/engine/sim.js`) : elle ralentit (12 km/h à droite, 17 à gauche), puis suit une courbe calculée depuis sa place et son cap. Dans un script, `tourne` se donne au carrefour (`S`), pas avant.
+- **On change de voie en avançant** (`decale`) : l'écart dépend de la distance parcourue, jamais du temps seul. À l'arrêt, une voiture ne glisse pas de côté.
+- **Les autres véhicules** suivent les mêmes trajets lissés (`trajet`) et démarrent progressivement.
+- **Un script appartient à son image** (`stage` dans `scenes.js`) : après un retour de 5 secondes, celui de l'image d'avant ne commande plus la voiture.
+- **Le cadre ne bouge pas pour rien** : moins de 64 px d'écart, il reste ; sinon il glisse en 1,1 s. À la fin d'un écran, le dernier panneau reste. L'ancien texte s'efface sous le nouveau (`fantome`).
+- **Tests** : `tests/fluide.test.mjs` (le virage se fait au carrefour, le volant revient peu à peu, le cadre ne bouge pas en fin d'écran). Ils lisent le code et les leçons ; le trajet réel des voitures se vérifie en jouant les écrans.
+
 ## Une leçon suit la voix
 
 - **Chaque panneau nommé a sa scène** : le cycliste roule, le piéton traverse, le train passe. Les scènes sont écrites dans `gen/panel_lecons.py` (`decor`, puis `plans` : l'image change à la phrase dite) ; `python3 gen/panel.py` les pose dans `content/`, et peut être rejoué sans rien changer. Le panneau reste devant la voiture tant qu'on en parle (`tests/lecteur.test.mjs`).

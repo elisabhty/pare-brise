@@ -1,6 +1,6 @@
 /* La carte du panneau : ce que la voix est en train de nommer, en grand et en net, avec son nom et ce qu'il veut dire.
    La 3D montre le panneau au bord de la route ; la carte le garde lisible tout le temps qu'on en parle. */
-import { $, $$, esc, fr } from './util.js';
+import { $, $$, esc, fr, fantome } from './util.js';
 import { sign, meta, isSign, FAM, triUp, triDown, ring, disc, square, octo, losange, endDisc, bars, rectRed, K } from './signs.js';
 
 const svg = d => `<svg viewBox="0 0 100 100" aria-hidden="true">${d}</svg>`;
@@ -52,14 +52,14 @@ export const Carte = {
   },
   /* la voix parle d'autre chose que d'un panneau (le sas vélo) : la carte le dit aussi. n = { sur, nom, sous, vue ou signe } */
   note(n) {
-    if (!this.sc || this.k === n || !$('#pcVue')) return; this.k = n; const t = $('.pc-txt'); t.closest('.pc').classList.add('note');   // les petits panneaux laissent la place
+    if (!this.sc || this.k === n || !$('#pcVue')) return; fantome($('#lower3')); this.k = n; const t = $('.pc-txt'); t.closest('.pc').classList.add('note');   // les petits panneaux laissent la place
     $('#pcVue').innerHTML = `<div class="pc-face tourne">${n.signe ? sign(n.signe) : VUES[n.vue] ? svg(VUES[n.vue]) : this.base.vue}</div>`;
     $('#pcSur').textContent = n.sur || this.base.surtitre; $('#pcNom').innerHTML = fr(n.nom); $('#pcNom').classList.toggle('long', n.nom.length > 24); $('#pcSous').innerHTML = fr(n.sous || ''); $('#pcSous').hidden = !n.sous;
     t.classList.remove('entre'); void t.offsetWidth; t.classList.add('entre'); $$('.pc-suite li').forEach(li => li.classList.remove('cur'));
   },
   /* k : le panneau que la voix nomme ; -1 : la famille entière */
   montre(k) {
-    if (!this.sc || this.k === k || !$('#pcVue')) return; const premier = this.k === null; this.k = k; $('.pc').classList.remove('note');
+    if (!this.sc || this.k === k || !$('#pcVue')) return; const premier = this.k === null; this.k = k; if (!premier) fantome($('#lower3')); $('.pc').classList.remove('note');
     const b = this.base, e = this.L[k], v = $('#pcVue'), t = $('.pc-txt');
     v.innerHTML = `<div class="pc-face${premier ? '' : ' tourne'}">${e ? sign(e.id) : b.vue}</div>`;
     const nom = e ? e.nom : b.nom, sous = e ? e.sous : b.sous;

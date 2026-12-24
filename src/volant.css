@@ -362,3 +362,7 @@ html,body,#app{touch-action:pan-x pan-y}
 /* la situation change : on regarde l'image, la phrase attend la voix */
 #s-cours .caption .kar{transition:opacity .3s}
 #s-cours .caption.wait .kar{opacity:.5}
+
+/* le texte d'avant, qui s'efface sous le nouveau */
+.fantome{pointer-events:none!important;animation:fantome .26s ease both!important}.fantome *{animation:none!important;transition:none!important}
+@keyframes fantome{from{opacity:1}to{opacity:0}}

@@ -1,5 +1,5 @@
 /* Lecteur de cours générique : lit n'importe quel cours JSON, scène par scène. */
-import { $, $$, esc, fr, wait, fmt, haptic, store, ordreChoix, discret, calme } from './util.js';
+import { $, $$, esc, fr, wait, fmt, haptic, store, ordreChoix, discret, calme, fantome } from './util.js';
 import { has3D, Engine, R, SIM } from './world.js';
 import { sign,  } from './signs.js';
 import { course, courseNumber, COURSES, EXOS } from './content.js';
@@ -101,7 +101,7 @@ export const Player = {
     this.caption(sc, -1);
     $('#quiz').hidden = true;
     this.answered = -1;
-    const ctx = { live: () => tok === this.sceneTok && currentScreen() === 'cours', phrase: () => this.k };
+    const ctx = { live: () => tok === this.sceneTok && currentScreen() === 'cours', phrase: () => this.k, joue: () => this.playing };
     this.ctx = ctx;
     const T = TYPES[sc.type];
     ouvrePlans();
@@ -230,10 +230,10 @@ export const Player = {
     if (kk || c0) {
       if (has3D && Engine.tient) { if (Engine.xfade) Engine.xfade(380); Engine.tient(true); }
       try {
-        this.enterScene(this.i); arrete(); const d = debutPlan(sc, kk + c0 / this.long(kk));
+        fantome.non = true; this.enterScene(this.i); arrete(); const d = debutPlan(sc, kk + c0 / this.long(kk));
         for (let q = d; q <= kk; q++) { this.k = q; this.kT0 = heure(); const T = this.duree(q); sceneBeat(sc, q, this.ctx, T); await this.eclair(q < kk ? T : T * c0 / this.long(kk)); }
         this.sceneT0 = this.kT0 - sc.sents.slice(0, kk).reduce((a, x) => a + sEst(x), 0);
-      } finally { if (has3D && Engine.tient) Engine.tient(false); }
+      } finally { fantome.non = false; if (has3D && Engine.tient) Engine.tient(false); }
       if (tok !== this.tok) return; repart();
     } else this.enterScene(this.i);
     if (!joue) { this.deb = c0; this.caption(sc, kk, c0); this.paintText(); this.setPlaying(false); this.freeze(); return; }
@@ -262,19 +262,19 @@ export const Player = {
         // la situation change : on regarde d'abord, la voix vient après
         if (av) { this.paintText(); this.caption(sc, k, 0, true); await this.silence(av, true); if (!live()) return; this.kT0 = heure(); }
       }
-      this.sil = null; regle(allureVoix(), 260);
+      this.sil = null; regle(allureVoix(), 800);
       this.paintText(); this.caption(sc, k, c0);
       Sound.duck(true); await sayTimed(s.slice(c0), live); Sound.duck(false);
       if (!live()) return;
       if (k === n - 1) break;
       // la situation est dite : la voix se tait, l'image reste, au ralenti
-      const ap = apres(sc, k, allureVoix()); if (ap) { regle(LENT, 500); await this.silence(ap); } else await wait(SOUFFLE / allureVoix());
+      const ap = apres(sc, k, allureVoix()); if (ap) { regle(LENT, 900); await this.silence(ap); } else await wait(SOUFFLE / allureVoix());
     }
     if (!live()) return;
     this.k = n; this.caption(sc, n);
     if (this.ctx) sceneBeat(sc, 999, this.ctx, 0);
     if (isQuestion(sc)) return;
-    regle(LENT, 500); await this.silence(apres(sc, n - 1, allureVoix()));
+    regle(LENT, 900); await this.silence(apres(sc, n - 1, allureVoix()));
     if (live()) this.next();
   },
   next() { if (this.i >= this.scenes.length - 1) return this.finish(); this.i++; this.play(); },
@@ -312,7 +312,7 @@ export const Player = {
     $('#quiz').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   },
   finish() {
-    this.sil = null; regle(1);
+    this.sil = null; regle(1, 900);
     this.tok++; this.closeInfo(false); if (this.mode === 'explore') this.explore(false, false); this.mode = null; this.frozen = false; this.entered = -1; this.setPlaying(false); $('#playOver').hidden = true;
     const c = this.c;
     saveCourse(c.id, { done: true, scene: 0 });
