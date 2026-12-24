@@ -20,13 +20,24 @@ export const jauge = () => `<svg class="jauge" viewBox="0 0 400 ${BORD + 6}" pre
 export const surBord = t => (courbe(t)[1] - BORD).toFixed(1);
 export const trace = (el, t0) => { const t = Math.max(0.035, Math.min(0.965, t0)); const s = el.querySelector('.jauge'), p = el.querySelector('.j-p'); if (!s) return; const [x, y] = courbe(t), xq = 200 * t, yq = BORD + (-(BORD - 4) - BORD) * t; s.querySelector('.j-f').setAttribute('d', t > 0 ? `M0 ${BORD} Q${xq.toFixed(1)} ${yq.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}` : ''); p.style.left = (t * 100).toFixed(2) + '%'; p.style.setProperty('--y', (y - BORD).toFixed(1) + 'px'); };
 /* part : de 0 à 1, ou null (pas de jauge ici) ; de : d'où elle repart, pour la voir avancer */
-export function poseJauge(el, part, { de = null, ms = 620, barre = null } = {}) {
+export function poseJauge(el, part, { de = null, ms = 620, barre = null, zone = null } = {}) {
   if (!el) return; let s = el.querySelector(':scope>.jauge'); if (!s) { el.insertAdjacentHTML('afterbegin', jauge()); s = el.querySelector(':scope>.jauge'); }
   { const b = el.querySelector(':scope>.j-b'); if (b) b.remove(); if (barre) el.insertAdjacentHTML('afterbegin', `<i class="j-b" aria-hidden="true" style="left:${(barre.a * 100).toFixed(2)}%;top:${surBord(barre.a)}px"><b class="num">${barre.n}</b></i>`); }   // la barre à passer (35 sur 40)
+  // le score probable : une bande claire sous la ligne, de « entre » à « et »
+  { const z = el.querySelector(':scope>.jauge>.j-z'), s2 = el.querySelector(':scope>.jauge'); if (z) z.remove(); if (zone && s2) { const N = 14, p = Array.from({ length: N + 1 }, (_, k) => courbe(zone[0] + (zone[1] - zone[0]) * k / N).map(v => v.toFixed(1)).join(' ')); const e = document.createElementNS('http://www.w3.org/2000/svg', 'path'); e.setAttribute('class', 'j-z'); e.setAttribute('d', 'M' + p.join('L')); s2.insertBefore(e, s2.querySelector('.j-f')); } }
+  { const k = el.querySelector(':scope>.j-ks'); if (k) k.remove(); el.classList.remove('perlee'); }
   el.classList.toggle('jaugee', part !== null && part !== undefined); if (part === null || part === undefined) return;
   const but = Math.max(0, Math.min(1, part)), a = de === null ? (el._j ?? but) : de; el._j = but; cancelAnimationFrame(el._jr);
   if (Math.abs(a - but) < 0.004 || calme()) { trace(el, but); return; }
   const t0 = performance.now(), f = () => { const k = Math.min(1, (performance.now() - t0) / ms), e = 1 - Math.pow(1 - k, 3); trace(el, a + (but - a) * e); if (k < 1 && el.isConnected) el._jr = requestAnimationFrame(f); }; f();
+}
+/* le résultat d'une pratique : une perle par question, sur le bord bombé. Juste : elle se remplit, avec une note qui monte. Faux : elle reste
+   creuse, et c'est un silence, jamais une fausse note. deja : celles qui étaient bonnes avant cette reprise. */
+export function posePerles(el, oks, { ms = 90, deja = null, sonne = null } = {}) {
+  poseJauge(el, null); el.classList.add('perlee'); const n = oks.length;
+  el.insertAdjacentHTML('afterbegin', `<div class="j-ks${n > 20 ? ' fin' : ''}" aria-hidden="true">${oks.map((o, k) => { const t = 0.06 + 0.88 * (k + 0.5) / n; return `<i class="${ms ? '' : o ? 'on' : 'ko'}" style="left:${(t * 100).toFixed(2)}%;top:${surBord(t)}px"></i>`; }).join('')}</div>`);
+  if (!ms) return; const P = [...el.querySelectorAll('.j-ks>i')]; let j = 0;
+  P.forEach((p, k) => setTimeout(() => { if (!p.isConnected) return; p.className = oks[k] ? (deja && !deja[k] ? 'on neuve' : 'on') : 'ko'; if (sonne) sonne(oks[k], oks[k] ? j++ : j); }, 320 + k * ms));
 }
 /* une commande du tableau de bord : un rond, son dessin, un mot ; un chiffre s'il y en a un à connaître */
 export const cmd = (nom, icone, { attr = '', n = '', fort = false, sous = '' } = {}) => `<button class="cmd${fort ? ' fort' : ''}" ${attr}><i aria-hidden="true">${icone}${n !== '' ? `<em class="num">${esc(n)}</em>` : ''}</i><span>${esc(nom)}</span>${sous ? `<small>${esc(sous)}</small>` : ''}</button>`;

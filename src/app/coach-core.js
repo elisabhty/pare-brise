@@ -55,9 +55,8 @@ export function conseil(s = {}) {
   const e = s.enRoute;
   if (e && e.kind === 'pratique') return { id: 'pratique', humeur: '', texte: `Ta pratique du cours ${e.num} t’attend : question ${e.q} sur ${e.n}. Tes réponses sont gardées.`, action: { label: 'Reprendre la pratique', exo: e.id } };
 
-  // 3. le retour après une absence, la série en danger, le retard
+  // 3. le retour après une absence, le retard
   if (s.absence >= 3 && !s.actifAuj) return { id: 'retour', humeur: 'cheer', texte: `${un(['Content de te revoir', 'Te revoilà', 'Ah, te voilà'], jour)}${nom} ! On reprend en douceur : ${rev ? `${pl(rev, 'question')} à revoir, pour te remettre dans le bain` : 'une activité, et c’est reparti'}.`, action: rev ? allerRevoir : null };
-  if (s.serie >= 2 && !s.actifAuj && h >= 18 && s.jourPrevu !== false) return { id: 'serie', humeur: 'oops', texte: `Ta série de ${s.serie} jours t’attend : une seule activité avant minuit suffit pour la garder.`, action: rev ? allerRevoir : null };
   if (p && p.late) return { id: 'retard', humeur: '', texte: `${pl(p.late, 'activité')} à replacer. Touche « Replacer » dans ton planning : je ${p.late > 1 ? 'les range' : 'la range'} sur tes prochaines séances.`, action: { label: 'Voir mon planning', go: 'planning' } };
   if (p && p.examen && p.fin && p.fin > p.examen) return { id: 'rythme', humeur: 'oops', texte: `À ce rythme, tu finis le ${dateLongue(p.fin, s.date)}, après ton examen du ${dateLongue(p.examen, s.date)}. Ajoute un jour, ou du temps par séance.`, action: { label: 'Adapter mon rythme', adapter: true } };
 
@@ -78,6 +77,9 @@ export function conseil(s = {}) {
   if (s.pratique) return { id: 'pratique', humeur: '', texte: `Tu as vu le cours ${s.pratique.num}, mais pas encore sa pratique. C’est là que ça rentre vraiment.`, action: { label: 'Lancer la pratique', exo: s.pratique.id } };
   if (rev >= 3) return { id: 'revoir', humeur: '', texte: `${pl(rev, 'question')} à revoir : 5 minutes pour les remettre en place.`, action: allerRevoir };
   if (!p && s.coursVus >= 2) return { id: 'planning', humeur: '', texte: 'Tu veux que je range la suite de ton parcours dans ta semaine ? Choisis tes jours, je m’occupe du reste.', action: { label: 'Créer mon planning', go: 'planning' } };
+
+  // la série passe après tout ce qui est utile, sans compte à rebours
+  if (s.serie >= 2 && !s.actifAuj && h >= 18 && s.jourPrevu !== false) return { id: 'serie', humeur: '', texte: `${s.serie} jours de suite. Une activité, et ça continue.`, action: rev ? allerRevoir : null };
 
   // 6. par défaut : le prochain cours (la carte juste en dessous a son bouton, Plot n'en ajoute pas)
   const c = s.prochain;

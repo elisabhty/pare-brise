@@ -31,12 +31,13 @@ test('l’examen passe avant tout : jour J, résultat attendu, réussi, raté, d
   assert.notEqual(conseil(S({ jj: { etape: 'attente', j: 12 } })).id, 'j-moins');   // à 12 jours, rien d'urgent
 });
 
-test('retour après une absence, série en danger le soir, retard du planning', () => {
+test('retour après une absence, la série sans compte à rebours, retard du planning', () => {
   assert.equal(conseil(S({ absence: 4, coursVus: 3, revoir: 5 })).id, 'retour');
   assert.equal(conseil(S({ absence: 2, coursVus: 3 })).id !== 'retour', true);
   assert.equal(conseil(S({ absence: 5, actifAuj: true })).id !== 'retour', true);
-  const soir = conseil(S({ serie: 4, heure: 19, coursVus: 3, absence: 1 }));
-  assert.equal(soir.id, 'serie'); assert.equal(soir.humeur, 'oops'); assert.match(soir.texte, /série de 4 jours t’attend : une seule activité avant minuit/);
+  // trente spécialistes : la série passe après tout ce qui est utile, et ne menace jamais (« avant minuit »)
+  assert.equal(conseil(S({ serie: 4, heure: 19, coursVus: 3, absence: 1 })).id, 'neph');
+  const soir = conseil(S({ serie: 4, heure: 19, coursVus: 1, absence: 1, prochain: { id: 'x', num: 2, titre: 'T', min: 4 } })); assert.equal(soir.id, 'serie'); assert.ok(!/minuit|attend|danger/.test(soir.texte)); assert.notEqual(soir.humeur, 'oops');
   assert.notEqual(conseil(S({ serie: 4, heure: 11, coursVus: 3, absence: 1 })).id, 'serie');   // le matin, pas d'alarme
   assert.notEqual(conseil(S({ serie: 1, heure: 21, coursVus: 3, absence: 1 })).id, 'serie');   // une série d'un jour, pas d'alarme
   const r = conseil(S({ plan: PLAN({ late: 3 }), coursVus: 4 }));

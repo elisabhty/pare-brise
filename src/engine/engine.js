@@ -11,6 +11,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { buildSim } from './sim.js';
 import { buildMonde } from './monde.js';
 import { buildPlateau } from './plateau.js';
+import { creerPassager } from './passager.js';
 import { creerPlot } from './plot3d.js';
 import { campagne } from './campagne.js';
 import { temps, allure } from './allure.js';
@@ -678,7 +679,7 @@ function loop(now) {
   image(now);
 }
 /* une image complète : le monde, puis ce qui se dessine par-dessus (le poste de conduite) */
-let plateau = null, scenePlot = false;
+let plateau = null, scenePlot = false, passager = null;
 function peint(w, dt) {
   if (scenePlot && plateau) { plateau.dessine(renderer, dt, performance.now() / 1000, W, H, region); return; }
   const P = camera.projectionMatrix.elements, pli = worldName === 'sim' && (courbe.x || courbe.y);
@@ -686,6 +687,7 @@ function peint(w, dt) {
   if (bloomOn) composer.render(); else renderer.render(w.scene, camera);
   if (pli) P[3] = P[7] = 0;
   if (w.apres) w.apres(dt, renderer, W, H, region);
+  if (passager && worldName === 'sim') passager.dessine(renderer, dt, performance.now() / 1000, W, H, region);
 }
 function image(now) {
   if (!paused && worldName === 'monde' && !worlds.monde.vif && last && now - last < 28) return;   // au repos, 30 images par seconde suffisent
@@ -695,7 +697,7 @@ function image(now) {
   if (retailler) { retailler = false; resize(); bloomOn = wantBloom(); }
   // une image en retard (téléphone occupé) ne fait pas bondir la voiture : le pas de temps suit la cadence moyenne
   let dt = Math.min(window.__dtCap || 0.05, raw); cadence += (dt - cadence) * 0.12; dt = Math.min(dt, cadence * 1.5 + 0.004);
-  if (regTw) { const k = Math.min(1, (now - regTw.t0) / regTw.ms), e = ease.io(Math.max(0, k)); region = { top: regTw.a.top + (regTw.b.top - regTw.a.top) * e, height: regTw.a.height + (regTw.b.height - regTw.a.height) * e }; if (k >= 1) regTw = null; }
+  if (regTw) { const k = Math.min(1, (now - regTw.t0) / regTw.ms), e = regTw.vif ? 1 - Math.pow(1 - Math.max(0, k), 3.4) : ease.io(Math.max(0, k)); region = { top: regTw.a.top + (regTw.b.top - regTw.a.top) * e, height: regTw.a.height + (regTw.b.height - regTw.a.height) * e }; if (k >= 1) regTw = null; }
   const tm = temps(now) + decal; dt *= allure(now);   // le monde peut passer au ralenti (allure.js) : l'image, elle, reste fluide
   runTweens(tm);
   const w = worlds[worldName]; if (!w) return;
@@ -858,6 +860,8 @@ E.hidden = v => { hidden = !!v; };
 /* Plot prend la place du décor (question de cours, résultat, fête) : la scène en dessous vit toujours, mais n'est plus dessinée */
 E.surPlateau = () => scenePlot;
 E.scenePlot = on => { scenePlot = !!on; }; Object.defineProperty(E, 'plateau', { get: () => plateau });
+/* Plot à la place du passager : créé la première fois qu'il freine */
+E.passager = () => passager || (passager = creerPassager(plateau.scene.environment))   /* les reflets du plateau : les recalculer changerait la météo de la scène */;
 /* un point du monde, à l'écran */
 E.projette = p => { const r = canvas.getBoundingClientRect(), v = projeter(p.clone()); return v.z < 1 ? { x: (v.x + 1) / 2 * r.width + r.left, y: (1 - v.y) / 2 * r.height + r.top } : null; };
 E.info = () => ({ frames: renderer.info.render.frame, hidden, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, programs: (renderer.info.programs || []).length, dpr: renderer.getPixelRatio(), bloom: bloomOn, paused });
@@ -870,7 +874,7 @@ E.regionPx = (top, bottom) => { if (!canvas) return; regTw = null; const c = can
 const bande = el => { const r = el.getBoundingClientRect(), c = canvas.getBoundingClientRect(); return { top: (r.top - c.top) / c.height, height: r.height / c.height }; };
 E.regionFromEl = el => { if (!el || !canvas) return; const b = bande(el); if (regTw && Math.abs(regTw.b.top - b.top) + Math.abs(regTw.b.height - b.height) < 0.004) return; regTw = null; region = b; };
 /* la fenêtre utile change (une carte arrive, grandit ou s'en va) : la caméra y glisse, l'image ne saute pas */
-E.glisse = (el, ms = 460) => { if (!el || !canvas) return; const b = bande(el); if (Math.abs(region.top - b.top) + Math.abs(region.height - b.height) < 0.004) { regTw = null; region = b; return; } regTw = { a: { ...region }, b, t0: performance.now(), ms }; };
+E.glisse = (el, ms = 460, vif = false) => { if (!el || !canvas) return; const b = bande(el); if (Math.abs(region.top - b.top) + Math.abs(region.height - b.height) < 0.004) { regTw = null; region = b; return; } regTw = { a: { ...region }, b, t0: performance.now(), ms, vif }; };
 E.pick = (cx, cy) => {
   const w = worlds[worldName]; if (!w) return null;
   const list = w.pickables(); if (!list.length) return null;

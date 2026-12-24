@@ -62,6 +62,6 @@ test('dans les pratiques, la fenêtre 3D glisse et les situations s’enchaînen
 test('la loupe ne cache pas le panneau de la route et reste pendant la correction', () => {
   const css = fs.readFileSync('src/styles.css', 'utf8'), ex = fs.readFileSync('src/app/exos.js', 'utf8');
   assert.match(css, /^\.xzoom\{position:absolute;left:14px/m);
-  const demo = ex.slice(ex.indexOf('function demonstre('), ex.indexOf('MECA.examen'));
+  const demo = ex.slice(ex.indexOf('function demonstre('), ex.indexOf('/* La double commande'));
   assert.doesNotMatch(demo, /X\.loupe\(null\)/);
 });

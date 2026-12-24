@@ -47,7 +47,7 @@ test('les pages et les gestes existent : pièges, lexique, lecture facile, respi
   ['id="s-pieges"', 'id="s-lexique"', 'id="lxFiltre"'].forEach(k => assert.ok(html.includes(k), k));
   assert.ok(scr.includes("['pieges', 'Les pièges']") && scr.includes("['lexique', 'Lexique']"));
   // « Lecture facile » : dès la première page, dans le profil, et « Aa » pendant une série comme pendant une pratique
-  assert.equal((html.match(/data-lf role="switch"/g) || []).length, 2);
+  assert.equal((html.match(/data-lf role="switch"/g) || []).length, 3);
   { const pr = fs.readFileSync('src/app/profil.js', 'utf8'); assert.ok(pr.includes("reglageHTML('lf')") && pr.includes("['lf', 'voix', 'sons', 'discret'].map(reglageHTML)")); }
   assert.ok(scr.includes("register('pieges'") && scr.includes("register('lexique'"));
   const css = fs.readFileSync('src/styles.css', 'utf8');
@@ -55,7 +55,7 @@ test('les pages et les gestes existent : pièges, lexique, lecture facile, respi
   const rs = fs.readFileSync('src/app/respire.js', 'utf8');
   assert.match(rs, /const IN = 4000, OUT = 6000, TOURS = 6;/);
   const jj = fs.readFileSync('src/app/jourj.js', 'utf8');
-  assert.ok(jj.includes("rattrapage: e => rattrapageHTML(e)") && jj.includes('data-fautes') && jj.includes('data-respire'));
+  assert.ok(jj.includes("rattrapage: e => rattrapageHTML(e)") && jj.includes('data-releve') && jj.includes('data-respire'));
   // en examen, pas de lexique : comme le jour J
   assert.match(fs.readFileSync('src/app/serie.js', 'utf8'), /if \(this\.cfg\.mode === 'examen'\) \$\('#sText'\)\.textContent = q\.q; else \$\('#sText'\)\.innerHTML = lexify\(q\.q, esc\);/);
 });

@@ -1,5 +1,5 @@
 /* Lecteur de cours générique : lit n'importe quel cours JSON, scène par scène. */
-import { $, $$, esc, fr, wait, fmt, haptic, store, ordreChoix, discret, calme, fantome } from './util.js';
+import { $, $$, esc, fr, wait, fmt, haptic, store, ordreChoix, discret, fantome } from './util.js';
 import { has3D, Engine, R, SIM } from './world.js';
 import { sign,  } from './signs.js';
 import { course, courseNumber, COURSES, EXOS } from './content.js';
@@ -18,6 +18,7 @@ import { show, currentScreen, settled, toast as annonce } from './nav.js';
 import { plot, react, line } from './mascot.js';
 import { sceneImg, imgSrc } from './images.js';
 import { cmd, poseJauge, trace, surBord } from './nu.js';
+import { borneFinie } from './parcours3d.js';
 import { ICO } from './icones.js';
 
 let onSerie = () => {}, onHome = () => {};
@@ -333,16 +334,14 @@ export const Player = {
     if (pr) $('#endSerie').addEventListener('click', () => onSerie(pr.id));
     if (nxt) $('#endNext').addEventListener('click', () => { Voice.unlock(); this.load(nxt.id); this.play(); });
     $('#endHome').addEventListener('click', () => onHome(c.id));
-    e.scrollTop = 0; $('#caption').hidden = true;
-    Sound.ui('ok');
+    e.scrollTop = 0; $('#caption').hidden = true; if (!has3D) Sound.ui('ok');
   },
-  /* la fin d'une leçon : Plot fête ça sur son plateau, au-dessus du bouton */
+  /* la fin d'une leçon : la voiture arrive à la borne de ce cours, sur la route des 35, et la borne devient verte */
   fete(on) {
     if (this.enFete === on || (!on && !this.enFete)) return; this.enFete = on; $('#s-cours').classList.toggle('finie', on);
-    if (!has3D || !Engine.scenePlot) return; if (Engine.xfade) Engine.xfade(520); Engine.scenePlot(on); if (Engine.hidden) Engine.hidden(on); if (!on) return;
-    const P = Engine.plateau; P.ton(discret() ? 'calme' : 'fete'); P.cadre(0.86); P.plot.humeur('content'); P.plot.regarde(0, 0);
-    Frame.apply(); requestAnimationFrame(() => Frame.apply());
-    if (!discret()) setTimeout(() => { if (!this.enFete) return; P.plot.joue('joie'); if (!calme()) P.confettis(); }, 420);
+    if (!has3D) return; if (Engine.xfade) Engine.xfade(620); if (!on) { if (Engine.current === 'monde') Engine.world('route'); return; }
+    Engine.world('monde'); Frame.apply(); requestAnimationFrame(() => Frame.apply());
+    borneFinie(this.c.id).then(() => { if (this.enFete) { haptic('ok'); Sound.ui('ok'); } });
   },
   /* ---------- le texte du cours : toutes les phrases, la phrase dite en surbrillance, toucher pour y aller ---------- */
   renderText() {

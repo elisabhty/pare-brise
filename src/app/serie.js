@@ -172,7 +172,7 @@ export const Serie = {
   },
   validate() {
     if (this.locked) return;
-    clearInterval(this.timer); taire();
+    clearInterval(this.timer); taire(); Sound.ui('ceinture');
     const q = this.q;
     const given = q.type === 'association' ? Object.assign({}, this.pairs) : [...this.sel].sort();
     const ok = this.isRight(q, given);
@@ -193,7 +193,7 @@ export const Serie = {
     fb.hidden = false; fb.innerHTML = `${verdict(ok, '', explique(`${q.explication || ''}${right ? ` ${right}.` : ''}`, q.type === 'qcm' && !q.panneauxChoix ? q.bonnes.map(k => q.choix[k]) : []))}`;
     { const p = $('.xe-plus', fb); if (p) p.addEventListener('click', () => { haptic(); $('.xexp p[hidden]', fb).hidden = false; p.remove(); }, { once: true }); }
     $$('#sOpts .ex-opt').forEach(b => { if (!b.classList.contains('good') && !b.classList.contains('bad')) b.classList.add('dim'); });
-    if (this.plot3 && Engine.plateau) { const P = Engine.plateau; P.ton(ok ? 'juste' : 'faux'); P.plot.regarde(0, 0); P.plot.joue(ok ? 'pouce' : 'decu'); P.plot.humeur(ok ? 'content' : 'neutre'); }
+    if (this.plot3 && Engine.plateau) { const P = Engine.plateau; P.ton(ok ? 'juste' : 'faux'); P.plot.regarde(0, 0); P.plot.joue(ok ? 'pouce' : 'pense'); P.plot.humeur(ok ? 'content' : 'neutre'); }
     if (Voice.on) lire(ok ? 'Bonne réponse.' : (q.explication || 'Raté.'));
     const btn = $('#sOk'); btn.disabled = false; btn.textContent = this.i < this.cfg.ids.length - 1 ? 'Suivant' : 'Résultat'; btn.onclick = () => this.advance();
     if ($('#sRun').offsetHeight < h0) $('#sRun').style.height = h0 + 'px';
@@ -223,7 +223,7 @@ export const Serie = {
     r.innerHTML = `${has3D ? '' : `<div class="score-p">${plot({ size: 120, pose: pass ? (exam ? 'trophee' : 'joie') : 'decu' })}</div>`}${scoreHTML(n, total, mot)}
       ${this.cfg.duel ? bilanDefi(this.cfg, n, total) : ''}
       <button class="btn${this.cfg.duel ? ' ghost' : ''}" id="${wrong.length ? 'sRetry' : 'sBack'}">${wrong.length ? `Refaire ${wrong.length > 1 ? `mes ${wrong.length} erreurs` : 'mon erreur'}` : 'Continuer'}</button>
-      <div class="cmds">${faux.length ? cmd('Erreurs', ICO.ko, { n: faux.length, attr: 'data-lis="ko"' }) : ''}${juste.length ? cmd('Réussies', ICO.ok, { n: juste.length, attr: 'data-lis="ok"' }) : ''}${cmd('Recommencer', ICO.refaire, { attr: 'id="sAgain"' })}</div>`;
+      <div class="cmds">${cmd('Relire', ICO.liste, { attr: 'data-lis="tout" aria-label="Relire mes réponses"' })}${cmd('Recommencer', ICO.refaire, { attr: 'id="sAgain"' })}</div>`;
     poseJauge(r, n / total, { de: 0, ms: exam ? 1800 : 620, barre: exam || point ? { a: exige / total, n: exige } : null }); lierLecture(r, { ko: faux.map(relue), ok: juste.map(relue) });
     if (wrong.length) $('#sRetry').addEventListener('click', () => this.start(Object.assign({}, this.cfg, { ids: wrong, titre: 'Mes erreurs', serieId: null, examen: false, point: false, defi: false, duel: null, mode: 'entrainement' })));
     if (this.cfg.duel) lierBilan(r, this.cfg, n, total);
@@ -231,7 +231,7 @@ export const Serie = {
     if ($('#sBack')) $('#sBack').addEventListener('click', () => onDone(this.cfg));
     $('#s-serie').scrollTop = 0;
     // le même Plot, sur le même plateau, qu'à la fin d'une pratique
-    if (has3D && Engine.plateau) { const P = Engine.plateau; Engine.scenePlot(true); Engine.hidden(true); P.ton(pass && !discret() ? 'fete' : 'calme'); P.cadre(1); P.plot.regarde(0, 0); P.plot.humeur(pass ? 'content' : 'neutre'); if (!discret()) setTimeout(() => { if (!$('#s-serie').classList.contains('res')) return; P.plot.joue(pass ? 'joie' : 'pouce'); if (pass && !calme()) P.confettis(); }, 320); requestAnimationFrame(syncRegion); }
+    if (has3D && Engine.plateau) { const P = Engine.plateau; Engine.scenePlot(true); Engine.hidden(true); P.ton(pass && !discret() ? 'fete' : 'calme'); P.cadre(1); P.plot.regarde(0, 0); P.plot.humeur(pass ? 'content' : 'neutre'); if (!discret()) setTimeout(() => { if (!$('#s-serie').classList.contains('res')) return; P.plot.joue(pass ? 'joie' : 'pense'); if (pass && !calme()) P.confettis(); }, 320); requestAnimationFrame(syncRegion); }
     react(r, pass);
   },
   stop() { clearInterval(this.timer); taire(); this.range(); },

@@ -85,7 +85,7 @@ export function creerPlot({ ombrePortee = true } = {}) {
   });
 
   /* ---------- vie ---------- */
-  const E = { hum: { ...HUM.neutre }, but: HUM.neutre, cl: 0, pro: 2.2, rx: 0, ry: 0, bx: 0, by: 0, auto: 1.5, geste: null, tg: 0, v: 0, ph: 0, conduit: false, base: 'neutre' };
+  const E = { hum: { ...HUM.neutre }, but: HUM.neutre, cl: 0, pro: 2.2, rx: 0, ry: 0, bx: 0, by: 0, auto: 1.5, geste: null, tg: 0, v: 0, ph: 0, conduit: false, repos: false, base: 'neutre' };
   const POSE0 = () => ({ y: 0, sx: 1, sy: 1, rz: 0, rx: 0, ry: 0, e: [[0.06, 0, -0.42], [0.06, 0, 0.42]], c: [[-0.25, 0, 0.12], [-0.25, 0, -0.12]], m: [[0, 0, 0], [0, 0, 0]], p: [0, 0], j: [0, 0] });   // e : épaules, c : coudes, m : mains, p : pouces levés, j : jambes
   const P = POSE0();
   const pic = (t, a, b) => Math.sin(clamp((t - a) / (b - a), 0, 1) * Math.PI), dans = (t, a, b) => { const u = clamp((t - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
@@ -99,6 +99,8 @@ export function creerPlot({ ombrePortee = true } = {}) {
     montre: { d: 2.4, hum: 'content', f(o, t) { const k = dans(t, 0, 0.3) * (1 - dans(t, 2.05, 2.4)), r = Math.sin(t * 7) * 0.06 * k; o.e[1] = [lerp(0.06, -0.5, k), 0, lerp(0.42, 1.55 + r, k)]; o.c[1] = [lerp(-0.25, 0, k), 0, lerp(-0.12, 0.1, k)]; o.ry = 0.2 * k; o.rz = -0.05 * k; } },
     // devant un tableau à sa droite (à gauche de l'image)
     tableau: { d: 2.4, hum: 'content', f(o, t) { const k = dans(t, 0, 0.3) * (1 - dans(t, 2.05, 2.4)), r = Math.sin(t * 7) * 0.06 * k; o.e[0] = [lerp(0.06, -0.5, k), 0, lerp(-0.42, -1.55 - r, k)]; o.c[0] = [lerp(-0.25, 0, k), 0, lerp(0.12, -0.1, k)]; o.ry = -0.2 * k; o.rz = 0.05 * k; } },
+    // la double commande : il écrase la pédale, une main en avant, et le corps suit le coup de frein
+    freine: { d: 1.5, hum: 'surpris', f(o, t) { const k = dans(t, 0, 0.16) * (1 - dans(t, 1.05, 1.5)), c = pic(t, 0.12, 0.6); o.rx = 0.2 * c; o.y = -0.02 * k; o.sy = 1 - 0.06 * c; o.sx = 1 + 0.03 * c; o.e[0] = [lerp(0.06, -0.35, k), 0, lerp(-0.42, -1.75, k)]; o.c[0] = [lerp(-0.25, 0, k), 0, lerp(0.12, -0.5, k)]; o.e[1] = [lerp(0.06, -0.5, k), 0, lerp(0.42, 0.6, k)]; } },
     surprise: { d: 1.0, hum: 'surpris', f(o, t) { const h = pic(t, 0.05, 0.42); o.y = 0.16 * h; o.sy = 1 + 0.08 * h - 0.09 * pic(t, 0.42, 0.7); const k = pic(t, 0, 0.9); for (const i of [0, 1]) o.e[i] = [0, 0, (i ? 1 : -1) * lerp(0.42, 1.3, k)]; } }
   };
   const A = {
@@ -108,6 +110,8 @@ export function creerPlot({ ombrePortee = true } = {}) {
     regarde(x, y, auto = false) { E.bx = clamp(x, -1, 1); E.by = clamp(y, -1, 1); E.auto = auto ? 0 : 3; },
     marche(v) { E.v = v; },
     conduit(on) { E.conduit = on; jambes.forEach(j => { j.h.visible = !on; }); },
+    /* la journée est faite : bras derrière la tête, il profite */
+    repos(on) { E.repos = on; },
     get occupe() { return !!E.geste; },
     update(dt, t) {
       dt = Math.min(dt, 0.06); const H = E.hum, B = E.but, kh = 1 - Math.exp(-dt * 14); for (const q in H) H[q] += (B[q] - H[q]) * kh;
@@ -122,6 +126,7 @@ export function creerPlot({ ombrePortee = true } = {}) {
       const o = POSE0(), r = Math.sin(t * 2.1); o.sy = 1 + 0.012 * r; o.sx = 1 - 0.007 * r; o.rz = 0.018 * Math.sin(t * 0.9); o.e[0][2] -= 0.03 * r; o.e[1][2] += 0.03 * r;
       if (E.v > 0.01) { E.ph += dt * E.v * 7; const s = Math.sin(E.ph); o.j = [s * 0.7, -s * 0.7]; o.e[0][0] = -s * 0.6; o.e[1][0] = s * 0.6; o.y = Math.abs(Math.cos(E.ph)) * 0.05; o.rz = s * 0.06; }
       if (E.conduit) { o.y = 0; for (const i of [0, 1]) { o.e[i] = [-1.0, 0, (i ? 1 : -1) * 0.12]; o.c[i] = [-0.35, 0, (i ? -1 : 1) * 0.22]; } }
+      E.kr = (E.kr || 0) + ((E.repos ? 1 : 0) - (E.kr || 0)) * (1 - Math.exp(-dt * 5)); if (E.kr > 0.01) { const k = E.kr; o.rx = lerp(o.rx, -0.1, k); for (const i of [0, 1]) { const q = i ? 1 : -1; o.e[i] = o.e[i].map((v, n) => lerp(v, [0.35, 0, q * 2.15][n], k)); o.c[i] = o.c[i].map((v, n) => lerp(v, [0.2, 0, q * 1.75][n], k)); } }
       if (E.geste) { E.tg += dt; E.geste.f(o, E.tg); if (E.tg > E.geste.d - 0.3) E.but = HUM[E.base]; if (E.tg >= E.geste.d) E.geste = null; }
       saut.position.y = o.y; corps.scale.set(o.sx, o.sy, o.sx); corps.rotation.set(o.rx, o.ry + E.rx * 0.16, o.rz); corps.position.y = 0.36 * (1 - o.sy);
       bras.forEach((b, i) => { b.ep.rotation.set(...o.e[i]); b.co.rotation.set(...o.c[i]); b.main.rotation.set(...o.m[i]); const q = o.p[i]; b.pouce.rotation.set(lerp(-0.6, 0, q), 0, lerp(b.k * -0.5, 0, q)); b.pouce.position.set(lerp(b.k * -0.04, 0, q), lerp(-0.06, -0.1, q), lerp(0.05, 0.075, q)); if (q > 0.01) b.pouce.rotation.x = lerp(-0.6, -Math.PI / 2 + 0.1, q); });

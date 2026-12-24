@@ -156,12 +156,8 @@ html,body{background:var(--bleu)}
 /* le contenu change en fondu, la planche ne bouge pas */
 .xcard.neuf .xc-in>*{animation:xcNeuf .3s ease both}@keyframes xcNeuf{from{opacity:0}}
 /* le volant s'efface d'abord, la question vient ensuite : les deux ne se lisent jamais l'un sur l'autre */
-.xq b,.xans,.xcard .xbtns>*{transition:opacity .26s ease .14s}.xvol{transition:opacity .16s ease}.xcard.regarde :is(.xq b,.xans,.xbtns>*){transition:opacity .14s ease}
+.xq b,.xans,.xcard .xbtns>*{transition:opacity .26s ease .14s}.xcard.regarde :is(.xq b,.xans,.xbtns>*){transition:opacity .14s ease}
 .xcard.regarde .xans,.xcard.regarde .xbtns>*,.xcard.regarde .xq b{opacity:0;pointer-events:none}
-.xvol{position:absolute;left:0;right:0;bottom:0;height:min(330px,78%);overflow:hidden;display:block;text-align:center;color:#fff;opacity:0;pointer-events:none}
-.xcard.regarde .xvol{opacity:1}
-.xvol b{display:block;font-family:var(--fd);font-size:64px;font-weight:700;line-height:.9}.xvol small{display:block;font-size:15px;font-weight:600;color:var(--second)}
-.xvol svg{position:absolute;left:50%;top:96px;width:340px;height:340px;margin-left:-170px;color:#0A2E93}.xvol g{transform-origin:160px 160px}
 /* en question, une seule chose sur la vitre : la croix ; et « Aa » */
 #s-exo.enq :is(#xPas,#xVoix){display:none}
 #s-exo.enq .xspeed{top:calc(env(safe-area-inset-top) + 12px);display:flex;align-items:baseline;gap:5px;height:48px;padding:0 16px;border-radius:24px;box-shadow:0 1px 6px rgba(10,22,54,.16)}#s-exo.enq .xspeed[hidden]{display:none}#s-exo.enq .xspeed b{font-size:26px;line-height:48px}#s-exo.enq .xspeed span{font-size:13px}
@@ -217,7 +213,6 @@ html,body{background:var(--bleu)}
 #xRej{position:static;top:auto;right:auto}
 /* pendant la vidéo, les boutons laissent toute la place au volant */
 .xcard.regarde .xbtns{background:none}#s-exo .xcard.regarde .xbtns>*{opacity:0!important}
-.xvol{z-index:3}
 .xver{justify-content:flex-start;text-align:left}.xcard .xver{color:#fff}.xexp,.xexp p{text-align:left}
 
 .xver-l{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px}.xver-l .xe-plus{flex:none;min-height:44px;margin:0;padding:0;font-size:17px;font-weight:600}
@@ -260,7 +255,6 @@ html.grand .btn{font-size:17px;padding:0 38px 0 16px}
 .explorebar .btn.sm{height:44px;min-height:44px;padding:0 30px 0 16px;font-size:16px;color:#fff}.explorebar .btn.sm::before{inset:0 22px 0 0;background:var(--bleu)}.explorebar .btn.sm::after{width:31px;height:31px;margin-top:-15.5px;right:6.5px;inset:50% 6.5px auto auto;background:var(--bleu)}
 
 /* pendant la vidéo, la vitesse est sur la planche : pas une seconde fois sur la vitre */
-#s-exo.enq:has(.xcard.regarde) .xspeed{display:none}
 .xzoom.petite span{width:84px}
 .rond.mot{border-radius:24px}#plBtn.mot{padding:0 16px 0 13px}
 /* le décodeur : une forme, puis une couleur */
@@ -277,7 +271,6 @@ html.grand .btn{font-size:17px;padding:0 38px 0 16px}
 :is(.xcard,.s-act,.pied,.endcard) .btn[disabled]::before,:is(.xcard,.s-act,.pied,.endcard) .btn[disabled]::after{background:#0838AE!important}
 .xcard .btn,.pied .btn,.s-act .btn,.endcard .btn,#sRes .btn{padding-left:30px;padding-right:30px}
 /* le volant : l'arc du haut, fin, discret */
-.xvol svg{width:420px;height:420px;margin-left:-210px;color:#0A3AB4}.xvol svg circle{stroke-width:14}.xvol svg path{stroke-width:13}
 /* l'accueil : ma semaine, en sept points */
 .nc-sem{display:block;width:100%;margin-top:auto;padding:16px 0 4px}.nc-sem .sr-sem{margin:0}.nc-sem .sr-sem i{width:32px;height:32px}
 /* plusieurs panneaux à montrer : tous à plat, aucun caché derrière un autre */
@@ -418,3 +411,28 @@ html.grand #s-cours .ovt .nums.n3 b{font-size:30px}html.grand #s-cours .ovt .num
 #s-cours:has(#cRail:not([hidden])) .caption{visibility:visible}#s-cours .ptools #cRate{width:100%;margin:0;padding:0;justify-self:stretch}
 /* les onglets : les quatre icônes sur la même ligne, un mot par onglet même en gros texte */
 .tabbar button{align-content:start}.tabbar button>span:not(.tpoint){white-space:nowrap}html.grand .tabbar{padding-inline:4px}html.grand .tabbar button{font-size:12px;padding-inline:0}
+
+/* ================= Trente spécialistes ================= */
+/* l'attente d'une question : la planche est en bas, la route prend l'écran ; puis elle remonte */
+.xcard.xask.on,#s-exo .xcard.xask.on{transition:transform .48s cubic-bezier(.32,.72,0,1)}
+#s-exo .xcard.on.regarde{transform:translateY(var(--file,0px))}.xcard.xask .jauge{will-change:transform}
+/* ce qui est sous le bord ne se touche pas et ne se lit pas encore (VoiceOver) */
+#s-exo .xcard.regarde :is(.xans,.xbtns,.xq b){visibility:hidden}
+/* le résultat : une perle par question, sur le bord */
+.j-ks>i{position:absolute;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:rgba(255,255,255,.22);z-index:4;transition:transform .38s cubic-bezier(.34,1.35,.64,1),background .16s}
+.j-ks>i.on{background:#fff;transform:scale(1.18)}.j-ks>i.ko{background:var(--bleu);box-shadow:inset 0 0 0 2.5px rgba(255,255,255,.62)}.j-ks>i.neuve{background:#FFB46B}
+.perlee>.jauge .j-r{opacity:.35}.j-ks.fin>i{width:6px;height:6px;margin:-3px 0 0 -3px}.j-ks.fin>i.ko{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7)}
+/* le score probable : une bande claire, sous la ligne */
+.jauge .j-z{fill:none;stroke:#FFD0A0;stroke-width:9;stroke-linecap:round;vector-effect:non-scaling-stroke}
+/* l'accueil */
+#ncTitle.geant{font-size:64px;line-height:1}#ncNote{margin:2px 0 0}.pied>.titre+.note+.btn{margin-top:16px}
+.btn[hidden]{display:none!important}.xresult .note{text-align:center;margin:6px 0 0}
+@media (prefers-reduced-motion:reduce){.j-ks>i{transition:none}}
+.tabbar button.compte span{color:#fff}
+/* la première minute */
+.ob-ans{display:grid;gap:8px;margin-top:16px}#obLf b{font-size:15px;font-weight:800}#obLf[aria-checked="true"]{background:var(--bleu);color:#fff}
+#s-bienvenue[data-step^="neige"] #v-bienv{min-height:max(190px,calc(100% - 330px))}@media(max-height:640px){.ob-ans{gap:6px}.ob-card[data-step^="neige"]>.titre{margin-bottom:8px}html.grand #s-bienvenue[data-step^="neige"] #v-bienv{min-height:190px}}
+.ob-card .xan.dim{opacity:.6}.pied.ob-card[data-step^="neige"]{display:flex;flex-direction:column}.ob-card[data-step^="neige"]>.btn,.ob-card[data-step^="neige"]>.xans{margin-top:auto}.ob-card[data-step^="neige"]>.titre{margin-bottom:16px}
+
+/* les thèmes de son relevé */
+.rf-th{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.rf-th button{min-height:44px;padding:8px 16px;border:0;border-radius:22px;background:#EEF3FB;color:var(--encre-b);font-size:16px;font-weight:600;text-align:left}.rf-th button[aria-pressed="true"]{background:var(--bleu);color:#fff}.rf-q>.note{margin:2px 0 0}

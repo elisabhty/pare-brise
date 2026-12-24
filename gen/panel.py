@@ -13,6 +13,7 @@ ICI = os.path.dirname(os.path.abspath(__file__)); RAC = os.path.join(ICI, '..');
 from panel_outils import ECRANS, INSERES
 import panel_lecons, panel_examen as X
 from panel_ajouts import AJOUTS
+import double_commande
 try: import panel_textes as T
 except ImportError: T = None
 
@@ -39,6 +40,9 @@ def main():
     for cours, rang, sc in sorted(AJOUTS[::-1], key=lambda q: -q[1]): C[cours - 1]['scenes'].insert(rang, sc)   # à rang égal, dans l'ordre d'écriture
     if faux: print('INTROUVABLES :\n  ' + '\n  '.join(faux)); sys.exit(1)
     n = sum(ecrit(f, c, b) for f, c, b in zip(F, C, brut))
-    if T: n += T.pratiques(RAC, ecrit)
+    fe = os.path.join(RAC, 'content', 'exercices.json'); avant = open(fe, encoding='utf8').read()
+    double_commande.enleve(RAC, ecrit); m0 = open(fe, encoding='utf8').read()
+    if T: n += T.pratiques(RAC, ecrit); n -= m0 != open(fe, encoding='utf8').read()   # ce fichier-là se compte à la fin
+    double_commande.pose(RAC, ecrit); n += avant != open(fe, encoding='utf8').read()
     print(len(ECRANS), 'écrans posés,', len(INSERES) + len(AJOUTS), 'ajoutés,', n, 'fichiers modifiés')
 main()

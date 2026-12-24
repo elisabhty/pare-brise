@@ -25,7 +25,7 @@ test('S’entraîner : la prochaine pratique et son bouton, trois façons de s�
   assert.ok(!src.includes("register('exos'") && !src.includes("register('examen'"));
   const ent = html.match(/id="s-entrainer"[\s\S]*?<\/section>/)[0]; assert.equal((ent.match(/class="btn"/g) || []).length, 1, 'un seul bouton plein');
   // rien n'est perdu : examen blanc, examen rapide, erreurs, thèmes, défis, défi à un ami, aide-mémoire (pièges, lexique, nouveautés, décodeur)
-  ['data-exo="x-exam-blanc"', 'data-erreurs', 'data-e="defi"', 'data-e="plus"', "['rapide', ", "['themes', ", "['defis', ", "['duel', ", "['aide', "].forEach(k => assert.ok(src.includes(k), k));
+  ['data-exo="x-exam-blanc"', 'data-erreurs', 'data-e="pratiques"', 'data-e="plus"', "['erreurs', ", "['defi', ", "['rapide', ", "['themes', ", "['defis', ", "['duel', ", "['aide', "].forEach(k => assert.ok(src.includes(k), k));
   ["['pieges', ", "['lexique', ", "['nouveautes', ", "['decodeur', "].forEach(k => assert.ok(src.includes(k), k));
 });
 test('les anciens chemins mènent au bon volet (retour d’une série, d’un exercice, vieux liens)', () => {
@@ -54,7 +54,7 @@ test('rien d’autre qu’un code postal ne part dans le lien', () => {
 });
 test('le numéro NEPH n’est jamais demandé ni gardé', () => {
   const jj = fs.readFileSync('src/app/jourj.js', 'utf8');
-  assert.deepEqual(Object.keys(lire(null)).sort(), ['age', 'annule', 'avant', 'cp', 'dernierEchec', 'docs', 'echecs', 'etranger', 'examen', 'fautes', 'neph', 'nephLe', 'resa', 'resultat', 'sac']);
+  assert.deepEqual(Object.keys(lire(null)).sort(), ['age', 'annule', 'avant', 'cp', 'dernierEchec', 'docs', 'echecs', 'etranger', 'examen', 'fautes', 'neph', 'nephLe', 'releve', 'resa', 'resultat', 'sac']);
   assert.ok(['non', 'attente', 'oui'].includes(lire(null).neph));
   // aucun champ pour saisir le numéro : le seul champ de l'étape NEPH est la date d'envoi de la demande
   assert.ok(!/<input[^>]*(id|name|placeholder|aria-label)="[^"]*neph/i.test(jj), 'aucun champ pour saisir le NEPH');

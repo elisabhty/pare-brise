@@ -6,7 +6,7 @@ import { Sound } from './sound.js';
 import { plot } from './mascot.js';
 import { sign } from './signs.js';
 import { COURSES, courseNumber } from './content.js';
-import { courseState, doneCount, toReview, coursActuel } from './progress.js';
+import { courseState, doneCount, erreurs, seance, coursActuel } from './progress.js';
 import { streak, best as record, activeToday, lastActive, jourPrevu, prochaine } from './streak.js';
 import { todayInfo, openAdapt } from './planning.js';
 import { lastDay } from './planning-core.js';
@@ -47,7 +47,7 @@ export function etat() {
     absence: actif ? 0 : der0 ? diffD(fromIso(der0), t) : null,
     coursVus: doneCount(), coursTotal: COURSES.length,
     prochain: { id: c.id, num: courseNumber(c), titre: c.titre, min: cfg.minutes(c), enCours, chapitre: enCours ? ((c.scenes[Math.min(st.scene, nSc - 1)] || {}).ch || 0) + 1 : 1, nCh: (c.chapitres || []).length || 1 },
-    revoir: toReview().length,
+    revoir: erreurs().length,
     pratique: pr ? { id: pr.id, num: courseNumber(COURSES.find(x => practiceOf(x.id) === pr)) } : null,
     plan: i ? { reste: i.reste.length, late: i.late.length, seanceFaite: !!i.s && !i.reste.length, libre: !i.s, fin: fin ? iso(fin) : null, examen: i.plan.examen || null } : null,
     pret: n.pret, reussis: n.reussis,
@@ -64,16 +64,15 @@ function rappels() {
 }
 /* l'accueil : Plot se tait. Il ne parle que si quelque chose presse, en une phrase courte ; toucher la bulle y mène. */
 const COURT = {
-  jourj: () => 'C’est aujourd’hui ! Pièce d’identité, convocation.', resultat: () => 'Alors, ce code ?', reussi: () => 'Code en poche !', rate: () => 'On repart, doucement.',
-  'j-moins': s => (s.jj.j === 1 ? 'C’est demain !' : `Plus que ${s.jj.j} jours.`), 'neph-tard': () => 'Ton numéro tarde : vérifie ta demande.', reserver: () => 'Tu as le niveau : réserve ta place !',
-  rythme: () => 'À ce rythme, tu finis après l’examen.', retard: s => `${s.plan.late} activité${s.plan.late > 1 ? 's' : ''} à replacer.`, serie: () => 'Une activité, et ta série continue !', retour: () => 'Te revoilà !', fait: () => 'C’est fait pour aujourd’hui !'
+  // l'examen, le retour, la séance faite : le titre de l'accueil le dit déjà (suite-core.js). La série ne se rappelle jamais par une bulle.
+  'neph-tard': () => 'Ton numéro tarde : vérifie ta demande.', rythme: () => 'À ce rythme, tu finis après l’examen.', retard: s => `${s.plan.late} activité${s.plan.late > 1 ? 's' : ''} à replacer.`
 };
 export function renderCoachAccueil(apres) {
   const host = $('#homeCoach'); if (!host) return;
   const s = etat(), c = conseil(s), court = COURT[c.id];
   host.hidden = !court; host.innerHTML = court ? `<button class="bulle"${c.action && c.action.go ? ` data-go="${esc(c.action.go)}"` : ''}${c.action && c.action.adapter ? ' data-coach="adapter"' : ''}>${esc(court(s))}</button>` : '';
   const b = $('[data-coach]', host); if (b) b.addEventListener('click', () => { haptic(); openAdapt(apres); });
-  if (MONDE) MONDE.plot.humeur({ retour: 'content', reussi: 'joie', rate: 'triste', serie: 'pense', rythme: 'pense', retard: 'pense' }[c.id] || 'neutre');
+  if (MONDE) MONDE.plot.humeur({ retour: 'content', reussi: 'joie', rate: 'content', serie: 'pense', rythme: 'pense', retard: 'pense' }[c.id] || 'neutre');
 }
 /* on a touché Plot : une règle des cours déjà vus, en une phrase, et il la dit */
 export function rappelAccueil() {
@@ -92,6 +91,7 @@ export function feter() {
   if (!ONGLETS.includes(currentScreen()) || !ov || !ov.hidden || ov.classList.contains('on')) return;   // jamais par-dessus une autre feuille
   const s = etat(), deja = store.get('plotFetes', []) || [], j = aFeter(s, deja);
   if (!j) { serieDuJour(); return; }
+  if (/^cours-/.test(j.id) && seance().rate) { serieDuJour(true); return; }   // la pratique vient d'être ratée : on fêtera ce cours une fois les erreurs reprises
   if (/^serie-/.test(j.id)) serieDuJour(true);   // l'étape fête déjà la série : pas deux fêtes d'affilée
   store.set('plotFetes', deja.concat(j.id));
   if (discret()) return;

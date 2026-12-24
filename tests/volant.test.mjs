@@ -15,8 +15,9 @@ test('avant une question, la caméra ne zoome pas : la fenêtre et l’échelle 
   assert.match(sim, /question: \(\) => \(\{ pos: /); assert.ok(!/W\.pose\([^,]+, 1100\)/.test(exos), 'plus de mouvement de caméra après la réponse');
   assert.ok(!/recadre\((?:700|1300)\)/.test(exos), 'les défis passent à la vue d’ensemble en fondu');
 });
-test('pendant la vidéo, la planche a déjà sa hauteur : la question remplace le volant sur place', () => {
-  assert.match(exos, /X\.card\(html, cls \+ \(video \? ' regarde' : ''\), h\)/); assert.match(exos, /c\.classList\.remove\('regarde'\)/); assert.match(css, /\.xcard\.regarde \.xvol\{opacity:1\}/);
+test('pendant la vidéo, la planche est en bas : la route prend l’écran, puis la question remonte sans zoom', () => {
+  assert.match(exos, /X\.card\(html, cls, h\)/); assert.match(exos, /if \(video\) abaisse\(c, h\)/); assert.match(exos, /c\.classList\.remove\('regarde'\)/); assert.match(css, /\.xcard\.on\.regarde\{transform:translateY\(var\(--file/);
+  assert.ok(!/xvol|const VOLANT/.test(exos + css), 'plus de volant vide à regarder'); assert.match(exos, /if \(h\) \{ fenetre\(h\); if \(apres\) apres\(\); \}/, 'l’échelle est celle de la question avant que la planche ne descende');
 });
 test('juste ou faux : un mot, une marque, et les réponses restent à leur place', () => {
   assert.match(exos, /\$\{ok \? 'Juste' : 'Faux'\}/); assert.match(css, /\.xcard \.xan\.dim,\.ex-opt\.dim\{display:grid!important/);
@@ -39,7 +40,7 @@ test('dehors, il est l’heure qu’il est : matin, jour, soir, nuit', () => {
 
 test('la question arrive sur une image déjà posée : le regard se tourne pendant le freinage, jamais après', () => {
   const ex = fs.readFileSync('src/app/exos.js', 'utf8');
-  assert.match(ex, /cadre\(X, sc, st, 900, 0\.45\); await W\.slow\(0, 900\);/); assert.ok(!/pose\(1200\)/.test(ex));
+  assert.match(ex, /cadre\(X, sc, st, 900, 0\.45\); const arret = W\.slow\(0, 900\);/); assert.ok(!/pose\(1200\)/.test(ex));
   assert.ok(!/glideRegion\(/.test(ex.slice(ex.indexOf('async function showSheet'), ex.indexOf('const enVue'))), 'Plot ne grossit pas à vue');
 });
 test('la planche ne se répète pas : ni « Non : » sans question, ni la même phrase dans la bulle', () => {

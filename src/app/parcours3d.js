@@ -30,6 +30,12 @@ export function majMonde({ roule = false } = {}) {
   return i - vu;
 }
 
+/* une leçon vient de finir : on quitte la route de la leçon pour celle des 35 cours, et la borne de ce cours devient verte */
+export function borneFinie(cid) {
+  if (!MONDE) return Promise.resolve(); const i = COURSES.findIndex(c => c.id === cid), l = liste(); l[i].etat = 'cours'; MONDE.heure(typeof window !== 'undefined' && window.__heure !== undefined ? window.__heure : new Date().getHours());
+  MONDE.charger(l, i, i); return MONDE.termine(i, calme());
+}
+
 /* glisser sur la 3D sans bloquer le défilement de la page : à l'horizontale, on tourne (ou on avance) ; à la verticale, la page défile */
 function geste(v, { debut, bouge, fin, touche }) {
   let x0 = 0, y0 = 0, px = 0, py = 0, id = null, loin = false;

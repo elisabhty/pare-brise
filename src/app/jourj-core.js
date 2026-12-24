@@ -7,9 +7,10 @@
    Le numéro NEPH lui-même n'est jamais demandé ni enregistré : l'app n'en a pas besoin, seul son site de réservation le demande. */
 import { iso, fromIso, diffD } from './dates.js';
 
-export const VIDE = () => ({ neph: 'non', nephLe: null, age: null, docs: {}, cp: '', resa: null, sac: {}, resultat: null, fautes: null, dernierEchec: null, echecs: 0, annule: false, avant: {}, etranger: false, examen: false });
+export const VIDE = () => ({ neph: 'non', nephLe: null, age: null, docs: {}, cp: '', resa: null, sac: {}, resultat: null, fautes: null, releve: [], dernierEchec: null, echecs: 0, annule: false, avant: {}, etranger: false, examen: false });
 /* après un examen raté : le nombre de fautes annoncé (6 à 11, 11 = « 11 ou plus »), la date du dernier passage raté
    (les examens blancs d'avant ne comptent plus pour « prêt ») et le nombre de passages ratés */
+/* releve : les thèmes où il a perdu des points, lus sur son relevé de résultat */
 export const FAUTES = [6, 7, 8, 9, 10, 11];
 export const fautesOk = f => FAUTES.includes(+f);
 /* les examens blancs qui comptent : ceux faits après le dernier passage raté */

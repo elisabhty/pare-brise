@@ -10,6 +10,9 @@ import { Voice, lire, taire } from './voice.js';
 import { plot } from './mascot.js';
 import { COCHE, ligne, tete } from './nu.js';
 import { poseBut } from './jourj.js';
+import { neigePossible, poseNeige, quitteNeige, pageNeige } from './neige.js';
+import { openSheet } from './planning.js';
+import { activeToday } from './streak.js';
 import { ICO } from './icones.js';
 
 export const getProfil = () => store.get('profil', null);
@@ -99,7 +102,9 @@ export const avatarHTML = (id, cls = '') => `<span class="av ${cls}">${persoSvg(
 export const moiHTML = (p, cls = '') => (p && p.perso ? avatarHTML(p.perso, cls) : `<b class="ini ${cls}">${p && p.prenom ? esc(p.prenom[0].toUpperCase()) : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8.2" r="4.2"/><path d="M3.8 20.4c.6-4.4 4-6.9 8.2-6.9s7.600 2.5 8.2 6.900Z"/></svg>'}</b>`);
 
 /* ---------- arrivée (premier lancement) ---------- */
-const STEPS = ['bienvenue', 'but', 'qui'];
+/* deux panneaux sous la neige (neige.js), puis pour quoi il vient ; le prénom se demande plus tard, une fois qu'il a quelque chose à garder.
+   Sans 3D : Plot dit bonjour, puis la même question. */
+const STEPS = neigePossible() ? ['neige0', 'neige1', 'but'] : ['bienvenue', 'but'];
 /* pour quoi tu es là : chacun a son parcours (l'accueil et « Mon examen » s'y adaptent) */
 export const BUTS = [
   { id: 'code', t: 'Je prépare le code', ic: ICO.examen },
@@ -117,30 +122,25 @@ let suivi = null;
 function suisCadre() { if (suivi || !('ResizeObserver' in window)) return; suivi = new ResizeObserver(syncRegion); suivi.observe($('#v-bienv')); }
 function paint() {
   const c = $('#obCard'), k = STEPS[step];
-  if (has3D && Engine.tiens && step === 1) Engine.tiens(true);   // la voiture garde sa taille d'une page à l'autre, elle se déplace seulement
+  if (k === 'but' && Engine && Engine.current === 'sim') { quitteNeige(); if (Engine.xfade) Engine.xfade(700); Engine.world('monde'); if (MONDE) { majMonde(); MONDE.net('salut'); } }   // la neige a fondu : la route est verte
   c.classList.remove('in'); void c.offsetWidth; c.classList.add('in');
   c.dataset.step = k; $('#s-bienvenue').dataset.step = k; $('#s-bienvenue').scrollTop = 0; suisCadre(); taire();
-  if (MONDE && step) MONDE.plot.joue({ but: 'montre', qui: 'pouce' }[k]);
-  $('#obRetour').hidden = !step;
+  if (MONDE && k === 'but') MONDE.plot.joue('montre');
+  $('#obRetour').hidden = k !== 'but' || STEPS[0] !== 'bienvenue';
   const btn = (mot, fn) => { c.insertAdjacentHTML('beforeend', `<button class="btn" id="obGo">${mot}</button>`); $('#obGo').addEventListener('click', () => { haptic(); Sound.ui('tap'); fn(); }); };
-  if (k === 'bienvenue') {
+  if (/^neige/.test(k)) pageNeige(c, +k.slice(5), () => goto(step + 1), store.get('lf', false) ? t => lire(t, true) : null);
+  else if (k === 'bienvenue') {
     c.innerHTML = `${MONDE ? '' : `<div class="ob-hero">${plot({ size: 160, pose: 'coucou' })}</div>`}<h1 class="titre">Salut, moi c’est Plot</h1>`;
     btn('C’est parti', () => goto(1)); c.insertAdjacentHTML('beforeend', reglageHTML('lf'));
-  } else if (k === 'but') {
-    c.innerHTML = `<h1 class="titre">Tu viens pour quoi&nbsp;?</h1>${butsHTML(draft.but)}`;
-    // toucher suffit : la ligne se coche, et la page suivante arrive
-    let vu = false; bindButs(c, id => { draft.but = id; if (vu) return; vu = true; setTimeout(() => goto(2), 260); });
   } else {
-    c.innerHTML = `<h1 class="titre">Comment tu t’appelles&nbsp;?</h1><input class="champ" id="obPrenom" type="text" maxlength="24" autocomplete="given-name" autocapitalize="words" enterkeyhint="go" placeholder="Ton prénom (facultatif)" aria-label="Ton prénom" value="${esc(draft.prenom || '')}">`;
-    const inp = $('#obPrenom'); btn('Commencer', finish);
-    inp.addEventListener('input', () => { draft.prenom = inp.value.trim().replace(/\s+/g, ' '); });
-    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#obGo').click(); } });
-    setTimeout(() => inp.focus({ preventScroll: true }), 350);
+    c.style.minHeight = ''; c.innerHTML = `${STEPS[0] === 'neige0' ? '<p class="sur">Deux panneaux lus sous la neige ✓</p>' : ''}<h1 class="titre">Tu viens pour quoi&nbsp;?</h1>${butsHTML(draft.but)}`;
+    // toucher suffit : la ligne se coche, et l'accueil arrive
+    let vu = false; bindButs(c, id => { draft.but = id; if (vu) return; vu = true; setTimeout(finish, 320); });
   }
   // chaque page peut s'écouter ; avec la lecture facile, elle se lit toute seule
   if (step && store.get('lf', false)) setTimeout(() => { if (c.dataset.step === k) lireEtape(c); }, 420);
 }
-const lireEtape = c => { const t = $$('.titre, .rang>b', c).map(x => x.textContent.trim()).filter(Boolean).map(x => (/[.!?:;,…]$/.test(x) ? x : x + '.')).join(' '); lire(t, true); };
+const lireEtape = c => { const t = $$('.titre, .rang>b, .xan span', c).map(x => x.textContent.trim()).filter(Boolean).map(x => (/[.!?:;,…]$/.test(x) ? x : x + '.')).join(' '); lire(t, true); };
 function finish() {
   taire(); if (has3D && Engine.tiens) Engine.tiens(false); const p = getProfil() || {};
   saveProfil(Object.assign({}, p, { prenom: draft.prenom || '', pseudo: draft.pseudo || pseudoAuto(draft.prenom), but: draft.but || 'code', cree: Date.now() }));
@@ -191,8 +191,18 @@ function modifier(openSheet, fini) {
 export function setupProfil({ done, enter }) {
   onDone = done;
   register('bienvenue', { world: MONDE ? 'monde' : 'salle', amb: 'salle', noTab: true, region: () => $('#v-bienv'),
-    enter() { if (enter) enter(); draft = Object.assign({ prenom: '', pseudo: '', but: null }, getProfil() || {}); step = 0; if (MONDE) { majMonde(); MONDE.arriver(); } paint(); } });
+    enter() { if (enter) enter(); draft = Object.assign({ prenom: '', pseudo: '', but: null }, getProfil() || {}); step = 0; if (STEPS[0] === 'neige0') poseNeige(); else if (MONDE) { majMonde(); MONDE.arriver(); } paint(); }, leave() { quitteNeige(); } });
+  document.addEventListener('click', e => { if (e.target.closest('#obLf') && store.get('lf', false)) setTimeout(() => lireEtape($('#obCard')), 120); });
+  document.addEventListener('pb:ecran', e => { if (e.detail === 'salle') setTimeout(demandePrenom, 1500); });
   $('#obRetour').addEventListener('click', () => { haptic(); Sound.ui('tap'); if (step) goto(step - 1); });
   $('#obEcoute').addEventListener('click', () => { haptic(); lireEtape($('#obCard')); });
+}
+/* le prénom, une seule fois, quand il a quelque chose à garder : après sa première activité */
+function demandePrenom() {
+  const p = getProfil(), ov = $('#sheetOv'); if (!p || p.prenom || store.get('prenomVu', false) || !activeToday() || !$('#s-salle.active') || (ov && !ov.hidden)) return; store.set('prenomVu', true);
+  openSheet(`${tete('On garde ta place')}<input class="champ" id="prNom" type="text" maxlength="24" autocomplete="given-name" autocapitalize="words" enterkeyhint="done" placeholder="Ton prénom" aria-label="Ton prénom"><button class="btn" id="prOk" disabled>Enregistrer</button><button class="lien" data-close>Plus tard</button>`, (sh, close) => {
+    const i = $('#prNom', sh), ok = $('#prOk', sh), v = () => i.value.trim().replace(/\s+/g, ' '); i.addEventListener('input', () => { ok.disabled = !v(); }); i.addEventListener('keydown', e => { if (e.key === 'Enter' && v()) { e.preventDefault(); ok.click(); } });
+    ok.addEventListener('click', () => { haptic('ok'); Sound.ui('ok'); const q = getProfil(); saveProfil(Object.assign({}, q, { prenom: v(), pseudo: /^eleve/.test(q.pseudo || '') ? pseudoAuto(v()) : q.pseudo })); close(); });
+  });
 }
 export const needsOnboarding = () => { const p = getProfil(); return !p || !(p.prenom || p.cree); };

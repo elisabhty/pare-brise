@@ -36,12 +36,17 @@ export const Sound = {
   },
   /* une gamme qui monte : étoiles, bonnes réponses d'affilée */
   note(i) { if (!this.ctx) return; const f = [523, 659, 784, 988, 1175, 1319][Math.min(5, Math.max(0, i))]; this.tone(f, 0.22, 'triangle', 0.07); this.tone(f * 2, 0.16, 'sine', 0.03, 0, 0.03); },
+  /* l'air du résultat : une note par bonne réponse, sur cinq notes qui vont toujours ensemble (do, ré, mi, sol, la), en montant */
+  gamme(i) { if (!this.ctx) return; const f = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760][[0, 1, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7, 8, 7, 8, 9][Math.min(15, i)]]; this.tone(f, 0.26, 'triangle', 0.055); this.tone(f * 2, 0.18, 'sine', 0.018, 0, 0.02); },
   ui(k) {
     if (!this.ctx) return;
     switch (k) {
       case 'tap': this.tone(1400, 0.045, 'sine', 0.04); break;
       case 'ok': this.tone(660, 0.16, 'triangle', 0.08); this.tone(990, 0.3, 'triangle', 0.07, 0, 0.09); break;
-      case 'ko': this.tone(196, 0.28, 'sawtooth', 0.035, 0.7); break;
+      // faux : un frein doux, pas un buzzer
+      case 'ko': case 'frein': this.noise(0.42, 900, 260, 0.045, 1.1); this.tone(150, 0.3, 'sine', 0.05, 0.62); break;
+      // valider : la ceinture se boucle, deux clics secs
+      case 'ceinture': this.tone(1800, 0.014, 'square', 0.03); this.tone(900, 0.02, 'square', 0.035, 1, 0.045); this.noise(0.05, 3200, 1400, 0.02, 2); break;
       case 'rise': this.tone(240, 0.55, 'sine', 0.045, 2.3); this.noise(0.5, 400, 2400, 0.02, 2); break;
       case 'neon': this.noise(1.2, 300, 5000, 0.025, 6); this.tone(110, 1.1, 'sine', 0.03, 1.5); break;
       case 'sit': this.tone(70, 0.35, 'sine', 0.16, 0.6); this.noise(0.25, 200, 120, 0.05, 1); break;
@@ -50,6 +55,8 @@ export const Sound = {
       case 'pass': this.noise(0.45, 1800, 400, 0.05, 2); break;
       case 'pair': this.tone(880, 0.1, 'triangle', 0.05); break;
       case 'brake': this.noise(0.9, 2600, 1500, 0.05, 9); this.noise(0.5, 700, 300, 0.04, 1); break;
+      // un paquet de neige qui tombe : un froissement, puis un coup sourd
+      case 'neige': this.noise(0.5, 2400, 700, 0.03, 0.8); setTimeout(() => { this.tone(88, 0.22, 'sine', 0.13, 0.6); this.noise(0.18, 500, 180, 0.05, 0.9); }, 620); break;
       case 'crash': this.noise(0.7, 900, 90, 0.22, 0.8); this.tone(60, 0.5, 'sine', 0.2, 0.5); this.noise(1.2, 4000, 2500, 0.05, 3); break;
       case 'horn': [0, 0.38].forEach(d => { this.tone(392, 0.32, 'square', 0.04, 1, d); this.tone(494, 0.32, 'square', 0.035, 1, d); }); break;
       case 'siren': for (let i = 0; i < 4; i++) { this.tone(435, 0.36, 'triangle', 0.05, 1, i * 0.75); this.tone(580, 0.36, 'triangle', 0.05, 1, i * 0.75 + 0.37); } break;

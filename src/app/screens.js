@@ -2,8 +2,10 @@
 import { $, $$, esc, fr, haptic, store, shuffle, calme, but } from './util.js';
 import { has3D, R, SALLE, SIM, Engine } from './world.js';
 import { sign } from './signs.js';
-import { THEMES, COURSES, SERIES, QUESTIONS, questionTheme, course, theme, courseNumber, etapes, seriesOfCourse, signsOfCourse, allQuestionIds } from './content.js';
-import { courseState, seriesBest, seriesTotal, toReview, nextCourse, coursActuel, doneCount, exams, maitrise, vuesSur, aTravailler } from './progress.js';
+import { THEMES, COURSES, SERIES, QUESTIONS, question, questionTheme, course, theme, courseNumber, etapes, seriesOfCourse, signsOfCourse, allQuestionIds } from './content.js';
+import { courseState, seriesBest, seriesTotal, toReview, erreurs, erreursDe, dues, sues, anciennes, seance, nextCourse, coursActuel, doneCount, exams, maitrise, vuesSur, aTravailler } from './progress.js';
+import { choisis } from './niveau-core.js';
+import { suite, direSemaine, minutes, N_RAPPEL, N_RETOUR } from './suite-core.js';
 import { Voice, splitSentences } from './voice.js';
 import { duree as dureeScene } from './rythme.js';
 import { Sound } from './sound.js';
@@ -15,14 +17,17 @@ import { Decoder } from './decoder.js';
 import { Labels } from './labels.js';
 import { Frame, prewarm } from './scenes.js';
 import { Exos, practiceOf, defisOf, best as exoBest, stars, icon, reprise, cleTest, NIVEAU, pratiqueEnRoute, vitrine, trajetDe } from './exos.js';
-import { setupJourJ, entreJourJ, quitteJourJ, coursDuPoint, points } from './jourj.js';
+import { setupJourJ, entreJourJ, quitteJourJ, coursDuPoint, points, getJJ, niveauActuel } from './jourj.js';
+import { etape as etapeJJ, joursAvant, heureFr } from './jourj-core.js';
+import { respirer } from './respire.js';
+import { erreursParCours } from './diagnostic.js';
 import { renderNouveautes } from './nouveautes.js';
-import { iso, today } from './dates.js';
+import { iso, today, fromIso, diffD } from './dates.js';
 import { setupLire, renderPieges, renderLexique } from './lire.js';
 import { setupPlanning, renderPlanning, todayInfo, nextItem, meta as metaDe, refreshBadge, launch, openSheet } from './planning.js';
 import { refDe } from './planning-core.js';
 import { getProfil, moiHTML, openProfil } from './profil.js';
-import { streak, activeToday, joursActifs, FLAME } from './streak.js';
+import { streak, activeToday, joursActifs, lastActive, prochaine, FLAME } from './streak.js';
 import { currentScreen } from './nav.js';
 import { setupCoach, renderCoachAccueil, rappelAccueil } from './coach.js';
 import { MONDE, majMonde, lierAccueil, lierSurvol, rangActuel } from './parcours3d.js';
@@ -35,7 +40,7 @@ import { ICO } from './icones.js';
 export const courseMinutes = c => Math.max(1, Math.round(c.scenes.reduce((a, s) => a + dureeScene(Object.assign({}, s, { sents: splitSentences(s.dire || '') }), Voice.pose), 0) / 60000));
 const qCount = c => (practiceOf(c.id) || { situations: [] }).situations.length;
 /* « Terminé » : le cours et sa pratique ; un cours vu dont la pratique attend le dit */
-const aPratiquer = c => { const pr = practiceOf(c.id), b = pr && exoBest(pr.id); return !pr ? '' : !b ? 'faire' : b.score < NIVEAU ? 'refaire' : ''; };
+const aPratiquer = c => { const pr = practiceOf(c.id), b = pr && exoBest(pr.id); return !pr ? '' : !b ? 'faire' : b.score < NIVEAU && erreursDe(c.id).length ? 'refaire' : ''; };
 export function drawPoster(c = nextCourse()) {
   if (!has3D || !c) return;
   const ids = signsOfCourse(c).slice(0, 6), fond = (ctx, w, h) => {
@@ -60,17 +65,31 @@ function gesteDe(c) {
   return { sur: `Cours ${n} sur ${COURSES.length} · ${min} min`, titre: c.titre, mot: st.done ? 'Revoir le cours' : 'Voir le cours', fait: () => lancer(c.id), cours: true };
 }
 const lancer = id => { const vv = has3D && trajetDe(id); if (currentScreen() === 'salle') return seatAndPlay(id); if (vv) return Exos.run(vv.id, currentScreen()); Voice.unlock(); Sound.init(); const st = courseState(id); show('cours', { course: id, at: st.done ? 0 : undefined, play: true, slate: slateOf(id) }); };
-/* la suite, tous parcours confondus : ce qui est commencé, puis la séance du jour, puis la pratique d'un cours vu, puis le prochain cours */
-function laSuite() {
-  const er = pratiqueEnRoute(), cEr = er && COURSES.find(x => practiceOf(x.id) && practiceOf(x.id).id === er.id); if (cEr) return Object.assign(gesteDe(cEr), { c: cEr });
-  const ca = coursDuPoint() || coursActuel(), st = courseState(ca.id);
-  if (but() === 'niveau' && !points().length) return { sur: '20 questions', titre: 'Faire le point', mot: pointEnCours() ? 'Reprendre' : 'Commencer', fait: () => document.dispatchEvent(new CustomEvent('pb:point')) };
-  if (st.scene > 0 && !st.done) return Object.assign(gesteDe(ca), { c: ca });
-  const i = todayInfo();
-  if (i && i.s && i.reste.length) { const nx = nextItem(), m = metaDe(nx), c = nx[0] === 'c' && course(refDe(nx)); return { sur: `Aujourd’hui · ${i.items.length - i.reste.length + 1} sur ${i.items.length}`, titre: m.titre.replace(/^(Pratique|Questions)\s*:\s*/, ''), mot: 'Commencer', fait: () => (c ? lancer(c.id) : launch(nx)), c }; }
-  const pr = COURSES.find(x => courseState(x.id).done && practiceOf(x.id) && !exoBest(practiceOf(x.id).id)); if (pr) return Object.assign(gesteDe(pr), { c: pr });
-  if (doneCount() >= COURSES.length) return { sur: '40 questions', titre: 'Examen blanc', mot: 'Commencer', fait: () => Exos.run('x-exam-blanc', 'salle') };
-  return Object.assign(gesteDe(ca), { c: ca });
+/* ---------- la suite, tous parcours confondus : ce que l'accueil propose (la règle est dans suite-core.js, testée à part) ---------- */
+const ouvreListe3D = (o, retour) => Exos.liste(o, retour).then(ok => { if (!ok) Serie.start({ titre: o.titre, ids: o.ids, mode: 'entrainement', retour }); });
+const enSalle = o => ouvreListe3D(o, 'salle');
+/* le cours dont la pratique a été ratée un autre jour, et qui garde des erreurs */
+function aReprendre(du) { const c = COURSES.find(x => { const b = practiceOf(x.id) && exoBest(practiceOf(x.id).id); return b && b.score < NIVEAU && du.some(d => d.cours === x.id && d.box === 0); }); return c ? { c, ids: erreursDe(c.id).slice(0, 10) } : null; }
+export function etatSuite() {
+  const jj = getJJ(), er = pratiqueEnRoute(), cEr = er && COURSES.find(x => practiceOf(x.id) && practiceOf(x.id).id === er.id), ca = coursDuPoint() || coursActuel(), st = courseState(ca.id), i = todayInfo(), fait = seance(), du = dues(), rp = aReprendre(du), n = niveauActuel();
+  const pr = COURSES.find(x => courseState(x.id).done && practiceOf(x.id) && !exoBest(practiceOf(x.id).id)), l = lastActive(), actif = activeToday();
+  let plan = null; if (i && i.s && i.reste.length) { const nx = nextItem(), c = nx[0] === 'c' && course(refDe(nx)); plan = { sur: `Aujourd’hui · ${i.items.length - i.reste.length + 1} sur ${i.items.length}`, titre: metaDe(nx).titre.replace(/^(Pratique|Questions)\s*:\s*/, ''), nx, c }; }
+  return { but: but(), pointFait: !!points().length, pointEnCours: !!pointEnCours(), jj: { etape: etapeJJ(jj, today(), n.pret), j: joursAvant(jj, today()), heure: jj.resa ? heureFr(jj.resa.h) : '', neph: jj.neph, resa: !!jj.resa },
+    enRoute: cEr || null, coursEnCours: st.scene > 0 && !st.done, actif, absence: !actif && l ? diffD(fromIso(l), today()) : 0, rdv: prochaine(),
+    finie: actif && (i ? (i.s ? !i.reste.length : true) : !!(fait.pratique || fait.blanc)), sues: sues(5).length, dues: du.length, rappelFait: !!(fait.rappel || fait.retour), repriseFaite: !!fait.reprise, erreursFaites: !!(fait.erreurs || fait.reprise),
+    reprise: rp ? { num: courseNumber(rp.c), titre: rp.c.titre, n: rp.ids.length, ids: rp.ids } : null, plan, pratique: pr || null, coursVus: doneCount(), coursTotal: COURSES.length,
+    erreurs: erreurs().length, blancFait: !!fait.blanc, dernier: n.dernier, reussis: n.reussis, pret: n.pret, prochain: { titre: (pr || ca).titre } };
+}
+function laSuite(encore = false) {
+  const e = etatSuite(); e.encore = encore; const s = suite(e), ca = coursDuPoint() || coursActuel();
+  if (s.k === 'pratique') { const c = e.enRoute || e.pratique; return Object.assign(gesteDe(c), { c }); }
+  if (s.k === 'cours') return Object.assign(gesteDe(ca), { c: ca });
+  const F = {
+    jourj: () => show('jourj'), respirer, encore: () => renderHome(true), point: () => document.dispatchEvent(new CustomEvent('pb:point')), blanc: () => Exos.run('x-exam-blanc', 'salle'),
+    rappel: () => enSalle({ titre: 'Tu t’en souviens ?', genre: 'rappel', ids: choisis(dues(), N_RAPPEL).map(d => d.id) }), retour: () => enSalle({ titre: 'On repart d’ici', genre: 'retour', ids: sues(N_RETOUR) }), sues: () => enSalle({ titre: 'Tu les sais', genre: 'sues', ids: sues(5) }),
+    erreurs: () => enSalle({ titre: 'Mes erreurs', genre: 'erreurs', ids: erreurs().slice(0, 10) }), reprise: () => enSalle({ titre: e.reprise.titre, genre: 'reprise', ids: e.reprise.ids }), plan: () => (e.plan.c ? lancer(e.plan.c.id) : launch(e.plan.nx))
+  };
+  return Object.assign(s, { fait: s.k ? F[s.k] : null, lienFait: s.lien ? F[s.lien[1]] : null, c: s.k === 'plan' ? e.plan.c : null });
 }
 /* la route parcourue : combien de cours sont faits, sur 35 */
 const faits35 = () => doneCount() / COURSES.length;
@@ -85,15 +104,22 @@ function renderHello() {
   sp.setAttribute('aria-label', n ? `Ma série : ${n} jour${n > 1 ? 's' : ''} de suite, ${fait ? 'aujourd’hui c’est fait' : 'aujourd’hui à faire'}` : 'Ma série, à lancer');
 }
 let suiteA = null;
-function renderHome() {
+function renderHome(encore = false) {
   renderHello(); renderCoachAccueil(renderHome); refreshBadge();
-  const s = suiteA = laSuite(), i = todayInfo(), px = s.c && s.cours && practiceOf(s.c.id), st = s.c && courseState(s.c.id);
-  $('#ncK').textContent = s.sur; $('#ncTitle').textContent = s.titre; $('#takeSeat').textContent = s.mot; poseJauge($('#ncCarte'), s.part || (s.c ? courseNumber(s.c) / COURSES.length : faits35()));
-  // il a déjà passé le code, ou eu un permis : il peut se tester sans regarder le cours
-  { const t = $('#ncTest'), rt = px && reprise(cleTest(px.id)); t.hidden = !px || but() === 'code' || st.scene > 0 || st.done; if (px) { t.dataset.exo = px.id; t.textContent = rt ? `Reprendre mon test · ${rt.rep.length + 1} sur ${rt.n}` : 'Me tester d’abord'; } }
-  $('#ncSem').innerHTML = `<ol class="sr-sem">${semaine(new Set(joursActifs()))}</ol>`;
+  const s = suiteA = laSuite(encore === true), i = todayInfo(), px = s.c && s.cours && practiceOf(s.c.id), st = s.c && courseState(s.c.id), g = $('#takeSeat'), t = $('#ncTest'), nt = $('#ncNote');
+  $('#ncK').textContent = s.sur || ''; $('#ncK').hidden = !s.sur; $('#ncTitle').textContent = s.titre; $('#ncTitle').classList.toggle('geant', !!s.geant); $('#ncTitle').classList.toggle('num', !!s.geant); nt.textContent = s.note || ''; nt.hidden = !s.note;
+  g.hidden = !s.mot; g.textContent = s.mot || ''; if (s.c) g.setAttribute('aria-label', `${s.mot}, ${s.titre}`); else g.removeAttribute('aria-label');
+  poseJauge($('#ncCarte'), s.part || (s.c ? courseNumber(s.c) / COURSES.length : faits35()), { barre: s.barre || null });
+  // le lien, sous le bouton : ce que la suite propose d'autre ; sinon, pour qui connaît déjà le code, se tester avant le cours
+  delete t.dataset.exo; delete t.dataset.test; lienA = null;
+  if (s.lien) { t.hidden = false; t.textContent = s.lien[0]; lienA = s.lienFait; }
+  else { const rt = px && reprise(cleTest(px.id)); t.hidden = !px || but() === 'code' || st.scene > 0 || st.done; if (px) { t.dataset.exo = px.id; t.dataset.test = ''; t.textContent = rt ? `Reprendre mon test · ${rt.rep.length + 1} sur ${rt.n}` : 'Me tester d’abord'; } }
+  // au retour d'une absence et autour de l'examen : ni ronds vides, ni flamme
+  { const l = joursActifs(), sem = $('#ncSem'), html = semaine(new Set(l)); sem.hidden = !!s.sobre; if (s.sobre) $('#stkPill').hidden = true; sem.innerHTML = `<ol class="sr-sem" aria-hidden="true">${html}</ol>`; sem.setAttribute('aria-label', direSemaine((html.match(/class="on/g) || []).length, activeToday())); }
   { const b = $('#plBtn'); b.hidden = !doneCount() && !i; b.setAttribute('aria-label', !i ? 'Mon planning' : i.s && i.reste.length ? `Mon planning, ${i.reste.length} à faire aujourd’hui` : 'Mon planning, rien à faire aujourd’hui'); }
+  if (MONDE && MONDE.humeur) MONDE.humeur(s.fini ? 'fait' : s.retour ? 'retour' : 'faire');
 }
+let lienA = null;
 /* le rideau sombre de début de séance : numéro et titre du cours */
 const slateOf = id => { const c = course(id); return c ? { k: `Cours ${courseNumber(c)}`, t: c.titre } : null; };
 let seating = false, warmT = 0;
@@ -166,25 +192,36 @@ export function startSerie(id, extra = {}) {
 }
 
 /* ---------- S'ENTRAÎNER : la prochaine pratique, en vrai derrière son titre ; puis une ligne par façon de s'entraîner ---------- */
-let entrG = null;
+let entrG = null, entrL = null;
 let faire = () => {};
+/* ce qu'il rate le plus passe devant ; puis ce qu'il risque d'oublier ; puis une pratique neuve */
+function aTravaillerIci() {
+  const er = pratiqueEnRoute(), cE = er && COURSES.find(x => practiceOf(x.id) && practiceOf(x.id).id === er.id); if (cE) return { c: cE };
+  const l = erreurs(), pire = l.length && erreursParCours(l.map(id => ({ ok: false, cours: question(id).cours })))[0]; if (pire && pire.c) { const ids = erreursDe(pire.c.id); return { c: pire.c, sur: `À retravailler · ${ids.length} erreur${ids.length > 1 ? 's' : ''}`, mot: ids.length > 1 ? 'Refaire mes erreurs' : 'Refaire mon erreur', liste: { titre: pire.c.titre, genre: 'erreurs', ids: ids.slice(0, 10) } }; }
+  const neuve = COURSES.find(x => courseState(x.id).done && practiceOf(x.id) && !exoBest(practiceOf(x.id).id)); if (neuve) return { c: neuve };
+  const du = dues(); if (du.length >= 3) { const ids = choisis(du, 10).map(d => d.id); return { c: course(question(ids[0]).cours), sur: `${ids.length} questions · ${minutes(ids.length)} min`, titre: 'Pour ne pas oublier', mot: 'Commencer', liste: { titre: 'Pour ne pas oublier', genre: 'rappel', ids } }; }
+  const jamais = COURSES.find(x => practiceOf(x.id) && !exoBest(practiceOf(x.id).id)); if (jamais) return { c: jamais };
+  const ids = anciennes(10); return { c: course(question(ids[0]).cours), sur: `${ids.length} questions · ${minutes(ids.length)} min`, titre: 'Pour ne pas oublier', mot: 'Commencer', liste: { titre: 'Pour ne pas oublier', genre: 'rappel', ids } };
+}
 function renderEntrainer() {
-  const er = pratiqueEnRoute(), c = (er && COURSES.find(x => practiceOf(x.id) && practiceOf(x.id).id === er.id)) || COURSES.find(x => courseState(x.id).done && practiceOf(x.id) && !exoBest(practiceOf(x.id).id)) || COURSES.find(x => practiceOf(x.id) && !exoBest(practiceOf(x.id).id)) || COURSES[0];
-  const px = practiceOf(c.id), enR = reprise(px.id), rev = toReview().length, d = store.get('defi', null), fait = d && d.d === iso(today()), gd = duelEnCours(), dr = defiRecu();
-  entrG = px.id; $('#eK').textContent = `Pratique · ${enR ? `${enR.rep.length + 1} sur ${enR.n}` : `Cours ${courseNumber(c)}`}`; $('#eT').textContent = c.titre; $('#eGo').textContent = enR ? 'Reprendre la pratique' : exoBest(px.id) ? 'Refaire la pratique' : 'Faire la pratique'; poseJauge($('#s-entrainer .pied'), enR ? enR.rep.length / enR.n : null);   // une jauge seulement là où son chiffre est écrit
+  const v = aTravaillerIci(), c = v.c, px = practiceOf(c.id), enR = !v.liste && reprise(px.id), gd = duelEnCours(), dr = defiRecu();
+  entrG = px.id; entrL = v.liste || null; $('#eK').textContent = v.sur || `Pratique · ${enR ? `${enR.rep.length + 1} sur ${enR.n}` : `Cours ${courseNumber(c)}`}`; $('#eT').textContent = v.titre || c.titre; $('#eGo').textContent = v.mot || (enR ? 'Reprendre la pratique' : exoBest(px.id) ? 'Refaire la pratique' : 'Faire la pratique'); poseJauge($('#s-entrainer .pied'), enR ? enR.rep.length / enR.n : null);   // une jauge seulement là où son chiffre est écrit
   $('#eCmds').innerHTML = [
-    cmd('5 du jour', ICO.jour, { attr: `data-e="defi" aria-label="5 questions du jour${fait ? ', fait' : ''}"`, sous: fait ? 'Fait ✓' : '' }),
-    cmd('Mes erreurs', ICO.erreurs, { n: rev || '', fort: !!rev, attr: rev ? 'data-erreurs' : 'data-e="zero"' }),
+    cmd('Pratiques', ICO.volant, { attr: 'data-e="pratiques" aria-label="Toutes les pratiques"' }),
     cmd('Examen blanc', ICO.examen, { attr: 'data-exo="x-exam-blanc"' }),
     cmd('Plus', ICO.themes, { attr: `data-e="plus" aria-label="Plus d’exercices"`, n: dr ? 1 : '', fort: !!dr, sous: gd ? 'Défi en cours' : '' })
   ].join('');
   if (has3D) vitrine(px);
 }
+/* toutes les pratiques, une ligne par cours */
+function ouvrePratiques() {
+  feuilleRangs('Pratiques', `<ul class="rangs">${COURSES.filter(c => practiceOf(c.id)).map(c => { const p = practiceOf(c.id), b = exoBest(p.id); return `<li><button class="rang" data-exo="${p.id}" data-close><i class="rg-n num">${courseNumber(c)}</i><b>${esc(c.titre)}</b><span>${b ? etoilesTxt(b) : ''}</span>${CHEV}</button></li>`; }).join('')}</ul>`);
+}
 const feuilleRangs = (titre, corps, note = '') => openSheet(`<div class="bs-head"><h2>${titre}</h2>${note ? `<p>${note}</p>` : ''}</div>${corps}`, sh => $$('[data-th]', sh).forEach(b => b.addEventListener('click', () => { const ids = b.dataset.th.split(','); haptic(); Sound.ui('tap'); Serie.start({ titre: b.dataset.nom, ids: shuffle(aTravailler(ids, 10)), mode: 'entrainement', retour: 'examen' }); })));
 /* le reste, rangé derrière « Plus » : quatre choix à l'écran, pas huit */
 function ouvrePlus() {
-  const gd = duelEnCours(), dr = defiRecu(), l = [['rapide', 'Examen rapide', ''], ['themes', 'Par thème', ''], ['defis', 'Défis 3D', ''], ['duel', gd ? 'Reprendre le défi' : dr ? `${dr.de ? `@${esc(dr.de)}` : 'Un ami'} te défie` : 'Défier un ami', dr && !gd ? 'Nouveau' : ''], ['aide', 'Aide-mémoire', '']];
-  openSheet(`<div class="bs-head"><h2>S’entraîner</h2></div><ul class="rangs">${l.map(([k, t, d]) => `<li><button class="rang" data-e="${k}"${k === 'duel' ? ' data-close' : ''}><b>${t}</b><span>${d}</span>${CHEV}</button></li>`).join('')}</ul>`, sh => $$('[data-e]', sh).forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tap'); faire(b.dataset.e); })));
+  const gd = duelEnCours(), dr = defiRecu(), nE = erreurs().length, l = [...(nE ? [['erreurs', 'Toutes mes erreurs', nE > 99 ? '99+' : nE]] : []), ['defi', '5 questions au hasard', ''], ['rapide', 'Examen rapide', ''], ['themes', 'Par thème', ''], ['defis', 'Défis 3D', ''], ['duel', gd ? 'Reprendre le défi' : dr ? `${dr.de ? `@${esc(dr.de)}` : 'Un ami'} te défie` : 'Défier un ami', dr && !gd ? 'Nouveau' : ''], ['aide', 'Aide-mémoire', '']];
+  openSheet(`<div class="bs-head"><h2>S’entraîner</h2></div><ul class="rangs">${l.map(([k, t, d]) => `<li><button class="rang" data-e="${k}"${['duel', 'erreurs', 'defi'].includes(k) ? ' data-close' : ''}><b>${t}</b><span>${d}</span>${CHEV}</button></li>`).join('')}</ul>`, sh => $$('[data-e]', sh).forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tap'); faire(b.dataset.e); })));
 }
 function ouvreThemes() {
   const qs = [...QUESTIONS.values()], th = THEMES.map(t => { const ids = qs.filter(q => questionTheme(q) === t.id).map(q => q.id); return { t, ids, m: maitrise(ids), vus: vuesSur(ids) }; }).filter(x => x.ids.length).sort((a, b) => (b.vus >= 3) - (a.vus >= 3) || (a.vus >= 3 ? a.m - b.m : 0));
@@ -215,7 +252,7 @@ function defiIds() {
 }
 /* ---------- Enregistrement des écrans ---------- */
 export function setupScreens() {
-  register('salle', { world: 'monde', amb: 'salle', tab: 'salle', enter(prev) { renderHome(); drawPoster(nextCourse()); majMonde({ roule: true }); if (MONDE) { if (prev === 'parcours' && Engine.xfade) Engine.xfade(420); MONDE.net('face'); if (prev !== 'salle') setTimeout(() => { if (currentScreen() === 'salle' && !MONDE.enRoute) MONDE.plot.joue('coucou'); }, 700); } } });
+  register('salle', { world: 'monde', amb: 'salle', tab: 'salle', enter(prev) { renderHome(); drawPoster(nextCourse()); majMonde({ roule: true }); if (MONDE) { if (prev === 'parcours' && Engine.xfade) Engine.xfade(420); MONDE.net('face'); if (prev !== 'salle') setTimeout(() => { if (currentScreen() === 'salle' && !MONDE.enRoute) MONDE.salue(); }, suiteA && suiteA.retour ? 1500 : 700); } } });
   register('planning', { world: 'monde', amb: 'salle', tab: 'salle', enter() { majMonde({ roule: true }); if (MONDE) MONDE.net('large'); renderPlanning(); } });
   document.addEventListener('pb:replanifie', () => renderPlanning());
   setupCoach({ minutes: courseMinutes });
@@ -246,7 +283,7 @@ export function setupScreens() {
     leave() { if (Engine.xfadeStop) Engine.xfadeStop(); Player.clearImg(); if (Player.mode === 'explore') Player.explore(false, false); Player.closeInfo(false); Player.pause(); Labels.clear(); if (Player.closeChapters) Player.closeChapters(); if (Player.closeText) Player.closeText(); if (Player.closeTools) Player.closeTools(); Player.fete(false); $('#s-cours').classList.remove('immersif', 'explore', 'ralenti'); } });
   register('serie', { world: 'route', amb: null, noTab: true, tab: 'entrainer', enter() { R.reset(); }, leave() { Serie.stop(); } });
   register('entrainer', { world: 'sim', amb: 'salle', enter() { renderEntrainer(); }, leave(vers) { if (SIM && vers !== 'exo') SIM.slow(1, 0); } });
-  $('#eGo').addEventListener('click', () => { haptic(); Sound.ui('tap'); Exos.run(entrG, 'entrainer', { direct: true }); });
+  $('#eGo').addEventListener('click', () => { haptic(); Sound.ui('tap'); if (entrL) ouvreListe3D(entrL, 'entrainer'); else Exos.run(entrG, 'entrainer', { direct: true }); });
   $('#eCmds').addEventListener('click', e => { const b = e.target.closest('[data-e]'); if (!b) return; haptic(); Sound.ui('tap'); faire(b.dataset.e); });
   register('pieges', { world: 'monde', amb: 'salle', still: true, tab: 'entrainer', region: () => $('#s-pieges'), enter() { renderPieges(); } });
   register('lexique', { world: 'monde', amb: 'salle', still: true, tab: 'entrainer', region: () => $('#s-lexique'), enter() { const f = $('#lxFiltre'); renderLexique(f ? f.value : ''); } });
@@ -261,12 +298,15 @@ export function setupScreens() {
   Player.bindUI();
   Decoder.init(() => store.set('decoderUsed', true));
 
-  $('#takeSeat').addEventListener('click', () => { haptic(); (suiteA || laSuite()).fait(); });
-  document.addEventListener('click', e => { const b = e.target.closest('[data-erreurs]'); if (!b) return; haptic(); Sound.ui('tap'); Serie.start({ titre: 'Mes erreurs', ids: toReview().slice(0, 15), mode: 'entrainement', retour: currentScreen() === 'entrainer' ? 'examen' : (currentScreen() || 'salle') }); });
+  $('#takeSeat').addEventListener('click', () => { haptic(); const s = suiteA || laSuite(); if (s.fait) s.fait(); });
+  $('#ncTest').addEventListener('click', () => { if (!lienA) return; haptic(); Sound.ui('tap'); lienA(); });
+  // un thème de son relevé d'examen : dix questions de ce thème, les moins sues d'abord
+  document.addEventListener('click', e => { const b = e.target.closest('[data-theme-jj]'); if (!b) return; haptic(); Sound.ui('tap'); const id = b.dataset.themeJj; ouvreListe3D({ titre: theme(id).nom, genre: 'theme', ids: aTravailler(COURSES.filter(c => c.theme === id && practiceOf(c.id)).flatMap(c => practiceOf(c.id).situations.map(x => x.id)), 10) }, 'jourj'); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-erreurs]'); if (!b) return; haptic(); Sound.ui('tap'); ouvreListe3D({ titre: 'Mes erreurs', genre: 'erreurs', ids: erreurs().slice(0, 10) }, currentScreen() || 'salle'); });
   $('#fPlay').addEventListener('click', () => { haptic(); if (ficheG) ficheG.fait(); });
   document.addEventListener('pb:sans3d', e => { const s = e.detail && seriesOfCourse(e.detail)[0]; if (s) startSerie(s.id, { retour: 'fiche', retourArg: e.detail }); else Serie.start({ titre: 'Questions', ids: drawExam(20), mode: 'entrainement', retour: 'examen' }); });
   document.addEventListener('pb:point', () => { const g = pointEnCours(); Serie.start({ titre: 'Faire le point', ids: g ? g.ids : drawExam(20), garde: g, mode: 'entrainement', retour: 'jourj', point: true }); });
-  faire = k => ({ defi: () => Serie.start({ titre: '5 questions du jour', ids: defiIds(), mode: 'entrainement', retour: 'examen', defi: true }), plus: ouvrePlus, rapide: ouvreRapide, themes: ouvreThemes, defis: ouvreDefis, zero: () => toast('Aucune erreur à revoir'), duel: () => duel(defiRecu()), aide: ouvreAide })[k]();
+  faire = k => ({ pratiques: ouvrePratiques, erreurs: () => ouvreListe3D({ titre: 'Mes erreurs', genre: 'erreurs', ids: erreurs().slice(0, 10) }, 'entrainer'), defi: () => Serie.start({ titre: '5 questions du jour', ids: defiIds(), mode: 'entrainement', retour: 'examen', defi: true }), plus: ouvrePlus, rapide: ouvreRapide, themes: ouvreThemes, defis: ouvreDefis, duel: () => duel(defiRecu()), aide: ouvreAide })[k]();
   // défi à un ami : on joue d'abord, on envoie ensuite
   const duel = d => { const g = duelEnCours(); Serie.start({ titre: 'Défi', ids: g ? g.ids : d ? d.ids : drawExam(N_DEFI), garde: g, mode: 'entrainement', retour: 'examen', duel: g ? g.duel || {} : d ? { n: d.n, de: d.de } : {} }); };
   document.addEventListener('pb:ecran', e => { if (e.detail === 'salle') setTimeout(() => { if (currentScreen() === 'salle') proposeDefi(d => { store.set('duelEnCours', null); duel(d); }); }, 900); });

@@ -36,8 +36,9 @@
     <div class="pied" id="ncCarte">
       <p class="sur" id="ncK"></p>
       <h1 class="titre" id="ncTitle"></h1>
+      <p class="note" id="ncNote" hidden></p>
       <button class="btn" id="takeSeat">Commencer</button>
-      <button class="lien" id="ncTest" data-test hidden>Me tester d’abord</button>
+      <button class="lien" id="ncTest" hidden>Me tester d’abord</button>
       <button class="nc-sem" id="ncSem" data-go="planning" aria-label="Ma semaine : ouvrir mon planning"></button>
     </div>
   </section>
@@ -64,7 +65,7 @@
   <!-- ================= ARRIVÉE (premier lancement) ================= -->
   <section class="screen ob" id="s-bienvenue" aria-label="Bienvenue">
     <div class="view3d" id="v-bienv"></div>
-    <header class="ac-top"><button class="rond" id="obRetour" aria-label="Page précédente" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button><button class="rond mot" id="obEcoute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h3.6L12.5 5v14l-4.9-4H4Z"/><path d="M16 9a4.4 4.4 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/></svg>Écouter</button></header>
+    <header class="ac-top"><button class="rond" id="obRetour" aria-label="Page précédente" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button><button class="rond" id="obLf" data-lf role="switch" aria-checked="false" aria-label="Lecture facile"><b>Aa</b></button><button class="rond mot" id="obEcoute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h3.6L12.5 5v14l-4.9-4H4Z"/><path d="M16 9a4.4 4.4 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/></svg>Écouter</button></header>
     <div class="pied ob-card" id="obCard"></div>
   </section>
 

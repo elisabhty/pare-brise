@@ -29,10 +29,10 @@ export function syncRegion() {
 }
 
 /* même chose, en glissant : une carte vient couvrir une partie de la 3D (ou la libère) */
-export function glideRegion(ms) {
+export function glideRegion(ms, vif = false) {
   if (!has3D || !current) return;
   const def = screens[current] || {}, el = def.region ? def.region() : $(`#s-${current} .view3d`);
-  if (el && !el.hidden && el.offsetParent !== null) Engine.glisse(el, ms);
+  if (el && !el.hidden && el.offsetParent !== null) Engine.glisse(el, ms, vif);
 }
 
 /* deux navigations coup sur coup (double toucher, téléphone lent) : seule la dernière aboutit. Sans cela, la première,

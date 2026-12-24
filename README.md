@@ -527,6 +527,18 @@ Décor en plus : `carrefour` (nombre ou `{ "S", "forme": "T-droite" | "T-gauche"
 (`[S, x, type]` : `tout-droit`, `gauche`, `droite`, `tout-droit-gauche`, `tout-droit-droite`, `rabat-droite`, `rabat-gauche`, `bus`).
 Une rue à sens unique à deux voies : `env: "ville"`, le panneau `C12`, et notre voiture à `voie: -1.75` ou `1.75`.
 
+## Ce que propose l'accueil, et la mémoire (relecture de trente spécialistes simulés)
+
+Rapports et décisions : `gen/trente-specialistes/` (une IA a joué les rôles ; aucun vrai élève).
+
+- `src/app/suite-core.js` : **quoi proposer**, selon l'élève. Un titre, un bouton plein au plus. Ordre : l'examen tout proche, ce qui est commencé,
+  « c'est fait », le retour d'une absence, la pratique ratée la veille, le rappel du jour, le planning, la pratique d'un cours vu, le cours, l'examen blanc.
+- `src/app/niveau-core.js` : **quand revoir** une question (1, 3, 7, 21 jours du calendrier ; on ne monte que si la date est arrivée), **le score probable**
+  (« entre 33 et 38 », jamais un pourcentage de chances), et **le tirage d'un examen blanc** par thème.
+- `gen/double_commande.py` : **la double commande**. Une ligne par situation : les réponses fausses où la voiture irait trop loin, et le geste
+  (`passe`, `colle`, `serre`). Dans le contenu : `"si": { "k": [1, 2], "g": "passe" }`. La voiture ne touche jamais rien : un test le vérifie.
+- `src/app/neige.js` : la première minute. `SIM.enneige(panneau, 0.7)` couvre un panneau de neige ; `.glisse()` la fait tomber.
+
 ## Panneaux disponibles
 
 `A14 A1a A3 A3b A2b A4 A7 A13a A13b A15b A17 A21 AK14 AK5 AB1 AB2 AB25 B0 B1 B3 B14 B2a B6a1 B6d B211 B21a1 B22a B30 B40 B33 B31 B51 C12 C20a C1a C107 C108 EB10 EB20 AB3a AB4 AB6 AB7 B15 C18 B6a2 B6a3 B6b3 C118 X_PAN1 X_PAN2 X_DBLEU X_DVERT X_DBLANC X_DJAUNE`

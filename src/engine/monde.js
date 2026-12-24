@@ -111,6 +111,10 @@ export function buildMonde(K) {
         if (b !== 'ville' || sd > 0) for (let k = 0; k < 3; k++) { const q = cote(i, r() - 0.5), e = 3.7 + r() * 2.6, x = q.x + q.nx * sd * e, z = q.z + q.nz * sd * e, w = 0.34 + r() * 0.4; if (!libre(x, z, 3.5)) continue; if (b === 'neige') bui.push([x, pose(x, z) + 0.22 * w, z, w, w * 0.7, w, r() * 6, 0xEEF4F9]); else if (r() < 0.55) bui.push([x, pose(x, z) + 0.34 * w, z, w, w * 0.85, w, r() * 6, V1[(r() * 4) | 0]]); else for (let f = 0; f < 5; f++) { const x3 = x + (r() - 0.5) * 1.3, z3 = z + (r() - 0.5) * 1.3; if (libre(x3, z3, 3.2)) fle.push([x3, pose(x3, z3) + 0.02, z3, 1, 0.8 + r() * 0.5, 1, r() * 6, [0xFFD23F, 0xFF6B8A, 0xFFFFFF, 0x9C7BE8][(r() * 4) | 0]]); } }
       }
     }
+    // ni arbre, ni lampadaire entre la caméra et la borne, là où finit une leçon (voir POSE.borne) : un triangle dégagé par étape
+    const tri = aS.map(d => { const A = at(d - halte).clone(), t = tan(d - halte), l = Math.hypot(t.x, t.z), tx = t.x / l, tz = t.z / l; at(d); const t2 = tan(d), l2 = Math.hypot(t2.x, t2.z), Bx = P0.x + t2.z / l2 * 3.95, Bz = P0.z - t2.x / l2 * 3.95, mx = (A.x + Bx) / 2 + tx * 1.2, mz = (A.z + Bz) / 2 + tz * 1.2; return [[A.x, A.z], [Bx, Bz], [mx + tx * 10 + tz * 4.2, mz + tz * 10 - tx * 4.2]]; });
+    const degage = ([x, , z]) => !tri.some(T => { let dedans = true, sg = 0, dm = 1e9; for (let k = 0; k < 3; k++) { const [ax, az] = T[k], [bx, bz] = T[(k + 1) % 3], c = (bx - ax) * (z - az) - (bz - az) * (x - ax); if (sg && c * sg < 0) dedans = false; sg = sg || Math.sign(c); const u = clamp(((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2), 0, 1); dm = Math.min(dm, Math.hypot(x - ax - (bx - ax) * u, z - az - (bz - az) * u)); } return dedans || dm < 1.9; });
+    for (const L of [arb[0], arb[1], tr, sap, bui, bot, roc, lam, om]) { const g = L.filter(degage); L.length = 0; L.push(...g); }
     arb.forEach((L, k) => semer('houppier' + k, () => K3.houppier(k), K3.feuillageM(), L)); semer('trunk', K3.tronc, K3.troncM(), tr); semer('pine', K3.sapinG, K3.sapinM(), sap); semer('buisson', K3.buissonG, K3.feuillageM(), bui);
     mais.forEach((L, k) => semer('maison' + k, () => K3.maisonG(k), K3.maisonM(), L)); Object.values(fac).forEach(({ T, L }) => { semer(`imm${T.join('')}`, () => K3.immeubleG(...T), K3.facadeM(), L); semer(`immD${T.join('')}`, () => K3.immeubleD(...T), K3.vc(), L.map(q => q.slice(0, 7)), false); });
     semer('botte', K3.botteG, K3.vc(), bot); semer('roche', K3.rocheG, mat('rockM', () => std(0xffffff, { vertexColors: true, roughness: 0.95 })), roc); semer('lampad', K3.lampadaireG, K3.vcb(), lam); void lampe; semer('ombreG', K3.ombreGeo, K3.ombreMat(), om, false);
@@ -124,13 +128,13 @@ export function buildMonde(K) {
 
   /* ---------- les bornes kilométriques ---------- */
   const GRP = { fait: 0x22A862, cours: 0x0A66FF, todo: 0xAEBACB };
-  let toucher = [];
+  let toucher = [], etatPlot = '', grande = -1;   // la borne qui vient de passer au vert garde sa taille
   function bornes() {
     lots = lots.filter(l => l[0].parent !== grB); grB.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.userData.propre) { o.geometry.dispose(); if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); grB.clear();
     const corps = [], tete = { fait: [], cours: [], todo: [] }, coches = [], at6 = 6, cs = 160, tx = new THREE.CanvasTexture(canvas(at6 * cs, at6 * cs, (x, w) => { x.clearRect(0, 0, w, w); for (let i = 0; i < Math.min(36, N); i++) { const X = (i % at6) * cs, Y = Math.floor(i / at6) * cs; x.fillStyle = etapes[i].etat === 'todo' ? '#5C6980' : '#101B33'; x.font = '800 104px ui-rounded, "SF Pro Rounded", -apple-system, "Inter Variable", Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(i + 1), X + cs / 2, Y + cs / 2 + 6, cs - 22); } })); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
     const pv = [], uv = [], ix = []; toucher = []; etiq = [];
     for (let i = 0; i < N; i++) {
-      at(aS[i]); tan(aS[i]); const l = Math.hypot(T0.x, T0.z), nx = -T0.z / l, nz = T0.x / l, sd = -1, x = P0.x + nx * sd * 3.95, z = P0.z + nz * sd * 3.95, y = P0.y - 0.02, a = Math.atan2(0.3, 0.95), e = etapes[i].etat, k = e === 'cours' ? 2 : 1.65;
+      at(aS[i]); tan(aS[i]); const l = Math.hypot(T0.x, T0.z), nx = -T0.z / l, nz = T0.x / l, sd = -1, x = P0.x + nx * sd * 3.95, z = P0.z + nz * sd * 3.95, y = P0.y - 0.02, a = Math.atan2(0.3, 0.95), e = etapes[i].etat, k = e === 'cours' || i === grande ? 2 : 1.65;
       const ang = a; corps.push([x, y, z, k, k, k, ang]); tete[e].push([x, y, z, k, k, k, ang]); if (e === 'fait') coches.push([x, y + 1.72 * k, z, k, k, k, ang]);
       for (const face of [0, Math.PI]) { const c = Math.cos(ang + face), q = Math.sin(ang + face), b = pv.length / 3, U = (i % at6) / at6, W1 = 1 - Math.floor(i / at6) / at6; for (const [px, py] of [[-0.33, 0.3], [0.33, 0.3], [0.33, 0.94], [-0.33, 0.94]]) { pv.push(x + (px * c + 0.162 * q) * k, y + py * k, z + (-px * q + 0.162 * c) * k); uv.push(U + (px + 0.33) / 0.66 / at6, W1 - (0.94 - py) / 0.64 / at6); } ix.push(b, b + 1, b + 2, b, b + 2, b + 3); }
       toucher.push({ i, p: V(x, y + 0.9 * k, z) }); etiq.push(V(x, y + (e === 'fait' ? 2.1 : 1.6) * k, z));
@@ -158,6 +162,8 @@ export function buildMonde(K) {
     large() { const q = POSE.trois(), c = Math.atan2(-T0.x, -T0.z), a = c + Math.PI - 0.5 + orb, r = 6.6, o = P0; q.p.set(o.x + Math.sin(a) * r, o.y + 1.9, o.z + Math.cos(a) * r); q.t.set(o.x, o.y + 1.15, o.z); q.f = 34; return q; },
     // première rencontre : plus près, à hauteur de phares, dans une fenêtre haute
     salut() { const q = POSE.trois(), c = Math.atan2(-T0.x, -T0.z), a = c + Math.PI + 0.36 + orb, r = 6.3, o = P0; q.p.set(o.x + Math.sin(a) * r, o.y + 1.75, o.z + Math.cos(a) * r); q.t.set(o.x + Math.sin(c + 1.2) * 0.2, o.y + 1.3, o.z + Math.cos(c + 1.2) * 0.2); q.f = 46; return q; },
+    // la fin d'une leçon : la voiture et la borne du cours, l'une à côté de l'autre
+    borne() { const i = Math.max(0, aS.findIndex(s => Math.abs(s - halte - but) < 0.01)), B = (toucher[i] || { p: P0 }).p, O = at(but).clone(); tan(but); const l = Math.hypot(T0.x, T0.z), tx = T0.x / l, tz = T0.z / l, m = V((O.x + B.x) / 2 + tx * 1.2, O.y + 1.2, (O.z + B.z) / 2 + tz * 1.2), h = evase() ? 0.86 : 1; return { p: V(m.x + (tx * 10 + tz * 4.2) * h, O.y + 2.5, m.z + (tz * 10 - tx * 4.2) * h), t: m, f: 40 }; },
     // en survol : la route file vers l'horizon, borne après borne ; on glisse pour la parcourir
     // vue de haut, plein écran : la route monte vers l'horizon comme sur une carte, et la borne au centre garde la même place
     survol() { const d = clamp(pos + glis, 6, LONG - 12), B = at(d + 1.5).clone(), r = 1.03; const x = B.x * 0.86 - 0.9; return { p: V(x, B.y + 19.5 * r, B.z + 16.5 * r), t: V(x, B.y + 0.6, B.z - 5.4), f: 46 }; },
@@ -182,8 +188,22 @@ export function buildMonde(K) {
     recentre() { return K.tween(500, (e, k) => { glis *= 1 - k; }, K.ease.out); },
     /* il arrive de loin, s'arrête devant nous et salue */
     arriver(d = 24) { pos = Math.max(0.6, but - d); dv = 6; cap = null; majLigne(true); W.net('salut'); plot.humeur('joie'); const f = () => (Math.abs(but - pos) < 0.05 ? (plot.joue('coucou'), plot.humeur('content')) : setTimeout(f, 60)); f(); },
+    /* ce que fait Plot à l'accueil, sans un mot : il attend et te salue ; il se repose, la journée est faite ; il dormait, il ouvre les yeux */
+    humeur(n) {
+      if (n === etatPlot) return; etatPlot = n; plot.repos(n === 'fait'); if (n === 'fait') { plot.humeur('joie'); return; }
+      if (n === 'retour') { plot.humeur('dort'); return; } plot.humeur('neutre');
+    },
+    salue() { if (etatPlot === 'fait') return; if (etatPlot === 'retour') { plot.humeur('content'); plot.joue('surprise'); setTimeout(() => plot.joue('coucou'), 1150); return; } plot.joue('coucou'); },
     /* rouler jusqu'à une borne */
     async rouler(idx) { but = aS[clamp(idx, 0, N - 1)] - halte; plot.joue('joie'); return new Promise(r => { const f = () => (Math.abs(but - pos) < 0.05 ? r() : setTimeout(f, 60)); f(); }); },
+    _va(i) { but = pos = aS[i] - halte; cap = null; majLigne(true); W.termine(i, true); },   // pour les contrôles
+    /* la fin d'une leçon : il roule jusqu'à la borne du cours, elle passe au vert, il lève les bras */
+    termine(i, net) {
+      const fin = () => { etapes[i].etat = 'fait'; grande = i; bornes(); grande = -1; plot.joue('joie'); setTimeout(() => plot.joue('pouce'), 2200); };
+      W.net('borne'); W.humeur('faire'); plot.humeur('content'); if (net) { pos = but; fin(); return Promise.resolve(); }
+      pos = Math.max(0.6, but - 9); dv = 6; cap = null; majLigne(true);
+      return new Promise(r => { const f = () => (Math.abs(but - pos) < 0.05 ? setTimeout(() => { fin(); r(); }, 180) : setTimeout(f, 60)); f(); });
+    },
     async partir(ms = 1500) { W.net('depart'); const p0 = pos; await K.tween(ms, (e, k) => { pos = p0 + 16 * k * k; dv = 9 * k; }, x => x); pos = p0; dv = 0; },
     pickables: () => [], anchors: () => [],
     /* quelle borne est sous le doigt ? */

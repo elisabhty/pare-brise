@@ -175,7 +175,7 @@ export function buildSim(K) {
     if (cockpit) cockpit.meteo(meteo);
     const wet = meteo === 'pluie';
     [roadMat, asphalte()].forEach((m, i) => { m.roughness = wet ? 0.3 : 0.86; m.metalness = wet ? 0.06 : 0.02; m.envMapIntensity = wet ? 1.25 : 0.55; m.color.set(i ? BITUME : 0xffffff); if (wet) m.color.multiplyScalar(0.94); else if (soir) m.color.multiply(FRAIS); else if (meteo === 'neige') m.color.multiplyScalar(1.12); });
-    rain.visible = wet; snow.visible = meteo === 'neige';
+    rain.visible = wet; snow.visible = meteo === 'neige'; if (snow.visible && !snow.material.map && K.radial()) { snow.material.map = K.radial(); snow.material.size = 0.17; snow.material.depthWrite = false; snow.material.needsUpdate = true; }   // des flocons ronds
     K.setBloom(night ? 0.5 : 0.22);
     P.decel = DECEL[meteo] ?? 6;
     // environnement pour les reflets
@@ -478,6 +478,19 @@ export function buildSim(K) {
     panneau(id, S, x = 4.3, o = {}) { const g = K.makeSign(id, o.taille || 0.9, o.mat ?? 1.35, 0.15); g.userData.signId = id; g.position.set(x, 0, local(S)); if (o.face) g.rotation.y = o.face;
       if (o.pan) { const t = o.taille || 0.9, tp = t * 0.94, h = K.makeSign('M:' + o.pan, tp, 0, 0.15); h.position.set(0, (o.mat ?? 1.35) - t * 0.1 - tp / 2, 0); g.add(h); }   // la petite plaque blanche, dessous : elle précise
       run.add(g); signs.push(g); return g; },
+    /* un panneau sous la neige : une plaque de poudreuse à sa forme, qui glisse d'un bloc quand on veut le lire. ech < 1 : le bord dépasse */
+    enneige(g, ech = 1) {
+      const { front, head, size } = g.userData, u = { p: { value: 0 }, n: { value: ech < 1 ? 0.05 : 0.018 } };
+      const m = new THREE.ShaderMaterial({ transparent: true, uniforms: u, toneMapped: false,
+        vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: `uniform float p; varying vec2 vU; float h(vec2 q){ return fract(sin(dot(q, vec2(41.3, 289.1))) * 43758.5); } float b(vec2 q){ vec2 i = floor(q), f = fract(q); f = f*f*(3.0-2.0*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
+          void main(){ float n = b(vU * 7.0) * 0.6 + b(vU * 17.0) * 0.4, e = b(vU * 7.0 + vec2(0.06, 0.1)) * 0.6 + b(vU * 17.0 + vec2(0.1, 0.16)) * 0.4; float l = clamp(0.5 + (n - e) * 2.4 + (vU.y - 0.5) * 0.22, 0.0, 1.0); vec3 c = mix(vec3(0.71, 0.79, 0.90), vec3(1.0), l); gl_FragColor = vec4(c, 1.0 - smoothstep(0.72, 1.0, p)); }` });
+      const f = new THREE.Mesh(front.geometry, m); f.scale.setScalar(size * ech); f.position.set(0, ech < 1 ? -size * 0.055 : 0, 0.035); f.renderOrder = 3; head.add(f); ownMats.push(m);
+      // des flocons qui se détachent quand la plaque part
+      const nb = 26, gr = new THREE.InstancedMesh(geo('grain', () => new THREE.IcosahedronGeometry(1, 0)), mat('grainM', () => std(0xFFFFFF, { roughness: 0.9 })), nb), o = new THREE.Object3D(), G = Array.from({ length: nb }, (_, i) => ({ x: ((i * 0.618) % 1 - 0.5) * size * 0.7, y: (((i * 0.37) % 1) - 0.4) * size * 0.6, v: 0.3 + ((i * 0.77) % 1) * 0.9, r: 0.018 + ((i * 0.53) % 1) * 0.035 })); gr.visible = false; gr.frustumCulled = false; head.add(gr);
+      return { glisse(ms = 900) { gr.visible = ms > 0; const fin = () => { f.visible = false; gr.visible = false; }; if (!ms) { fin(); return Promise.resolve(); }
+        return K.tween(ms, (e, k) => { u.p.value = k; f.position.y = (ech < 1 ? -size * 0.055 : 0) - size * 1.25 * k * k; f.rotation.z = -0.1 * k * k; G.forEach((q, i) => { const s2 = Math.max(0, k * 1.5 - 0.15), y = q.y - s2 * s2 * 1.5 * q.v; o.position.set(q.x + q.x * s2 * 0.5, y, 0.12 + s2 * 0.25 * q.v); o.scale.setScalar(q.r * Math.max(0, 1 - Math.max(0, k - 0.7) / 0.3)); o.updateMatrix(); gr.setMatrixAt(i, o.matrix); }); gr.instanceMatrix.needsUpdate = true; }, K.ease.lin).then(fin); } };
+    },
     /* marquage au sol : flèche ou « BUS », posé dans une voie (x = centre de la voie) */
     marquage(S, x, kind) {
       const m = new THREE.Mesh(geo('mark', () => new THREE.PlaneGeometry(2.25, 4.5).rotateX(-Math.PI / 2)), new THREE.MeshBasicMaterial({ map: markTex(kind, K), transparent: true, depthWrite: false, toneMapped: false, color: cfg.meteo === 'nuit' ? 0x9aa0a8 : 0xffffff }));

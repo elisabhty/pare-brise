@@ -4,7 +4,7 @@
 import { $, $$, esc, fr, haptic, store, but } from './util.js';
 import { Sound } from './sound.js';
 import { iso, fromIso, today, addD, longJour, court } from './dates.js';
-import { COURSES, question,  } from './content.js';
+import { COURSES, THEMES, question } from './content.js';
 import { erreursParCours } from './diagnostic.js';
 import { has3D, Engine } from './world.js';
 import { currentScreen, syncRegion } from './nav.js';
@@ -12,10 +12,11 @@ import { CHEV, COCHE, HP, ligne, pli, rang, tete, poseJauge } from './nu.js';
 import { lire as dire } from './voice.js';
 import { respirer } from './respire.js';
 import { pointEnCours } from './serie.js';
-import { doneCount, exams, toReview, parts, courseState } from './progress.js';
+import { doneCount, exams, erreurs, parts, courseState, estimation } from './progress.js';
+import { phrase } from './niveau-core.js';
 import { getPlan, adaptPlan, openSheet } from './planning.js';
 import { plot } from './mascot.js';
-import { lire, PRIX, OPERATEURS, operateur, ANTS, AGES, DOCS, ageOk, docsDe, NEPH_SEMAINES, attenteNeph, REGLES, cpOk, lienLaPoste, heureOk, dateOk, heureFr, joursAvant, dernierJourPourReserver, etape, niveau, badge, FAUTES, fautesOk, depuisEchec, AVANT, avantOk } from './jourj-core.js';
+import { lire, PRIX, OPERATEURS, operateur, ANTS, AGES, DOCS, ageOk, docsDe, NEPH_SEMAINES, attenteNeph, REGLES, cpOk, lienLaPoste, heureOk, dateOk, heureFr, joursAvant, dernierJourPourReserver, etape, niveau, badge, depuisEchec, AVANT, avantOk } from './jourj-core.js';
 
 export const getJJ = () => lire(store.get('jourj', null));
 const put = patch => { const e = Object.assign(getJJ(), patch); store.set('jourj', e); refreshJJBadge(); try { document.dispatchEvent(new CustomEvent('pb:jj')); } catch (x) {} return e; };
@@ -68,18 +69,20 @@ function etatHTML(e, et, n) {
   if (et === 'jourj') return { sur: esc(cap(quand(r))), titre: 'C’est aujourd’hui !', btn: b('data-jx="jourj"', 'Mes affaires'), humeur: 'joie' };
   if (et === 'resultat') return { sur: `Examen du ${esc(court(fromIso(r.d)))}`, titre: 'Alors, ce code ?', btn: b('data-jj="ok"', 'Je l’ai !'), lien: l('data-jj="ko"', 'Pas cette fois'), note: 'Le résultat arrive par e-mail, en général 24 à 72 heures après, hors week-end et jours fériés.', humeur: 'pense' };
   if (et === 'reussi') return { titre: 'Code en poche !', note: 'Garde ton numéro de candidat : il te suit jusqu’à la conduite.', lien: l('data-jj="raz"', 'Effacer cet examen'), humeur: 'joie', ton: 'fete' };
-  if (et === 'rate') return { sur: e.fautes ? `${e.fautes >= 11 ? '11 fautes ou plus' : `${e.fautes} fautes`}, il en faut 5 au plus` : '', titre: 'Pas cette fois', btn: b('data-jx="rattrapage"', 'Mon plan en 7 jours'), humeur: 'triste' };
+  if (et === 'rate') return { sur: e.fautes ? `${e.fautes >= 11 ? '11 fautes ou plus' : `${e.fautes} fautes`}, il en faut 5 au plus` : '', titre: 'Pas cette fois', btn: b('data-jx="rattrapage"', 'Mon plan en 7 jours'), humeur: 'content' };
   if (et === 'avant') { const f = Object.keys(AVANT).filter(x => e.avant[x]).length; return { sur: `${f} sur 3`, titre: 'Avant de t’inscrire', part: f / 3, btn: b('data-jx="avant"', f ? 'Continuer' : 'Commencer'), humeur: 'content' }; }
   if (et === 'echange') return { sur: 'Permis étranger', titre: 'Échange, ou examen ?', btn: b('data-jx="etranger"', 'Voir ma situation'), humeur: 'pense' };
   if (et === 'neph') {
     const a = e.neph === 'attente' ? attenteNeph(e.nephLe, today()) : null, recu = 'data-neph="oui"';
-    if (a && a.etat === 'tard') return { sur: `Plus de ${NEPH_SEMAINES[1]} semaines`, titre: 'Ton numéro tarde', btn: lien(ANTS, 'Voir ma demande'), lien: l(recu, 'Je l’ai reçu'), humeur: 'triste' };
+    if (a && a.etat === 'tard') return { sur: `Plus de ${NEPH_SEMAINES[1]} semaines`, titre: 'Ton numéro tarde', btn: lien(ANTS, 'Voir ma demande'), lien: l(recu, 'Je l’ai reçu'), humeur: 'pense' };
     if (a) return { sur: `Entre le ${esc(court(a.tot))} et le ${esc(court(a.tard))}`, titre: 'Ton numéro arrive', part: a.part, btn: `<button class="btn" ${recu}>Je l’ai reçu</button>`, lien: l('data-jx="neph"', 'Ma demande'), humeur: 'content' };
+    if (!e.annule && !parti && doneCount() < 5) return { sur: `${doneCount() ? `Encore ${COURSES.length - doneCount()} cours` : `${COURSES.length} cours, puis l’examen`}`, titre: doneCount() ? 'Tu avances' : 'Tu commences', btn: '<button class="btn" data-go="parcours">Voir mes cours</button>', humeur: 'content' };
+    if (!e.annule && !parti) return { sur: `${NEPH_SEMAINES[0]} à ${NEPH_SEMAINES[1]} semaines d’attente`, titre: 'As-tu ton numéro ?', btn: b('data-jx="neph"', 'Non, le demander'), lien: l(recu, 'Oui, je l’ai'), humeur: 'content' };
     return { sur: `Gratuit · ants.gouv.fr · ${NEPH_SEMAINES[0]} à ${NEPH_SEMAINES[1]} semaines`, titre: e.annule ? 'Refais une demande de permis' : 'Demande ton numéro de candidat', btn: b('data-jx="neph"', 'Demander mon numéro'), humeur: 'content' };
   }
   if (et === 'reserver') return { sur: `${PRIX} €, en ligne`, titre: 'Réserve ta place', btn: b('data-jx="reserver"', 'Réserver ma place'), humeur: 'joie', ton: 'fete' };
-  const pct = pctPret(), reste = COURSES.length - doneCount();
-  return { sur: reste > 0 ? `Encore ${reste} cours` : `${n.reussis} examen${n.reussis > 1 ? 's' : ''} blanc${n.reussis > 1 ? 's' : ''} sur 3 à 37`, titre: 'Être au niveau', part: pct / 100, btn: reste > 0 ? '<button class="btn" data-go="parcours">Continuer mes cours</button>' : '<button class="btn" data-exo="x-exam-blanc">Faire un examen blanc</button>', lien: l('data-jx="niveau"', 'Voir le détail'), humeur: 'content' };
+  const pct = pctPret(), reste = COURSES.length - doneCount(), est = reste > 0 ? null : estimation(depuisEchec(e));
+  return { sur: est ? 'Si c’était aujourd’hui, sur 40' : reste > 0 ? `Encore ${reste} cours` : `${n.reussis} examen${n.reussis > 1 ? 's' : ''} blanc${n.reussis > 1 ? 's' : ''} sur 3 à 37`, titre: est ? cap(phrase(est)) : reste > 0 ? (doneCount() ? 'Tu avances' : 'Tu commences') : 'Être au niveau', part: est ? est.score / 40 : pct / 100, est, btn: reste > 0 ? '<button class="btn" data-go="parcours">Continuer mes cours</button>' : '<button class="btn" data-exo="x-exam-blanc">Faire un examen blanc</button>', lien: l('data-jx="niveau"', 'Voir le détail'), humeur: 'content' };
 }
 /* le bas de l'écran, le même patron que partout : une ligne, un titre, un bouton */
 const patron = v => `${v.sur ? `<p class="sur">${v.sur}</p>` : ''}<h1 class="titre${v.grand ? ' num geant' : ''}">${v.titre}</h1>${v.note ? `<p class="note">${v.note}</p>` : ''}${v.btn || ''}${v.lien || ''}`;
@@ -144,25 +147,27 @@ function jaugeHTML() {
 }
 function niveauHTML(n) {
   const l = (t, d) => `<li class="rang"><b>${t}</b><span>${d}</span></li>`;
+  const est = estimation(depuisEchec(getJJ()));
   return tete('Être au niveau', 'À l’examen, il faut 35 sur 40. Avant de réserver, vise 37, trois fois de suite.')
-    + `${jaugeHTML()}<ul class="rangs fixe">${l('Examens blancs à 37', `${n.reussis} sur 3`)}${l('Cours terminés', `${doneCount()} sur ${COURSES.length}`)}</ul>
+    + `${est ? `<p class="note">Si c’était aujourd’hui : <b>${phrase(est)}</b>. Calculé sur nos questions, pas sur celles de l’examen.</p>` : ''}${jaugeHTML()}<ul class="rangs fixe">${l('Examens blancs à 37', `${n.reussis} sur 3`)}${l('Cours terminés', `${doneCount()} sur ${COURSES.length}`)}</ul>
     ${pli('Comment c’est compté ?', '<p>La barre avance pour moitié avec tes examens blancs, un quart avec les cours, un quart avec les questions que tu réussis plusieurs fois.</p>')}
     ${n.pret ? '<button class="btn" data-jx="reserver">Réserver</button>' : '<button class="btn" data-exo="x-exam-blanc" data-close>Faire un examen blanc</button>'}`;
 }
 
 /* après un passage raté : combien de fautes, d'où viennent les erreurs dans l'app, et un plan de 7 jours */
 function rattrapageHTML(e) {
-  const f = e.fautes, rev = toReview();
+  const rev = erreurs();
   const faibles = erreursParCours(rev.map(id => ({ ok: false, cours: (question(id) || {}).cours }))).slice(0, 3);
   // 4 jours pour combler (erreurs, cours fragiles, pièges), puis 3 examens blancs
-  const jours = [rev.length ? { t: 'Mes erreurs', s: rev.length, a: 'data-erreurs' } : { t: 'Un examen rapide', s: '', a: 'data-go="entrainer"' }]
-    .concat(faibles.map(({ c, n }) => ({ t: c.titre, s: `${n} erreur${n > 1 ? 's' : ''}`, a: `data-go="fiche" data-arg="${esc(c.id)}"` })));
+  // les thèmes de son relevé d'abord : c'est là qu'il a vraiment perdu des points
+  const jours = e.releve.slice(0, 3).map(id => THEMES.find(t => t.id === id)).filter(Boolean).map(t => ({ t: t.nom, s: '', a: `data-theme-jj="${t.id}"` })).concat([rev.length ? { t: 'Mes erreurs', s: rev.length, a: 'data-erreurs' } : { t: 'Un examen rapide', s: '', a: 'data-go="entrainer"' }])
+    .concat(faibles.map(({ c, n }) => ({ t: c.titre, s: `${n} erreur${n > 1 ? 's' : ''}`, a: `data-go="fiche" data-arg="${esc(c.id)}"` }))).slice(0, 4);
   if (jours.length < 4) jours.push({ t: 'Les pièges de l’examen', s: '', a: 'data-go="pieges"' });
   // tant que l'app n'a pas vu d'erreur, les jours 3 et 4 reviennent aux cours les plus fragiles
   ['Mon cours le plus fragile', 'Le deuxième'].forEach(t => { if (jours.length < 4) jours.push({ t, s: '', a: 'data-go="parcours"' }); });
   [1, 2, 3].forEach(() => jours.push({ t: 'Examen blanc', s: 'Vise 37', a: 'data-exo="x-exam-blanc"' }));
   return tete('On repart')
-    + `<div class="rf-q"><b>Combien de fautes ?</b><div class="rf-seg rf-mins six" role="radiogroup" aria-label="Combien de fautes">${FAUTES.map(x => `<button type="button" role="radio" class="num" data-fautes="${x}" aria-checked="${f === x}">${x === 11 ? '11+' : x}</button>`).join('')}</div></div>
+    + `<div class="rf-q"><b>Touche les thèmes ratés</b><p class="note">Ils sont sur ton relevé de résultat.</p><div class="rf-th">${THEMES.map(t => `<button type="button" data-releve="${t.id}" aria-pressed="${e.releve.includes(t.id)}">${esc(t.nom)}</button>`).join('')}</div></div>
     <h3 class="an">Mon plan en 7 jours</h3><ul class="rangs">${jours.map((j, k) => `<li><button class="rang" ${j.a} data-close><i class="rg-n num">${k + 1}</i><b>${esc(j.t)}</b>${j.s !== '' ? `<span>${esc(j.s)}</span>` : ''}${CHEV}</button></li>`).join('')}</ul>
     <button class="lien" data-jj="encore">J’ai une nouvelle date</button><p class="note">Un nouveau passage se paie : ${PRIX} €.</p>`;
 }
@@ -242,7 +247,7 @@ export function renderJourJ() {
   let v;
   if (dejaPermis()) { const p = pointEtat(); v = p.v; host.innerHTML = patron(v) + niveauRangs(p.revoir); }
   else { const e = getJJ(), n = niv(), et = etape(e, today(), n.pret); v = etatHTML(e, et, n); host.innerHTML = patron(v) + (et === 'reussi' ? '' : etapesHTML(e, et, n)); }
-  { const e = getJJ(), f = $$('.cmd.fait', host).length, t = $$('.bornes .cmd', host).length; poseJauge(host, dejaPermis() ? null : v.part && etape(e, today(), false) === 'neph' ? (f + v.part) / t : t ? f / t : 1); }
+  { const e = getJJ(), f = $$('.cmd.fait', host).length, t = $$('.bornes .cmd', host).length; if (v.est) poseJauge(host, v.est.score / 40, { barre: { a: 35 / 40, n: 35 }, zone: [v.est.bas / 40, v.est.haut / 40] }); else poseJauge(host, dejaPermis() ? null : v.part && etape(e, today(), false) === 'neph' ? (f + v.part) / t : t ? f / t : 1); }
   bind(host); scene(v); refreshJJBadge();
 }
 /* Plot sur son plateau, dans l'humeur de l'étape */
@@ -260,7 +265,7 @@ function ouvrir(id) {
   feuille = id;
   const corps = () => CORPS[id](getJJ()).replace('</div>', `<button class="ec-mot" data-lire>${HP}Écouter</button></div>`);   // sous le titre de la feuille
   openSheet(`<div class="jx-sheet" data-feuille="${id}">${corps()}</div>`, (sh, close) => {
-    const redo = () => { renderJourJ(); const box = $('.jx-sheet', sh); if (box && feuille === id) { box.innerHTML = corps(); bind(box, close, redo); } };
+    const redo = () => { renderJourJ(); const box = $('.jx-sheet', sh); if (box && feuille === id) { box.innerHTML = corps(); $$('[data-close]', box).forEach(x => x.addEventListener('click', close)); bind(box, close, redo); } };
     bind($('.jx-sheet', sh), close, redo);
   });
 }
@@ -279,7 +284,7 @@ function bind(root, close, redoSheet) {
     if (v === 'oui' && !b.closest('.rf-seg')) { haptic('ok'); Sound.ui('ok'); fini(); } else redo();   // la coche se pose sous les yeux, à l'étape 1
   }));
   $$('[data-respire]', root).forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tap'); feuille = null; if (close) close(); setTimeout(respirer, close ? 340 : 0); }));
-  $$('[data-fautes]', root).forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tick'); const v = +b.dataset.fautes; put({ fautes: fautesOk(v) && getJJ().fautes !== v ? v : null }); redo(); }));
+  $$('[data-releve]', root).forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tick'); const id = b.dataset.releve, r = getJJ().releve; put({ releve: r.includes(id) ? r.filter(x => x !== id) : r.concat(id) }); redo(); }));
   $$('[data-close]', root).forEach(b => { if (close && (b.dataset.go || b.dataset.exo || 'erreurs' in b.dataset)) b.addEventListener('click', () => { feuille = null; close(); }); });
   const ag = $('#jjAge', root); if (ag) ag.addEventListener('change', () => { haptic(); Sound.ui('tick'); put({ age: ageOk(ag.value) ? ag.value : null }); redo(); });
   $$('[data-avant]', root).forEach(b => b.addEventListener('click', () => { const e = getJJ(), k = b.dataset.avant; e.avant[k] = !e.avant[k]; haptic(e.avant[k] ? 'ok' : undefined); Sound.ui(e.avant[k] ? 'ok' : 'tick'); put({ avant: e.avant }); redo(); }));
@@ -295,7 +300,7 @@ function bind(root, close, redoSheet) {
     if (a === 'ok') put({ resultat: 'ok' });
     else if (a === 'ko') put({ resultat: 'ko' });
     else if (a === 'encore' || a === 'raz') {
-      const e = getJJ(), echec = a === 'encore' && e.resultat === 'ko' && e.resa ? { dernierEchec: e.resa.d, echecs: (e.echecs || 0) + 1, fautes: null } : {};
+      const e = getJJ(), echec = a === 'encore' && e.resultat === 'ko' && e.resa ? { dernierEchec: e.resa.d, echecs: (e.echecs || 0) + 1, fautes: null, releve: [] } : {};
       put(Object.assign({ resa: null, resultat: null, sac: {} }, echec)); if (getPlan()) adaptPlan({ examen: null });
       if (close) { close(); feuille = null; if (a === 'encore') return ouvrirSession(() => renderJourJ()); }
     }
