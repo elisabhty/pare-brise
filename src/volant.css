@@ -203,13 +203,12 @@ html,body{background:var(--bleu)}
 #s-cours .dock .track .marks i{top:auto;bottom:30px;transform:translateY(var(--y,0))}
 #s-cours .dock .jauge{z-index:1}#s-cours .dock .j-p{width:20px;height:20px;margin:0 0 -10px -10px}
 #s-cours .dock .tm{pointer-events:none}
-#s-cours .dock .controls{position:relative;z-index:4}
+#s-cours .dock .controls{position:relative;z-index:4}#s-cours .dock .controls .ibtn:is(#cPrev,#cNext){width:58px;height:58px}#s-cours .dock .controls .ibtn:is(#cPrev,#cNext) svg{width:42px;height:42px;font-family:var(--fd)}
 #s-cours .dock .play-main{width:62px;height:62px;color:var(--bleu)}
 #s-cours .ptools{bottom:calc(100% + 26px);background:var(--bleu)}#s-cours .ptools .rbtn{color:#fff}#s-cours .ptools .rbtn i{color:#fff}#s-cours .ptools .rbtn:active,#s-cours .ptools .rbtn.on{background:var(--touche)}
 #s-cours .tracktip{bottom:calc(100% + 18px)}
 #s-cours #endcard{padding:12px var(--marge) calc(env(safe-area-inset-bottom) + 22px);border-radius:0;overflow:visible;max-height:none}
 #s-cours #endcard .btn{margin-top:16px}
-#s-cours.immersif .dock{transform:translateY(calc(100% + 40px))}
 
 /* un écran reçoit le focus pour VoiceOver : pas de liseré autour de lui */
 .screen:focus,.screen:focus-visible,.xcard:focus,.xcard:focus-visible{outline:none!important}
@@ -300,7 +299,9 @@ html:not(.grand) .xcard .xan:not(.xsg),html:not(.grand) .ex-opts:not(.sg) .ex-op
 /* ============================== AUCUN CADRE SUR LA ROUTE ==============================
    Le panneau dont on parle, les repères, la loupe : posés sur l'image, sans carte blanche. Un liseré sombre les garde lisibles sur le ciel comme sur une voiture blanche. */
 :root{--lisere:0 0 2px rgba(8,16,32,.95),0 0 3px rgba(8,16,32,.9),0 1px 5px rgba(8,16,32,.8),0 0 12px rgba(8,16,32,.55)}
-#s-cours .lower3:has(.pc){top:calc(env(safe-area-inset-top) + 72px);background:none!important;box-shadow:none;border-radius:0;overflow:visible}
+/* quitter, c'est en haut à droite : à gauche, le panneau et son nom ont toute la place, rien ne s'empile au-dessus */
+#s-cours .topbar{justify-content:flex-end;pointer-events:none}#s-cours .topbar .rond{pointer-events:auto}
+#s-cours .lower3:has(.pc){top:calc(env(safe-area-inset-top) + 12px);right:calc(var(--marge) + 50px)!important;background:none!important;box-shadow:none;border-radius:0;overflow:visible}
 #s-cours:has(.lower3 .pc)::before{height:270px;background:linear-gradient(to bottom,rgba(8,16,32,.66),rgba(8,16,32,.48) 58%,rgba(8,16,32,0))}
 .pc{padding:0}.pc-vue svg{filter:drop-shadow(0 3px 8px rgba(8,16,32,.45))}
 .pc :is(.pc-sur,.pc-nom,.pc-sous,.pc-faits dt,.pc-faits dd),.pc-txt.famille .pc-nom{color:#fff;text-shadow:var(--lisere)}.pc-sous{font-weight:600}
@@ -313,11 +314,11 @@ html:not(.grand) .xcard .xan:not(.xsg),html:not(.grand) .ex-opts:not(.sg) .ex-op
 .cloupe{padding:0;background:none!important;box-shadow:none!important}.cloupe svg{filter:drop-shadow(0 3px 8px rgba(8,16,32,.45))}.cloupe em{color:#fff;font-size:14px;font-weight:700;text-shadow:var(--lisere)}
 #s-cours .ovt .nums b{color:#fff!important;opacity:1}
 #s-cours .lower3{background:none!important;box-shadow:none!important;border-radius:0;padding:0;left:var(--marge);right:var(--marge);max-width:none}
-#s-cours .lower3:not(:has(.pc)){top:calc(env(safe-area-inset-top) + 10px);min-height:48px;padding-left:64px;align-content:center}
+#s-cours .lower3:not(:has(.pc)){top:calc(env(safe-area-inset-top) + 10px);min-height:48px;padding-right:60px;align-content:center}
 #s-cours:has(.lower3:not(:empty))::before{height:200px;background:linear-gradient(to bottom,rgba(8,16,32,.62),rgba(8,16,32,.4) 45%,rgba(8,16,32,0))}
 .lower3 :is(.fam,.q,.chip,.eyebrow),.ovt .big7 :is(b,span){color:#fff!important;background:none;text-shadow:var(--lisere)}
 .lower3 .fam{font-size:24px;line-height:1.12;font-weight:700}.lower3 .q{font-size:22px}.lower3 .chip{padding:0;font-size:16px;font-weight:600;line-height:1.3;white-space:normal}
-.ovt .big7{min-height:48px;padding-left:64px;gap:10px}.ovt .big7 b{font-size:46px;font-weight:700}.ovt .big7 span{font-size:22px;font-weight:700}
+.ovt .big7{min-height:48px;padding-right:60px;gap:10px}#s-cours .ovt :is(h2,h2.sm){padding-left:0;padding-right:60px}.ovt .big7 b{font-size:46px;font-weight:700}.ovt .big7 span{font-size:22px;font-weight:700}
 
 /* un dessin (permis, siège, pneu…) prend toute la place, sur le plateau clair de Plot : plus de carte posée sur la route */
 #illu::before{content:"";position:absolute;left:0;right:0;top:calc(var(--haut,80px)*-1);bottom:-70px;background:linear-gradient(to bottom,#CFE1FA,#EAF2FD 46%,#FBFDFF);opacity:0;transition:opacity .35s ease}#illu.on::before{opacity:1}
@@ -353,3 +354,7 @@ html.grand .cd-dit{min-height:78px}html.grand .cd-ped{font-size:15px;min-width:0
 @media(prefers-reduced-motion:reduce){.vise{animation:none;box-shadow:0 0 0 5px var(--orange)}.cd-dit p.neuf{animation:none}}
 /* les gouttes du pare-brise n'existent que vues de la place du conducteur */
 #s-exo:not(.poste) .xwet{visibility:hidden}
+
+/* la page ne se zoome pas sous un doigt qui traîne : la taille du texte se règle dans iOS ou avec « Aa » */
+html,body,#app{touch-action:pan-x pan-y}
+.seekflash{background:none;color:#fff;font-family:var(--fd);font-size:34px;text-shadow:var(--lisere)}.seekflash.l::after{content:"−5 s"}.seekflash.r::after{content:"+5 s"}

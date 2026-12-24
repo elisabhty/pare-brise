@@ -3,7 +3,10 @@
 import { store, wait } from './util.js';
 
 export const Voice = {
-  on: store.get('voice', true), rate: 1, v: null,
+  on: store.get('voice', true), rate: 1, v: null, pos: -1,
+  /* la voix de ce téléphone va-t-elle plus ou moins vite que prévu ? Mesuré phrase après phrase : l'image reste calée dessus */
+  cal: Math.max(0.6, Math.min(1.6, +store.get('voixCal', 1) || 1)),
+  regle(dit, prevu) { if (!(dit > 600 && prevu > 600)) return; const k = this.cal * Math.max(0.6, Math.min(1.6, dit / prevu)); this.cal = Math.max(0.6, Math.min(1.6, this.cal * 0.65 + k * 0.35)); store.set('voixCal', +this.cal.toFixed(3)); },
   init() {
     const ss = window.speechSynthesis; if (!ss) return;
     const pick = () => { const vs = ss.getVoices().filter(v => /^fr/i.test(v.lang)); this.v = vs.find(v => /fr[-_]FR/i.test(v.lang) && /(Amélie|Audrey|Aurélie|Thomas|Google|Premium|Enhanced|Natural)/i.test(v.name)) || vs.find(v => /fr[-_]FR/i.test(v.lang)) || vs[0] || null; };
@@ -15,17 +18,17 @@ export const Voice = {
   setOn(v) { this.on = v; store.set('voice', v); if (!v) this.stop(); else this.unlock(); try { document.dispatchEvent(new CustomEvent('pb:voix')); } catch (e) {} },
   say(text) {
     return new Promise(res => {
-      if (!this.on) return res('off');
+      this.pos = -1; if (!this.on) return res('off');
       const n = this.native();
       if (n) { n.speak({ text, lang: 'fr-FR', rate: this.rate, pitch: 1, volume: 1, category: 'playback' }).then(() => res('end'), () => res('err')); return; }
       const ss = window.speechSynthesis; if (!ss || typeof SpeechSynthesisUtterance === 'undefined') return res('none');
-      try { const u = new SpeechSynthesisUtterance(text); u.lang = 'fr-FR'; u.rate = this.rate; if (this.v) u.voice = this.v; u.onend = () => res('end'); u.onerror = () => res('err'); ss.speak(u); } catch (e) { res('err'); }
+      try { const u = new SpeechSynthesisUtterance(text); u.lang = 'fr-FR'; u.rate = this.rate; if (this.v) u.voice = this.v; u.onend = () => res('end'); u.onerror = () => res('err'); u.onboundary = e => { if (e.charIndex >= 0) this.pos = e.charIndex; }; ss.speak(u); } catch (e) { res('err'); }
     });
   }
 };
 Voice.init();
 export const words = t => t.trim().split(/\s+/).length;
-export const estimate = t => (words(t) * 0.36 + 0.4) / Voice.rate * 1000;
+export const estimate = t => (words(t) * 0.36 + 0.4) / Voice.rate * 1000 * (Voice.on ? Voice.cal : 1);
 /* Lire une question à voix haute : le jour J, au casque, la question et les réponses sont lues avant les 20 secondes. Rend la main quand
    c'est dit ; voix coupée, après le temps qu'il faut pour lire. « demande » : l'élève a touché « Écouter », même voix coupée. */
 let lecture = 0;
@@ -44,7 +47,7 @@ export const splitSentences = t => (t.match(/[^.!?…]+[.!?…]+|[^.!?…]+$/g) 
 /* Lit une phrase ; si la voix ne joue pas, attend la durée estimée (les sous-titres font le travail). */
 export async function sayTimed(text, isLive = () => true) {
   const est = estimate(text), ts = performance.now();
-  await Promise.race([Voice.say(text), wait(est * 2 + 1500)]);
-  const el = performance.now() - ts;
+  const r = await Promise.race([Voice.say(text), wait(est * 2 + 1500)]);
+  const el = performance.now() - ts; if (r === 'end' && isLive() && el > est * 0.45) Voice.regle(el, est);
   if (isLive() && el < est * 0.45) await wait(est - el);
 }

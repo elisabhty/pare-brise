@@ -62,6 +62,14 @@ L'interface suit les codes d'iOS : police système (SF Pro sur iPhone, Inter en 
 
 `src/nu.css` passe après `src/styles.css`, et `src/volant.css` après `src/nu.css` : c'est lui qui a le dernier mot. « Lecture facile » est tirée des trois.
 
+## Une leçon suit la voix
+
+- **Chaque panneau nommé a sa scène** : le cycliste roule, le piéton traverse, le train passe. Les scènes sont écrites dans `gen/panel_lecons.py` (`decor`, puis `plans` : l'image change à la phrase dite) ; `python3 gen/panel.py` les pose dans `content/`, et peut être rejoué sans rien changer. Le panneau reste devant la voiture tant qu'on en parle (`tests/lecteur.test.mjs`).
+- **L'heure de la leçon** (`src/app/horloge.js`) : tout ce qui suit la voix (`scenes.js`) prend l'heure là, jamais avec `setTimeout` ou `performance.now`. Elle s'arrête avec la pause et quand on quitte l'appli.
+- **5 secondes en arrière** (`Player.decale`) : la scène est rejouée en un éclair, sans être dessinée (`Engine.tient`, `Engine.avance`), puis fond à l'écran : l'image est celle de ce que dit la voix. Boutons, double toucher sur un côté, flèches du clavier.
+- **Un doigt qui traîne ne bouge rien** : tourner et zoomer, c'est seulement dans l'outil « 360° ».
+- Dans un script, « p4+2.8 » se compte depuis le début de la phrase 4.
+
 ## On conduit
 
 Un cours peut être un **trajet** : volant, accélérateur, frein, clignotants, et Plot en moniteur à côté. Il donne des consignes, jamais des questions ; c'est la route qui répond (klaxon sans clignotant, radar, voie qui se termine). Rien à valider. Les questions restent dans la Pratique, parce que l'examen en a 40.

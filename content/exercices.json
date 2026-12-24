@@ -11033,6 +11033,14 @@
     },
     "depart": 36,
     "rails": 50,
+    "signaux": [
+     [
+      "A7",
+      39.5,
+      4.7,
+      1.6
+     ]
+    ],
     "acteurs": [],
     "loupe": [
      "pn",
@@ -11097,6 +11105,14 @@
     },
     "depart": 36,
     "rails": 50,
+    "signaux": [
+     [
+      "A7",
+      39.5,
+      4.7,
+      1.6
+     ]
+    ],
     "acteurs": [
      {
       "type": "voiture",

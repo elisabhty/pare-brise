@@ -259,7 +259,6 @@
     "A4",
     "A13b"
    ],
-   "puce": "150 m avant hors ville · 50 m en ville",
    "etiquettes": [
     [
      "A1a",
@@ -279,6 +278,349 @@
     1.0,
     1.2,
     1.83
+   ],
+   "decor": {
+    "env": "route",
+    "camera": "plan",
+    "kmh": 26,
+    "virage": 1.5,
+    "signaux": [
+     [
+      "A1a",
+      64,
+      4.4,
+      1.8
+     ]
+    ],
+    "acteurs": [
+     {
+      "type": "voiture",
+      "S": 170,
+      "x": -1.75,
+      "couleur": 3829232,
+      "kmh": -34
+     }
+    ]
+   },
+   "plans": [
+    {
+     "p": 1.2,
+     "decor": {
+      "env": "route",
+      "camera": "plan",
+      "kmh": 24,
+      "meteo": "pluie",
+      "signaux": [
+       [
+        "A4",
+        40,
+        4.4,
+        1.8
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 20,
+        "x": 1.75,
+        "couleur": 15223370,
+        "kmh": 26,
+        "freine": true
+       }
+      ],
+      "aides": [
+       {
+        "type": "eau",
+        "S": 36,
+        "x": 1.75,
+        "long": 22,
+        "large": 3.2,
+        "p": 0
+       }
+      ],
+      "script": [
+       [
+        0.3,
+        "cap",
+        0,
+        16
+       ],
+       [
+        0.3,
+        "vers",
+        0,
+        24,
+        0.7,
+        3
+       ],
+       [
+        1.1,
+        "cap",
+        0,
+        -18
+       ],
+       [
+        1.1,
+        "vers",
+        0,
+        22,
+        -0.8,
+        3
+       ],
+       [
+        1.9,
+        "cap",
+        0,
+        12
+       ],
+       [
+        1.9,
+        "vers",
+        0,
+        20,
+        0.4,
+        3
+       ],
+       [
+        2.7,
+        "cap",
+        0,
+        0
+       ],
+       [
+        2.7,
+        "vers",
+        0,
+        20,
+        0,
+        3
+       ]
+      ]
+     }
+    },
+    {
+     "p": 1.83,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 20,
+      "cadre": {
+       "oeil": [
+        21,
+        -3.6,
+        2.3
+       ],
+       "vise": [
+        31.4,
+        2.7,
+        0.9
+       ],
+       "fov": 44,
+       "large": 50
+      },
+      "depart": 15,
+      "signaux": [
+       [
+        "A13b",
+        33.4,
+        6.2,
+        1.8
+       ]
+      ],
+      "passage": 31,
+      "libre": [
+       12,
+       20,
+       28,
+       36,
+       44
+      ],
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 30.4,
+        "x": 4.6,
+        "vx": -1.15,
+        "haut": 16743050
+       },
+       {
+        "type": "pieton",
+        "S": 31.8,
+        "x": -6.4,
+        "vx": 0.95,
+        "haut": 3451612
+       }
+      ],
+      "script": [
+       [
+        0.1,
+        "arret",
+        25.6
+       ]
+      ]
+     }
+    },
+    {
+     "p": 2,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 4,
+      "cadre": {
+       "oeil": [
+        -12,
+        -0.6,
+        9.5
+       ],
+       "vise": [
+        44,
+        1.6,
+        0
+       ],
+       "fov": 40,
+       "suit": true,
+       "large": 36
+      },
+      "signaux": [
+       [
+        "A1a",
+        13,
+        4.4,
+        1.5
+       ]
+      ],
+      "virage": 1.1,
+      "aides": [
+       {
+        "type": "mesure",
+        "long": 60,
+        "sous": "avant le danger",
+        "texte": [
+         "150 m",
+         "avant le danger"
+        ],
+        "p": 2
+       }
+      ]
+     }
+    },
+    {
+     "p": 3,
+     "decor": {
+      "env": "ville",
+      "camera": "plan",
+      "kmh": 20,
+      "signaux": [
+       [
+        "A13b",
+        28,
+        6.2,
+        1.8
+       ]
+      ],
+      "passage": 66,
+      "libre": [
+       20,
+       28,
+       58,
+       66,
+       74
+      ],
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 65.6,
+        "x": 5.6,
+        "vx": -0.8,
+        "haut": 16743050
+       }
+      ],
+      "aides": [
+       {
+        "type": "mesure",
+        "long": 50,
+        "texte": [
+         "50 m",
+         "en ville"
+        ],
+        "p": 3
+       }
+      ],
+      "script": [
+       [
+        "p4",
+        "arret",
+        58
+       ]
+      ]
+     }
+    },
+    {
+     "p": 5,
+     "decor": {
+      "env": "route",
+      "camera": "plan",
+      "kmh": 50,
+      "virage": 1.5,
+      "signaux": [
+       [
+        "A1a",
+        78,
+        4.4,
+        1.8
+       ]
+      ],
+      "script": [
+       [
+        "p5+0.6",
+        "vitesse",
+        22,
+        2.0
+       ]
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Lève le pied",
+         "regarde loin devant"
+        ],
+        "ego": true,
+        "p": 5
+       }
+      ]
+     }
+    }
+   ],
+   "notes": [
+    [
+     2,
+     {
+      "sur": "Hors des villes",
+      "nom": "150 mètres avant",
+      "sous": "Tu as le temps de ralentir",
+      "signe": "A1a"
+     }
+    ],
+    [
+     3,
+     {
+      "sur": "En ville",
+      "nom": "50 mètres avant",
+      "sous": "Le danger est tout près",
+      "signe": "A13b"
+     }
+    ],
+    [
+     4,
+     {
+      "sur": "Ton réflexe",
+      "nom": "Lève le pied",
+      "sous": "Regarde loin devant",
+      "signe": "A1a"
+     }
+    ]
    ]
   },
   {
@@ -296,10 +638,248 @@
    "puce": "Bord rouge, ou tout rouge",
    "dire": "Un panneau rond bordé de rouge, ou tout rouge, indique une interdiction ou une restriction. Il peut t’interdire de dépasser, de tourner ou de circuler au-delà d’une certaine vitesse. Le sens interdit, tout rouge avec une barre blanche, t’interdit d’entrer.",
    "sync": [
-    1.23,
-    1.37,
-    1.88,
+    1.06,
+    1.36,
+    1.55,
     2.01
+   ],
+   "decor": {
+    "env": "route",
+    "camera": "plan",
+    "kmh": 30,
+    "ligne": "continue",
+    "signaux": [
+     [
+      "B3",
+      82,
+      4.4,
+      1.8
+     ]
+    ],
+    "acteurs": [
+     {
+      "type": "camion",
+      "S": 32,
+      "x": 1.75,
+      "kmh": 30
+     },
+     {
+      "type": "voiture",
+      "S": 150,
+      "x": -1.75,
+      "couleur": 3829232,
+      "kmh": -44
+     }
+    ],
+    "aides": [
+     {
+      "type": "repere",
+      "hauteur": 2.0,
+      "texte": [
+       "Tu restes derrière",
+       ""
+      ],
+      "ego": true,
+      "p": 1
+     }
+    ]
+   },
+   "plans": [
+    {
+     "p": 1.36,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 26,
+      "cadre": {
+       "oeil": [
+        24,
+        5,
+        12
+       ],
+       "vise": [
+        45.5,
+        2.6,
+        0
+       ],
+       "fov": 42,
+       "large": 48
+      },
+      "depart": 25,
+      "carrefour": {
+       "S": 46
+      },
+      "signaux": [
+       [
+        "B2a",
+        40,
+        4.7,
+        1.7
+       ]
+      ],
+      "aides": [
+       {
+        "type": "fleche",
+        "points": [
+         [
+          42.5,
+          1.6
+         ],
+         [
+          45.5,
+          0.6
+         ],
+         [
+          47.4,
+          -2
+         ],
+         [
+          47.7,
+          -10
+         ]
+        ],
+        "couleur": "rouge",
+        "p": 0
+       }
+      ]
+     }
+    },
+    {
+     "p": 1.55,
+     "decor": {
+      "env": "route",
+      "camera": "plan",
+      "kmh": 74,
+      "signaux": [
+       [
+        "B14:90",
+        88,
+        4.4,
+        1.9
+       ]
+      ],
+      "ligne": "discontinue",
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "90 km/h",
+         "au maximum"
+        ],
+        "ego": true,
+        "p": 1
+       }
+      ]
+     }
+    },
+    {
+     "p": 2,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 24,
+      "cadre": {
+       "oeil": [
+        22,
+        3.4,
+        9
+       ],
+       "vise": [
+        50,
+        1.2,
+        1.0
+       ],
+       "fov": 42,
+       "large": 46
+      },
+      "depart": 20,
+      "carrefour": {
+       "S": 46
+      },
+      "libre": [
+       30,
+       38,
+       54,
+       62,
+       70
+      ],
+      "signaux": [
+       [
+        "B1",
+        52.5,
+        5.2,
+        1.8
+       ],
+       [
+        "B1",
+        52.5,
+        -5.2,
+        1.8
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 92,
+        "x": -1.75,
+        "couleur": 3829232,
+        "kmh": -20
+       },
+       {
+        "type": "voiture",
+        "S": 104,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": -20
+       }
+      ],
+      "script": [
+       [
+        0,
+        "clignotant",
+        "d"
+       ],
+       [
+        0.1,
+        "arret",
+        41.5
+       ],
+       [
+        3.4,
+        "vitesse",
+        13
+       ],
+       [
+        3.4,
+        "tourne",
+        "d",
+        44
+       ]
+      ],
+      "aides": [
+       {
+        "type": "fleche",
+        "points": [
+         [
+          44,
+          1.75
+         ],
+         [
+          48,
+          1.75
+         ],
+         [
+          53,
+          1.75
+         ]
+        ],
+        "couleur": "rouge",
+        "p": 2
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -326,7 +906,372 @@
     1.07,
     3.02
    ],
-   "puce": "Bord rouge = interdiction, même sur fond bleu"
+   "puce": "Bord rouge = interdiction, même sur fond bleu",
+   "decor": {
+    "env": "ville",
+    "camera": "fixe",
+    "kmh": 0,
+    "cadre": {
+     "oeil": [
+      12,
+      0,
+      4.6
+     ],
+     "vise": [
+      30,
+      5.2,
+      1.6
+     ],
+     "fov": 40,
+     "large": 42
+    },
+    "depart": -20,
+    "libre": [
+     16,
+     24,
+     32,
+     40
+    ],
+    "signaux": [
+     [
+      "B6a1",
+      25,
+      6.2,
+      1.9
+     ],
+     [
+      "B6d",
+      33,
+      6.4,
+      1.9
+     ]
+    ],
+    "acteurs": [
+     {
+      "type": "pieton",
+      "S": 29,
+      "x": 7.3,
+      "kmh": 2
+     }
+    ],
+    "aides": [
+     {
+      "type": "repere",
+      "hauteur": 0.1,
+      "texte": [
+       "Une barre",
+       ""
+      ],
+      "p": 0,
+      "S": 25,
+      "x": 6.2
+     },
+     {
+      "type": "repere",
+      "hauteur": 0.1,
+      "texte": [
+       "Une croix",
+       ""
+      ],
+      "p": 0,
+      "S": 33,
+      "x": 6.4
+     }
+    ]
+   },
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 22,
+      "cadre": {
+       "oeil": [
+        16,
+        -1.6,
+        4.6
+       ],
+       "vise": [
+        31,
+        4.7,
+        0.9
+       ],
+       "fov": 42,
+       "large": 44
+      },
+      "depart": -14,
+      "libre": [
+       16,
+       24,
+       32,
+       40
+      ],
+      "signaux": [
+       [
+        "B6a1",
+        34,
+        6.3,
+        1.7
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 29,
+        "x": 4.5,
+        "couleur": 15223370
+       },
+       {
+        "type": "pieton",
+        "S": 27.4,
+        "x": 6.2,
+        "kmh": -2.6,
+        "haut": 16743050
+       }
+      ],
+      "script": [
+       [
+        0.1,
+        "arret",
+        14
+       ]
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.6,
+        "acteur": 0,
+        "p": 1,
+        "texte": [
+         "Elle reste garée",
+         "interdit"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "p": 2,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 20,
+      "cadre": {
+       "oeil": [
+        16,
+        -1.6,
+        4.6
+       ],
+       "vise": [
+        31,
+        4.7,
+        0.9
+       ],
+       "fov": 42,
+       "large": 44
+      },
+      "depart": 17,
+      "libre": [
+       16,
+       24,
+       32,
+       40
+      ],
+      "signaux": [
+       [
+        "B6a1",
+        34,
+        6.3,
+        1.7
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 28.4,
+        "x": 5.7,
+        "cache": true,
+        "haut": 16743050
+       }
+      ],
+      "script": [
+       [
+        0,
+        "clignotant",
+        "d"
+       ],
+       [
+        0.2,
+        "voie",
+        4.3,
+        1900
+       ],
+       [
+        0.4,
+        "arret",
+        30
+       ],
+       [
+        2.4,
+        "montrer",
+        0
+       ],
+       [
+        2.6,
+        "acteur",
+        0,
+        3,
+        0.6
+       ]
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Un arrêt bref",
+         "permis"
+        ],
+        "ego": true,
+        "p": 2
+       }
+      ]
+     }
+    },
+    {
+     "p": 3,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 20,
+      "cadre": {
+       "oeil": [
+        16,
+        -1.6,
+        4.6
+       ],
+       "vise": [
+        31,
+        4.7,
+        0.9
+       ],
+       "fov": 42,
+       "large": 44
+      },
+      "depart": 12,
+      "libre": [
+       16,
+       24,
+       32,
+       40
+      ],
+      "signaux": [
+       [
+        "B6d",
+        34,
+        6.3,
+        1.7
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 30,
+        "x": 7.0,
+        "kmh": 3
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Tu ne t’arrêtes pas",
+         ""
+        ],
+        "ego": true,
+        "p": 3
+       }
+      ]
+     }
+    },
+    {
+     "p": 4,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        12,
+        0,
+        4.6
+       ],
+       "vise": [
+        30,
+        5.2,
+        1.6
+       ],
+       "fov": 40,
+       "large": 42
+      },
+      "depart": -20,
+      "libre": [
+       16,
+       24,
+       32,
+       40
+      ],
+      "signaux": [
+       [
+        "B6a1",
+        25,
+        6.2,
+        1.9
+       ],
+       [
+        "B6d",
+        33,
+        6.4,
+        1.9
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 29,
+        "x": 7.3,
+        "kmh": 2
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 0.1,
+        "texte": [
+         "Une barre",
+         "le stationnement"
+        ],
+        "p": 4,
+        "S": 25,
+        "x": 6.2
+       },
+       {
+        "type": "repere",
+        "hauteur": 0.1,
+        "texte": [
+         "Une croix",
+         "les deux"
+        ],
+        "p": 4,
+        "S": 33,
+        "x": 6.4
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "type": "famille",
@@ -343,8 +1288,8 @@
    "dire": "Un panneau rond bleu indique une obligation. Contrairement aux interdictions, il te précise ce que tu dois faire. Par exemple, tourner dans la direction imposée, ici à droite, ou contourner un obstacle par la droite. Avec un vélo dessus, c’est une piste obligatoire pour les vélos. Toi, en voiture, tu restes sur la route.",
    "sync": [
     2.1,
-    2.61,
-    3.45
+    2.59,
+    3.05
    ],
    "etiquettes": [
     [
@@ -359,6 +1304,320 @@
      "B22a",
      "Piste obligatoire pour les vélos"
     ]
+   ],
+   "decor": {
+    "env": "ville",
+    "camera": "fixe",
+    "kmh": 20,
+    "cadre": {
+     "oeil": [
+      21,
+      2.4,
+      9
+     ],
+     "vise": [
+      46,
+      3.0,
+      0.2
+     ],
+     "fov": 42,
+     "large": 46
+    },
+    "depart": 14,
+    "carrefour": {
+     "S": 46
+    },
+    "libre": [
+     22,
+     30,
+     38,
+     56
+    ],
+    "signaux": [
+     [
+      "B211",
+      40,
+      6.3,
+      1.8
+     ]
+    ],
+    "script": [
+     [
+      0.1,
+      "arret",
+      40.5
+     ],
+     [
+      "p1",
+      "clignotant",
+      "d"
+     ],
+     [
+      "p2",
+      "vitesse",
+      15
+     ],
+     [
+      "p2",
+      "tourne",
+      "d",
+      44
+     ]
+    ],
+    "aides": [
+     {
+      "type": "fleche",
+      "points": [
+       [
+        43,
+        1.75
+       ],
+       [
+        46,
+        2.4
+       ],
+       [
+        47.6,
+        5
+       ],
+       [
+        47.75,
+        12
+       ]
+      ],
+      "couleur": "vert",
+      "p": 1
+     }
+    ]
+   },
+   "plans": [
+    {
+     "p": 2.59,
+     "decor": {
+      "env": "route",
+      "camera": "plan",
+      "kmh": 20,
+      "ligne": [],
+      "signaux": [
+       [
+        "B21a1",
+        34,
+        0.0,
+        1.7
+       ]
+      ],
+      "script": [
+       [
+        0,
+        "voie",
+        2.7,
+        1800
+       ]
+      ],
+      "aides": [
+       {
+        "type": "plots",
+        "S": 36,
+        "x": -0.7,
+        "n": 5,
+        "pas": 2.6
+       },
+       {
+        "type": "plots",
+        "S": 36,
+        "x": 0.5,
+        "n": 5,
+        "pas": 2.6
+       },
+       {
+        "type": "fleche",
+        "points": [
+         [
+          14,
+          2.6
+         ],
+         [
+          26,
+          2.8
+         ],
+         [
+          36,
+          2.8
+         ],
+         [
+          50,
+          2.6
+         ]
+        ],
+        "couleur": "vert",
+        "p": 2
+       }
+      ]
+     }
+    },
+    {
+     "p": 3,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 15,
+      "cadre": {
+       "oeil": [
+        5.6,
+        2.2,
+        2.3
+       ],
+       "vise": [
+        14.2,
+        4.6,
+        1.0
+       ],
+       "fov": 42,
+       "suit": true,
+       "large": 46
+      },
+      "signaux": [
+       [
+        "B22a",
+        46,
+        6.2,
+        1.8
+       ]
+      ],
+      "sansGarees": true,
+      "marquages": [
+       [
+        16,
+        4.4,
+        "velo"
+       ],
+       [
+        40,
+        4.4,
+        "velo"
+       ],
+       [
+        64,
+        4.4,
+        "velo"
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "velo",
+        "S": 13,
+        "x": 4.4,
+        "kmh": 15
+       },
+       {
+        "type": "velo",
+        "S": 24,
+        "x": 4.4,
+        "kmh": 15.5,
+        "haut": 16743050
+       }
+      ],
+      "aides": [
+       {
+        "type": "zone",
+        "long": 450,
+        "large": 1.7,
+        "couleur": "vert",
+        "S": 175.0,
+        "x": 4.4,
+        "opacite": 0.32,
+        "contour": false,
+        "p": 0
+       }
+      ]
+     }
+    },
+    {
+     "p": 4,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 20,
+      "cadre": {
+       "oeil": [
+        -9,
+        -1.6,
+        7.2
+       ],
+       "vise": [
+        15,
+        2.6,
+        0.2
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 46
+      },
+      "signaux": [
+       [
+        "B22a",
+        50,
+        6.2,
+        1.8
+       ]
+      ],
+      "sansGarees": true,
+      "marquages": [
+       [
+        16,
+        4.4,
+        "velo"
+       ],
+       [
+        40,
+        4.4,
+        "velo"
+       ],
+       [
+        64,
+        4.4,
+        "velo"
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "velo",
+        "S": 9,
+        "x": 4.4,
+        "kmh": 19
+       },
+       {
+        "type": "velo",
+        "S": 17,
+        "x": 4.4,
+        "kmh": 20
+       }
+      ],
+      "aides": [
+       {
+        "type": "zone",
+        "long": 450,
+        "large": 1.7,
+        "couleur": "vert",
+        "S": 175.0,
+        "x": 4.4,
+        "opacite": 0.32,
+        "contour": false,
+        "p": 0
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Toi",
+         "tu restes sur la route"
+        ],
+        "ego": true,
+        "p": 4
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -376,8 +1635,333 @@
    "dire": "Un panneau carré ou rectangulaire, souvent bleu, te donne une information utile : c’est une indication. Il peut signaler un parking, un passage piéton ou un sens unique. Tu te souviens du triangle avec un piéton ? Il te prévient avant le passage. Le carré bleu, lui, est placé juste au passage : c’est ici.",
    "sync": [
     1.28,
-    1.79,
+    1.72,
     1.46
+   ],
+   "suite": [
+    [
+     4,
+     2
+    ]
+   ],
+   "notes": [
+    [
+     2,
+     {
+      "sur": "Tu te souviens ?",
+      "nom": "Passage piéton",
+      "sous": "Le triangle prévient avant",
+      "signe": "A13b"
+     }
+    ],
+    [
+     4,
+     null
+    ]
+   ],
+   "decor": {
+    "env": "ville",
+    "camera": "fixe",
+    "kmh": 20,
+    "cadre": {
+     "oeil": [
+      14,
+      -1.8,
+      4.6
+     ],
+     "vise": [
+      31,
+      4.0,
+      0.9
+     ],
+     "fov": 42,
+     "large": 46
+    },
+    "depart": -4,
+    "libre": [
+     14,
+     22,
+     30
+    ],
+    "signaux": [
+     [
+      "C1a",
+      35,
+      6.3,
+      1.7
+     ]
+    ],
+    "acteurs": [
+     {
+      "type": "voiture",
+      "S": 39,
+      "x": 4.6,
+      "couleur": 3829232
+     },
+     {
+      "type": "pieton",
+      "S": 40,
+      "x": 7.2,
+      "kmh": -2
+     }
+    ],
+    "script": [
+     [
+      0.2,
+      "arret",
+      26
+     ],
+     [
+      "p0+3",
+      "clignotant",
+      "d"
+     ],
+     [
+      "p0+5",
+      "voie",
+      4.4,
+      2200
+     ],
+     [
+      "p0+4.8",
+      "vitesse",
+      9
+     ],
+     [
+      "p1+0.2",
+      "arret",
+      33
+     ]
+    ]
+   },
+   "plans": [
+    {
+     "p": 1.46,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 20,
+      "cadre": {
+       "oeil": [
+        21,
+        -3.6,
+        2.3
+       ],
+       "vise": [
+        31.4,
+        2.7,
+        0.9
+       ],
+       "fov": 44,
+       "large": 50
+      },
+      "depart": 15,
+      "signaux": [
+       [
+        "C20a",
+        33.4,
+        6.2,
+        1.8
+       ]
+      ],
+      "passage": 31,
+      "libre": [
+       12,
+       20,
+       28,
+       36,
+       44
+      ],
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 30.4,
+        "x": 4.6,
+        "vx": -1.15,
+        "haut": 16743050
+       },
+       {
+        "type": "pieton",
+        "S": 31.8,
+        "x": -6.4,
+        "vx": 0.95,
+        "haut": 3451612
+       }
+      ],
+      "script": [
+       [
+        0.1,
+        "arret",
+        25.6
+       ]
+      ]
+     }
+    },
+    {
+     "p": 1.72,
+     "decor": {
+      "env": "ville",
+      "camera": "plan",
+      "kmh": 26,
+      "ligne": [],
+      "signaux": [
+       [
+        "C12",
+        34,
+        6.2,
+        1.8
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 26,
+        "x": -1.75,
+        "couleur": 15223370,
+        "kmh": 26
+       },
+       {
+        "type": "voiture",
+        "S": 38,
+        "x": 1.75,
+        "couleur": 10134447,
+        "kmh": 26
+       },
+       {
+        "type": "voiture",
+        "S": 8,
+        "x": -1.75,
+        "couleur": 3829232,
+        "kmh": 26
+       }
+      ],
+      "aides": [
+       {
+        "type": "fleche",
+        "points": [
+         [
+          16,
+          0
+         ],
+         [
+          30,
+          0
+         ]
+        ],
+        "couleur": "bleu",
+        "p": 0
+       }
+      ]
+     }
+    },
+    {
+     "p": 2,
+     "decor": {
+      "env": "ville",
+      "camera": "plan",
+      "kmh": 14,
+      "signaux": [
+       [
+        "A13b",
+        46,
+        6.2,
+        1.8
+       ]
+      ],
+      "passage": 62,
+      "libre": [
+       28,
+       36,
+       44,
+       54,
+       62
+      ],
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 61.6,
+        "x": 5.6,
+        "vx": -0.6,
+        "haut": 16743050
+       }
+      ]
+     }
+    },
+    {
+     "p": 4,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 20,
+      "cadre": {
+       "oeil": [
+        21,
+        -3.6,
+        2.3
+       ],
+       "vise": [
+        31.4,
+        2.7,
+        0.9
+       ],
+       "fov": 44,
+       "large": 50
+      },
+      "depart": 15,
+      "signaux": [
+       [
+        "C20a",
+        33.4,
+        6.2,
+        1.8
+       ]
+      ],
+      "passage": 31,
+      "libre": [
+       12,
+       20,
+       28,
+       36,
+       44
+      ],
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 30.4,
+        "x": 4.6,
+        "vx": -1.15,
+        "haut": 16743050
+       },
+       {
+        "type": "pieton",
+        "S": 31.8,
+        "x": -6.4,
+        "vx": 0.95,
+        "haut": 3451612
+       }
+      ],
+      "script": [
+       [
+        0.1,
+        "arret",
+        25.6
+       ]
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.2,
+        "texte": [
+         "C’est ici",
+         "tu laisses passer"
+        ],
+        "p": 4,
+        "S": 31,
+        "x": -1.2
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -397,7 +1981,316 @@
    "sync": [
     2.16,
     1.45,
-    3.65
+    3.05
+   ],
+   "notes": [
+    [
+     5,
+     {
+      "sur": "Attention",
+      "nom": "Stationnement interdit",
+      "sous": "Barré, mais c’est une interdiction",
+      "signe": "B6a1"
+     }
+    ]
+   ],
+   "decor": {
+    "env": "route",
+    "camera": "plan",
+    "kmh": 32,
+    "ligne": "discontinue",
+    "signaux": [
+     [
+      "B31",
+      96,
+      4.4,
+      1.8
+     ]
+    ],
+    "acteurs": [
+     {
+      "type": "tracteur",
+      "S": 24,
+      "x": 1.75,
+      "kmh": 30
+     }
+    ],
+    "script": [
+     [
+      "p1+1.6",
+      "depasser",
+      0,
+      {
+       "kmh": 58
+      }
+     ]
+    ]
+   },
+   "plans": [
+    {
+     "p": 2,
+     "decor": {
+      "env": "route",
+      "camera": "plan",
+      "kmh": 48,
+      "signaux": [
+       [
+        "B33:70",
+        88,
+        4.4,
+        1.9
+       ]
+      ],
+      "script": [
+       [
+        "p2+3",
+        "vitesse",
+        72,
+        2.4
+       ]
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "La limite de 70",
+         "c’est fini"
+        ],
+        "ego": true,
+        "p": 2
+       }
+      ]
+     }
+    },
+    {
+     "p": 3,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 15,
+      "cadre": {
+       "oeil": [
+        5.6,
+        2.2,
+        2.3
+       ],
+       "vise": [
+        14.2,
+        4.6,
+        1.0
+       ],
+       "fov": 42,
+       "suit": true,
+       "large": 46
+      },
+      "signaux": [
+       [
+        "B40",
+        42,
+        6.2,
+        1.8
+       ]
+      ],
+      "sansGarees": true,
+      "marquages": [
+       [
+        16,
+        4.4,
+        "velo"
+       ],
+       [
+        34,
+        4.4,
+        "velo"
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "velo",
+        "S": 13,
+        "x": 4.4,
+        "kmh": 15
+       },
+       {
+        "type": "velo",
+        "S": 24,
+        "x": 4.4,
+        "kmh": 15.5,
+        "haut": 16743050
+       }
+      ],
+      "aides": [
+       {
+        "type": "zone",
+        "long": 92,
+        "large": 1.7,
+        "couleur": "vert",
+        "S": -4.0,
+        "x": 4.4,
+        "opacite": 0.32,
+        "contour": false,
+        "p": 0
+       }
+      ],
+      "script": [
+       [
+        3.6,
+        "vers",
+        1,
+        15,
+        -0.6,
+        2
+       ]
+      ]
+     }
+    },
+    {
+     "p": 4,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 0,
+      "cadre": {
+       "oeil": [
+        12,
+        0,
+        4.6
+       ],
+       "vise": [
+        30,
+        5.2,
+        1.6
+       ],
+       "fov": 40,
+       "large": 42
+      },
+      "depart": -20,
+      "libre": [
+       16,
+       24,
+       32,
+       40
+      ],
+      "signaux": [
+       [
+        "B40",
+        25,
+        6.2,
+        1.9
+       ],
+       [
+        "B6a1",
+        33,
+        6.4,
+        1.9
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 29,
+        "x": 7.3,
+        "kmh": 2
+       }
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 0.1,
+        "texte": [
+         "Une fin",
+         ""
+        ],
+        "p": 4,
+        "S": 25,
+        "x": 6.2
+       },
+       {
+        "type": "repere",
+        "hauteur": 0.1,
+        "texte": [
+         "Une interdiction",
+         ""
+        ],
+        "p": 4,
+        "S": 33,
+        "x": 6.4
+       }
+      ]
+     }
+    },
+    {
+     "p": 5,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 22,
+      "cadre": {
+       "oeil": [
+        16,
+        -1.6,
+        4.6
+       ],
+       "vise": [
+        31,
+        4.7,
+        0.9
+       ],
+       "fov": 42,
+       "large": 44
+      },
+      "depart": -14,
+      "libre": [
+       16,
+       24,
+       32,
+       40
+      ],
+      "signaux": [
+       [
+        "B6a1",
+        34,
+        6.3,
+        1.7
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 29,
+        "x": 4.5,
+        "couleur": 15223370
+       },
+       {
+        "type": "pieton",
+        "S": 27.4,
+        "x": 6.2,
+        "kmh": -2.6,
+        "haut": 16743050
+       }
+      ],
+      "script": [
+       [
+        0.1,
+        "arret",
+        14
+       ]
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.6,
+        "acteur": 0,
+        "p": 5,
+        "texte": [
+         "Elle reste garée",
+         "interdit"
+        ]
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -424,6 +2317,81 @@
    "sync": [
     1.01,
     3.02
+   ],
+   "decor": {
+    "env": "route",
+    "camera": "plan",
+    "kmh": 19,
+    "signaux": [
+     [
+      "EB10:BEAULIEU",
+      80,
+      4.6,
+      1.8
+     ]
+    ],
+    "maisons": true,
+    "ligne": "discontinue",
+    "acteurs": [
+     {
+      "type": "voiture",
+      "S": 150,
+      "x": -1.75,
+      "couleur": 3829232,
+      "kmh": -30
+     }
+    ],
+    "script": [
+     [
+      "p1+1",
+      "vitesse",
+      9,
+      1.2
+     ]
+    ]
+   },
+   "plans": [
+    {
+     "p": 3,
+     "decor": {
+      "env": "route",
+      "camera": "plan",
+      "kmh": 20,
+      "signaux": [
+       [
+        "EB20:BEAULIEU",
+        68,
+        4.6,
+        1.8
+       ]
+      ],
+      "maisons": true,
+      "ligne": "discontinue",
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 150,
+        "x": -1.75,
+        "couleur": 10134447,
+        "kmh": -40
+       }
+      ],
+      "script": [
+       [
+        "p4",
+        "vitesse",
+        8,
+        1.4
+       ],
+       [
+        "p5+4",
+        "vitesse",
+        70,
+        2.6
+       ]
+      ]
+     }
+    }
    ]
   },
   {
@@ -441,7 +2409,183 @@
    "dire": "Certains panneaux possèdent une forme unique : tu les reconnais même couverts de neige. Le STOP, avec ses huit côtés, impose un arrêt complet, même si personne n’arrive. Le triangle pointe vers le bas signifie « Cédez le passage ». Tu ralentis, et tu laisses passer tout le monde, à gauche comme à droite. Tu t’arrêtes seulement si quelqu’un arrive.",
    "sync": [
     1.01,
-    2.66
+    2.03
+   ],
+   "decor": {
+    "env": "route",
+    "camera": "fixe",
+    "kmh": 20,
+    "meteo": "neige",
+    "cadre": {
+     "oeil": [
+      24,
+      5,
+      9
+     ],
+     "vise": [
+      44.5,
+      2.4,
+      0.4
+     ],
+     "fov": 42,
+     "large": 46
+    },
+    "depart": 10,
+    "carrefour": {
+     "S": 46,
+     "ligne": "stop"
+    },
+    "signaux": [
+     [
+      "AB4",
+      40.8,
+      4.7,
+      1.8
+     ]
+    ],
+    "script": [
+     [
+      0.1,
+      "arret",
+      41.4
+     ]
+    ]
+   },
+   "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 30,
+      "cadre": {
+       "oeil": [
+        24,
+        5,
+        9
+       ],
+       "vise": [
+        44.5,
+        2.4,
+        0.4
+       ],
+       "fov": 42,
+       "large": 46
+      },
+      "depart": 16,
+      "carrefour": {
+       "S": 46,
+       "ligne": "stop"
+      },
+      "signaux": [
+       [
+        "AB4",
+        40.8,
+        4.7,
+        1.8
+       ]
+      ],
+      "script": [
+       [
+        0.1,
+        "arret",
+        41.4
+       ]
+      ],
+      "aides": [
+       {
+        "type": "repere",
+        "hauteur": 0.5,
+        "texte": [
+         "Roues immobiles",
+         "même sans personne"
+        ],
+        "p": 1,
+        "S": 41.4,
+        "x": 1.75
+       }
+      ]
+     }
+    },
+    {
+     "p": 2,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 30,
+      "cadre": {
+       "oeil": [
+        24,
+        5,
+        12
+       ],
+       "vise": [
+        45.5,
+        2.6,
+        0
+       ],
+       "fov": 42,
+       "large": 48
+      },
+      "depart": 10,
+      "carrefour": {
+       "S": 46,
+       "ligne": "cedez"
+      },
+      "signaux": [
+       [
+        "AB3a",
+        40.6,
+        4.7,
+        1.7
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 44.25,
+        "x": -52,
+        "couleur": 3829232,
+        "vx": 8
+       },
+       {
+        "type": "voiture",
+        "S": 47.75,
+        "x": 88,
+        "couleur": 15223370,
+        "vx": -8
+       }
+      ],
+      "script": [
+       [
+        0.2,
+        "arret",
+        41.4
+       ],
+       [
+        "p4+2.4",
+        "vitesse",
+        30
+       ]
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.5,
+        "acteur": 0,
+        "p": 3,
+        "fin": 4
+       },
+       {
+        "type": "cible",
+        "rayon": 1.5,
+        "acteur": 1,
+        "p": 3,
+        "fin": 4
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -459,6 +2603,135 @@
    "sync": [
     0.16,
     2.19
+   ],
+   "decor": {
+    "env": "route",
+    "camera": "fixe",
+    "kmh": 26,
+    "cadre": {
+     "oeil": [
+      24,
+      5,
+      12
+     ],
+     "vise": [
+      45.5,
+      2.6,
+      0
+     ],
+     "fov": 42,
+     "large": 48
+    },
+    "depart": 4,
+    "carrefour": {
+     "S": 46
+    },
+    "signaux": [
+     [
+      "AB6",
+      38,
+      4.7,
+      1.8
+     ]
+    ],
+    "acteurs": [
+     {
+      "type": "voiture",
+      "S": 47.75,
+      "x": 7.6,
+      "couleur": 15223370,
+      "cap": 90
+     },
+     {
+      "type": "voiture",
+      "S": 44.25,
+      "x": -7.6,
+      "couleur": 10134447,
+      "cap": -90
+     }
+    ],
+    "aides": [
+     {
+      "type": "cible",
+      "rayon": 1.6,
+      "acteur": 0,
+      "p": 1,
+      "texte": [
+       "Il attend",
+       "tu passes"
+      ]
+     },
+     {
+      "type": "cible",
+      "rayon": 1.6,
+      "acteur": 1,
+      "p": 1
+     }
+    ]
+   },
+   "plans": [
+    {
+     "p": 2,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 28,
+      "cadre": {
+       "oeil": [
+        24,
+        5,
+        12
+       ],
+       "vise": [
+        45.5,
+        2.6,
+        0
+       ],
+       "fov": 42,
+       "large": 48
+      },
+      "depart": 18,
+      "carrefour": {
+       "S": 46
+      },
+      "signaux": [
+       [
+        "AB7",
+        38,
+        4.7,
+        1.8
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 47.75,
+        "x": 25,
+        "couleur": 15223370,
+        "vx": -5
+       }
+      ],
+      "script": [
+       [
+        0.2,
+        "arret",
+        41
+       ]
+      ],
+      "aides": [
+       {
+        "type": "cible",
+        "rayon": 1.6,
+        "acteur": 0,
+        "p": 2,
+        "texte": [
+         "À ta droite",
+         "il passe avant toi"
+        ]
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -476,6 +2749,249 @@
    "sync": [
     1.65,
     2.18
+   ],
+   "notes": [
+    [
+     6,
+     {
+      "sur": "Attention",
+      "nom": "Route prioritaire",
+      "sous": "Un panneau habituel",
+      "signe": "AB6"
+     }
+    ]
+   ],
+   "decor": {
+    "env": "route",
+    "camera": "plan",
+    "kmh": 18,
+    "signaux": [
+     [
+      "AK5",
+      74,
+      4.6,
+      1.8
+     ]
+    ],
+    "acteurs": [
+     {
+      "type": "pieton",
+      "S": 90,
+      "x": 5.0,
+      "gilet": true,
+      "cap": -60
+     },
+     {
+      "type": "pieton",
+      "S": 98,
+      "x": 4.6,
+      "gilet": true,
+      "kmh": 1.2
+     },
+     {
+      "type": "voiture",
+      "S": 106,
+      "x": 4.8,
+      "couleur": 15905331,
+      "gyro": true
+     }
+    ],
+    "aides": [
+     {
+      "type": "plots",
+      "S": 80,
+      "x": 3.3,
+      "n": 12,
+      "pas": 3
+     }
+    ],
+    "script": [
+     [
+      "p1",
+      "vitesse",
+      10,
+      1.4
+     ]
+    ]
+   },
+   "plans": [
+    {
+     "p": 2.18,
+     "decor": {
+      "env": "route",
+      "camera": "plan",
+      "kmh": 18,
+      "signaux": [
+       [
+        "AK14",
+        44,
+        4.6,
+        1.8
+       ]
+      ],
+      "aides": [
+       {
+        "type": "plots",
+        "S": 52,
+        "x": 3.2,
+        "n": 12,
+        "pas": 3,
+        "dxPas": -0.12
+       }
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 82,
+        "x": 4.8,
+        "couleur": 15905331,
+        "gyro": true
+       },
+       {
+        "type": "pieton",
+        "S": 72,
+        "x": 4.8,
+        "gilet": true,
+        "cap": -60
+       }
+      ],
+      "script": [
+       [
+        2.5,
+        "vitesse",
+        8,
+        1.2
+       ]
+      ]
+     }
+    },
+    {
+     "p": 4,
+     "decor": {
+      "env": "route",
+      "camera": "plan",
+      "kmh": 26,
+      "signaux": [
+       [
+        "AK14",
+        62,
+        4.6,
+        1.9
+       ]
+      ],
+      "ligne": "continue",
+      "acteurs": [
+       {
+        "type": "pieton",
+        "S": 78,
+        "x": 4.8,
+        "gilet": true,
+        "cap": -60
+       },
+       {
+        "type": "voiture",
+        "S": 88,
+        "x": 2.4,
+        "couleur": 15905331,
+        "gyro": true
+       }
+      ],
+      "aides": [
+       {
+        "type": "plots",
+        "S": 64,
+        "x": 3.0,
+        "n": 5,
+        "pas": 3,
+        "dxPas": -0.75
+       },
+       {
+        "type": "plots",
+        "S": 79,
+        "x": 0.0,
+        "n": 6,
+        "pas": 3
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Le jaune l’emporte",
+         ""
+        ],
+        "ego": true,
+        "p": 4
+       }
+      ],
+      "script": [
+       [
+        "p4+1",
+        "vitesse",
+        16,
+        1.4
+       ],
+       [
+        "p5",
+        "clignotant",
+        "g"
+       ],
+       [
+        "p5+0.4",
+        "voie",
+        -1.6,
+        2600
+       ],
+       [
+        "p5+3",
+        "clignotant",
+        null
+       ]
+      ]
+     }
+    },
+    {
+     "p": 6,
+     "decor": {
+      "env": "route",
+      "camera": "fixe",
+      "kmh": 26,
+      "cadre": {
+       "oeil": [
+        24,
+        5,
+        12
+       ],
+       "vise": [
+        45.5,
+        2.6,
+        0
+       ],
+       "fov": 42,
+       "large": 48
+      },
+      "depart": 0,
+      "carrefour": {
+       "S": 46
+      },
+      "signaux": [
+       [
+        "AB6",
+        38,
+        4.7,
+        1.8
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "voiture",
+        "S": 47.75,
+        "x": 7.6,
+        "couleur": 15223370,
+        "cap": 90
+       }
+      ]
+     }
+    }
    ]
   },
   {
@@ -507,7 +3023,73 @@
     1.74,
     3.68,
     5.69
-   ]
+   ],
+   "decor": {
+    "env": "ville",
+    "camera": "plan",
+    "kmh": 14,
+    "sansGarees": true,
+    "libre": [
+     20,
+     28,
+     36,
+     44,
+     52,
+     60,
+     68,
+     76,
+     84,
+     92,
+     100,
+     108,
+     116,
+     124,
+     132,
+     140,
+     148
+    ],
+    "signaux": [
+     [
+      "A13a",
+      34,
+      6.2,
+      1.8
+     ],
+     [
+      "B14:50",
+      58,
+      6.2,
+      1.8
+     ],
+     [
+      "C20a",
+      82,
+      6.2,
+      1.8
+     ],
+     [
+      "B14:50",
+      140,
+      6.2,
+      1.8
+     ]
+    ],
+    "passage": 82,
+    "acteurs": [
+     {
+      "type": "enfant",
+      "S": 40,
+      "x": 7.2,
+      "kmh": 2.4
+     },
+     {
+      "type": "pieton",
+      "S": 60,
+      "x": 7.2,
+      "kmh": 3
+     }
+    ]
+   }
   },
   {
    "type": "liste",

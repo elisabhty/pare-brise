@@ -164,7 +164,9 @@ def applique(C):
     faux = []
     for cours, R in VOIX.items():
         for a, b in R:
-            c = C[cours - 1]; d, n = _remplace(c, a, b)
+            c = C[cours - 1]
+            if a in b and _remplace(c, b, b)[1]: continue   # une phrase qu'on rallonge : au deuxième passage, elle l'est déjà
+            d, n = _remplace(c, a, b)
             if not n:   # déjà fait au passage précédent, ou introuvable
                 if not _remplace(c, b, b)[1]: faux.append(f'cours {cours}, voix : « {a[:80]} »')
                 continue

@@ -26,7 +26,7 @@ let signFactory = () => '', signShape = () => 'rond', signContours = { rond: { p
 const texCache = new Map();
 const listeners = {};
 const frameHooks = new Set();
-const tweens = new Set();
+const tweens = new Set(); let decal = 0, tenu = false;   // « decal » : ce que E.avance a déjà joué d'avance ; « tenu » : l'image reste celle d'avant
 let slowFrames = 0, frameCount = 0, bloomOn = false, paused = false, hidden = false, hiRes = false, retailler = false;
 /* résolution visée par monde (pixels de rendu par point) : les panneaux des leçons et du décodeur sont dessinés au grain de l'écran */
 const FIN = { route: 3, studio: 3 }, Q = qualite();
@@ -42,7 +42,7 @@ const ease = {
   lin: t => t
 };
 function tween(ms, fn, ez = ease.io) {
-  return new Promise(res => tweens.add({ t0: performance.now(), ms: Math.max(1, ms), fn, ez, res }));
+  return new Promise(res => tweens.add({ t0: performance.now() + decal, ms: Math.max(1, ms), fn, ez, res }));
 }
 function runTweens(now) {
   for (const t of [...tweens]) {
@@ -689,14 +689,15 @@ function peint(w, dt) {
 function image(now) {
   if (!paused && worldName === 'monde' && !worlds.monde.vif && last && now - last < 28) return;   // au repos, 30 images par seconde suffisent
   const raw = (now - (last || now)) / 1000; last = now;
+  if (tenu) return;
   if (paused) { Q.repos(raw); return; }
   if (retailler) { retailler = false; resize(); bloomOn = wantBloom(); }
   // une image en retard (téléphone occupé) ne fait pas bondir la voiture : le pas de temps suit la cadence moyenne
   let dt = Math.min(window.__dtCap || 0.05, raw); cadence += (dt - cadence) * 0.12; dt = Math.min(dt, cadence * 1.5 + 0.004);
   if (regTw) { const k = Math.min(1, (now - regTw.t0) / regTw.ms), e = ease.io(Math.max(0, k)); region = { top: regTw.a.top + (regTw.b.top - regTw.a.top) * e, height: regTw.a.height + (regTw.b.height - regTw.a.height) * e }; if (k >= 1) regTw = null; }
-  runTweens(now);
+  runTweens(now + decal);
   const w = worlds[worldName]; if (!w) return;
-  w.update(dt, now / 1000);
+  w.update(dt, (now + decal) / 1000);
   frameHooks.forEach(f => { try { f(dt); } catch (e) {} });
   if (hidden && !scenePlot) return;         // un écran opaque couvre la 3D : on ne dessine pas
   peint(w, dt);
@@ -816,6 +817,9 @@ E.xfade = (ms = 560) => {
     x.on = true; x.hold = 3; x.ms = ms; x.mat.uniforms.opacity.value = 1;                       // tenue 3 images : la scène suivante a le temps d'être dessinée
   } catch (e) { if (xf) xf.on = false; if (window.__xfDebug) console.warn('xfade', e); }
 };
+/* rejouer un passage en un éclair, sans le dessiner : l'image d'avant reste à l'écran, puis fond sur la nouvelle */
+E.tient = v => { tenu = !!v; };
+E.avance = dt => { decal += dt * 1000; const t = performance.now() + decal; runTweens(t); const w = worlds[worldName]; if (w) w.update(dt, t / 1000); frameHooks.forEach(f => { try { f(dt); } catch (e) {} }); };
 /* pour les tests automatisés de fluidité : où tombent, à l'écran, des points fixes devant la voiture */
 E.sonde = pts => { const v = new THREE.Vector3(); camera.updateMatrixWorld(); return pts.map(p => { v.set(...p).project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; }); };
 /* chaque panneau du simulateur vu par l'élève : place et taille à l'écran, part cachée par un arbre, un immeuble, un véhicule */

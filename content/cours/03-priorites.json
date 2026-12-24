@@ -413,34 +413,34 @@
    "decor": {
     "env": "route",
     "camera": "proche",
-    "kmh": 42,
+    "kmh": 27,
     "signaux": [
      [
       "AB2",
-      32,
+      56,
       4.4,
       1.6
      ]
     ],
     "carrefour": [
      {
-      "S": 72
+      "S": 70
      },
      {
-      "S": 132
+      "S": 112
      }
     ],
     "acteurs": [
      {
       "type": "voiture",
-      "S": 73.75,
+      "S": 71.75,
       "x": 7.4,
       "couleur": 15223370,
       "cap": 90
      },
      {
       "type": "voiture",
-      "S": 133.75,
+      "S": 113.75,
       "x": 30,
       "couleur": 3829232
      }
@@ -449,7 +449,7 @@
      [
       "p2",
       "arret",
-      126.5
+      106.5
      ],
      [
       "p2",
@@ -498,16 +498,16 @@
    "dire": "Le losange jaune, lui, te rend prioritaire à toutes les intersections. Ça dure jusqu’au panneau de fin : le même losange, barré de noir.",
    "sync": [
     0.01,
-    1.75
+    1.36
    ],
    "decor": {
     "env": "route",
     "camera": "proche",
-    "kmh": 50,
+    "kmh": 32,
     "signaux": [
      [
       "AB6",
-      18,
+      56,
       4.4,
       1.7
      ]
@@ -561,7 +561,7 @@
       "signaux": [
        [
         "AB7",
-        36,
+        66,
         4.4,
         1.8
        ]
@@ -792,12 +792,12 @@
     "signaux": [
      [
       "AB25",
-      44,
+      72,
       4.4,
       1.7
      ]
     ],
-    "giratoire": 92
+    "giratoire": 112
    },
    "plans": [
     {

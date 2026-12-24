@@ -1,7 +1,7 @@
 /* Registre des types de scènes d'un cours.
    Un cours (JSON) est une suite de scènes ; chaque scène a un "type" défini ici.
    Ajouter un type = ajouter une entrée : { enter(scene, ctx) } ou { question: true, enter }. */
-import { $, esc, fr, wait } from './util.js';
+import { $, esc, fr } from './util.js';
 import { R, SIM, Engine, has3D } from './world.js';
 import { sign } from './signs.js';
 import { Labels } from './labels.js';
@@ -9,6 +9,7 @@ import { Sound } from './sound.js';
 import { Illu } from './illu.js';
 import { Carte } from './cartepanneau.js';
 import { estimate } from './voice.js';
+import { heure, plusTard, attends } from './horloge.js';
 
 export const ov = {
   clear() { $('#ovt').innerHTML = ''; $('#lower3').innerHTML = ''; Illu.clear(); $('#verdictBox').innerHTML = ''; $('#tapHint').hidden = true; Loupe.montre(null); if (SIM && SIM.poste) SIM.poste(false); },
@@ -33,7 +34,7 @@ export const Loupe = {
       + (q.signe ? [].concat(q.signe).map(id => `<span class="cl-s">${sign(id)}</span>`).join('') : '') + `<em>${esc(q.texte || (q.feu ? FEUX[q.feu] : ''))}</em>`;
     el.classList.toggle('g', !!q.gauche); clearTimeout(this.t); el.hidden = false; requestAnimationFrame(() => el.classList.add('on'));
   },
-  beat(stg, k, dur) { const F = (stg && stg.loupes || []).filter(q => dur && q.p % 1 && Math.floor(q.p) === k); F.forEach(q => setTimeout(() => { if (Live.sc === stg && Live.k === k) this.montre(q); }, (q.p % 1) * dur)); const L = (stg && stg.loupes) || []; this.montre(L.filter(q => (q.p ?? 0) <= k && (q.fin === undefined || k < q.fin || k >= 999 && q.fin >= 90)).pop() || (k >= 999 ? L[L.length - 1] : null) || null); }
+  beat(stg, k, dur) { const F = (stg && stg.loupes || []).filter(q => dur && q.p % 1 && Math.floor(q.p) === k); F.forEach(q => plusTard(() => { if (Live.sc === stg && Live.k === k) this.montre(q); }, (q.p % 1) * dur)); const L = (stg && stg.loupes) || []; this.montre(L.filter(q => (q.p ?? 0) <= k && (q.fin === undefined || k < q.fin || k >= 999 && q.fin >= 90)).pop() || (k >= 999 ? L[L.length - 1] : null) || null); }
 };
 /* petits dessins de la loupe : ce que la route ne peut pas montrer d'assez près */
 const NOTE = (x, y) => `<g fill="#1F5BFF"><ellipse cx="${x}" cy="${y + 11}" rx="4.4" ry="3.4" transform="rotate(-18 ${x} ${y + 11})"/><path d="M${x + 3} ${y + 11}V${y - 4}h2.4v15z"/></g>`;
@@ -93,8 +94,8 @@ export const Frame = {
     // la leçon est finie : Plot, sur son plateau, au-dessus de la feuille
     if ($('#s-cours').classList.contains('finie')) { const v = $('#s-cours').getBoundingClientRect(), h = $('#endcard').offsetHeight; Engine.regionPx(v.top + 60, v.bottom - (h > 60 ? h : v.height * 0.38) - 14); return; }   // la hauteur, pas la place : la planche est encore en train de monter
     const s = $('#s-cours'), o = $('#ovt').innerHTML ? $('#ovt') : $('#lower3'), v = $('#v-cours'), dock = $('#s-cours .dock');
-    if (!this.on || !o || !o.innerHTML || !s || s.classList.contains('explore') || s.classList.contains('immersif')) {
-      this.cur = null; cancelAnimationFrame(this.raf); const libre = s && (s.classList.contains('explore') || s.classList.contains('immersif'));
+    if (!this.on || !o || !o.innerHTML || !s || s.classList.contains('explore')) {
+      this.cur = null; cancelAnimationFrame(this.raf); const libre = s && s.classList.contains('explore');
       if (v && dock && Live.sc && SIM && Engine.current === 'sim' && !libre && !['cockpit', 'vue', 'lecture'].includes(SIM.camMode)) { const r = v.getBoundingClientRect(), t = o && o.innerHTML ? o.getBoundingClientRect().bottom - 34 : 0; Engine.regionPx(Math.max(r.top + 54, Math.min(t, r.top + r.height * 0.3)), dock.getBoundingClientRect().top - 4); } else if (v && dock && !libre) Engine.regionPx(v.getBoundingClientRect().top, dock.getBoundingClientRect().top - 4); else if (v) Engine.regionFromEl(v);
       poseLoupe(o);
       if (o && o.innerHTML && dock && s) { const bt = illuBottom(s, dock.getBoundingClientRect().top - 26); Illu.place(o.getBoundingClientRect().bottom + 8, bt); }
@@ -197,6 +198,8 @@ function build(sc) {
    Le premier plan est l'écran lui-même (la mise en situation, ou son « decor »). */
 const baseDe = sc => (sc.type === 'situation' ? sc : sc.decor);
 let planCur = 0, planTok = 0;
+/* la phrase où commence l'image qu'on voit à cet instant (k : phrase + fraction) : c'est de là qu'on la rejoue */
+export const debutPlan = (sc, k) => Math.floor((sc.plans || []).reduce((d, q) => (q.p <= k ? q.p : d), 0));
 function planDe(sc, k) { let n = 0; (sc.plans || []).forEach((q, i) => { if (Math.floor(q.p) <= k && !(Math.floor(q.p) === k && q.p % 1)) n = i + 1; }); return n; }
 function changePlan(sc, n, ctx, fondu = true) {
   if (n === planCur) return; planCur = n; const pl = n ? sc.plans[n - 1] : null, d = pl ? pl.decor : baseDe(sc);
@@ -210,7 +213,7 @@ function beatPlans(sc, k, ctx, dur) {
   if (!sc.plans || !sc.plans.length) return; const tok = ++planTok;
   changePlan(sc, k >= 999 ? sc.plans.length : planDe(sc, k), ctx);
   // un plan qui arrive au milieu de la phrase
-  if (k < 999) sc.plans.forEach((q, i) => { if (Math.floor(q.p) === k && q.p % 1) setTimeout(() => { if (tok === planTok && ctx.live() && ctx.phrase() === k) { changePlan(sc, i + 1, ctx); beatStage(Live.sc, k, dur * (1 - q.p % 1)); } }, (q.p % 1) * dur); });
+  if (k < 999) sc.plans.forEach((q, i) => { if (Math.floor(q.p) === k && q.p % 1) plusTard(() => { if (tok === planTok && ctx.live() && ctx.phrase() === k) { changePlan(sc, i + 1, ctx); beatStage(Live.sc, k, dur * (1 - q.p % 1)); } }, (q.p % 1) * dur); });
 }
 /* étiquettes et aides visuelles au rythme de la voix : chacune a sa phrase (« p ») ou l'élément de liste qui l'appelle (« item ») */
 function beatStage(stg, k, dur) {
@@ -222,9 +225,9 @@ function beatStage(stg, k, dur) {
     const on = a.item !== undefined ? (k >= 999 || !!(Live.shown && Live.shown[a.item])) : (a.p ?? 0) <= k && (a.fin === undefined || k < a.fin);
     h.show(on);
     // « p » à virgule : 1.4, à 40 % de la 2e phrase
-    if (!on && dur && a.item === undefined && a.p % 1 && Math.floor(a.p) === k) setTimeout(() => { if (Live.sc === stg && Live.k === k) { h.show(true); labelsFor.key = null; labelsFor(stg, k); } }, (a.p % 1) * dur);
+    if (!on && dur && a.item === undefined && a.p % 1 && Math.floor(a.p) === k) plusTard(() => { if (Live.sc === stg && Live.k === k) { h.show(true); labelsFor.key = null; labelsFor(stg, k); } }, (a.p % 1) * dur);
     if (h.act && a.animItem !== undefined && k >= 999 && !h.acted) { h.acted = true; h.act(a.animArg); }
-    if (on && dur && a.fin % 1 && Math.floor(a.fin) === k) setTimeout(() => { if (Live.sc === stg && Live.k === k) { h.show(false); labelsFor.key = null; labelsFor(stg, k); } }, (a.fin % 1) * dur);
+    if (on && dur && a.fin % 1 && Math.floor(a.fin) === k) plusTard(() => { if (Live.sc === stg && Live.k === k) { h.show(false); labelsFor.key = null; labelsFor(stg, k); } }, (a.fin % 1) * dur);
     if (h.clignote && a.clignote !== undefined && k >= a.clignote) h.clignote();
     if (h.act && a.anim !== undefined && k >= a.anim && !h.acted) { h.acted = true; h.act(a.animArg); }
   });
@@ -267,15 +270,15 @@ export function sceneBeat(sc, k, ctx, dur) {
 /* Les éléments d'une liste, de chiffres ou de panneaux apparaissent au moment où la voix en parle.
    sync[n] = numéro de la phrase + fraction de la phrase (2.4 : à 40 % de la 3e phrase). */
 function revealAt(sc, k, ctx, dur, apply, chan = 'liste') {
-  const T = (revealAt.toks = revealAt.toks || {}); const tok = (T[chan] = (T[chan] || 0) + 1), t0 = performance.now(), all = sc.sync.length;
+  const T = (revealAt.toks = revealAt.toks || {}); const tok = (T[chan] = (T[chan] || 0) + 1), t0 = heure(), all = sc.sync.length;
   const step = () => {
     if (tok !== T[chan] || !ctx.live()) return;
-    const el = performance.now() - t0, shown = sc.sync.map(v => Math.floor(v) < k || (Math.floor(v) === k && el >= (v - Math.floor(v)) * dur));
+    const el = heure() - t0, shown = sc.sync.map(v => Math.floor(v) < k || (Math.floor(v) === k && el >= (v - Math.floor(v)) * dur));
     // l'élément « en cours » est le dernier dit par la voix (pas forcément le dernier de la liste : « 135 euros et 4 points »)
     let cur = -1; shown.forEach((on, n) => { if (on && (cur < 0 || sc.sync[n] >= sc.sync[cur])) cur = n; });
     apply(shown, k >= 999 ? -1 : cur);
     const next = sc.sync.map(v => (Math.floor(v) === k ? (v - Math.floor(v)) * dur - el : -1)).filter(x => x > 0);
-    if (next.length && shown.filter(Boolean).length < all) setTimeout(step, Math.min(...next) + 20);
+    if (next.length && shown.filter(Boolean).length < all) plusTard(step, Math.min(...next) + 20);
   };
   step();
 }
@@ -312,7 +315,7 @@ function nommer(sc, k, ctx, dur) {
   const re = (sc.suite || []).filter(q => q[0] <= k).pop(); if (re && k < 999) return dire(re[1]);
   if (sc.sync) return revealAt(sc, k, ctx, dur, (shown, cur) => dire(cur));
   if (k >= 999) return dire(sc.panneaux.length > 1 ? -1 : 0);
-  delais(sc, k).forEach((d, n) => { if (d <= 0) dire(n); else if (d < dur / 1000) setTimeout(() => { if (ctx.phrase() === k) dire(n); }, d * 1000); });
+  delais(sc, k).forEach((d, n) => { if (d <= 0) dire(n); else if (d < dur / 1000) plusTard(() => { if (ctx.phrase() === k) dire(n); }, d * 1000); });
 }
 
 export const TYPES = {
@@ -327,7 +330,7 @@ export const TYPES = {
   defile: {
     enter(sc, ctx) {
       if (sc.decor && has3D && SIM) stage(sc.decor, ctx); else { useWorld('route'); R.burst(sc.panneaux); Sound.ui('whoosh'); }
-      if (sc.grand && sc.grandP === undefined) setTimeout(() => this.grand(sc, ctx), sc.delai || 6400);
+      if (sc.grand && sc.grandP === undefined) plusTard(() => this.grand(sc, ctx), sc.delai || 6400);
     },
     grand(sc, ctx) { if (!ctx.live() || $('#ovt .big7')) return; ov.title(`<div class="big7 rise"><b class="num">${esc(sc.grand)}</b><span class="d">${esc(sc.texte || '')}</span></div>`); Sound.ui('neon'); Frame.apply(); },
     beat(sc, k, ctx) { if (sc.grandP !== undefined && k >= sc.grandP) this.grand(sc, ctx); }
@@ -408,22 +411,24 @@ export const TYPES = {
    freiner (i, km/h, décélération en m/s²), camera (pose, ms), etiquettes (les retire). */
 async function runScript(steps, actors, ctx) {
   // le temps du scénario est celui du simulateur : une pause ou un téléphone lent ne décale pas les gestes par rapport aux usagers
-  let st = 0; const off = SIM.onTick(dt => { st += dt; });
-  try { await playSteps(steps, actors, ctx, () => st); } finally { off(); }
+  // le début de chaque phrase est noté : « p4+2.8 » puis « p4+2.9 », c'est un dixième de seconde d'écart, pas 2,9 secondes de plus (la voiture freinait après l'enfant)
+  let st = 0; const debut = [], note = () => { const k = ctx.phrase ? Math.min(ctx.phrase(), 99) : 0; for (let m = 0; m <= k; m++) if (debut[m] === undefined) debut[m] = st; }; note();
+  const off = SIM.onTick(dt => { st += dt; note(); });
+  try { await playSteps(steps, actors, ctx, () => st, debut); } finally { off(); }
 }
-async function playSteps(steps, actors, ctx, now) {
+async function playSteps(steps, actors, ctx, now, debut) {
   const live = () => ctx.live() && Engine.current === 'sim';
-  const until = async f => { while (live() && !f()) await wait(60); };
+  const until = async f => { while (live() && !f()) await attends(60); };
   const depasser = async (a, { x = -SIM.LANE, kmh = 65, marge = 9, retour = SIM.LANE } = {}) => {
-    SIM.lights({ clignotant: 'g' }); await wait(700); if (!live()) return;
-    SIM.lane(x, 1400); SIM.auto(kmh, 3.2); await wait(1200); SIM.lights({ clignotant: null });
+    SIM.lights({ clignotant: 'g' }); await attends(700); if (!live()) return;
+    SIM.lane(x, 1400); SIM.auto(kmh, 3.2); await attends(1200); SIM.lights({ clignotant: null });
     await until(() => SIM.player.s - SIM.FRONT > a.S + (a.len || 4) / 2 + marge); if (!live()) return;
-    SIM.lights({ clignotant: 'd' }); await wait(700); SIM.lane(retour, 1600); await wait(1700); SIM.lights({ clignotant: null });
+    SIM.lights({ clignotant: 'd' }); await attends(700); SIM.lane(retour, 1600); await attends(1700); SIM.lights({ clignotant: null });
   };
   for (const [t, act, ...p] of steps) {
     // un temps « p2 » ou « p2+1.5 » : à la 3e phrase de la voix (+ 1,5 s) ; sinon en secondes depuis le début de la scène
     const m = typeof t === 'string' && /^p(\d+)(?:\+([\d.]+))?$/.exec(t);
-    if (m) { await until(() => (ctx.phrase ? ctx.phrase() : 0) >= +m[1]); const t1 = now(); await until(() => now() - t1 >= +(m[2] || 0)); }
+    if (m) await until(() => debut[+m[1]] !== undefined && now() - debut[+m[1]] >= +(m[2] || 0));
     else await until(() => now() >= t);
     if (!live()) return;
     const a = actors[p[0]];
@@ -434,9 +439,9 @@ async function playSteps(steps, actors, ctx, now) {
     else if (act === 'feux') SIM.lights(p[0]);
     else if (act === 'meteo') SIM.meteo(p[0]);
     else if (act === 'arret') { const d = Math.max(1.5, p[0] - SIM.FRONT - SIM.player.s), v = SIM.player.v; SIM.auto(0, Math.max(0.5, v * v / (2 * d))); }
-    else if (act === 'acteur' && a) a.go((p[1] || 0) / 3.6, p[2] || 0);
-    else if (act === 'avec' && a) avec(a, p[1] || 0, p[2] ?? 1.9);
-    else if (act === 'vers' && a) { a.avec = null; a.fixedHeading = false; a.vers((p[1] || 0) / 3.6, p[2] || 0, p[3] || 3); }   // il accélère ou freine comme un vrai usager
+    else if (act === 'acteur' && a) { a.frein = null; a.go((p[1] || 0) / 3.6, p[2] || 0); }
+    else if (act === 'avec' && a) { a.frein = null; avec(a, p[1] || 0, p[2] ?? 1.9); }
+    else if (act === 'vers' && a) { a.frein = null; a.brake = false; a.avec = null; a.fixedHeading = false; a.vers((p[1] || 0) / 3.6, p[2] || 0, p[3] || 3); }   // il accélère ou freine comme un vrai usager
     else if (act === 'tourne') SIM.tourne(p[0], p[1], p[2]);
     else if (act === 'suivre') SIM.suivre(p[0]);
     else if (act === 'trajet' && a) SIM.trajet(a, p[1], p[2]);
@@ -465,5 +470,5 @@ function clignote(a) { let on = false; const prev = a.tick; a.blink = true; a.ti
    le cycliste dans l'angle mort y reste tant que la voix en parle, quelle que soit la durée de la phrase */
 function avec(a, dS, vmax) { const neuf = a.avec === undefined; a.avec = { dS, vmax }; if (!neuf) return; const prev = a.tick; a.tick = (dt, tt, self) => { if (a.avec) { const e = SIM.player.s + a.avec.dS - a.S; a.vS = Math.max(0, SIM.player.v + Math.max(-1.6, Math.min(a.avec.vmax, e * 1.3))); } if (prev) prev(dt, tt, self); }; }
 /* un usager qui freine progressivement jusqu'à une vitesse (km/h), feux stop allumés */
-function freiner(a, kmh, dec) { const v1 = kmh / 3.6, prev = a.tick; a.brake = true; a.tick = (dt, tt, self) => { if (a.vS > v1) a.vS = Math.max(v1, a.vS - dec * dt); else if (v1 > 0) a.brake = false; if (prev) prev(dt, tt, self); }; }
+function freiner(a, kmh, dec) { const v1 = kmh / 3.6, prev = a.tick, tour = a.frein = {}; a.brake = true; a.tick = (dt, tt, self) => { if (a.frein !== tour) { /* il est reparti : ce freinage est fini */ } else if (a.vS > v1) a.vS = Math.max(v1, a.vS - dec * dt); else if (v1 > 0) a.brake = false; if (prev) prev(dt, tt, self); }; }
 export const isQuestion = sc => !!(TYPES[sc.type] && TYPES[sc.type].question);

@@ -9,7 +9,8 @@ import { saveCourse, courseState } from './progress.js';
 import { Voice, splitSentences, estimate, sayTimed } from './voice.js';
 import { Sound } from './sound.js';
 import { Labels } from './labels.js';
-import { TYPES, ov, isQuestion, View, Live, camOf, paintDash, Frame, sceneBeat, ouvrePlans } from './scenes.js';
+import { TYPES, ov, isQuestion, View, Live, camOf, paintDash, Frame, sceneBeat, ouvrePlans, debutPlan } from './scenes.js';
+import { heure, arrete, repart, saute } from './horloge.js';
 import { Illu } from './illu.js';
 import { actorInfo, signInfo } from './infos.js';
 import { show, currentScreen, settled, toast as annonce } from './nav.js';
@@ -51,7 +52,7 @@ export const Player = {
     this.c = c; this.scenes = c.scenes.map(s => Object.assign({}, s, { sents: splitSentences(s.dire || '') }));
     this.i = Math.max(0, Math.min(this.scenes.length - 1, startAt)); this.started = false; this.answered = -1; this.ordresQuiz = {};
     this.clearImg();
-    this.entered = -1; this.frozen = false; this.mode = null; $('#s-cours').classList.remove('explore', 'ralenti', 'immersif');
+    this.entered = -1; this.frozen = false; this.mode = null; $('#s-cours').classList.remove('explore', 'ralenti');
     $('#cTitle').textContent = c.titre; $('#cTitle').style.fontSize = '';
     $('#endcard').hidden = true; this.fete(false);
     this.renderChapters(); this.renderText();
@@ -89,7 +90,7 @@ export const Player = {
     ov.clear(); Labels.clear(); this.closeInfo(false);
     if (this.mode === 'explore') { this.mode = null; $('#s-cours').classList.remove('explore'); if (R && R.explore) R.explore(false); }
     Live.sc = null; Live.actors = [];
-    this.entered = i; this.frozen = false; this.k = 0; this.sceneT0 = this.kT0 = performance.now();
+    this.entered = i; this.frozen = false; this.k = 0; repart(); this.sceneT0 = this.kT0 = heure(); this.deb = 0; Voice.pos = -1;
     const chs = this.c.chapitres || ['Cours'];
     $('#cChap').textContent = `Cours ${courseNumber(this.c)} · chapitre ${(sc.ch || 0) + 1} sur ${chs.length}`;
     // le titre du cours tient toujours en entier dans la barre : il rétrécit un peu plutôt que de finir par « … »
@@ -110,7 +111,7 @@ export const Player = {
     // en pause, l'écran montre tout (la liste entière, les étiquettes, l'illustration) ; en lecture, il se construit avec la voix
     if (!this.playing) setTimeout(() => { if (tok === this.sceneTok && !this.playing) try { sceneBeat(sc, 999, ctx, 0); } catch (e) {} }, 0);
     const dejaVu = courseState(this.c.id), kp = coupe(this.c);
-    if (kp && i === kp && this.playing && !dejaVu.done && (dejaVu.scene || 0) < kp) annonce('Première partie finie. Tu peux t’arrêter là : ta place est gardée.', 6000);
+    if (kp && i === kp && this.playing && !dejaVu.done && (dejaVu.scene || 0) < kp) annonce('Première partie finie. Tu peux t’arrêter là : ta place est gardée.', 6000, { bas: true });
     saveCourse(this.c.id, { scene: i });
     this.paintRail(); this.paintText();
   },
@@ -149,14 +150,16 @@ export const Player = {
   /* sous-titres façon vidéo : une seule phrase à la fois, posée sur l'image */
   /* le sous-titre se remplit au rythme de la voix (durée estimée de la phrase) : on suit des yeux ce qu'on entend */
 /* une phrase longue est coupée aux respirations : deux lignes au plus à l'écran, au moment où elles sont dites */
-  caption(sc, k) {
+  caption(sc, k, car = 0) {
     const n = sc.sents.length, s = sc.sents[Math.max(0, Math.min(k, n - 1))] || '', L = couper(s), T = sEst(s), fini = k >= n;
     this.seg = L.length > 1 && k >= 0 && !fini ? { L, T, i: 0, fins: L.map((_, i) => L.slice(0, i + 1).join(' ').length / s.length) } : null;
-    this.sousTitre(fini ? L[L.length - 1] : L[0], T * (this.seg ? this.seg.fins[0] : 1), fini, k < 0);
+    let i = 0; if (this.seg) while (i < L.length - 1 && car / s.length >= this.seg.fins[i]) i++;   // on reprend au milieu d'une phrase : le bout de phrase qu'on entend
+    if (this.seg) this.seg.i = i;
+    this.sousTitre(fini ? L[L.length - 1] : L[i], T * (this.seg ? this.seg.fins[i] - (i ? this.seg.fins[i - 1] : 0) : 1), fini, k < 0);
   },
   sousTitre(t, ms, fini, attend) { const el = $('#caption'); el.innerHTML = t ? `<span class="kar${fini ? ' done' : ''}" style="--kd:${Math.round(ms)}ms">${nombres(fr(t))}</span>` : ''; el.classList.toggle('wait', attend); el.classList.toggle('muet', !Voice.on); el.hidden = !t || !this.started; },
   tickSeg() {
-    const g = this.seg; if (!g || !this.playing) return; const e = (performance.now() - this.kT0) / g.T; let i = g.i; while (i < g.L.length - 1 && e >= g.fins[i]) i++;
+    const g = this.seg; if (!g || !this.playing) return; const e = (heure() - this.kT0) / g.T; let i = g.i; while (i < g.L.length - 1 && e >= g.fins[i]) i++;
     if (i !== g.i) { g.i = i; this.sousTitre(g.L[i], g.T * (g.fins[i] - g.fins[i - 1]), false, false); }
   },
   setPlaying(p) {
@@ -171,58 +174,85 @@ export const Player = {
   play(gate) {
     this.started = true; $('#endcard').hidden = true; this.fete(false); this.closeInfo(false);
     if (this.mode === 'explore') this.explore(false, false);
-    const resume = this.frozen && this.entered === this.i && this.mode !== 'ralenti';
+    const resume = this.frozen && this.entered === this.i && this.mode !== 'ralenti', p = resume ? this.ici() : null;
     this.mode = null; $('#s-cours').classList.remove('ralenti');
     this.setPlaying(true); const tok = ++this.tok;
-    if (resume) this.unfreeze(); else this.enterScene(this.i);
-    this.t0 = performance.now();
-    const go = () => { if (tok !== this.tok) return; if (gate) this.sceneT0 = this.kT0 = performance.now(); this.run(tok, resume ? this.k : 0); };
+    // on reprend au mot où l'on s'était arrêté, avec la même image : la voix recule d'un souffle, l'heure de la leçon l'attend
+    let car = 0; if (p) { car = this.mot(p.k, p.car, 900); this.unfreeze(this.duree(p.k) * (p.car - car) / this.long(p.k)); } else this.enterScene(this.i);
+    const go = () => { if (tok !== this.tok) return; if (gate) { repart(); this.sceneT0 = this.kT0 = heure(); } this.run(tok, p ? p.k : 0, car, !!p); };
     if (gate) gate.then(go); else go();
   },
   pause() { this.tok++; Voice.stop(); Sound.duck(false); this.setPlaying(false); this.freeze(); },
   /* une vraie pause : la scène 3D s'arrête aussi */
   freeze() {
-    if (this.frozen || !has3D) { this.frozen = true; return; }
+    arrete(); if (this.frozen || !has3D) { this.frozen = true; return; }
     this.frozen = true;
     if (Engine.current === 'sim' && SIM) SIM.slow(0, 280); else if (R && R.setSpeed) { this.kmh0 = R.kmh; R.setSpeed(0, 14); }
   },
-  unfreeze() {
-    if (!this.frozen) return; this.frozen = false; if (!has3D) return;
+  unfreeze(dans = 0) {
+    if (!this.frozen) return; this.frozen = false; repart(dans); if (!has3D) return;
     if (Engine.current === 'sim' && SIM) SIM.slow(1, 280); else if (R && R.setSpeed && this.kmh0) R.setSpeed(this.kmh0);
   },
-  /* aller à une phrase précise d'une scène (texte du cours, double toucher) */
-  goTo(i, k = 0, gate) {
-    this.tok++; Voice.stop(); $('#endcard').hidden = true; this.fete(false); this.started = true; this.closeInfo(false);
+  /* où en est la voix : la scène, la phrase, la lettre */
+  long(k, i = this.i) { return Math.max(1, (this.scenes[i].sents[k] || '').length); },
+  duree(k, i = this.i) { return sEst(this.scenes[i].sents[k] || ''); },
+  ici() {
+    const S = this.scenes[this.i].sents, n = S.length; if (this.k >= n) return { i: this.i, k: n - 1, car: this.long(n - 1) };
+    const k = Math.max(0, this.k), t = (heure() - this.kT0) / this.duree(k), car = Voice.pos >= 0 && Voice.on ? this.deb + Voice.pos : t * this.long(k);
+    return { i: this.i, k, car: Math.max(0, Math.min(this.long(k), Math.round(car))) };
+  },
+  /* un bon endroit pour reprendre la parole, autour de cette lettre : le début d'un bout de phrase s'il y en a un tout près, sinon un mot */
+  mot(k, car, avant = 1300, apres = 0, i = this.i) {
+    const s = this.scenes[i].sents[k] || '', ms = this.duree(k, i) / this.long(k, i); let b = -1;
+    s.replace(/(^|[,;:»] )(?=\S)/g, (x, y, at) => { const d = at + x.length; if (d <= car + apres / ms && d >= car - avant / ms && (b < 0 || Math.abs(d - car) < Math.abs(b - car))) b = d; return x; });
+    if (b >= 0) return b; const m = s.lastIndexOf(' ', Math.max(0, Math.min(s.length - 2, Math.round(car - 250 / ms)))); return m < 0 ? 0 : m + 1;
+  },
+  /* « d » millisecondes plus tôt (d < 0) ou plus tard, d'une scène à l'autre s'il le faut */
+  decale(d) {
+    if (!this.c || this.mode === 'explore') return; if (!this.started) return this.play();
+    let { i, k, car } = this.ici(), t = car / this.long(k) * this.duree(k) + d;   // en millisecondes dans la phrase
+    while (t < 0) { if (k > 0) k--; else if (i > 0) k = this.scenes[--i].sents.length - 1; else { t = 0; break; } t += this.duree(k, i); }
+    while (t >= this.duree(k, i)) { t -= this.duree(k, i); if (k + 1 < this.scenes[i].sents.length) k++; else if (i + 1 < this.scenes.length) { i++; k = 0; } else return this.finish(); }
+    car = t / this.duree(k, i) * this.long(k, i);
+    return this.goTo(i, k, null, this.mot(k, car, d < 0 ? 1800 : 900, d < 0 ? 300 : 1300, i), this.playing);
+  },
+  /* aller à un instant précis (texte du cours, 5 secondes plus tôt) : la scène est rejouée en un éclair jusque-là, l'image dit donc la même chose que la voix */
+  async goTo(i, k = 0, gate, car = 0, joue = true) {
+    this.tok++; Voice.stop(); Sound.duck(false); $('#endcard').hidden = true; this.fete(false); this.started = true; this.closeInfo(false);
     if (this.mode === 'explore') this.explore(false, false);
-    this.mode = null; $('#s-cours').classList.remove('ralenti');
-    this.i = Math.max(0, Math.min(this.scenes.length - 1, i));
-    if (this.entered !== this.i) this.enterScene(this.i); else this.unfreeze();
-    this.setPlaying(true); const tok = ++this.tok, kk = Math.max(0, Math.min(k, this.scenes[this.i].sents.length - 1));
-    if (gate) gate.then(() => { if (tok === this.tok) this.run(tok, kk); }); else this.run(tok, kk);
+    this.mode = null; $('#s-cours').classList.remove('ralenti'); this.frozen = false;
+    this.i = Math.max(0, Math.min(this.scenes.length - 1, i)); const tok = ++this.tok, sc = this.scenes[this.i], kk = Math.max(0, Math.min(k, sc.sents.length - 1)), c0 = Math.max(0, Math.min(car, this.long(kk) - 1));
+    this.setPlaying(true);
+    if (kk || c0) {
+      if (has3D && Engine.tient) { if (Engine.xfade) Engine.xfade(380); Engine.tient(true); }
+      try {
+        this.enterScene(this.i); arrete(); const d = debutPlan(sc, kk + c0 / this.long(kk));
+        for (let q = d; q <= kk; q++) { this.k = q; this.kT0 = heure(); const T = this.duree(q); sceneBeat(sc, q, this.ctx, T); await this.eclair(q < kk ? T : T * c0 / this.long(kk)); }
+        this.sceneT0 = this.kT0 - sc.sents.slice(0, kk).reduce((a, x) => a + sEst(x), 0);
+      } finally { if (has3D && Engine.tient) Engine.tient(false); }
+      if (tok !== this.tok) return; repart();
+    } else this.enterScene(this.i);
+    if (!joue) { this.deb = c0; this.caption(sc, kk, c0); this.paintText(); this.setPlaying(false); this.freeze(); return; }
+    const go = () => { if (tok === this.tok) this.run(tok, kk, c0, !!(kk || c0)); }; if (gate) gate.then(go); else go();
   },
-  /* phrase précédente / suivante, en passant d'une scène à l'autre */
-  seek(d) {
-    const sc = this.scenes[this.i]; if (!sc) return;
-    const k = Math.min(this.k, sc.sents.length - 1) + d;
-    if (k < 0) { if (this.i === 0) return this.goTo(0, 0); const p = this.scenes[this.i - 1]; return this.goTo(this.i - 1, p.sents.length - 1); }
-    if (k >= sc.sents.length) return this.i >= this.scenes.length - 1 ? this.finish() : this.goTo(this.i + 1, 0);
-    this.goTo(this.i, k);
-  },
+  /* « ms » de leçon jouées d'un coup, sans les dessiner */
+  async eclair(ms) { for (let t = 0; t < ms; t += 50) { const p = Math.min(50, ms - t); saute(p); if (has3D && Engine.avance) Engine.avance(p / 1000); for (let j = 0; j < 8; j++) await null; } },
   go(i, autoplay = this.playing) {
     this.tok++; Voice.stop(); this.frozen = false;
     this.i = Math.max(0, Math.min(this.scenes.length - 1, i));
     $('#endcard').hidden = true; this.fete(false);
     if (autoplay) this.play(); else { this.enterScene(this.i); this.setPlaying(false); }
   },
-  async run(tok, from = 0) {
+  /* « suite » : l'image est déjà à cet instant (reprise, retour en arrière), seule la voix repart */
+  async run(tok, from = 0, car = 0, suite = false) {
     const sc = this.scenes[this.i];
     const live = () => tok === this.tok;
     for (let k = from; k < sc.sents.length; k++) {
       if (!live()) return;
-      this.k = k; this.kT0 = performance.now(); this.paintText();
-      if (this.ctx) sceneBeat(sc, k, this.ctx, sEst(sc.sents[k]));
-      this.caption(sc, k);
-      Sound.duck(true); await sayTimed(sc.sents[k], live); Sound.duck(false);
+      const s = sc.sents[k], c0 = k === from ? car : 0, T = sEst(s); this.k = k; this.deb = c0; Voice.pos = -1;
+      if (!(suite && k === from)) { this.kT0 = heure(); if (this.ctx) sceneBeat(sc, k, this.ctx, T); }
+      this.paintText(); this.caption(sc, k, c0);
+      Sound.duck(true); await sayTimed(s.slice(c0), live); Sound.duck(false);
       if (!live()) return;
       await wait(180);
     }
@@ -230,7 +260,7 @@ export const Player = {
     this.k = sc.sents.length; this.caption(sc, sc.sents.length);
     if (this.ctx) sceneBeat(sc, 999, this.ctx, 0);
     if (isQuestion(sc)) return;
-    const rest = (sc.min || 4.5) * 1000 - (performance.now() - this.sceneT0);
+    const rest = (sc.min || 4.5) * 1000 - (heure() - this.sceneT0);
     if (rest > 0) await wait(rest);
     if (!live()) return;
     await wait(400);
@@ -348,7 +378,7 @@ export const Player = {
       if (this.imgKey) return this.toast('Pas de 3D sur cette scène');
       this.wasPlaying = this.playing || this.mode === 'ralenti';
       if (this.playing) this.pause(); else { this.tok++; this.freeze(); }
-      this.mode = 'explore'; s.classList.add('explore'); s.classList.remove('ralenti', 'immersif'); this.closeInfo(false); this.setPlaying(false);
+      this.mode = 'explore'; s.classList.add('explore'); s.classList.remove('ralenti'); this.closeInfo(false); this.setPlaying(false);
       if (has3D) { if (inSim()) { SIM.orbit(900, Live.actors); paintDash('libre'); } else if (R && R.explore) R.explore(true); }
       $('#exploreTip').textContent = inSim() ? 'Un doigt pour tourner, deux doigts pour agrandir. Touche un usager ou un panneau.' : 'Un doigt pour regarder autour, deux doigts pour agrandir. Touche un panneau.';
       haptic(); Sound.ui('tap');
@@ -424,21 +454,15 @@ export const Player = {
     if (this.mode) return;
     const app = $('#app').getBoundingClientRect(), side = x - app.left < app.width / 3 ? -1 : x - app.left > app.width * 2 / 3 ? 1 : 0, now = performance.now();
     if (this.lastTap && now - this.lastTap.t < 320 && side && side === this.lastTap.side) {
-      clearTimeout(this.tapT); this.lastTap = null; Voice.unlock(); this.seek(side);
+      this.lastTap = null; Voice.unlock(); this.decale(side * 5000);
       const f = $('#seekFlash'); f.className = 'seekflash ' + (side < 0 ? 'l' : 'r'); f.hidden = false; void f.offsetWidth; f.classList.add('on'); haptic(); return;
     }
-    this.lastTap = { t: now, side }; clearTimeout(this.tapT);
-    this.tapT = setTimeout(() => { this.lastTap = null; this.toggleChrome(); }, side ? 320 : 0);
-  },
-  toggleChrome() {
-    const s = $('#s-cours'), on = !s.classList.contains('immersif');
-    s.classList.toggle('immersif', on); Frame.apply();
-    if (on && !store.get('immersifVu', false)) { store.set('immersifVu', true); this.toast('Plein écran : touche l’image pour revenir'); }
+    this.lastTap = { t: now, side };
   },
   tickUI() {
     if (!this.c) return; this.tickSeg();
     const total = this.total(), sc = this.scenes[this.i]; let cur = this.cum();
-    if (sc) { cur += sc.sents.slice(0, Math.min(this.k, sc.sents.length)).reduce((a, x) => a + sEst(x), 0); if (this.playing && this.k < sc.sents.length) cur += Math.min(sEst(sc.sents[this.k]), performance.now() - this.kT0); }
+    if (sc) { cur += sc.sents.slice(0, Math.min(this.k, sc.sents.length)).reduce((a, x) => a + sEst(x), 0); if (this.k < sc.sents.length) cur += Math.max(0, Math.min(sEst(sc.sents[this.k]), heure() - this.kT0)); }
     if (!$('#endcard').hidden) cur = total;
     { const d = $('#s-cours .dock'), t = Math.round(cur / total * 1000) / 1000; if (d._t !== t) { if (d._t === undefined) poseJauge(d, 0); d._t = t; trace(d, t); } }
     $('#tCur').textContent = fmt(cur); $('#tTot').textContent = fmt(total);
@@ -456,33 +480,34 @@ export const Player = {
     this.togglePlay = () => { Sound.ui('tap'); if (this.playing || this.mode === 'ralenti') { this.pause(); if (this.mode === 'ralenti') { this.mode = null; $('#s-cours').classList.remove('ralenti'); this.entered = -1; this.setPlaying(false); this.paintRail(); } } else { Voice.unlock(); if (isQuestion(this.scenes[this.i]) && this.answered === this.i) this.i = Math.min(this.i + 1, this.scenes.length - 1); this.play(); } };
     $('#cPlay').addEventListener('click', () => this.togglePlay());
     $('#playOver').addEventListener('click', () => { Voice.unlock(); Sound.ui('tap'); this.play(); });
-    $('#cPrev').addEventListener('click', () => { Voice.unlock(); Sound.ui('tap'); this.go(this.i - 1); });
-    $('#cNext').addEventListener('click', () => { Voice.unlock(); Sound.ui('tap'); if (this.i >= this.scenes.length - 1) this.finish(); else this.go(this.i + 1); });
+    $('#cPrev').addEventListener('click', () => { Voice.unlock(); haptic(); Sound.ui('tap'); this.decale(-5000); });
+    $('#cNext').addEventListener('click', () => { Voice.unlock(); haptic(); Sound.ui('tap'); this.decale(5000); });
+    // on quitte l'appli, on verrouille le téléphone : la leçon s'arrête net, et repart du même mot, sur la même image
+    const dehors = () => { if (document.hidden && this.playing && currentScreen() === 'cours') this.pause(); }; document.addEventListener('visibilitychange', dehors); addEventListener('pagehide', () => { if (this.playing) this.pause(); });
     const rates = [1, 1.25, 1.5, 0.85];
     const vitesse = v => { Voice.rate = v; $('#cRateN').textContent = String(v).replace('.', ',') + '×'; $('#cRate').setAttribute('aria-label', `Vitesse de lecture : ${String(v).replace('.', ',')}`); };
     $('#cRate').addEventListener('click', () => { const v = rates[(rates.indexOf(Voice.rate) + 1) % rates.length]; haptic(); vitesse(v); if (v === 1) annonce('Vitesse normale', 1900); else annonce(v > 1 ? `Plus rapide : ${String(v).replace('.', ',')}×` : 'Plus lent : 0,85×', 4500, { bouton: 'Remettre', fn: () => vitesse(1) }); });
     const paintVoice = () => { $('#cVoice').innerHTML = Voice.on ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9 h4 l5-4 v14 l-5-4 H4 Z"/><path d="M16.5 8.5 a5 5 0 0 1 0 7 M19 6 a8.5 8.5 0 0 1 0 12"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9 h4 l5-4 v14 l-5-4 H4 Z"/><path d="M17 9 l5 6 M22 9 l-5 6"/></svg>'; $('#cVoice').setAttribute('aria-label', Voice.on ? 'Couper la voix' : 'Activer la voix'); };
     paintVoice();
-    $('#cVoice').addEventListener('click', () => { Voice.setOn(!Voice.on); if (this.playing) this.play(); });
+    $('#cVoice').addEventListener('click', () => { const p = this.playing; if (p) this.pause(); Voice.setOn(!Voice.on); if (p) this.play(); });
     document.addEventListener('pb:voix', paintVoice);
-    // gestes sur l'image : toucher (comprendre, plein écran), double toucher sur les côtés (phrase précédente / suivante),
-    // glisser (explorer la scène en 3D), pincer ou molette (zoom)
+    // gestes sur l'image : toucher un panneau ou un usager (comprendre), double toucher sur les côtés (5 secondes).
+    // Glisser, pincer ou la molette ne bougent la vue que dans « 360° », l'outil fait pour ça : un doigt qui traîne ne zoome plus.
     const v = $('#v-cours'), pts = new Map(); let drag = null, pinch = 0;
     const gap = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
     v.addEventListener('pointerdown', e => {
       if (e.target.closest('button')) return;
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pts.size === 1) drag = { x: e.clientX, y: e.clientY, moved: 0 };
-      if (pts.size === 2) { pinch = gap(); if (drag) drag.moved = 99; if (this.mode !== 'explore') this.explore(true); }
+      if (pts.size === 2) { pinch = gap(); if (drag) drag.moved = 99; }
       try { v.setPointerCapture(e.pointerId); } catch (_) {}
-      if (R && R.setDrag) R.setDrag(true);
+      if (R && R.setDrag && this.mode === 'explore') R.setDrag(true);
     });
     v.addEventListener('pointermove', e => {
       if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (pts.size === 2) { const d = gap(); if (pinch > 0 && d > 0) this.zoom(pinch / d); pinch = d; return; }
+      if (pts.size === 2) { const d = gap(); if (pinch > 0 && d > 0 && this.mode === 'explore') this.zoom(pinch / d); pinch = d; return; }
       if (!drag) return;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
-      if (this.mode !== 'explore' && drag.moved > 26 && has3D && this.c) this.explore(true);
       if (this.mode === 'explore') this.turn(dx, dy);
     });
     const up = e => {
@@ -490,7 +515,7 @@ export const Player = {
       if (!pts.size) { if (drag && drag.moved < 10 && e.type === 'pointerup') this.tap(e.clientX, e.clientY); drag = null; pinch = 0; if (R && R.setDrag) R.setDrag(false); }
     };
     v.addEventListener('pointerup', up); v.addEventListener('pointercancel', up);
-    v.addEventListener('wheel', e => { if (currentScreen() !== 'cours') return; e.preventDefault(); if (this.mode !== 'explore') this.explore(true); this.zoom(1 + Math.max(-0.4, Math.min(0.4, e.deltaY * 0.0015))); }, { passive: false });
+    v.addEventListener('wheel', e => { if (currentScreen() !== 'cours' || this.mode !== 'explore') return; e.preventDefault(); this.zoom(1 + Math.max(-0.4, Math.min(0.4, e.deltaY * 0.0015))); }, { passive: false });
     // les outils : rangés derrière « ··· », une rangée d'icônes avec leur nom
     const outils = on => { const r = $('#cRail'); r.hidden = !on; $('#cPlus').setAttribute('aria-expanded', on); };
     $('#cPlus').addEventListener('click', () => { haptic(); Sound.ui('tap'); outils($('#cRail').hidden); });
@@ -514,7 +539,7 @@ export const Player = {
     document.addEventListener('keydown', e => {
       if (currentScreen() !== 'cours' || e.target.closest('input, textarea')) return;
       if (e.key === ' ') { e.preventDefault(); this.togglePlay(); }
-      else if (e.key === 'ArrowLeft') { Voice.unlock(); this.seek(-1); } else if (e.key === 'ArrowRight') { Voice.unlock(); this.seek(1); }
+      else if (e.key === 'ArrowLeft') { Voice.unlock(); this.decale(-5000); } else if (e.key === 'ArrowRight') { Voice.unlock(); this.decale(5000); }
       else if (e.key === 'Escape') { if (this.info) this.closeInfo(); else if (this.mode === 'explore') this.explore(false, true); }
     });
     // chapitres : une feuille qui monte du bas

@@ -660,31 +660,31 @@
    "decor": {
     "env": "ville",
     "camera": "fixe",
-    "kmh": 20,
+    "kmh": 15,
     "cadre": {
      "oeil": [
-      -9,
-      -1.6,
-      7.2
+      5.6,
+      2.2,
+      2.3
      ],
      "vise": [
-      15,
-      2.6,
-      0.2
+      14.2,
+      4.6,
+      1.0
      ],
-     "fov": 44,
+     "fov": 42,
      "suit": true,
      "large": 46
     },
-    "sansGarees": true,
     "signaux": [
      [
       "B22a",
-      30,
+      40,
       6.2,
       1.7
      ]
     ],
+    "sansGarees": true,
     "marquages": [
      [
       16,
@@ -707,40 +707,117 @@
       "type": "velo",
       "S": 13,
       "x": 4.4,
-      "kmh": 19
+      "kmh": 15
      },
      {
       "type": "velo",
-      "S": 21,
+      "S": 24,
       "x": 4.4,
-      "kmh": 20
+      "kmh": 15.5,
+      "haut": 16743050
      }
     ],
     "aides": [
      {
       "type": "zone",
-      "long": 450,
+      "long": 500,
       "large": 1.7,
       "couleur": "vert",
-      "S": 175,
+      "S": 200.0,
       "x": 4.4,
       "opacite": 0.32,
       "contour": false,
       "p": 0
-     },
-     {
-      "type": "repere",
-      "hauteur": 2.0,
-      "texte": [
-       "Ta voiture",
-       "ni rouler, ni s’arrêter dessus"
-      ],
-      "ego": true,
-      "p": 1
      }
     ]
    },
    "plans": [
+    {
+     "p": 1,
+     "decor": {
+      "env": "ville",
+      "camera": "fixe",
+      "kmh": 20,
+      "cadre": {
+       "oeil": [
+        -9,
+        -1.6,
+        7.2
+       ],
+       "vise": [
+        15,
+        2.6,
+        0.2
+       ],
+       "fov": 44,
+       "suit": true,
+       "large": 46
+      },
+      "signaux": [
+       [
+        "B22a",
+        60,
+        6.2,
+        1.7
+       ]
+      ],
+      "sansGarees": true,
+      "marquages": [
+       [
+        16,
+        4.4,
+        "velo"
+       ],
+       [
+        40,
+        4.4,
+        "velo"
+       ],
+       [
+        64,
+        4.4,
+        "velo"
+       ]
+      ],
+      "acteurs": [
+       {
+        "type": "velo",
+        "S": 9,
+        "x": 4.4,
+        "kmh": 19
+       },
+       {
+        "type": "trottinette",
+        "S": 17,
+        "x": 4.4,
+        "kmh": 20
+       }
+      ],
+      "aides": [
+       {
+        "type": "zone",
+        "long": 500,
+        "large": 1.7,
+        "couleur": "vert",
+        "S": 200.0,
+        "x": 4.4,
+        "opacite": 0.32,
+        "contour": false,
+        "p": 0
+       },
+       {
+        "type": "repere",
+        "hauteur": 2.0,
+        "texte": [
+         "Ta voiture",
+         "ni rouler, ni s’arrêter dessus"
+        ],
+        "ego": true,
+        "p": 1
+       }
+      ]
+     }
+    },
     {
      "p": 2,
      "decor": {
@@ -811,11 +888,11 @@
         "vers",
         3,
         14,
-        -0.3,
+        0,
         4
        ],
        [
-        "p5+5",
+        "p5+6.4",
         "vers",
         3,
         0,
@@ -913,7 +990,7 @@
       "signaux": [
        [
         "C24a",
-        44,
+        78,
         6.0,
         1.7
        ]
@@ -921,13 +998,13 @@
       "acteurs": [
        {
         "type": "velo",
-        "S": 92,
+        "S": 104,
         "x": -2.6,
         "kmh": -16
        },
        {
         "type": "velo",
-        "S": 104,
+        "S": 122,
         "x": -2.8,
         "kmh": -15,
         "haut": 16743050

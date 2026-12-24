@@ -271,7 +271,7 @@ V('3.10', (1, None), A(0, 'À ta droite', 'elle passe d’abord'), depart=35, ac
 V('3.14', (5, 0), A(0, 'À ta gauche', 'il passe avant toi'), depart=39, acteurs=[dict(type='voiture', S=53.6, x=-8.4, couleur=ROUGE, cap=217)], source=6)
 V('6.8', (1, None), A(1, 'L’agent décide', 'tu passes', 'vert', r=1.1), depart=36, signaux=None, acteurs=[dict(type='feu', S=41.4, x=5.3, etat='rouge'), dict(type='pieton', S=45.2, x=0.4, gilet=True, cap=180, geste='signe')])
 V('6.12', (1, None), A(1, 'L’agent d’abord', 'puis les feux, puis les panneaux', r=1.1), depart=34)
-V('6.13', (3, 0), G(39.5, 1.75, 4.2, 3.4, 'Le sas vélo', 'pas pour ta voiture', 'vert'), L(37.2, 'Tu t’arrêtes ici', ''), source=12, depart=27, acteurs=[dict(type='feu', S=41.4, x=5.3, etat='rouge')], notes=None)
+V('6.13', (3, 1), G(39.5, 1.75, 4.2, 3.4, 'Le sas vélo', 'pas pour ta voiture', 'vert'), L(37.2, 'Tu t’arrêtes ici', ''), source=12, depart=27, acteurs=[dict(type='feu', S=41.4, x=5.3, etat='rouge')], notes=None)
 # ====================================================================== Les questions sans route : le dessin du cours
 for cle, p in {'5.3': 'alcool', '5.4': 'alcool', '22.2': 'coffre', '22.3': 'mineur', '22.4': 'ceintures', '22.5': 'avant', '22.6': 'enfant', '22.7': 'plage', '22.1': 'animal', '23.2': 'sousgonfle', '23.4': 'temoins', '23.5': 'pression',
                '25.7': 'plaie', '25.8': 'pls', '26.4': 'tousrisques', '26.5': 'centre', '27.4': 'delais', '27.5': 'huit', '27.8': 'alcool', '27.9': 'alcool', '27.10': 'suspension', '27.11': 'tribunal', '29.2': 'autonomie', '29.7': 'autonomie',

@@ -50,10 +50,10 @@ export const Carte = {
     return `<div class="pc rise${n > 1 ? '' : ' seul'}" style="--fc:${F ? F.t : 'var(--accent)'}"><div class="pc-vue" id="pcVue"></div><div class="pc-txt"><p class="pc-sur" id="pcSur"></p><h3 class="pc-nom" id="pcNom"></h3><p class="pc-sous" id="pcSous"></p></div>`
       + (faits || n > 1 ? `<div class="pc-pied">${n > 1 ? `<ol class="pc-suite" aria-hidden="true">${sc.panneaux.map(id => `<li>${sign(id)}</li>`).join('')}</ol>` : ''}${faits ? `<dl class="pc-faits">${faits.map(([v, t]) => `<div><dt>${esc(v)}</dt><dd>${esc(t)}</dd></div>`).join('')}</dl>` : ''}</div>` : '') + '</div>';
   },
-  /* la voix parle d'autre chose que d'un panneau (le sas vélo) : la carte le dit aussi. n = { sur, nom, sous, vue } */
+  /* la voix parle d'autre chose que d'un panneau (le sas vélo) : la carte le dit aussi. n = { sur, nom, sous, vue ou signe } */
   note(n) {
     if (!this.sc || this.k === n || !$('#pcVue')) return; this.k = n; const t = $('.pc-txt'); t.closest('.pc').classList.add('note');   // les petits panneaux laissent la place
-    $('#pcVue').innerHTML = `<div class="pc-face tourne">${VUES[n.vue] ? svg(VUES[n.vue]) : this.base.vue}</div>`;
+    $('#pcVue').innerHTML = `<div class="pc-face tourne">${n.signe ? sign(n.signe) : VUES[n.vue] ? svg(VUES[n.vue]) : this.base.vue}</div>`;
     $('#pcSur').textContent = n.sur || this.base.surtitre; $('#pcNom').innerHTML = fr(n.nom); $('#pcNom').classList.toggle('long', n.nom.length > 24); $('#pcSous').innerHTML = fr(n.sous || ''); $('#pcSous').hidden = !n.sous;
     t.classList.remove('entre'); void t.offsetWidth; t.classList.add('entre'); $$('.pc-suite li').forEach(li => li.classList.remove('cur'));
   },

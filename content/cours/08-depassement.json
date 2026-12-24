@@ -646,12 +646,12 @@
    "decor": {
     "env": "route",
     "camera": "plan",
-    "kmh": 32,
+    "kmh": 24,
     "ligne": "discontinue",
     "signaux": [
      [
       "B3",
-      36,
+      82,
       4.4,
       1.8
      ]
@@ -659,9 +659,9 @@
     "acteurs": [
      {
       "type": "camion",
-      "S": 34,
+      "S": 32,
       "x": 1.75,
-      "kmh": 32
+      "kmh": 24
      }
     ],
     "aides": [
@@ -703,7 +703,13 @@
       "signaux": [
        [
         "B3",
-        30,
+        40,
+        4.4,
+        1.6
+       ],
+       [
+        "B3",
+        92,
         4.4,
         1.6
        ]
@@ -1339,7 +1345,7 @@
    "decor": {
     "env": "route",
     "camera": "plan",
-    "kmh": 30,
+    "kmh": 28,
     "ligne": "discontinue",
     "signaux": [
      [
