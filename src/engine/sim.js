@@ -1077,7 +1077,7 @@ export function buildSim(K) {
       else if (a.kind === 'ballon') { const b = g.userData.ball; b.rotation.z -= dx / 0.12; b.rotation.x -= dS / 0.12; }
       else if (g.userData.wheels) g.userData.wheels.forEach(w => { w.rotation.x -= dS / 0.35; });
       if (g.userData.tail) g.userData.tail.emissiveIntensity = a.brake ? 3.2 : cfg.meteo === 'nuit' ? 1.2 : 0.25;
-      if (g.userData.head) g.userData.head.emissiveIntensity = cfg.meteo === 'nuit' || cfg.meteo === 'brouillard' ? 2.5 : 0.25;
+      const allume = cfg.meteo === 'nuit' || cfg.meteo === 'brouillard'; if (g.userData.head) g.userData.head.emissiveIntensity = allume ? 2.5 : 0.25; if (g.userData.lueurs) for (const l of g.userData.lueurs) l.material.opacity = allume ? 0.62 : 0;
       if (g.userData.gyro) { const on = Math.sin(t * 9) > 0; g.userData.gyro[0].emissiveIntensity = on ? 4 : 0.1; g.userData.gyro[1].emissiveIntensity = on ? 0.1 : 4; if (g.userData.halos) g.userData.halos.forEach((m, i) => { m.opacity = (i % 2 ? !on : on) ? 0.85 : 0; }); }
       if (g.userData.beacon) g.userData.beacon.emissiveIntensity = 1.5 + Math.sin(t * 9) * 1.5;
     }

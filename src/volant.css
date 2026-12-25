@@ -446,7 +446,8 @@ html.grand #s-cours .ovt .nums.n3 b{font-size:30px}html.grand #s-cours .ovt .num
 .pi-lg{display:flex;align-items:flex-start;gap:10px}.pi-lg .pi-dit{flex:1;min-width:0}.pi-lg2{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px}.pi-lg2 .pi-aide{flex:1;min-width:0;margin:0}
 /* réécouter le prof : toujours là, à droite de ce qu'il dit */
 .pi-re{flex:none;width:48px;height:48px;margin:-4px -4px 0 0;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:var(--touche);color:#fff}.pi-re svg{width:25px;height:25px}.pi-re.on{background:#fff;color:var(--bleu)}.pi-re:active{transform:scale(.94)}
-.pi-ind{flex:none;margin:0 -10px 0 0;color:#FFC48A}
+.pi-ind{flex:none;min-height:40px;margin:0;padding:0 16px;border-radius:20px;background:var(--touche);color:#fff;font-size:15px;font-weight:600}.pi-ind:active{opacity:.7}
+.pi-bil li.ko>i{background:var(--orange);color:#1B1300;font:800 15px/1 var(--fd)}.pi-bil li small{display:block;margin-top:1px;font-size:15px;font-weight:400;line-height:1.3;color:var(--second)}.pi-bil li.ko{align-items:flex-start}
 .pi-dit{margin:2px 0 0;min-height:75px;font-family:var(--fd);font-size:20px;font-weight:700;line-height:25px;color:#fff;text-wrap:pretty}.pi-dit.neuf{animation:cdDit .3s ease both}.pi-dit.al{color:#FFC48A}
 .pi-aide{margin:2px 0 0;min-height:20px;font-size:15px;font-weight:600;line-height:1.3;color:var(--second)}
 .pi-bord{display:flex;gap:12px;height:176px;margin-top:8px}.pi-bord[hidden],#piFin[hidden],#piHaut[hidden]{display:none}

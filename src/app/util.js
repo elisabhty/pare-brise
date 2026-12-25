@@ -62,3 +62,10 @@ export function fantome(el) {
   if (fantome.non || !el || !el.innerHTML || calme() || getComputedStyle(el).visibility === 'hidden') return; const g = el.cloneNode(true); g.removeAttribute('id'); g.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
   g.classList.add('fantome'); g.setAttribute('aria-hidden', 'true'); el.after(g); setTimeout(() => g.remove(), 280);
 }
+/* Un bouton qui répond aussi au deuxième doigt : sur iPhone, aucun « click » ne part quand un autre doigt est déjà posé (l'embrayage tenu
+   à gauche, on passe la première à droite). Le geste compte au lever du doigt ; le « click » reste pour VoiceOver et le clavier. */
+export const appui = (b, f, ecoute = (e, ev, g) => e.addEventListener(ev, g)) => {
+  let id = null, fait = -1e9; ecoute(b, 'pointerdown', e => { id = e.pointerId; }); ecoute(b, 'pointercancel', () => { id = null; });
+  ecoute(b, 'pointerup', e => { if (e.pointerId !== id) return; id = null; const r = b.getBoundingClientRect(); if (e.clientX < r.left - 14 || e.clientX > r.right + 14 || e.clientY < r.top - 14 || e.clientY > r.bottom + 14) return; fait = performance.now(); f(e); });
+  ecoute(b, 'click', e => { if (performance.now() - fait > 600) f(e); });
+};

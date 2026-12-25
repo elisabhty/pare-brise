@@ -259,6 +259,17 @@ export function bleus(g, pos, l = 0.42, orange = false) {
 const haloT = () => mat('haloT', () => { const t = new THREE.CanvasTexture(canvas(64, 64, (x, w) => { const r = x.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,.95)'); r.addColorStop(0.25, 'rgba(255,255,255,.4)'); r.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = r; x.fillRect(0, 0, w, w); })); return t; });
 /* un point de lumière qui fait un halo (phares pleins feux, flammes) : la même tache douce, teintée */
 export function halo(couleur, taille, opacite = 0.9) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloT(), color: couleur, transparent: true, opacity: opacite, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); s.scale.setScalar(taille); s.raycast = () => {}; return s; }   // une lueur ne se touche pas : un rayon la traverse
+/* Deux phares qui s'allument : l'optique dans son logement noir, et sa lueur la nuit. Fourgons, bus, camions, tracteurs et tramways
+   roulaient tous feux éteints ; une moto, elle, a le sien allumé jour et nuit. pos : [x, y, z] ; l, h : l'optique */
+function optiques(g, pos, l = 0.34, h = 0.17, toujours = false) {
+  const m = new THREE.MeshStandardMaterial({ color: 0xF6F9FF, emissive: 0xfff3dc, emissiveIntensity: toujours ? 1.6 : 0.25, roughness: 0.12, metalness: 0.1 }), lu = [];
+  for (const [x, y, z] of pos) {
+    const c = mesh(geo(`optC${l}x${h}`, () => RB(l + 0.07, h + 0.07, 0.06, 0.03, 3)), mat('optN', () => std(0x171C24, { roughness: 0.4 }))); c.position.set(x, y, z); g.add(c);
+    const o = mesh(geo(`optL${l}x${h}`, () => RB(l, h, 0.06, 0.028, 3)), m); o.position.set(x, y, z - 0.022); g.add(o);
+    const s = halo(0xFFE7B8, 1.25, 0); s.position.set(x, y, z - 0.12); g.add(s); lu.push(s);
+  }
+  if (!toujours) g.userData.head = m; g.userData.lueurs = lu; g.userData.own = [...(g.userData.own || []), m, ...lu.map(s => s.material)];
+}
 export const fumeeT = () => mat('fumeeT', () => { const t = new THREE.CanvasTexture(canvas(64, 64, (x, w) => { const r = x.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,.85)'); r.addColorStop(0.55, 'rgba(255,255,255,.4)'); r.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = r; x.fillRect(0, 0, w, w); })); return t; });
 export function fourgonMesh(sorte = 'fourgon', couleur) {
   const g = new THREE.Group(), W = 1.98, L = 5.4, N = 0x1B2028, c = couleur ?? (sorte === 'vsav' ? 0xD4202A : 0xF4F6FA);
@@ -269,6 +280,7 @@ export function fourgonMesh(sorte = 'fourgon', couleur) {
   g.userData.wheels = []; for (const s of [-1, 1]) for (const z of [-1.72, 1.68]) { const w = mesh(roueGeo(), vcb()); w.position.set(s * (W / 2 - 0.08), 0.35, z); g.add(w); g.userData.wheels.push(w); }
   const tail = new THREE.MeshStandardMaterial({ color: 0xA00F1C, emissive: 0xff1a2a, emissiveIntensity: 0.25, roughness: 0.25 }); g.userData.tail = tail; g.userData.own = [tail];
   for (const s of [-1, 1]) { const t = mesh(geo('fgT', () => RB(0.13, 0.42, 0.07, 0.03, 2)), tail); t.position.set(s * (W / 2 - 0.1), 1.02, 2.66); g.add(t); }
+  optiques(g, [[-0.74, 0.98, -2.665], [0.74, 0.98, -2.665]]);
   const x = W / 2 + 0.012;
   if (sorte === 'samu') { flancs(g, 'SAMU', 1.7, 0.5, x, 1.72, 1.15, '#1549C4', '#FFFFFF'); flancs(g, '✶', 0.5, 0.5, x, 1.72, 2.26, null, '#1549C4'); ecrit(g, 'SAMU', 0.9, 0.26, [0, 1.28, 2.69], 'ar', '#1549C4', '#FFFFFF'); ecrit(g, 'SAMU', 0.8, 0.24, [0, 1.13, -2.745], 'av', null, '#1549C4'); }
   if (sorte === 'ambulance') { flancs(g, 'AMBULANCE', 1.9, 0.36, x, 1.86, 1.05, null, '#1549C4'); flancs(g, '✶', 0.62, 0.62, x, 1.3, 1.05, null, '#1549C4'); ecrit(g, 'AMBULANCE', 1.3, 0.24, [0, 1.3, 2.69], 'ar', null, '#1549C4'); ecrit(g, 'AMBULANCE', 1.1, 0.2, [0, 1.13, -2.745], 'av', null, '#1549C4'); }
@@ -294,6 +306,7 @@ export function pompiersMesh() {
   for (const s of [-1, 1]) for (const z of [-2.55, 1.95]) { const w = mesh(roue, vcb()); w.position.set(s * 1.02, 0.48, z); g.add(w); g.userData.wheels.push(w); }
   const tail = new THREE.MeshStandardMaterial({ color: 0xA00F1C, emissive: 0xff1a2a, emissiveIntensity: 0.25, roughness: 0.25 }); g.userData.tail = tail; g.userData.own = [tail];
   for (const s of [-1, 1]) { const t = mesh(geo('ppT', () => RB(0.26, 0.18, 0.07, 0.03, 2)), tail); t.position.set(s * 0.92, 0.86, 3.55); g.add(t); }
+  optiques(g, [[-0.86, 1.02, -3.62], [0.86, 1.02, -3.62]]);
   bleus(g, [[-0.86, 2.92, -3.0], [0.86, 2.92, -3.0], [0.92, 2.86, 3.3], [-0.92, 2.86, 3.3]], 0.34);
   g.add(ombre(3.0, 8)); return shadowAll(g);
 }
@@ -307,6 +320,7 @@ export function depanneuseMesh(charge) {
   for (const s of [-1, 1]) for (const z of [-2.1, 1.9]) { const w = mesh(roue, vcb()); w.position.set(s * 0.95, 0.4, z); g.add(w); g.userData.wheels.push(w); }
   const tail = new THREE.MeshStandardMaterial({ color: 0xA00F1C, emissive: 0xff1a2a, emissiveIntensity: 0.25, roughness: 0.25 }); g.userData.tail = tail; g.userData.own = [tail];
   for (const s of [-1, 1]) { const t = mesh(geo('ppT', () => RB(0.26, 0.18, 0.07, 0.03, 2)), tail); t.position.set(s * 0.86, 0.68, 3.08); g.add(t); }
+  optiques(g, [[-0.8, 1.0, -3.09], [0.8, 1.0, -3.09]], 0.32, 0.16);
   bleus(g, [[-0.6, 2.58, -1.7], [0.6, 2.58, -1.7]], 0.3, true);
   if (charge) { const v = carMesh(charge, { type: 'citadine' }); v.position.set(0, 0.94, 1.1); v.children.forEach(c => { if (c.userData.plat) c.visible = false; }); g.add(v); g.userData.own.push(...v.userData.own); }
   g.add(ombre(2.8, 6.8)); return shadowAll(g);
@@ -442,7 +456,7 @@ export function motoMesh(o = {}) {
   const rider = personMesh({ haut: o.haut ?? 0x1E222A, bas: 0x2B3445, coiffure: 'court', assis: true }); rider.position.set(0, 0.1, 0.34); rider.children[1].visible = false; g.add(rider);
   { const a = rider.userData.anim; penche(rider, 0.55, 0.98); a.legs.forEach((p, i) => { p.position.x = i ? 0.17 : -0.17; pied(a, i, 0.36, -0.12); p.rotation.z = i ? 0.12 : -0.12; }); }
   const helmet = mesh(geo('casqueM' + c, () => fusion([[new THREE.SphereGeometry(0.195, 22, 16), c], [new THREE.SphereGeometry(0.2, 22, 10, Math.PI * 1.17, Math.PI * 0.66, 1.15, 0.62), 0x0E1420]])), vcb()); helmet.position.copy(rider.children[0].children[1].position); rider.children[0].add(helmet);
-  g.add(ombre(0.95, 2.6)); g.userData.wheels = wheels;
+  g.add(ombre(0.95, 2.6)); g.userData.wheels = wheels; optiques(g, [[0, 0.98, -0.835]], 0.15, 0.13, true);   // le feu de croisement d'une moto est allumé jour et nuit
   return shadowAll(g);
 }
 
@@ -477,7 +491,7 @@ export function tractorMesh() {
   for (const s of [-1, 1]) { const w = mesh(roue(0.84, 0.46), vc()); w.position.set(s * 0.98, 0.84, 0.6); const f = mesh(roue(0.48, 0.3), vc()); f.position.set(s * 0.8, 0.48, -1.2); g.add(w, f); }
   const beacon = new THREE.MeshStandardMaterial({ color: 0xff9500, emissive: 0xff7a00, emissiveIntensity: 0.4, roughness: 0.3 });
   const bc = mesh(geo('bcn', () => new THREE.CapsuleGeometry(0.09, 0.08, 5, 14)), beacon); bc.position.set(0, 2.98, 0.45); g.add(bc, ombre(2.9, 4.3));
-  delete g.userData.wheels; g.userData.beacon = beacon; g.userData.own = [beacon];
+  delete g.userData.wheels; g.userData.beacon = beacon; g.userData.own = [beacon]; optiques(g, [[-0.32, 1.3, -1.78], [0.32, 1.3, -1.78]], 0.2, 0.15);
   return shadowAll(g);
 }
 
@@ -509,6 +523,7 @@ export function busMesh(color = 0x1E5BFF, truck = false) {
     g.add(mesh(geo('camD', () => fusion([[RB(1.7, 0.42, 0.08, 0.03, 2), N, [0, 1.1, zc - 1.14]], [RB(2.35, 0.3, 0.3, 0.1, 3), 0x39414E, [0, 0.58, zc - 1.02]], [RB(0.52, 0.115, 0.03, 0.01, 1), 0xF4F5F2, [0, 0.58, zc - 1.19]], ...[-1, 1].flatMap(s => [[new THREE.SphereGeometry(0.15, 14, 10), 0xffffff, [s * 0.9, 0.86, zc - 1.05], [0, 0, 0], [1.25, 0.8, 0.6]], [RB(0.14, 0.62, 0.2, 0.05, 3), N, [s * 1.42, 2.2, zc - 0.78]], [RB(0.3, 0.05, 0.05, 0.02, 1), N, [s * 1.28, 2.5, zc - 0.78]]])])), vcb()));
     roues([zc - 0.1, L / 2 - 2.1, L / 2 - 0.95]);
     for (const s of [-1, 1]) { const t = mesh(geo('camT', () => RB(0.34, 0.2, 0.08, 0.04, 3)), tail); t.position.set(s * 0.95, 0.72, L / 2 - 0.03); g.add(t); }
+    optiques(g, [[-0.88, 0.88, zc - 1.16], [0.88, 0.88, zc - 1.16]], 0.38, 0.17);
     const om = ombre(3.3, L + 3.2); om.position.z = -1.1; g.add(om);
   } else {
     const L = 11, W = 2.5, y0 = 0.36, y1 = 3.15, f = longue(L, W, y0, y1, { nez: 0.45, cul: 0.28 });
@@ -518,6 +533,7 @@ export function busMesh(color = 0x1E5BFF, truck = false) {
     const gir = mesh(geo('busG2', () => new THREE.PlaneGeometry(1.7, 0.3).rotateY(Math.PI)), LIGNE('12  GARE')); gir.position.set(0, 2.88, -L / 2 - 0.02); g.add(gir);
     roues([-L / 2 + 2.6, L / 2 - 2.7]);
     for (const s of [-1, 1]) { const t = mesh(geo('busT', () => RB(0.22, 0.5, 0.08, 0.04, 3)), tail); t.position.set(s * 1.0, 1.1, L / 2 + 0.0); g.add(t); }
+    optiques(g, [[-0.9, 0.88, -L / 2 - 0.045], [0.9, 0.88, -L / 2 - 0.045]], 0.36, 0.16);
     g.add(ombre(3.2, L + 1));
   }
   return shadowAll(g);

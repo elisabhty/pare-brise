@@ -3,7 +3,7 @@
    Pour se garer, une seule grande pédale : on la tient, la voiture roule au pas ; on la lâche, elle s'arrête (Plot dose les pieds).
    Un doigt fantôme montre le geste attendu, sur la bonne commande ; les autres s'endorment (Elisa, 25 décembre 2026 : « on comprend pas trop ce qu'on doit faire »).
    Ce fichier ne sait rien des leçons : il lit et il montre. C : { vol, emb, frein, gaz, roule }, de 0 (relâché) à 1 (au plancher). */
-import { $, $$, haptic, calme } from './util.js';
+import { $, $$, haptic, calme, appui } from './util.js';
 import { surface, touche } from './vibre.js';
 
 const TOUR = 270;   // du milieu à la butée : trois quarts de tour
@@ -31,15 +31,32 @@ export function commandes(el, conf, sur) {
   const ferme = k => { if (!C.seuls || C.seuls.includes(k)) return false; sur.autre && sur.autre(k); return true; };
 
   /* ---------- les pédales ---------- */
+  /* La pédale vient au doigt : on le pose n'importe où sur sa course, elle y va ; on la prend, elle suit ; on reste appuyé dessus, elle descend.
+     On lève le doigt, elle reste là (l'accélérateur, lui, remonte). Un toucher bref : à fond, ou relâchée (Moussa posait le doigt sur la zone
+     orange et attendait : rien ne se passait). glisse[k] : { v : où elle va, r : à quelle allure, par seconde } */
+  const glisse = {};
   $$('.pi-ped', el).forEach(d => {
-    const k = d.dataset.p, rail = $('.pi-rail', d); let doigt = null, y0 = 0, v0 = 0, bouge = 0, t0 = 0; P[k] = d;
+    const k = d.dataset.p, rail = $('.pi-rail', d); let doigt = null, y0 = 0, bouge = 0, t0 = 0, ecart = 0, pris = false; P[k] = d;
     const pose = v => { C[k] = Math.max(0, Math.min(1, v)); if (k === 'frein' && C.frein > 0.06) C.gaz = 0; if (k === 'gaz' && C.gaz > 0.04) C.frein = 0; C.maj(); };   // un seul pied droit : sur le frein, il quitte l'accélérateur
-    ecoute(d, 'pointerdown', e => { e.preventDefault(); if (!C.libre) { sur.touche && sur.touche(k); return; } if (ferme(k)) return; try { d.setPointerCapture(e.pointerId); } catch (x) {} doigt = e.pointerId; y0 = e.clientY; v0 = C[k]; bouge = 0; t0 = performance.now(); C.tient = k; d.classList.add('la'); if (k === 'gaz') pose(0.35); haptic(); sur.touche && sur.touche(k); });
-    ecoute(d, 'pointermove', e => { if (e.pointerId !== doigt) return; const H = Math.max(60, rail.offsetHeight - 40), dy = (e.clientY - y0) / H; bouge = Math.max(bouge, Math.abs(e.clientY - y0)); if (k === 'gaz') pose(0.35 + dy * 1.1); else if (bouge > 3) pose(v0 + dy); });
-    const fin = e => { if (e.pointerId !== doigt) return; doigt = null; C.tient = null; d.classList.remove('la'); if (k === 'gaz') pose(0); else if (bouge <= 6 && performance.now() - t0 < 350) { const leve = k === 'frein' && v0 > 0.5; pose(leve ? 0 : 1); haptic('heavy'); } };   // un toucher bref : à fond ; sur un frein déjà appuyé, on le relâche
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => ecoute(d, n, fin)); d._lache = () => { doigt = null; d.classList.remove('la'); };
+    d._pose = pose; const valeur = y => { const r = rail.getBoundingClientRect(); return (y - r.top - 25) / Math.max(40, r.height - 50); };
+    ecoute(d, 'pointerdown', e => {
+      e.preventDefault(); if (!C.libre) { sur.touche && sur.touche(k); return; } if (ferme(k)) return; try { d.setPointerCapture(e.pointerId); } catch (x) {}
+      doigt = e.pointerId; y0 = e.clientY; bouge = 0; t0 = performance.now(); const u = valeur(y0), H = Math.max(40, rail.offsetHeight - 50); pris = Math.abs(u - C[k]) * H < 27; ecart = pris ? C[k] - u : 0; C.tient = k; d.classList.add('la');
+      if (k === 'gaz') { if (pris) { ecart = 0.35 - u; pose(0.35); } else glisse.gaz = { v: Math.max(0.2, u), r: 3 }; }
+      else if (!pris) glisse[k] = { v: u, r: k === 'emb' ? 2.4 : 3.4 }; else if (C[k] < 0.08) glisse[k] = { v: 1, r: 1.5, des: t0 + 260 };
+      haptic(); sur.touche && sur.touche(k);
+    });
+    ecoute(d, 'pointermove', e => { if (e.pointerId !== doigt) return; bouge = Math.max(bouge, Math.abs(e.clientY - y0)); if (bouge <= 3) return; const v = Math.max(0, Math.min(1, valeur(e.clientY) + ecart)); if (pris) { delete glisse[k]; pose(v); } else if (glisse[k]) glisse[k].v = v; else pose(v); });
+    const fin = e => {
+      if (e.pointerId !== doigt) return; doigt = null; C.tient = null; d.classList.remove('la'); const bref = bouge <= 6 && performance.now() - t0 < 350;
+      if (k === 'gaz') { delete glisse.gaz; pose(0); } else if (bref && pris) { delete glisse[k]; pose(k === 'frein' && C.frein > 0.5 ? 0 : 1); haptic('heavy'); } else if (!bref && pris) delete glisse[k];
+      sur.pose && sur.pose(k);
+    };
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => ecoute(d, n, fin)); d._lache = () => { doigt = null; delete glisse[k]; d.classList.remove('la'); };
     ecoute(d, 'keydown', e => { const q = { ArrowDown: 0.08, ArrowUp: -0.08, End: 1, Home: -1 }[e.key]; if (q === undefined || !C.libre) return; e.preventDefault(); sur.touche && sur.touche(k); pose(C[k] + q); });
   });
+  /* à chaque image : les pédales qui vont vers le doigt avancent */
+  C.tic = dt => { const t = performance.now(); for (const k in glisse) { const q = glisse[k]; if (q.des && t < q.des) continue; const e = q.v - C[k], pas = q.r * dt; if (Math.abs(e) <= pas) { P[k]._pose(q.v); if (C.tient !== k || !q.des) delete glisse[k]; } else P[k]._pose(C[k] + Math.sign(e) * pas); } };
   /* ---------- le volant ---------- */
   const vol = $('.pi-vol', el), roue = vol && $('.pi-roue', vol), but = vol && $('.pi-but', vol); let cran = 0;
   const tourne = v => { const a = Math.abs(v) < 0.035 ? 0 : v; C.vol = Math.max(-1, Math.min(1, C.vise !== undefined && C.vise !== null && Math.abs(a - C.vise) < 0.05 ? C.vise : a)); const n = Math.abs(C.vol) === 1 ? 2 : C.vol === 0 ? 1 : 0; if (n && n !== cran) haptic(n === 2 ? 'heavy' : undefined); cran = n; C.maj(); };
@@ -51,8 +68,8 @@ export function commandes(el, conf, sur) {
     ecoute(vol, 'keydown', e => { const q = { ArrowRight: 0.1, ArrowLeft: -0.1, Home: -2, End: 2 }[e.key]; if (q === undefined || !C.volLibre) return; e.preventDefault(); sur.touche && sur.touche('vol'); tourne(C.vol + q); });
   }
   /* ---------- le levier, le frein à main ---------- */
-  $$('.pi-r', el).forEach(b => ecoute(b, 'click', () => { if (!C.libre) { sur.touche && sur.touche('lev'); return; } if (ferme('lev')) return; sur.passe(b.dataset.r); }));
-  const fam = $('.pi-fam', el); if (fam) ecoute(fam, 'click', () => { if (C.libre && !ferme('fam')) sur.fam(); });
+  $$('.pi-r', el).forEach(b => appui(b, () => { if (!C.libre) { sur.touche && sur.touche('lev'); return; } if (ferme('lev')) return; sur.passe(b.dataset.r); }, ecoute));
+  const fam = $('.pi-fam', el); if (fam) appui(fam, () => { if (C.libre && !ferme('fam')) sur.fam(); }, ecoute);
   /* ---------- la grande pédale : on tient, elle roule ---------- */
   const va = $('.pi-va', el); if (va) {
     const on = v => { if (C.roule === v) return; C.roule = v; va.classList.toggle('la', v); if (v) { haptic(); sur.touche && sur.touche('va'); } };
