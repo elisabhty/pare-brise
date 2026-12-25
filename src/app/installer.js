@@ -19,7 +19,7 @@ const DESSIN = {
 /* o : { W, seul, sur (ce qui est écrit au-dessus, sans aide), dire, aide, vif, fini(bilan) } */
 export function installe({ W, seul, sur = 'Sans aide', dire, aide, vif, fini }) {
   const R = W.reglage, scene = $('#v-piste'), bord = $('#piBord'), v = { siege: AVANT.siege, m: AVANT.m.slice(), g: AVANT.g.slice(), d: AVANT.d.slice(), c: 0 }, faits = new Set(), ordre = [];
-  let k = null, pris = null, okVu = false, tok = 0;
+  let k = null, pris = null, okVu = false, tok = 0; W.mains = false;
   /* ---------- la voiture montre ce qu'on règle ---------- */
   const pose = () => { R.siege.siege = v.siege; [R.siege.x, R.siege.y] = v.m; R.g = v.g; R.d = v.d; W.bras(k === 'siege' || (k === null && !seul)); };
   let vue = null; const regarde = async (tilt, tete, fov) => { const a = [R.tilt, W.teteA || 0, R.fov], b = [tilt, tete, fov], n = vue = {}; if (calme()) { R.tilt = b[0]; W.tete(b[1] || null); R.fov = b[2]; return; } let u = 0; await new Promise(r => { const off = W.onTick(dt => { if (vue !== n || !vif()) { off(); r(); return; } u = Math.min(1, u + dt / 0.6); const e = u * u * (3 - 2 * u); R.tilt = a[0] + (b[0] - a[0]) * e; W.tete(Math.abs(a[1] + (b[1] - a[1]) * e) < 1e-4 ? null : a[1] + (b[1] - a[1]) * e); R.fov = a[2] + (b[2] - a[2]) * e; if (u >= 1) { off(); r(); } }); }); };
@@ -63,7 +63,7 @@ export function installe({ W, seul, sur = 'Sans aide', dire, aide, vif, fini }) 
   function boucle() { v.c = 1; pris = null; ordre.push('c'); ceinture(); Sound.ui('levier'); vibre('lourd'); haptic('heavy'); if (seul) { faits.add('c'); peint(); } else gagne('c'); }
   const crans = surface(scene);   // sur iPhone, le doigt sent les crans du rail
   scene.addEventListener('pointerdown', bas); scene.addEventListener('pointermove', glisse); scene.addEventListener('pointerup', haut); scene.addEventListener('pointercancel', haut);
-  const jette = () => { vue = {}; if (crans) crans(); scene.removeEventListener('pointerdown', bas); scene.removeEventListener('pointermove', glisse); scene.removeEventListener('pointerup', haut); scene.removeEventListener('pointercancel', haut); svg.remove(); doigt.remove(); bord.className = 'pi-bord'; };
+  const jette = () => { vue = {}; if (crans) crans(); scene.removeEventListener('pointerdown', bas); scene.removeEventListener('pointermove', glisse); scene.removeEventListener('pointerup', haut); scene.removeEventListener('pointercancel', haut); svg.remove(); doigt.remove(); bord.className = 'pi-bord'; W.mains = true; };
   async function termine() { tok++; k = null; W.retro(null); R.grand = false; svg.hidden = !v.c; regarde(0, 0, 0); pose(); await wait(seul ? 350 : 900); if (!vif()) return; fini(seul ? bilanInstalle(v, ordre) : null); }
   /* ---------- le déroulé ---------- */
   let i = -1; function suivant() { i++; const g = REGLAGES[i]; if (!g) { dire('Siège, rétros, ceinture : toujours dans cet ordre.', 'Prêt').then(() => wait(700)).then(() => { if (vif()) termine(); }); return; } choisit(g.k); dire(g.dit, `Réglage ${i + 1} sur ${REGLAGES.length}`); aide(g.aide); }

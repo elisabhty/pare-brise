@@ -173,8 +173,8 @@ const ratee = id => { const b = id[0] === 'x' && exoBest(refDe(id)); return !!b 
 /* ---------- une activité : son dessin, son nom, et une seule chose à droite ---------- */
 function rowHTML(id, muet = false) {
   const m = meta(id), ok = isDone(id), rate = ratee(id), pt = id[0] === 'c' ? partieDe(id) : 0;
-  const nom = m.titre.replace(/^Pratique : /, '') + (pt === 2 ? ' (suite)' : '');
-  return `<li><button class="rang ${rate ? 'refaire' : ok ? 'ok' : ''}" data-item="${id}"><i class="rg-i" aria-hidden="true">${ico(m.kind)}</i><b>${m.kind === 'exo' ? '<span class="vo">Pratique : </span>' : ''}${esc(nom)}</b>${rate ? (muet === true ? '' : '<span class="fort">À refaire</span>') : ok ? `<span class="rg-ok" aria-label="Fait">${COCHE}</span>` : `<span>${m.min} min</span>`}${CHEV}</button></li>`;
+  const nom = m.titre.replace(/^(Pratique|Bilan) : /, ''), mot = m.kind === 'cours' ? (pt === 2 ? 'La suite' : 'Vidéo') : m.kind === 'bilan' ? 'Bilan' : /^Pratique/.test(m.titre) ? 'Pratique' : `${m.min} min`;   // à droite, le même mot que sur la route : la vidéo, puis la pratique, puis le bilan
+  return `<li><button class="rang ${rate ? 'refaire' : ok ? 'ok' : ''}" data-item="${id}"><i class="rg-i" aria-hidden="true">${ico(m.kind)}</i><b>${esc(nom)}</b>${rate ? (muet === true ? '' : '<span class="fort">À refaire</span>') : ok ? `<span class="rg-ok" aria-label="Fait">${COCHE}</span>` : `<span>${mot}</span>`}${CHEV}</button></li>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-item]'); if (b) launch(b.dataset.item); });
 

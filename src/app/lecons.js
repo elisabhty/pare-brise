@@ -173,7 +173,7 @@ export const LECONS = [
   { id: 'installer', nom: 'S’installer', but: 'Régler ton siège et tes rétros, puis t’attacher.', groupe: 'bases', installe: true, fait: installer },
   { id: 'demarrer', nom: { auto: 'Démarrer et s’arrêter', manuelle: 'Démarrer sans caler' }, but: { auto: 'Faire avancer la voiture, puis t’arrêter.', manuelle: 'Faire avancer la voiture sans caler.' }, groupe: 'bases', siege: true, fait: demarrer },
   { id: 'vitesses', nom: 'Passer les vitesses', but: 'Passer la deuxième, puis la troisième, au bon moment.', groupe: 'bases', seulement: 'manuelle', siege: true, fait: vitesses },
-  { id: 'tourner', nom: 'Tourner à droite, à gauche', but: 'Tourner sans quitter ta voie.', groupe: 'bases', fait: tourner },
+  { id: 'tourner', nom: 'Tourner', but: 'Tourner à droite et à gauche, sans quitter ta voie.', groupe: 'bases', fait: tourner },
   { id: 'arret', nom: 'L’arrêt de précision', but: 'T’arrêter pile à côté d’un poteau.', groupe: 'bases', exam: true, siege: true, fait: arret },
   { id: 'cote', nom: 'Démarrer en côte', but: 'Repartir en montée sans reculer.', groupe: 'bases', fait: cote },
   { id: 'arriere', nom: 'Reculer tout droit', but: 'Reculer droit, tout près du trottoir.', groupe: 'garer', exam: true, fait: arriere },

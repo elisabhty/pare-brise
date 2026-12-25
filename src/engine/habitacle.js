@@ -72,13 +72,17 @@ export function habitacle() {
   function membresDe() {
     const manche = mat('piManche', () => new THREE.MeshStandardMaterial({ color: 0xFF9A3D, roughness: 0.85 })), gant = mat('piGant', () => new THREE.MeshStandardMaterial({ color: 0xF7F8FB, roughness: 0.6 }));
     const main = () => new THREE.Mesh(geo('piMain', () => fusion([[RB(0.088, 0.034, 0.092, 0.016), 0xffffff, [0, 0, -0.052]], ...[-0.031, -0.0105, 0.0105, 0.031].map((x, i) => [new THREE.CapsuleGeometry(0.0108, 0.052, 6, 10).rotateX(Math.PI / 2), 0xffffff, [x, -0.012, -0.122 - (i === 1 || i === 2 ? 0.008 : 0)], [-0.5, 0, 0]])])), gant);
-    return [-1, 1].map(k => { const g = new THREE.Group(), c = (r0, r1) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, 1, 18).translate(0, 0.5, 0), manche); g.add(m); return m; }, h = c(0.052, 0.046), v = c(0.045, 0.035), coude = new THREE.Mesh(new THREE.SphereGeometry(0.047, 16, 12), manche), poignet = new THREE.Mesh(new THREE.CylinderGeometry(0.037, 0.037, 0.03, 18), gant), m = main(), pouce = new THREE.Mesh(new THREE.CapsuleGeometry(0.0125, 0.04, 6, 10), gant); pouce.position.set(-k * 0.05, -0.004, -0.045); pouce.rotation.set(-1.1, 0, k * 0.5); m.add(pouce); g.add(coude, poignet, m); bras.add(g); return { k, h, v, coude, poignet, m }; });
+    /* la main fermée sur le volant : le dos de la main, les phalanges, le pouce posé sur la jante */
+    const poing = k => new THREE.Mesh(geo('piPoing' + k, () => fusion([[RB(0.058, 0.082, 0.062, 0.024, 5), 0xffffff, [k * 0.008, 0, 0.016]], ...[-0.027, -0.009, 0.009, 0.027].map(y => [new THREE.CapsuleGeometry(0.0108, 0.03, 6, 10).rotateZ(Math.PI / 2), 0xffffff, [-k * 0.02, y, -0.012], [0, k * 0.5, 0]]), [new THREE.CapsuleGeometry(0.0125, 0.034, 6, 10), 0xffffff, [-k * 0.017, 0.032, 0.03], [0.25, 0, k * 0.45]]])), gant);
+    return [-1, 1].map(k => { const g = new THREE.Group(), ferme = poing(k), c = (r0, r1) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, 1, 18).translate(0, 0.5, 0), manche); g.add(m); return m; }, h = c(0.052, 0.046), v = c(0.045, 0.035), coude = new THREE.Mesh(new THREE.SphereGeometry(0.047, 16, 12), manche), poignet = new THREE.Mesh(new THREE.CylinderGeometry(0.037, 0.037, 0.03, 18), gant), m = main(), pouce = new THREE.Mesh(new THREE.CapsuleGeometry(0.0125, 0.04, 6, 10), gant); pouce.position.set(-k * 0.05, -0.004, -0.045); pouce.rotation.set(-1.1, 0, k * 0.5); m.add(pouce); g.add(coude, poignet, m, ferme); bras.add(g); return { k, h, v, coude, poignet, m, ferme }; });
   }
   /* deux bras tendus vers le haut du volant : trop loin, les mains restent en l'air ; trop près, les coudes se plient */
-  function poseBras() {
+  function poseBras(tour = null) {
     if (!membres) membres = membresDe();
     for (const q of membres) {
-      const E = _a.set(OEIL.x + q.k * EPAULE, 0.955, 0.18 + regle.siege), M = _b.copy(HAUT); M.x += q.k * 0.062; const d = _c.copy(M).sub(E), D = d.length(), l = Math.min(D, L1 + L2 - 0.004); d.normalize(); const Pq = _d.copy(E).addScaledVector(d, l);
+      const E = _a.set(OEIL.x + q.k * EPAULE, 0.955, 0.18 + regle.siege), M = _b.copy(HAUT); M.x += q.k * 0.062; q.m.visible = tour === null; q.ferme.visible = tour !== null;
+      // au volant : les mains à neuf heures et quart, elles l'accompagnent jusqu'à un demi-quart de tour, puis glissent sur la jante
+      if (tour !== null) { const f = (q.k > 0 ? 0.1 : Math.PI - 0.1) + clamp(tour, -0.72, 0.72), c = 0.182 * Math.cos(f), h = 0.182 * Math.sin(f); q.ferme.position.set(OEIL.x + c, 0.715 + h * 0.906, -0.42 - h * 0.4226); q.ferme.rotation.set(-25 * DEG, 0, f - (q.k > 0 ? 0 : Math.PI)); M.set(OEIL.x + c * 1.04, q.ferme.position.y - 0.02, q.ferme.position.z + 0.07); } const d = _c.copy(M).sub(E), D = d.length(), l = Math.min(D, L1 + L2 - 0.004); d.normalize(); const Pq = _d.copy(E).addScaledVector(d, l);
       const a = (L1 * L1 - L2 * L2 + l * l) / (2 * l), h = Math.sqrt(Math.max(0, L1 * L1 - a * a)), C = V(E.x + d.x * a + q.k * h * 0.72, E.y + d.y * a - h * 0.69, E.z + d.z * a);
       const tend = (m, u, v2) => { const t = v2.clone().sub(u); m.position.copy(u); m.scale.set(1, t.length(), 1); m.quaternion.setFromUnitVectors(HB, t.normalize()); }; tend(q.h, E, C); tend(q.v, C, Pq); q.coude.position.copy(C); q.poignet.position.copy(Pq); q.poignet.quaternion.copy(q.v.quaternion); q.m.position.copy(Pq); q.m.rotation.set(D - l > 0.01 ? 0.12 : -0.42, 0, 0);
     }
@@ -86,7 +90,7 @@ export function habitacle() {
   let n = 0;
   return {
     cabine, avant, regle, image: rt.texture,
-    bras(on) { bras.visible = on; if (on) poseBras(); },
+    bras(on, tour = null) { bras.visible = on; if (on) poseBras(tour); }, get tour() { return roue.rotation.z; },
     volant(a, tremble = 0) { roue.rotation.z = -a * 270 * DEG + tremble; },
     /* e : { kmh, tours, rap, fam, cale } ; les aiguilles suivent sans sauter */
     cadrans(e, dt) {

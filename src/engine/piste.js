@@ -201,6 +201,7 @@ export function buildPiste(K) {
     },
     net(p) { W2.loin = 0; P = { ...p }; vit = 0; volVu = vol; mot = null; B.net(); met(moi, P); },
     pose2(p, v, w) { P = p; vit = v; vol = w; },
+    mains: true,   // au volant, on voit ses mains ; « S'installer » les pose lui-même
     loin: 0,   // la caméra recule d'autant de mètres : pour montrer le poteau qu'on a dépassé
     /* ce que fait le moteur (mecanique) : la caisse le sent, les compteurs le montrent */
     moteur(m) { mot = m; }, get corps() { return B; }, coup(k, f) { B.coup(k, f); }, get devant() { return mode === 'bord' && Math.cos(oeilY || 0) > 0.2; },
@@ -241,6 +242,7 @@ export function buildPiste(K) {
       if (W2._trace) { const sg = W2._trace; trace.forEach(({ m, l }) => { const A = m.geometry.attributes.position; for (let i = 0; i <= NT; i++) { const d = sg * i / NT * 7.2, q = roule(P, vol, d), av = sg > 0 ? AUTO.emp + 0.35 : -0.35, w = 0.085 * (1 - 0.35 * i / NT), cx = q.x - Math.sin(q.a) * av, cy = q.y + Math.cos(q.a) * av, c = Math.cos(q.a), n = Math.sin(q.a); A.setXYZ(i * 2, cx + c * (l - w), 0.02, -(cy + n * (l - w))); A.setXYZ(i * 2 + 1, cx + c * (l + w), 0.02, -(cy + n * (l + w))); } A.needsUpdate = true; }); }
       if (passant) { const q = passant; q.t += dt; const u = Math.min(1, q.t / q.d), x = lerp(q.de[0], q.a[0], u), y = lerp(q.de[1], q.a[1], u), d = Math.hypot(x - q.g.position.x, y + q.g.position.z); q.g.position.set(x, 0, -y); if (u < 1) K3.animWalk(q.g, d); else if (q.t > q.d + 0.1) { T.remove(q.g); passant = null; } }
       if (dedans) { H.volant(volVu + (D.genre === 'route' ? 0.006 * Math.sin(t * 1.7) * B.allure * kc : 0), ral * 2.5); H.cadrans({ kmh: (m ? m.v : vit) * 3.6, tours: m ? m.tours : 850, rap: m ? m.rap : '', fam: !!(m && (m.fam || m.rap === 'P')), cale: !!(m && m.cale) }, dt); }
+      if (W2.mains) H.bras(dedans, H.tour);
       const v = VUES[mode](), C = K.camera(), k = net || mode !== 'haut' ? 1 : 1 - Math.exp(-dt * 6); net = false; cam.p.lerp(v.p, k); cam.t.lerp(v.t, k); cam.f = v.f; C.position.copy(cam.p); C.lookAt(cam.t); K.setFov(dedans ? siege(C) : cam.f, true);
       const ce = Array.isArray(D.vue) && calee ? calee.t : W2.fond(P.x, P.y); sun.target.position.set(Math.round(ce.x), ce.y, Math.round(ce.z)); sun.position.copy(sun.target.position).add(SOL); sky.position.set(C.position.x, 0, C.position.z); collines.position.set(0, 0, C.position.z);
     }
