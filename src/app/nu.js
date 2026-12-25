@@ -1,6 +1,8 @@
 /* Les pièces de la mise en page nue : une ligne (un nom, une seule chose à droite), une ligne qui se déplie, un interrupteur. */
 import { esc, calme } from './util.js';
 
+/* les étoiles : gagnées en orange, les autres pâles. Le même dessin partout */
+export const etoiles = n => (n ? `<i class="etl" aria-label="${n} étoile${n > 1 ? 's' : ''} sur 3">${'★'.repeat(n)}<s>${'★'.repeat(3 - n)}</s></i>` : '');
 export const CHEV = '<svg class="rg-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 export const COCHE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.5 12.5 4.2 4.2 8.8-9.4"/></svg>';
 export const CROIX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
@@ -40,6 +42,6 @@ export function posePerles(el, oks, { ms = 90, deja = null, sonne = null } = {})
   P.forEach((p, k) => setTimeout(() => { if (!p.isConnected) return; p.className = oks[k] ? (deja && !deja[k] ? 'on neuve' : 'on') : 'ko'; if (sonne) sonne(oks[k], oks[k] ? j++ : j); }, 320 + k * ms));
 }
 /* une commande du tableau de bord : un rond, son dessin, un mot ; un chiffre s'il y en a un à connaître */
-export const cmd = (nom, icone, { attr = '', n = '', fort = false, sous = '' } = {}) => `<button class="cmd${fort ? ' fort' : ''}" ${attr}><i aria-hidden="true">${icone}${n !== '' ? `<em class="num">${esc(n)}</em>` : ''}</i><span>${esc(nom)}</span>${sous ? `<small>${esc(sous)}</small>` : ''}</button>`;
+export const cmd = (nom, icone, { attr = '', n = '', fort = false, sous = '', note = 0 } = {}) => `<button class="cmd${fort ? ' fort' : ''}" ${attr}><i aria-hidden="true">${icone}${n !== '' ? `<em class="num">${esc(n)}</em>` : ''}</i><span>${esc(nom)}</span>${note ? `<small>${etoiles(note)}</small>` : sous ? `<small>${esc(sous)}</small>` : ''}</button>`;
 /* un titre tient sur une ligne : il se serre un peu s'il le faut */
 export function ajuste(t) { t.style.fontSize = ''; if (!t.offsetWidth || !t.classList.contains('une')) return; const p = parseFloat(getComputedStyle(t).fontSize), k = t.clientWidth / t.scrollWidth; if (k < 1) t.style.fontSize = `${Math.max(p * 0.7, p * k - 0.4).toFixed(1)}px`; }

@@ -13,7 +13,7 @@ import { has3D, Engine } from './world.js';
 import { Sound } from './sound.js';
 import { Voice, lire, taire } from './voice.js';
 import { openSheet } from './planning.js';
-import { cmd, poseJauge, tete, ajuste, COCHE, HP, CHEV } from './nu.js';
+import { cmd, poseJauge, tete, ajuste, COCHE, HP, CHEV, etoiles } from './nu.js';
 import { markActive } from './streak.js';
 import { ICO } from './icones.js';
 import { commandes } from './commandes.js';
@@ -46,13 +46,12 @@ function note(m, id, o) { const f = Object.assign({}, faits()), k = cleDe(m, id)
 const NOMS = ['Guidé', 'Sans aide'], PERMIS = 'bilan:permis', PERMIS_OK = 3;   // quatre exercices tirés au sort : il en faut trois
 export function cheminC(m = boite()) {
   const tM = Math.max(1, ...leconsDe(m).map(l => faitDe(m, l.id).t || 0));   // la dernière leçon touchée : faite avec Plot, elle attend d'être refaite sans aide
-  const L = leconsDe(m).map((l, k) => { const f = faitDe(m, l.id), e = f.etoiles || 0; return { id: l.id, num: k + 1, titre: l.nom, un: !!f.avec || e > 0, deux: e >= 2, refaire: e === 1, part: 0, encours: !!f.avec && !e && f.t === tM, t: f.t || 0, etoiles: e, sous: e >= 2 ? `${'★'.repeat(e)}${'☆'.repeat(3 - e)}` : '' }; });
+  const L = leconsDe(m).map((l, k) => { const f = faitDe(m, l.id), e = f.etoiles || 0; return { id: l.id, num: k + 1, titre: l.nom, un: !!f.avec || e > 0, deux: e >= 2, refaire: e === 1, part: 0, encours: !!f.avec && !e && f.t === tM, t: f.t || 0, etoiles: e, sous: e >= 2 ? etoiles(e) : '' }; });
   const p = (etat().permis || {})[m]; L.push({ id: PERMIS, bilan: true, titre: 'Permis blanc', un: !!p && p.n >= PERMIS_OK, deux: !!p && p.n >= PERMIS_OK, refaire: !!p && p.n < PERMIS_OK, part: 0, t: p ? p.t : 0 });
   const i = ici(L), der = ETAPES_C[ETAPES_C.length - 1].id; return { L, i, la: i >= 0 ? L[i].id : null, E: etapes(ETAPES_C.map(e => ({ ...e, ids: [...leconsDe(m).filter(l => l.groupe === e.id).map(l => l.id), ...(e.id === der ? [PERMIS] : [])] })), L, i) };
 }
 /* pour l'accueil de ceux qui viennent apprendre à conduire : la prochaine leçon, et où ils en sont */
 export function ouEnEst() { const m = boite(); if (!m) return { rang: 0, total: 0, titre: 'Apprendre à conduire', part: 0, fini: false, commence: false }; const { L, i } = cheminC(m), l = L[i < 0 ? L.length - 1 : i], N = L.length - 1, n = L.filter(x => x.deux && !x.bilan).length; return { rang: l.num || N, total: N, titre: l.titre, part: n / N, permis: !!l.bilan, fini: i < 0, commence: L.some(x => x.un), temps: temps(l) }; }
-const etoiles = n => (n ? `<i class="etl" aria-label="${n} étoile${n > 1 ? 's' : ''} sur 3">${'★'.repeat(n)}<s>${'★'.repeat(3 - n)}</s></i>` : '');
 
 /* ============================== l'onglet ============================== */
 let vitrineTok = 0, choisie = null;
@@ -91,14 +90,15 @@ function vitrine(L) {
     await wait(700);
     while (live()) {
       W.net(L.depart); W.volant(0);
-      if (L.route) { let y = 0, t = 0; const v = L.id === 'cote' ? 1.6 : 4; await new Promise(r => { const off = W.onTick(dt => { t += dt; const q = Math.min(1, t / 1.2) * v; y += q * dt; W.pose2({ x: 1.75, y, a: 0 }, q, 0); if (!live() || y > (L.id === 'cote' ? 22 : 90)) { off(); r(); } }); }); }
+      if (L.route) { let y = 0, t = 0; const v = L.id === 'cote' ? 1.6 : 4; await new Promise(r => { const off = W.onTick(dt => { if (!live()) { off(); r(); return; } t += dt; const q = Math.min(1, t / 1.2) * v; y += q * dt; W.pose2({ x: 1.75, y, a: 0 }, q, 0); if (y > (L.id === 'cote' ? 22 : 90)) { off(); r(); } }); }); }
       else for (const g of L.gestes) { if (!live()) return; if (g.k === 'vol') { await glisse(W, g.v, 650, live); } else if (g.k === 'va') { await parcours(W, g, 1.15, live); await wait(260); } }
       if (!live()) return; await wait(1600); if (live() && Engine.xfade) Engine.xfade(600);
     }
   })();
 }
-const glisse = (W, v, ms, live) => new Promise(r => { const a = W.volV || 0; let t = 0; const off = W.onTick(dt => { t += dt * 1000; const u = Math.min(1, t / ms), e = u * u * (3 - 2 * u); W.volV = a + (v - a) * e; W.volant(W.volV); if (u >= 1 || !live()) { off(); r(); } }); });
-const parcours = (W, g, vm, live) => new Promise(r => { const M = Math.abs(g.m), s = Math.sign(g.m); let d = 0, v = 0; const off = W.onTick(dt => { v = Math.min(vm, v + 1.4 * dt, Math.sqrt(2 * 1.1 * Math.max(0, M - d)) + 0.03); d = Math.min(M, d + v * dt); W.pose2(roule(g.de, g.vol, s * d), s * v, g.vol); W.freine(M - d < 0.5); if (d >= M - 0.002 || !live()) { off(); r(); } }); });
+/* une leçon qu'on quitte ne touche plus à la voiture de la suivante (Tom : un toit géant entre deux leçons) */
+const glisse = (W, v, ms, live) => new Promise(r => { const a = W.volV || 0; let t = 0; const off = W.onTick(dt => { if (!live()) { off(); r(); return; } t += dt * 1000; const u = Math.min(1, t / ms), e = u * u * (3 - 2 * u); W.volV = a + (v - a) * e; W.volant(W.volV); if (u >= 1) { off(); r(); } }); });
+const parcours = (W, g, vm, live) => new Promise(r => { const M = Math.abs(g.m), s = Math.sign(g.m); let d = 0, v = 0; const off = W.onTick(dt => { if (!live()) { off(); r(); return; } v = Math.min(vm, v + 1.4 * dt, Math.sqrt(2 * 1.1 * Math.max(0, M - d)) + 0.03); d = Math.min(M, d + v * dt); W.pose2(roule(g.de, g.vol, s * d), s * v, g.vol); W.freine(M - d < 0.5); if (d >= M - 0.002) { off(); r(); } }); });
 
 /* ============================== la leçon ============================== */
 /* les bases : on conduit tout de suite. Une manœuvre : on la voit d'abord. */
@@ -140,24 +140,26 @@ function pupitre(S) {
   const L = S.L, m = S.m, el = $('#piBord'), demo = S.phase === 'regarde' && !L.route; if (S.C) S.C.jette(); el.hidden = false; $('#piFin').hidden = true; $('#piHaut').hidden = false; $('#piPied').classList.remove('frisee'); { const f = $('#piPied>.frise'); if (f) f.remove(); } $('#piPied').classList.remove('fini'); $('#s-piste').classList.add('roule'); $('#piPied').style.minHeight = '';
   // pour se garer : le volant, le levier, et une pédale qu'on tient ; les vraies pédales viennent après, si on veut
   const conf = L.route ? { volant: false, pedales: PEDALES[m], levier: L.grille ? 'grille' : m === 'auto' ? ['P', 'R', 'N', 'D'] : ['1', 'N', '2'], fam: !!L.fam } : demo ? { volant: true, pedales: [], levier: null } : { volant: true, roule: S.simple, pedales: S.simple ? [] : m === 'auto' ? (L.id === 'tourner' ? ['frein', 'gaz'] : ['frein']) : ['emb', 'frein'], levier: m === 'auto' ? ['P', 'R', 'N', 'D'] : ['1', 'N', 'R'] };
-  S.C = commandes(el, conf, { passe: r => passe(S, r), fam: () => { S.V.fam = !S.V.fam; S.C.main2(S.V.fam); haptic('heavy'); Sound.ui('levier'); S.touche = 'fam'; S.touche2 = true; }, touche: k => { S.touche = k; S.muet = 0; S.touche2 = true; }, autre: k => pasEncore(S, k), pose: k => elleReste(S, k) });
+  S.C = commandes(el, conf, { passe: r => passe(S, r), fam: () => { S.V.fam = !S.V.fam; S.C.main2(S.V.fam); haptic('heavy'); Sound.ui('levier'); S.touche = 'fam'; S.touche2 = true; }, touche: k => { S.touche = k; S.muet = 0; S.touche2 = true; if (S.intro) S.intro(); }, autre: k => pasEncore(S, k), pose: k => elleReste(S, k) });
 }
 /* il touche autre chose que ce qu'on attend : on ne le gronde pas, on remontre le doigt */
 /* la première fois qu'il lève le doigt : la pédale, elle, ne remonte pas */
 function elleReste(S, k) { if (etat().reste || k === 'gaz' || S.C[k] < 0.15) return; range({ reste: true }); aideTenue(S, k === 'emb' ? 'Ici, l’embrayage reste où tu le laisses.' : 'Ici, le frein reste où tu le laisses.'); }
-function pasEncore(S, k) { if (S.err && S.err.reprise) { haptic('ko'); appelle(); return; } if (S.intro) { S.intro(); return; } haptic(); S.muet = 0; if (k === 'arret') { aideTenue(S, S.m === 'auto' ? 'D’abord, passe sur D ou R.' : 'D’abord, passe la première ou la marche arrière.'); return; } if (S.C.guide) S.C.doigt(S.C.guide); if (!(S.aideFin > performance.now())) aideTenue(S, 'Suis le doigt orange.'); }
+function pasEncore(S, k) { if (S.err && S.err.reprise) { haptic('ko'); appelle(); return; } if (S.intro) { S.intro(); return; } haptic(); S.muet = 0; if (k === 'arret') { aideTenue(S, S.m === 'auto' ? 'D’abord, passe sur D ou R.' : 'D’abord, passe la première ou la marche arrière.'); return; } if (S.C.guide) { S.C.doigt(S.C.guide); if (!(S.aideFin > performance.now())) aideTenue(S, 'Suis le doigt orange.'); } else aideTenue(S, k === 'gaz' ? 'Pas besoin d’accélérer.' : 'Attends encore un peu.'); }
 const parle = t => t.replace(/2e /g, 'deuxième ').replace(/…/g, '.').replace(/(\d+) m\b/g, (a, n) => `${n} mètre${n > 1 ? 's' : ''}`);
 const dire = (S, t, { sur = null, aide = '', voix = true } = {}) => {
   if (S.err) return Promise.resolve(false);   // une erreur est à l'écran : elle y reste
   const p = $('#piDit'), chg = p.textContent !== t; if (sur !== null) $('#piK').textContent = sur;
   if (chg) { p.innerHTML = fr(t); p.classList.remove('neuf'); void p.offsetWidth; p.classList.add('neuf'); } petite(S, aide);
-  S.dernier = t; return voix && chg ? lire(parle(t)) : Promise.resolve(true);
+  S.dernier = t; if (!voix || !chg) return Promise.resolve(true);
+  const n = S.nVoix = (S.nVoix || 0) + 1; S.parle = true; return lire(parle(t)).then(r => { if (n === S.nVoix) S.parle = false; return r; });
 };
 /* la petite ligne, sous la consigne. Un mot « tenu » reste le temps d'être lu ; celui d'après attend son tour (Nour en ratait qui ne restaient qu'une demi-seconde) */
 const petite = (S, t, vite = false) => { if (S.err) return; if (!vite && S.aideFin > performance.now()) { S.aideApres = t; return; } S.aideFin = 0; S.aideApres = null; const e = $('#piAide'), h = fr(t); if (S.aideVu !== h) { S.aideVu = h; e.innerHTML = h; } };
 const aide = (S, t) => petite(S, t), aideTenue = (S, t) => { petite(S, t, true); S.aideFin = performance.now() + 1500 + t.length * 65; };
-/* une correction, pendant qu'il a le doigt dessus : tout de suite, et dite, car ses yeux sont sur la route */
-const reprise1 = (S, t) => { if (!t || S.err) return; petite(S, t, true); S.aideFin = performance.now() + 900 + t.length * 45; lire(parle(t)); };
+/* une correction, pendant qu'il a le doigt dessus : tout de suite, et dite, car ses yeux sont sur la route. Un simple conseil, lui, ne coupe
+   pas la consigne qu'on est en train de lire (« Arrêté ! Passe sur… » : Awa n'a jamais entendu la fin) */
+const reprise1 = (S, t, presse = false) => { if (!t || S.err) return; petite(S, t, true); S.aideFin = performance.now() + 900 + t.length * 45; if (presse || !S.parle) lire(parle(t)); };
 /* un mot pressé (calé, trop près…) : il prend la place de la consigne, puis la rend */
 async function alerte(S, t, ms = 2600) { if (S.err) return; const tok = S.al = (S.al || 0) + 1, p = $('#piDit'), avant = S.consigne || ''; p.innerHTML = fr(t); p.classList.add('al'); haptic('ko'); S.dernier = t; await Promise.all([wait(Math.max(ms, 1500 + t.length * 72)), lire(parle(t), false).then(() => wait(500))]);   /* il reste le temps d'être lu, et la voix finit sa phrase */ if (!vif(S) || tok !== S.al) return; p.classList.remove('al'); if (S.consigne || avant) { p.innerHTML = fr(S.consigne || avant); S.dernier = S.consigne || S.dernier; } }
 
@@ -188,7 +190,7 @@ function pas(S, dt) {
   const cale0 = V.cale; V.pas(dt); if (S.gel) V.v = 0;
   S.lancee = Math.abs(V.v) > 1.2 ? 2.5 : Math.max(0, (S.lancee || 0) - dt);   // elle roulait il y a un instant
   if (V.cale && !cale0) { const c = causeCale(S); Sound.ui('cale'); vibre('cale'); W.coup('cale'); if (S.J) S.J.cale = c; if (S.surCale) S.surCale(c); }
-  if (V.cale && V.emb > 0.9) { V.demarre(); Sound.ui('demarreur'); vibre('lourd'); if (S.surDepart) S.surDepart(); }
+  if (V.cale && V.emb > 0.9) { V.demarre(); Sound.ui('demarreur'); vibre('lourd'); if (S.surDepart) S.surDepart(); if (!etat().cle) { range({ cle: true }); wait(1400).then(() => { if (vif(S)) aideTenue(S, 'Dans certaines voitures, il faut aussi remettre le contact.'); }); } }
   if (S.J && V.choc > 6.2 && Math.abs(V.v) > 0.4) S.J.sec = S.J.sec || (C.frein > 0.25 ? 'frein' : 'emb');
   const B = W.corps, prend = V.mode === 'manuelle' && V.rap !== 'N' ? prise(V.emb) : 0;
   Sound.regime(V.cale ? 0 : V.tours, V.gaz, B.tremble, W.devant); Sound.roule(V.kmh, V.frein, -B.a * Math.sign(V.v || 1), W.devant);
@@ -270,14 +272,20 @@ const cible = g => (g.k === 'rap' ? '=' + g.r : g.k === 'ped' ? g.vise : g.k), d
 const actifsDe = (S, g) => (g.k === 'rap' ? (S.L.route || S.simple ? ['lev'] : ['lev', 'emb', 'frein']) : g.k === 'oeil' ? [] : g.k === 'vol' ? ['vol'] : g.k === 'va' ? (S.simple ? ['va'] : ['emb', 'frein', 'gaz']) : [g.vise, g.aussi, ...(g.demo.gaz === 0 && g.vise !== 'gaz' ? ['gaz'] : [])].filter(Boolean));
 /* le doigt reste tant qu'on n'a pas touché la commande, et revient si on ne fait plus rien ; au bout d'un moment, Plot redit la phrase */
 function guide(S, g, dg = doigtDe(S, g)) {
-  let la = true, redit = 0, fixe = 0, vu = null; S.C.doigt(dg); S.muet = 0;
-  S.guette = dt => { const actif = S.C.tient || S.C.roule || S.C.main, q = S.C.main ? S.C.vol : S.C.tient ? S.C[S.C.tient] : null;
+  let la = true, redit = 0, fixe = 0, vu = null, faux = 0; S.C.doigt(dg); S.muet = 0;
+  S.guette = dt => {
+    // il appuie sur l'accélérateur alors qu'on attend le frein (ou l'embrayage) : une phrase, et le doigt orange revient au bon endroit
+    faux = S.C.tient === 'gaz' && g.k === 'ped' && g.vise !== 'gaz' && g.aussi !== 'gaz' ? faux + dt : 0;
+    if (faux > (S.touche === 'gaz' ? 0.35 : 0.9)) { faux = -4; haptic('ko'); reprise1(S, S.touche === 'gaz' && g.vise === 'frein' ? 'Ça, c’est l’accélérateur. Le frein est à gauche.' : 'Lâche l’accélérateur.', true); S.C.doigt(dg); la = true; return; }
+     const actif = S.C.tient || S.C.roule || S.C.main, q = S.C.main ? S.C.vol : S.C.tient ? S.C[S.C.tient] : null;
     if (q === null) { fixe = 0; vu = null; } else if (vu !== null && Math.abs(q - vu) < 0.006) { fixe += dt; if (fixe > 1.3) { fixe = -4; reprise1(S, (S.corrige && S.corrige()) || autrePied(S, g)); } } else { fixe = Math.min(0, fixe); vu = q; }
-    if (actif && la) { la = false; S.C.doigt(null); } else if (!actif && !la && S.muet > 2.2) { la = true; S.C.doigt(dg); } if (!actif && S.touche && S.muet > 1.3 && S.muet < 1.3 + dt * 1.5 && S.corrige) reprise1(S, S.corrige()); redit = actif ? 0 : redit + dt; if (redit > 11) { redit = -1e9; lire(parle(g.dit)); } };
+    if (actif && la && !(S.C.tient === 'gaz' && g.vise !== 'gaz')) { la = false; S.C.doigt(null); } else if (!actif && !la && S.muet > 2.2) { la = true; S.C.doigt(dg); } if (!actif && S.touche && S.muet > 1.3 && S.muet < 1.3 + dt * 1.5 && S.corrige) reprise1(S, S.corrige()); redit = actif ? 0 : redit + dt; if (redit > 11) { redit = -1e9; lire(parle(g.dit)); } };
 }
 /* le doigt est resté sur la pédale d'avant */
 const autrePied = (S, g) => { const k = S.C.tient; if (!k || k === g.vise || k === g.aussi) return ''; return k === 'gaz' ? 'Lâche l’accélérateur.' : `Tu peux lever le doigt : ${k === 'emb' ? 'l’embrayage' : 'le frein'} reste en place.`; };
 const finGuide = S => { S.guette = null; S.corrige = null; S.C.doigt(null); };
+/* la zone où poser le pied, quand la phrase en parle : la même avec Plot et sans aide */
+const zoneDe = g => { const z = g && g.k === 'ped' ? g.demo[g.vise] : null; return typeof z !== 'number' ? null : g.borne ? g.borne : g.vise === 'emb' && z > 0.1 && z < 0.9 ? [z - 0.1, z + 0.12] : g.vise === 'frein' && z > 0.1 && z < 0.9 ? [z - 0.13, z + 0.13] : null; };
 /* il s'est arrêté à côté du but : on lui dit de quel côté corriger, jamais seulement « refais » */
 const corrigeDe = (S, g) => () => {
   const C = S.C, cote = x => (x > 0 ? 'droite' : 'gauche');
@@ -292,8 +300,10 @@ const corrigeDe = (S, g) => () => {
   if (g.k !== 'ped' || typeof g.demo[g.vise] !== 'number' || g.vise === 'gaz' || (S.touche !== g.vise && C.tient !== g.vise)) return '';   // il n'y a pas encore touché : le doigt orange montre, on ne corrige rien
   const z = g.demo[g.vise], c = C[g.vise]; return z === 1 ? (c < 0.92 ? 'Encore : jusqu’en bas.' : '') : z === 0 ? (c > 0.08 ? 'Encore : jusqu’en haut.' : '') : g.vise === 'frein' && c < z - 0.13 ? 'Appuie un peu plus.' : '';
 };
+/* une distance qui se lit : de dix en dix au loin, puis de cinq en cinq, puis de deux en deux (Karim : « ça défile, je ne lis pas ») */
+export const paliers = d => (d > 30 ? Math.ceil(d / 10) * 10 : d > 8 ? Math.ceil(d / 5) * 5 : Math.max(2, Math.ceil(d / 2) * 2));
 /* la zone bleue passe sous le capot quand on arrive dessus : on dit où elle est */
-function loinDe(S) { const Z = S.L.decor.zone, y = S.P.y + AUTO.av; if (S.indice || (!Z && !S.L.plotY) || S.V.v < 0.3) return; const d = (Z ? Z[0] : S.L.plotY) - y; aide(S, Z ? (d > 0.4 ? `Zone bleue dans ${Math.ceil(d)} m` : y < Z[1] ? 'Tu es dedans : arrête-toi.' : 'Tu l’as dépassée.') : d > 0.4 ? `Poteau dans ${Math.ceil(d)} m` : ''); }
+function loinDe(S) { const Z = S.L.decor.zone, y = S.P.y + AUTO.av; if (S.indice || (!Z && !S.L.plotY) || S.V.v < 0.3) return; const d = (Z ? Z[0] : S.L.plotY) - y; aide(S, Z ? (d > 0.4 ? `Zone bleue dans ${paliers(d)} m` : y < Z[1] ? 'Tu es dedans : arrête-toi.' : 'Tu l’as dépassée.') : d > 0.4 ? `Poteau dans ${paliers(d)} m` : ''); }
 async function avec(S) {
   const tok = ++S.tok, L = S.L, C = S.C, V = S.V, ok = () => vif(S) && S.tok === tok, n = L.gestes.length; $('#piBord').classList.remove('demo'); passer(S, null); C.libre = C.volLibre = true; S.gel = L.route ? null : 'tout'; S.suit = null; S.pilote = null; if (S.simple) auDoigt(S); S.surCale = null; S.retenu = false;
   S.vus = S.sautes = 0; if (L.route) S.but = S.temps = 0;   // on lit d'abord, rien ne bouge
@@ -315,9 +325,9 @@ async function avec(S) {
       S.montreAide = () => S.W.aide({ trace: Math.sign(g.m), but: g.a, repere: g.repere }); S.montreAide(); retro(S, g.m < 0 ? g.retro || L.retro : null); trajet(S, g); S.gel = null; guide(S, g); if (!S.simple) S.pilote = null;
       if (S.simple && !S.ditSimple) { S.ditSimple = true; aideTenue(S, 'Je m’occupe des pédales. Toi, pense au volant.'); if (g.aide) wait(S.aideFin - performance.now()).then(() => { if (ok() && S.g === g && !S.arrive) aide(S, g.aide); }); }
       else if (!g.aide) aide(S, S.simple && !S.ditPieds ? (S.ditPieds = true, S.m === 'auto' ? 'En vraie voiture : tu relâches un peu le frein.' : 'En vraie voiture : l’embrayage à mi-hauteur.') : '');
-      await jusqua(S, () => S.arrive); if (!ok()) return; tient(S); V.v = 0; S.chemin = null; S.gel = 'tout'; S.montreAide = null; finGuide(S); if (g.repere) { C.actifs([]); C.montre(null); aide(S, ''); const t = g.ici || 'C’est ici : regarde ton repère.'; await Promise.race([Promise.all([dire(S, t).then(() => wait(900)), wait(1500 + t.length * 62)]), new Promise(r => { S.intro = r; })]); S.intro = null; if (!ok()) return; taire(); } S.W.aide(null);
+      await jusqua(S, () => S.arrive); if (!ok()) return; tient(S); V.v = 0; S.chemin = null; S.gel = 'tout'; S.montreAide = null; finGuide(S); if (g.repere) { C.actifs([]); C.montre(null); aide(S, ''); const t = g.ici || 'C’est ici : regarde ton repère.'; await Promise.race([Promise.all([dire(S, t).then(() => wait(350)), wait(document.documentElement.classList.contains('grand') ? 1500 + t.length * 62 : 1100 + t.length * 42)]), new Promise(r => { S.intro = r; })]); S.intro = null; if (!ok()) return; taire(); } S.W.aide(null);
     } else if (g.k === 'ped') {
-      const D = g.demo, z = D[g.vise]; if (typeof z === 'number') C.zone(g.vise, g.borne ? g.borne : g.vise === 'emb' && z > 0.1 && z < 0.9 ? [z - 0.1, z + 0.12] : g.vise === 'frein' && z > 0.1 && z < 0.9 ? [z - 0.13, z + 0.13] : null);
+      const D = g.demo, z = D[g.vise]; if (typeof z === 'number') C.zone(g.vise, zoneDe(g));
       if (g.cible) S.suit = () => S.W.arret(V.frein > 0.12 && V.v > 0.3 ? S.P.y + AUTO.av + V.v ** 2 / (2 * Math.max(0.6, 9500 * V.frein ** 2 / 1150)) : null);
       // le bon pied est posé là où il faut : le temps coule ; il n'y est plus : le temps attend
       const pose = () => (C.tient ? C.tient === g.vise || (D.gaz === 0 && C.tient !== 'gaz' && C[g.vise] > 0.2) : g.vise === 'fam' ? false : g.vise === 'gaz' ? false : g.vise === 'frein' && z > 0 ? V.frein > 0.2 : typeof z === 'number' && z > 0.1 && z < 0.9 ? Math.abs(C.emb - z) < 0.16 : g.vise !== 'gaz' && z === 0 ? C[g.vise] < 0.1 : g.vise !== 'gaz' && z === 1 ? C[g.vise] > 0.9 : false);
@@ -428,7 +438,7 @@ function conseil(S) {
   if (g.k === 'croise') return { t: 'Attends… je te dis quand freiner.', c: null, d: null }; if (g.k === 'laisse') return { t: g.dit, c: null, d: null };
   // le levier ne va pas avec le geste : il est parti dans l'autre sens trop tôt
   if (g.k === 'va' && !L.route) { const faut = g.m > 0 ? av : 'R'; if (V.rap !== faut) return { t: g.m > 0 ? (auto ? 'Pas encore assez loin : repasse sur D.' : 'Pas encore assez loin : repasse la première.') : (auto ? 'Passe sur R, la marche arrière.' : 'Passe la marche arrière.'), c: '=' + faut, d: { k: '=' + faut }, tr: Math.sign(g.m), but: g.a, repere: g.repere }; }
-  return { t: g.dit, c: cible(g), d: doigtDe(S, g), z: g.borne ? [g.vise, g.borne] : null, oeil: g.k === 'oeil', tr: g.k === 'va' ? Math.sign(g.m) : g.k === 'vol' ? n : 0, but: g.k === 'va' ? g.a : null, repere: g.repere, fige: true };
+  return { t: g.dit, c: cible(g), d: doigtDe(S, g), z: zoneDe(g) ? [g.vise, zoneDe(g)] : null, oeil: g.k === 'oeil', tr: g.k === 'va' ? Math.sign(g.m) : g.k === 'vol' ? n : 0, but: g.k === 'va' ? g.a : null, repere: g.repere, fige: true };
 }
 /* il croit avoir fini : dire ce qui manque encore */
 function manque(S) {
@@ -456,7 +466,9 @@ async function seul(S) {
     const bout = L.plotY ? L.plotY + AUTO.ar + 12 : L.decor.zone ? L.decor.zone[1] + 14 : 520; let rate = false;
     const depasse = () => { if (rate || S.P.y < bout) return rate; rate = true; if (S.blanc) { rateBlanc(S, L.plotY ? 'Poteau dépassé.' : L.decor.zone ? 'Zone bleue dépassée.' : 'C’est le bout de la route.'); return true; } tient(S); S.err = null; S.suit = null; S.consigne = ''; alerte(S, L.plotY ? 'Poteau dépassé. On recommence : freine bien avant.' : L.decor.zone ? 'Zone bleue dépassée. On recommence : freine plus tôt.' : 'C’est le bout de la route. On recommence.', 2600).then(() => { if (ok()) { if (Engine.xfade) Engine.xfade(420); remet(S); seul(S); } }); return true; };
     const ligne = () => { const g = L.gestes[S.ix]; W.arret(L.plotY && S.aidant && g && g.cible && V.frein > 0.12 && V.v > 0.3 ? S.P.y + AUTO.av + V.v ** 2 / (2 * Math.max(0.6, 9500 * V.frein ** 2 / 1150)) : null); };
-    let parti = !!L.plotY, dernier = V.rap; S.suit = dt => { if (depasse()) return; suisGeste(S, dt); ligne(); loinDe(S); if (Math.abs(V.v) > 1) parti = true; J.recul = Math.max(J.recul, V.recul); if (V.recul > 1.1) { if (S.blanc) { rateBlanc(S, 'Elle a reculé.'); return; } S.err = null; V.recul = 0; V.v = 0; if (Engine.xfade) Engine.xfade(480); S.P = { ...L.depart }; W.net(S.P); W.moteur(V); tient(S); if (S.m === 'manuelle') { V.fam = true; S.C.main2(true); V.frein = S.C.frein = 0; S.C.maj(); S.ix = 2; } else S.ix = 1; alerte(S, S.m === 'manuelle' ? 'Elle a reculé : l’embrayage n’était pas assez remonté.' : 'Elle a reculé : accélère dès que tu lâches le frein.', 3000); indice(S, true); return; } if (V.rap !== dernier) { if (+V.rap > +dernier && V.kmh > 3 && (S.tMax < 1500 || S.tMax > 4200)) J.regime = true; dernier = V.rap; S.tMax = 0; } S.tMax = Math.max(V.emb < 0.1 ? V.tours : 0, S.tMax || 0); if (parti && Math.abs(V.v) < 0.03 && !S.C.gaz && !V.cale && S.P.y > 3) { if (S.consigne !== S.gare) { S.gare = S.consigne = L.plotY ? 'Arrêté.' : S.m === 'auto' ? 'Passe sur P.' : 'Mets le point mort : N.'; dire(S, S.consigne, { sur: surSeul(S) }); S.C.montre(L.plotY ? null : S.m === 'auto' ? '=P' : '=N'); } } else if (S.gare && Math.abs(V.v) > 0.6) { S.gare = null; S.consigne = L.seul; S.C.montre(null); dire(S, S.consigne, { sur: surSeul(S), voix: false }); } };
+    let parti = !!L.plotY, dernier = V.rap; S.suit = dt => { if (S.intro || depasse()) return; suisGeste(S, dt); ligne(); loinDe(S); if (Math.abs(V.v) > 1) parti = true; J.recul = Math.max(J.recul, V.recul); if (V.recul > 1.1) { if (S.blanc) { rateBlanc(S, 'Elle a reculé.'); return; } S.err = null; V.recul = 0; V.v = 0; if (Engine.xfade) Engine.xfade(480); S.P = { ...L.depart }; W.net(S.P); W.moteur(V); tient(S); if (S.m === 'manuelle') { V.fam = true; S.C.main2(true); V.frein = S.C.frein = 0; S.C.maj(); S.ix = 2; } else S.ix = 1; alerte(S, S.m === 'manuelle' ? 'Elle a reculé : l’embrayage n’était pas assez remonté.' : 'Elle a reculé : accélère dès que tu lâches le frein.', 3000); indice(S, true); return; } if (V.rap !== dernier) { if (+V.rap > +dernier && V.kmh > 3 && (S.tMax < 1500 || S.tMax > 4200)) J.regime = true; dernier = V.rap; S.tMax = 0; } S.tMax = Math.max(V.emb < 0.1 ? V.tours : 0, S.tMax || 0); if (parti && Math.abs(V.v) < 0.03 && !S.C.gaz && !V.cale && S.P.y > 3) { if (S.consigne !== S.gare) { S.gare = S.consigne = L.plotY ? 'Arrêté.' : S.m === 'auto' ? 'Passe sur P.' : 'Mets le point mort : N.'; dire(S, S.consigne, { sur: surSeul(S) }); S.C.montre(L.plotY ? null : S.m === 'auto' ? '=P' : '=N'); } } else if (S.gare && Math.abs(V.v) > 0.6) { S.gare = null; S.consigne = L.seul; S.C.montre(null); dire(S, S.consigne, { sur: surSeul(S), voix: false }); } };
+    // ici, la voiture roule déjà quand ça commence : on lit d'abord, et c'est l'élève qui donne le départ (Karim, surpris en plein permis blanc)
+    if (L.plotY) { S.but = S.temps = 0; aideTenue(S, 'Touche la route quand tu es prêt.'); S.aideFin = 1e12; S.C.doigt({ el: $('#v-piste') }); await new Promise(r => { S.intro = r; }); S.intro = null; if (!ok()) return; haptic(); S.C.doigt(null); S.aideFin = 0; aide(S, ''); S.but = 1; }
     if (L.plotY) await croisiere(S, () => rate); if (!ok()) return;
     await jusqua(S, () => parti && !rate && Math.abs(V.v) < 0.03 && (L.plotY || V.rap === (S.m === 'auto' ? 'P' : 'N')), 0.5); if (!ok()) return;
   } else {
@@ -532,34 +544,46 @@ let permis = null;
 const tirage = () => { const au = (...x) => x[Math.floor(Math.random() * x.length)]; return ['installer', 'arret', au('bataille', 'creneau', 'epi'), au('demi-tour', 'courbe', 'arriere')]; };
 function lancePermis(L = tirage()) { permis = { L, k: 0, R: [] }; show('piste', { lecon: L[0], phase: 'seul', lu: true, force: true, permis: true }); }
 /* pourquoi c'est raté : la première chose qui a manqué, dite comme à la fin d'une leçon */
-const causeDe = (S, B) => { const l = B.lignes.find(x => !x[1]); if (!l) return ''; const f = RATE[l[0]], r = typeof f === 'function' ? f(S.J, l[2]) : f || [l[0], ''], q = Array.isArray(r) ? r : r[S.m] || r[(S.J && S.J.sec) || 'frein']; return q[0]; };
+const causeDe = (S, B) => { const l = B.lignes.find(x => !x[1]); if (!l) return ''; if (S.L.installe) return `${l[0]} : ${l[2]}`; const f = RATE[l[0]], r = typeof f === 'function' ? f(S.J, l[2]) : f || [l[0], ''], q = Array.isArray(r) ? r : r[S.m] || r[(S.J && S.J.sec) || 'frein']; return q[0]; };
 function finBlanc(S, B, f) {
   const P = S.blanc, ok = B.ok && B.etoiles >= 2; if (B.ok && !S.L.installe) note(S.m, S.L.id, { avec: true, etoiles: B.etoiles }); markActive(); P.R.push({ nom: S.L.nom, ok, cause: ok ? '' : (B.cause || causeDe(S, B)).replace(/\.$/, '') });
-  const n = P.R.length, tot = P.L.length, fini = n === tot, juste = P.R.filter(r => r.ok).length, recu = juste >= PERMIS_OK, pp = $('#piPied'), passager = Engine.passager && Engine.passager();
-  if (fini) { const a = etat().permis || {}, v = a[S.m]; range({ permis: Object.assign({}, a, { [S.m]: { n: Math.max(juste, v ? v.n : 0), t: Date.now() } }) }); }
+  const n = P.R.length, tot = P.L.length, fini = n === tot, juste = P.R.filter(r => r.ok).length, recu = juste >= PERMIS_OK, perdu = !fini && !P.force && n - juste > tot - PERMIS_OK, pp = $('#piPied'), passager = Engine.passager && Engine.passager();
+  if (fini || perdu) { const a = etat().permis || {}, v = a[S.m]; range({ permis: Object.assign({}, a, { [S.m]: { n: Math.max(juste, v ? v.n : 0), t: Date.now() } }) }); }
   // les quatre exercices, sur le bord du tableau : réussi, raté, à venir
   const L = P.L.map((id, k) => ({ id: 'x' + k, num: k + 1, titre: lecon(id, S.m).nom, un: !!P.R[k] && P.R[k].ok, deux: !!P.R[k] && P.R[k].ok, rate: !!P.R[k] && !P.R[k].ok, part: 0 }));
   poseFrise(pp, { etape: { id: 'permis' + n, num: 0, nom: 'Permis blanc', etat: 'ici', lecons: L }, la: fini ? null : 'x' + n, vu: null, choisir() {} });
   const ligne = r => `<li class="${r.ok ? 'ok' : 'ko'}"><i>${r.ok ? COCHE : '!'}</i><span>${esc(r.nom)}${r.cause ? `<small>${fr(r.cause)}</small>` : ''}</span></li>`;
   f.innerHTML = fini ? `<p class="sur">Permis blanc · ${juste} sur ${tot}</p><h1 class="titre">${recu ? 'Reçu !' : 'Pas encore'}</h1><ul class="pi-bil">${P.R.map(ligne).join('')}</ul><button class="btn">${recu ? 'Terminer' : 'Repasser'}</button>${recu ? '' : `<div class="cmds">${cmd('Mes leçons', ICO.liste, { attr: 'data-k="0"' })}</div>`}`
+    : perdu ? `<p class="sur">Permis blanc · il en faut ${PERMIS_OK} sur ${tot}</p><h1 class="titre">Pas encore</h1><ul class="pi-bil">${P.R.map(ligne).join('')}</ul><button class="btn">Repasser</button><div class="cmds">${cmd('Finir quand même', ICO.fini, { attr: 'data-k="s"' })}${cmd('Mes leçons', ICO.liste, { attr: 'data-k="0"' })}</div>`
     : `<p class="sur">${esc(S.L.nom)}</p><h1 class="titre">${ok ? 'Réussi' : 'Raté'}</h1>${ok ? '' : `<p class="note pi-but-l">${fr(P.R[n - 1].cause)}.</p>`}<button class="btn">Exercice suivant</button>`;
   const quitte = () => { permis = null; choisie = null; show('conduire'); }, suite = () => { P.k++; if (Engine.xfade) Engine.xfade(420); commence(P.L[P.k], 'seul', false, true); };
-  if (!fini) pp.style.minHeight = '';   // deux lignes et un bouton : le tableau se baisse, la route reprend la place
-  const go = $('.btn', f); go.addEventListener('click', () => { haptic(); Sound.ui('tap'); if (!fini) suite(); else if (recu) quitte(); else lancePermis(); }); touche(go); $$('[data-k]', f).forEach(b => b.addEventListener('click', () => { haptic(); quitte(); })); glideRegion(420);
+  if (!fini && !perdu) pp.style.minHeight = '';   // deux lignes et un bouton : le tableau se baisse, la route reprend la place
+  const go = $('.btn', f); go.addEventListener('click', () => { haptic(); Sound.ui('tap'); if (perdu) lancePermis(); else if (!fini) suite(); else if (recu) quitte(); else lancePermis(); }); touche(go); $$('[data-k]', f).forEach(b => b.addEventListener('click', () => { haptic(); if (b.dataset.k === 's') { P.force = true; suite(); } else quitte(); })); glideRegion(420);
   if (fini ? recu : ok) { Sound.ui('ok'); haptic('ok'); if (passager && !S.L.installe) { passager.arrive(); setTimeout(() => { if (vif(S)) passager.content(fini ? 'joie' : 'pouce'); }, 560); setTimeout(() => { if (vif(S)) passager.sort(); }, fini ? 3600 : 2300); } }
-  const t = $('.titre', f).textContent; wait(500).then(() => { if (vif(S) && !f.hidden) lire(parle(fini ? `${t} ${juste} exercices réussis sur ${tot}.` : `${t}.`), false); });
+  const t = $('.titre', f).textContent; wait(500).then(() => { if (vif(S) && !f.hidden) lire(parle(fini ? `${t} ${juste} exercice${juste > 1 ? 's' : ''} réussi${juste > 1 ? 's' : ''} sur ${tot}.` : perdu ? `${t}. Il en faut ${PERMIS_OK} sur ${tot}.` : `${t}.`), false); });
+}
+
+/* le permis blanc ne se met pas en pause : on demande avant de le quitter, comme à l'examen blanc du code. La voiture attend pendant ce temps. */
+function quitter() {
+  const S = run, P = S && S.blanc, part = () => { permis = null; show('conduire'); };
+  if (!P || P.R.length >= P.L.length || P.R.filter(r => !r.ok).length > P.L.length - PERMIS_OK) { part(); return; }
+  S.but = S.temps = 0; Sound.moteur(false);
+  openSheet(`${tete('Quitter le permis blanc ?', 'Il ne se met pas en pause : tes exercices seront perdus.')}<button class="btn" data-close>Continuer</button><button class="lien rouge" id="piPart" data-close>Quitter</button>`, sh => { $('#piPart', sh).addEventListener('click', part); });
+  const attend = setInterval(() => { if ($('#sheetOv').classList.contains('on')) return; clearInterval(attend); if (vif(S)) { if (!S.intro) S.but = 1; if ($('#piFin').hidden && !S.L.installe) Sound.moteur(true); } }, 200);
 }
 
 /* ============================== les écrans ============================== */
 export function setupVolant() {
   if (!has3D) { register('conduire', { world: 'monde', amb: 'salle', enter() { $('#s-conduire .pied').innerHTML = '<h1 class="titre">Conduire</h1><p class="note">Cet appareil n’affiche pas la 3D : les leçons de conduite en ont besoin.</p>'; } }); return; }
   register('conduire', { world: 'piste', amb: 'salle', region: () => $('#v-conduire'), enter() { arrete(); PISTE().vue(PISTE().base); rendre(); }, leave() { vitrineTok++; } });
-  register('piste', { world: 'piste', amb: null, noTab: true, tab: 'conduire', region: () => $('#v-piste'), enter(prev, o) { vitrineTok++; if (!o.permis) permis = null; commence(o.lecon || choisie || 'demarrer', o.phase || 'regarde', false, !!o.lu); }, leave() { arrete(); } });
+  /* pendant qu'un mot s'affiche, toucher la scène passe à la suite */
+document.addEventListener('pointerdown', e => { if (run && run.intro && e.target.closest && e.target.closest('#v-piste') && !e.target.closest('button')) run.intro(); });
+register('piste', { world: 'piste', amb: null, noTab: true, tab: 'conduire', region: () => $('#v-piste'), enter(prev, o) { vitrineTok++; if (!o.permis) permis = null; commence(o.lecon || choisie || 'demarrer', o.phase || 'regarde', false, !!o.lu); }, leave() { arrete(); } });
   // le parking se prépare au repos : la première leçon s'ouvre sans attendre
   setTimeout(() => { if (!['conduire', 'piste'].includes(currentScreen())) { try { PISTE().charger(lecon('bataille', 'auto')); } catch (e) {} } }, 5600);
   $('#piRe').innerHTML = HP; appui($('#piRe'), () => { const S = run; if (!S || !S.dernier) return; haptic(); Sound.init(); $('#piRe').classList.add('on'); lire(parle([S.dernier, $('#piAide').textContent].filter((t, i, a) => t && a.indexOf(t) === i).map(t => (/[.!?…]$/.test(t) ? t : t + '.')).join(' ')), true).then(() => $('#piRe').classList.remove('on')); });
   $('#cdBoite').addEventListener('click', () => { haptic(); Sound.ui('tap'); aideBoite(() => { choisie = null; rendre(); }); }); $('#cdIci').addEventListener('click', () => { haptic(); Sound.ui('tap'); choisie = null; rendre(); });
-  $('#piQuit').addEventListener('click', () => { haptic(); permis = null; show('conduire'); });
+  $('#piQuit').addEventListener('click', () => { haptic(); quitter(); });
   appui($('#piOeil'), () => { if (run) { haptic(); Sound.ui('tap'); tourneTete(run); } });
   $('#piVue').addEventListener('click', () => { const S = run; if (!S || S.regarde) return; haptic(); Sound.ui('tap'); if (Engine.xfade) Engine.xfade(320); const bord = S.vue !== 'bord'; assoit(S, bord); if (S.L.route) range({ dehors: !bord }); });
   document.addEventListener('visibilitychange', () => { const S = run; if (!S) return; if (document.hidden) { if (S.phase !== 'regarde' && S.V) tient(S); Sound.moteur(false); } else if (!$('#piBord').hidden) Sound.moteur(true); });

@@ -36,7 +36,7 @@ import { temps, compte, N_BILAN, BILAN_OK } from './chemin-core.js';
 import { poseFrise, deuxTemps, ensuite, ouvreChemin, compteHTML } from './chemin.js';
 import { ouvrirSerie, semaine } from './fete.js';
 import { memoLi } from './memo.js';
-import { CHEV, ligne, cmd, tete, poseJauge, ajuste } from './nu.js';
+import { etoiles, CHEV, ligne, cmd, tete, poseJauge, ajuste } from './nu.js';
 import { ICO } from './icones.js';
 import { ouEnEst } from './auvolant.js';
 
@@ -175,7 +175,7 @@ let surv = { pose() {}, oublie() {} };
 
 /* ---------- FICHE D'UN COURS ---------- */
 let ficheId = null, ficheG = null;
-const etoilesTxt = b => { const n = stars(b.score); return '★'.repeat(n) + '☆'.repeat(3 - n); };
+const etoilesTxt = b => etoiles(stars(b.score));
 function renderFiche(id) {
   const c = course(id) || nextCourse(), n = courseNumber(c), l = etatCours(c); ficheId = c.id; drawPoster(c);
   const g = ficheG = gesteDe(c, 0, l), sr = seriesOfCourse(c.id)[0], sb = sr && seriesBest(sr.id), e = etapeDe(c);
@@ -187,7 +187,7 @@ function renderFiche(id) {
   $('#fCmds').innerHTML = [
     has3D && trajetDe(c.id) ? cmd('La vidéo', ICO.film, { attr: 'data-revoir' }) : '',
     sr ? cmd('Questions', ICO.questions, { sous: sb !== undefined ? `${sb} sur ${seriesTotal(sr.id)}` : '', attr: `data-serie-c="${sr.id}"` }) : '',
-    ...defisOf(c.id).map(x => { const b = exoBest(x.id); return cmd('Défi 3D', icon(x.meca), { sous: b ? etoilesTxt(b) : '', attr: `data-exo="${x.id}" aria-label="Défi 3D : ${esc(x.titre)}"` }); }),
+    ...defisOf(c.id).map(x => { const b = exoBest(x.id); return cmd('Défi 3D', icon(x.meca), { note: b ? stars(b.score) : 0, attr: `data-exo="${x.id}" aria-label="Défi 3D : ${esc(x.titre)}"` }); }),
     cmd('Chapitres', ICO.liste, { attr: 'data-f="chap"' }),
     memo ? cmd('À retenir', ICO.memo, { attr: 'data-f="memo"' }) : '',
     ns.length ? cmd('Passages', ICO.etoile, { n: ns.length, attr: 'data-f="notes"' }) : ''

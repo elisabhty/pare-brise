@@ -664,3 +664,11 @@ html.grand .pi-dit{font-size:22px;line-height:27px;min-height:81px}html.grand .p
 .pi-bil.in-bil{gap:7px}.in-bil li,.pi-bil.in-bil li.ko{align-items:center}
 @media(max-height:620px){.pi-bil.in-bil{gap:4px;margin-top:8px}.pi-bil.in-bil li:nth-child(n+4){display:grid}.pi-bil.in-bil li{font-size:16px}.pi-bil.in-bil i{width:22px;height:22px}}
 .pi-lien svg{width:13px;height:13px;margin-left:3px;vertical-align:-1px}
+/* les étoiles gagnées, en orange, dans la liste aussi */
+.bsheet .etl{color:#E37400}.bsheet .etl s{color:#D5DBE5}
+/* « Prêt à partir » sans rien régler : les réglages pas encore faits se signalent */
+.pi-bord.appel .in-c .cmd:not(.fait):not(.vu)>i{animation:inAppel .5s ease-in-out 3 alternate}@keyframes inAppel{to{background:var(--orange);color:var(--encre-b)}}
+@media(prefers-reduced-motion:reduce){.pi-bord.appel .in-c .cmd:not(.fait):not(.vu)>i{animation:none;box-shadow:inset 0 0 0 2.5px var(--orange)}}
+.ob-card.roule>.btn{opacity:0!important;animation:none!important;pointer-events:none;transition:opacity .22s}
+/* les six raisons de venir tiennent toutes à l'écran, même en lecture facile sur un petit iPhone (Awa ne voyait que la moitié de la dernière) */
+@media(max-height:620px){#s-bienvenue[data-step="but"] #v-bienv{min-height:120px;height:120px}}

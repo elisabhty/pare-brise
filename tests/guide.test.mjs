@@ -46,7 +46,7 @@ test('boîte manuelle : jamais « D » au compteur', () => { assert.ok(!/rap: m 
 /* ---------- le temps de lire ---------- */
 test('le repère se dit en entier, et on a le temps de le regarder', () => {
   for (const m of ['auto', 'manuelle']) for (const id of ['bataille', 'creneau', 'epi', 'epi-avant']) { const g = lecon(id, m).gestes.find(x => x.repere); assert.match(g.ici, /^C’est ici : /, id); assert.ok(g.ici.length < 64, g.ici); }
-  assert.match(app, /wait\(1500 \+ t\.length \* 62\)/);
+  assert.match(app, /classList\.contains\('grand'\) \? 1500 \+ t\.length \* 62 : 1100 \+ t\.length \* 42/); assert.match(app, /run && run\.intro && e\.target\.closest && e\.target\.closest\('#v-piste'\)/, 'un toucher sur la scène passe à la suite');
 });
 test('on ne fait pas relire le but qu’on vient de lire sur la page d’avant', () => { assert.match(app, /debut: lu \? false : undefined/); assert.match(app, /else ouvrir\(l\.id, phase, true\)/); });
 test('sans aide, avec l’aide affichée, la voiture s’arrête d’elle-même au bon endroit', () => { assert.match(app, /const resteA = S =>/); assert.match(app, /S\.stop = C\.roule/); });

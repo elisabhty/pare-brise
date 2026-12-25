@@ -30,7 +30,11 @@ export function pageNeige(c, k, suivante, dire) {
     await wait(calme() ? 0 : 180); Sound.ui('neige'); await neiges[k].glisse(calme() ? 0 : 900); if (!c.isConnected || !actif) return; haptic('ok'); if (ok) Sound.gamme(k * 2 + 2); P.regarde(true); P.content(ok ? 'pouce' : 'montre');
     const t = $('.titre', c); t.innerHTML = fr(ok ? p.oui : p.non).replace(/^Oui\. /, 'Oui.<br>'); t.setAttribute('role', 'status'); if (dire) dire(t.textContent);
     // la planche garde sa hauteur : ni l'image ni Plot ne sautent
-    $('.xans', c).outerHTML = `<button class="btn" id="obGo">${p.suite}</button>`; $('#obGo', c).addEventListener('click', () => { haptic(); Sound.ui('tap'); if (k < PAGES.length - 1) avance(k + 1); suivante(); }, { once: true });
+    $('.xans', c).outerHTML = `<button class="btn" id="obGo">${p.suite}</button>`; $('#obGo', c).addEventListener('click', async () => {
+      haptic(); Sound.ui('tap'); if (k >= PAGES.length - 1) { suivante(); return; }
+      // on roule jusqu'au panneau d'après ; sa question n'arrive qu'avec lui (Lina lisait « il annonce quoi ? » devant le stop)
+      avance(k + 1); $('.sur', c).textContent = PAGES[k + 1].sur; c.classList.add('roule'); await wait(calme() ? 0 : 1550); c.classList.remove('roule'); if (actif && c.isConnected) suivante();
+    }, { once: true });
   }));
 }
 /* la caméra avance jusqu'au panneau suivant, sans coupure */
