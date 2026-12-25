@@ -51,5 +51,5 @@ test('le nom d’un panneau ne se répète pas au-dessus de lui-même', () => {
 test('l’écran : la bonne réponse visible, la phrase sous les outils, la pointe de chaque bouton entière', () => {
   assert.match(css, /\.xan\.good[^{]*\{background:#fff!important\}/);
   assert.match(css, /#cRail:not\(\[hidden\]\)\) \.caption\{visibility:visible\}/);
-  assert.match(css, /#xBrake::after\{width:50\.9px/);
+  assert.match(css, /:is\(#xBrake,\.xdefi\.frein #xNext\)::after\{width:50\.9px/);
 });

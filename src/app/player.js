@@ -1,7 +1,7 @@
 /* Lecteur de cours générique : lit n'importe quel cours JSON, scène par scène. */
 import { $, $$, esc, fr, wait, fmt, haptic, store, ordreChoix, discret, fantome } from './util.js';
 import { has3D, Engine, R, SIM } from './world.js';
-import { sign,  } from './signs.js';
+import { sign } from './signs.js';
 import { course, courseNumber, COURSES, EXOS } from './content.js';
 import { souligne } from './lexique.js';
 import { coupe } from './planning.js';
@@ -14,7 +14,7 @@ import { TYPES, ov, isQuestion, View, Live, camOf, paintDash, Frame, sceneBeat, 
 import { heure, arrete, repart, saute, regle } from './horloge.js';
 import { Illu } from './illu.js';
 import { actorInfo, signInfo } from './infos.js';
-import { show, currentScreen, settled, toast as annonce } from './nav.js';
+import { currentScreen, settled, toast as annonce } from './nav.js';
 import { plot, react, line } from './mascot.js';
 import { sceneImg, imgSrc } from './images.js';
 import { cmd, poseJauge, trace, surBord } from './nu.js';

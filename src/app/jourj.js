@@ -1,7 +1,7 @@
 /* Onglet « Mon examen » : le vrai examen, de la demande du numéro NEPH au résultat.
    La réservation et le paiement se font chez l'opérateur agréé (La Poste d'abord) : l'app y envoie l'élève au bon endroit,
    puis garde sa session (compte à rebours, planning, affaires du jour J). Elle n'encaisse rien et ne demande pas le NEPH. */
-import { $, $$, esc, fr, haptic, store, but } from './util.js';
+import { $, $$, esc, haptic, store, but } from './util.js';
 import { Sound } from './sound.js';
 import { iso, fromIso, today, addD, longJour, court } from './dates.js';
 import { COURSES, THEMES, question } from './content.js';

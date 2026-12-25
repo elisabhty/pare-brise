@@ -13,7 +13,7 @@ const ped = (vise, dit, attend, demo, o = {}) => ({ k: 'ped', vise, dit, attend,
 /* la voiture roule toute seule : on regarde, on attend, le temps coule */
 const laisse = (jusqua, dit) => ({ k: 'laisse', dit, jusqua, coule: true, vise: null });
 const fin = mot => ({ k: 'rap', r: 'P', dit: { auto: `${mot} Passe sur P.`, manuelle: `${mot} Mets le point mort : N.` }, vise: 'lev', fin: true }), FIN = fin('C’est garé !');
-const ARRIERE = () => [rap('R', { auto: 'Passe sur R, la marche arrière.', manuelle: 'Passe la marche arrière.' }), oeil('Rétros, angles morts : regarde tout autour avant de reculer.')];
+const ARRIERE = () => [rap('R', { auto: 'Passe sur R, la marche arrière.', manuelle: 'Passe la marche arrière.' }), oeil('Avant de reculer, regarde partout : rétros et derrière toi.')];
 const volantPour = r => Math.atan(AUTO.emp / r) / BRAQUE;   // le volant qui fait tourner sur ce rayon
 
 /* ---------- les voitures garées, les lignes ---------- */
@@ -30,9 +30,9 @@ function bataille() {
   const autos = []; for (let i = -3; i <= 5; i++) { if (i && i !== 4) autos.push(auto(BORD + 2.5, i * 2.5, rad(i % 2 ? 90 : -90), i + 3)); if (i !== 2) autos.push(auto(-BORD - 2.5, i * 2.5, rad(i % 3 ? -90 : 90), i + 9)); }
   return {
     decor: { genre: 'parking', autos, lignes: [...rangee(BORD, 1, -3, 5), ...rangee(BORD, -1, -3, 5)], place: { poly: rect(BORD, -1.25, BORD + 5, 1.25), a: rad(90) }, vue: [-4.6, -3.4, 8.6, 9.6] },
-    depart: { x, y: y - 7.5, a: 0 }, sens: 'R', retro: 'd',
-    gestes: [va(7.5, 'Dépasse ta place. Stop à la ligne orange.', { aide: 'Retiens : ton épaule, au milieu de la 2e place après la tienne.', ici: 'C’est ici : ton épaule est au milieu de la 2e place.', repere: { d: AUTO.epaule, sol: [BORD - 0.9, 5, BORD + 2, 5] } }), ...ARRIERE(),
-      vol(1, 'Tourne le volant à fond à droite.'), va(metres(1, rad(90)), 'Recule au pas, jusqu’à être parallèle aux lignes.'), vol(0, 'Remets le volant droit.'), va(-(fond - AUTO.ar - (x + RAYON)), 'Recule tout droit, jusqu’au fond.'), FIN]
+    aires: [[-8.4, -14, 8.5, 19]], depart: { x, y: y - 7.5, a: 0 }, sens: 'R', retro: 'd',
+    gestes: [va(7.5, 'Dépasse ta place. Stop à la ligne orange.', { aide: 'Retiens : tu es en face du milieu de la 2e place après la tienne.', ici: 'C’est ici : tu es en face du milieu de la 2e place.', repere: { d: AUTO.epaule, sol: [BORD - 0.9, 5, BORD + 2, 5] } }), ...ARRIERE(),
+      vol(1, 'Tourne le volant à fond à droite.'), va(metres(1, rad(90)), 'Recule au pas, jusqu’à être droit entre les lignes.'), vol(0, 'Remets le volant au milieu.'), va(-(fond - AUTO.ar - (x + RAYON)), 'Recule tout droit, jusqu’au fond.'), FIN]
   };
 }
 function creneau() {
@@ -41,10 +41,10 @@ function creneau() {
   const fin = deroule({ x, y, a: 0 }, [{ vol: 1, m: metres(1, a) }, { vol: 0, m: -s }, { vol: -1, m: metres(-1, -a) }]).pop();
   return {
     decor: { genre: 'rue', autos, trottoirs: [[[T, -30], [T, 40]]], axe: -5.4, place: { poly: rect(-1.05, -L / 2 + 0.1, T - 0.02, L / 2 - 0.1), a: 0 }, vue: [-5.2, -7.4, 2.6, 9.4] },
-    depart: { x, y: y - 8, a: 0 }, sens: 'R', retro: 'g', trottoir: T,
+    aires: [[-12, -60, T, 90]], depart: { x, y: y - 8, a: 0 }, sens: 'R', retro: 'g', trottoir: T,
     gestes: [va(8, 'Avance à côté de la voiture de devant. Stop à la ligne orange.', { aide: 'Retiens : vos deux pare-chocs arrière sont alignés.', ici: 'C’est ici : vos deux pare-chocs arrière sont alignés.', repere: { d: -AUTO.ar, sol: [x + AUTO.dl + 0.12, L / 2, 0.8, L / 2] } }), ...ARRIERE(),
-      vol(1, 'Tourne le volant à fond à droite.'), va(metres(1, a), 'Recule, jusqu’à voir toute la voiture de derrière dans ton rétro gauche.'), vol(0, 'Remets le volant droit.'), va(-s, 'Recule, jusqu’à ce que ton avant passe derrière l’autre voiture.', { retro: 'd' }),
-      vol(-1, 'Tourne le volant à fond à gauche.'), va(metres(-1, -a), 'Recule, jusqu’à être parallèle au trottoir.', { retro: 'd' }), vol(0, 'Remets le volant droit.'), rap('D', { auto: 'Passe sur D, pour avancer.', manuelle: 'Passe la première.' }), va(-milieu(fin).y, 'Avance un peu, pour te mettre au milieu.', { retro: 'd' }), FIN]
+      vol(1, 'Tourne le volant à fond à droite.'), va(metres(1, a), 'Recule, jusqu’à voir toute la voiture de derrière dans ton rétro gauche.'), vol(0, 'Remets le volant au milieu.'), va(-s, 'Recule, jusqu’à ce que ton avant passe derrière l’autre voiture.', { retro: 'd' }),
+      vol(-1, 'Tourne le volant à fond à gauche.'), va(metres(-1, -a), 'Recule, jusqu’à être bien droit le long du trottoir.', { retro: 'd' }), vol(0, 'Remets le volant au milieu.'), rap('D', { auto: 'Passe sur D, pour avancer.', manuelle: 'Passe la première.' }), va(-milieu(fin).y, 'Avance un peu, pour te mettre au milieu.', { retro: 'd' }), FIN]
   };
 }
 const BIAIS = 60, PAS_E = 2.5 / Math.sin(rad(BIAIS)), BORD_E = 2.75, LIGNE_E = i => (i + 0.5) * PAS_E + Math.cos(rad(BIAIS)) * 1.25 / Math.sin(rad(BIAIS)) * Math.cos(rad(BIAIS));
@@ -58,9 +58,9 @@ function epiArriere() {
   const B = biais(1, -3, 4), lat = 0.9, x = BORD_E - AUTO.dl - lat, y = LIGNE_E(1) - AUTO.epaule, a = rad(BIAIS), autos = []; for (let i = -3; i <= 4; i++) if (i && i !== 3) { const c = B.c(i); autos.push(auto(c.x, c.y, a, i + 4)); }
   return {
     decor: { genre: 'parking', autos, lignes: B.lignes, haie: -4.6, place: { poly: B.poly, a }, vue: [-4.4, -4.4, 8.4, 9] },
-    depart: { x, y: y - 6.5, a: 0 }, sens: 'R', retro: 'd',
-    gestes: [va(6.5, 'Dépasse ta place. Stop à la ligne orange.', { aide: 'Retiens : ton épaule, à la 2e ligne après ta place.', ici: 'C’est ici : ton épaule est à la 2e ligne.', repere: { d: AUTO.epaule, sol: [BORD_E - 0.7, LIGNE_E(1), BORD_E + 0.5, LIGNE_E(1)] } }), ...ARRIERE(),
-      vol(1, 'Tourne le volant à fond à droite.'), va(metres(1, a), 'Recule au pas, jusqu’à être dans l’axe de la place.'), vol(0, 'Remets le volant droit.'), va(-4.5, 'Recule tout droit, jusqu’au fond.'), FIN]
+    aires: [[-5.1, -14, 8.6, 19]], depart: { x, y: y - 6.5, a: 0 }, sens: 'R', retro: 'd',
+    gestes: [va(6.5, 'Dépasse ta place. Stop à la ligne orange.', { aide: 'Retiens : tu es en face de la 2e ligne après ta place.', ici: 'C’est ici : tu es en face de la 2e ligne.', repere: { d: AUTO.epaule, sol: [BORD_E - 0.7, LIGNE_E(1), BORD_E + 0.5, LIGNE_E(1)] } }), ...ARRIERE(),
+      vol(1, 'Tourne le volant à fond à droite.'), va(metres(1, a), 'Recule au pas, jusqu’à être bien aligné avec ta place.'), vol(0, 'Remets le volant au milieu.'), va(-4.5, 'Recule tout droit, jusqu’au fond.'), FIN]
   };
 }
 function epiAvant() {
@@ -68,25 +68,25 @@ function epiAvant() {
   const ligne = -(LIGNE_E(0)), x = BORD_E - AUTO.dl - lat, y = ligne - AUTO.retro, d = 2.35;
   return {
     decor: { genre: 'parking', autos, lignes: B.lignes, haie: -4.6, place: { poly: B.poly, a }, vue: [-4.4, -9, 8.4, 4.6] },
-    depart: { x, y: y - 5, a: 0 }, sens: 'D', retro: 'd',
+    aires: [[-5.1, -14, 8.6, 19]], depart: { x, y: y - 5, a: 0 }, sens: 'D', retro: 'd',
     gestes: [va(5, 'Avance. Stop à la ligne orange.', { aide: 'Retiens : ton rétro droit, à la première ligne de ta place.', ici: 'C’est ici : ton rétro droit est à la première ligne.', repere: { d: AUTO.retro, sol: [BORD_E - 1.1, ligne, BORD_E + 0.4, ligne] } }), oeil('Regarde à droite : un vélo peut passer.'),
-      vol(1, 'Tourne le volant à fond à droite.'), va(metres(1, a), 'Avance au pas, jusqu’à être dans l’axe de la place.'), vol(0, 'Remets le volant droit.'), va(d, 'Avance jusqu’au bout.'), FIN]
+      vol(1, 'Tourne le volant à fond à droite.'), va(metres(1, a), 'Avance au pas, jusqu’à être bien aligné avec ta place.'), vol(0, 'Remets le volant au milieu.'), va(d, 'Avance jusqu’au bout.'), FIN]
   };
 }
 function arriere() {
   const T = 3, loin = 0.9, but = 0.45, v = 0.3, R = AUTO.emp / Math.tan(v * BRAQUE), a = Math.acos(1 - (loin - but) / (2 * R)), m = metres(v, a);
   return {
     decor: { genre: 'rue', autos: [auto(T - 1, 12.2, 0, 2), auto(T - 1.02, 17.4, 0, 5)], trottoirs: [[[T, -40], [T, 40]]], axe: 0, plots: [[T - 0.45, -10.2]], vue: [-3, -11, 4.6, 8] },
-    depart: { x: T - AUTO.dl - loin, y: 3.2, a: 0 }, sens: 'R', retro: 'd', trottoir: T, arrivee: { x0: T - AUTO.dl - 0.85, x1: T - AUTO.dl - 0.12, y0: -9.7, y1: -7.1, a: 0 },
-    gestes: [...ARRIERE(), va(-3.4, 'Recule au pas, tout droit. Regarde par la lunette arrière.'), vol(v, 'Trop loin du trottoir : volant un peu à droite.', 'En marche arrière, l’arrière part du côté où tu tournes.'), va(m, 'Recule encore un peu.'), vol(-v, 'Volant un peu à gauche, pour redevenir droit.'), va(m, 'Recule, jusqu’à être parallèle au trottoir.'), vol(0, 'Remets le volant droit.'), va(-(3.2 - 3.4 + 8.4) - 2 * m * 0.997, 'Recule jusqu’au plot.'), FIN]
+    aires: [[-T, -60, T, 90]], depart: { x: T - AUTO.dl - loin, y: 3.2, a: 0 }, sens: 'R', retro: 'd', trottoir: T, arrivee: { x0: T - AUTO.dl - 0.85, x1: T - AUTO.dl - 0.12, y0: -9.7, y1: -7.1, a: 0 },
+    gestes: [...ARRIERE(), va(-3.4, 'Recule au pas, tout droit. Regarde par la vitre arrière.'), vol(v, 'Rapproche-toi du trottoir : volant un peu à droite.', 'En marche arrière, l’arrière part du côté où tu tournes.'), va(m, 'Recule encore un peu.'), vol(-v, 'Volant un peu à gauche, pour te redresser.'), va(m, 'Recule, jusqu’à être bien droit le long du trottoir.'), vol(0, 'Remets le volant au milieu.'), va(-(3.2 - 3.4 + 8.4) - 2 * m * 0.997, 'Recule jusqu’au plot.'), FIN]
   };
 }
 function courbe() {
   const T = 3, r = 5, e = 0.6, R = r + e + AUTO.dl, v = volantPour(R), y1 = 2, arc = []; for (let i = 0; i <= 18; i++) { const t = Math.PI + Math.PI / 2 * i / 18; arc.push([T + r + r * Math.cos(t), y1 + r * Math.sin(t)]); }
   return {
-    decor: { genre: 'carrefour', autos: [], trottoirs: [[[40, y1 - r], ...[...arc].reverse(), [T, 40]]], coin: { x: T, y: y1, r }, retroHaut: true, plots: [[14.6, y1 - r - 0.5]], vue: [-3.6, -6.2, 13.6, 10.4] },
-    depart: { x: T - e - AUTO.dl, y: y1 + 3.4, a: 0 }, sens: 'R', retro: 'd', arrivee: { x0: 11.6, x1: 13.6, y0: y1 - r - 0.95 - AUTO.dl, y1: y1 - r - 0.12 - AUTO.dl, a: rad(90) },
-    gestes: [...ARRIERE(), va(-3.4, 'Recule, jusqu’à ce que tes roues arrière arrivent au virage.'), vol(v, 'Tourne le volant à droite, jusqu’au point orange.'), va(metres(v, rad(90)), 'Recule au pas. Suis le trottoir dans ton rétro droit.'), vol(0, 'Remets le volant droit.'), va(-(12.6 - (T - e - AUTO.dl + R)), 'Recule tout droit, jusqu’au plot.'), FIN]
+    decor: { genre: 'carrefour', autos: [], trottoirs: [[[40, y1 - r], ...[...arc].reverse(), [T, 40]]], coin: { x: T, y: y1, r }, retroHaut: true, plots: [[13.2, y1 - r - 0.5]], vue: [-2.6, -6.2, 14.4, 9.8] },
+    aires: [[T - 7, y1 - r - 7, T, 90], [T - 7, y1 - r - 7, 60, y1 - r], { x: T + r, y: y1, r, de: [T, y1 - r, T + r, y1] }], depart: { x: T - e - AUTO.dl, y: y1 + 3.4, a: 0 }, sens: 'R', retro: 'd', arrivee: { x0: 10.2, x1: 12.2, y0: y1 - r - 0.95 - AUTO.dl, y1: y1 - r - 0.12 - AUTO.dl, a: rad(90) },
+    gestes: [...ARRIERE(), va(-3.4, 'Recule, jusqu’à ce que tes roues arrière arrivent au virage.'), vol(v, 'Tourne le volant à droite, jusqu’au point orange.'), va(metres(v, rad(90)), 'Recule au pas. Suis le trottoir dans ton rétro droit.'), vol(0, 'Remets le volant au milieu.'), va(-(11.2 - (T - e - AUTO.dl + R)), 'Recule tout droit, jusqu’au plot.'), FIN]
   };
 }
 function demiTour() {
@@ -96,7 +96,7 @@ function demiTour() {
     depart: { x, y: 0, a: 0 }, sens: 'D', retro: null, arrivee: { x0: -L / 2 + AUTO.dl + 0.1, x1: 0.2, y0: -9, y1: 0.4, a: Math.PI, roule: true },
     gestes: [oeil('Regarde devant, derrière, et dans tes angles morts.'), rap('D', { auto: 'Passe sur D, pour avancer.', manuelle: 'Passe la première.' }), vol(-1, 'Un. Tourne le volant à fond à gauche.'), va(metres(-1, A[0]), 'Avance au pas, jusqu’au trottoir d’en face.'),
       rap('R', { auto: 'Deux. Passe sur R.', manuelle: 'Deux. Passe la marche arrière.' }), oeil('Regarde derrière toi.'), vol(1, 'Tourne le volant à fond à droite.'), va(metres(1, A[1]), 'Recule au pas, jusqu’à l’autre trottoir.'),
-      rap('D', { auto: 'Trois. Repasse sur D.', manuelle: 'Trois. Repasse la première.' }), vol(-1, 'Tourne le volant à fond à gauche.'), va(metres(-1, A[2]), 'Avance, jusqu’à être droit dans ta voie.'), vol(0, 'Remets le volant droit.'), va(2.4, 'Avance. C’est reparti.'), fin('Demi-tour réussi !')]
+      rap('D', { auto: 'Trois. Repasse sur D.', manuelle: 'Trois. Repasse la première.' }), vol(-1, 'Tourne le volant à fond à gauche.'), va(metres(-1, A[2]), 'Avance, jusqu’à être droit dans ta voie.'), vol(0, 'Remets le volant au milieu.'), va(2.4, 'Avance. C’est reparti.'), fin('Demi-tour réussi !')]
   };
 }
 /* ============================================================ les bases ============================================================ */
@@ -105,9 +105,10 @@ function tourner() {
   const arcs = (cx, cy, r, a0, n = 14) => Array.from({ length: n + 1 }, (_, i) => { const t = a0 + Math.PI / 2 * i / n; return [cx + r * Math.cos(t), cy + r * Math.sin(t)]; });
   return {
     decor: { genre: 'ville', autos: [], rues: { y: B + 1.75, x: xC - 1.75 }, trottoirs: [[[X + 1.75, -30], ...arcs(X + 1.75 + 5, y1, 5, Math.PI / 2).reverse(), [xC - 1.75 + 3.5 + 20, B - 1.75]]], vue: 'suit' },
+    aires: [[-3.5, -40, 3.5, B + 5.25], [-3.5, B - 1.75, xC + 1.75, B + 5.25], [xC - 5.25, B - 1.75, xC + 1.75, 110], { x: 8.5, y: B - 6.75, r: 5, de: [3.5, B - 6.75, 8.5, B - 1.75] }, { x: xC - 10.25, y: B + 10.25, r: 5, de: [xC - 10.25, B + 5.25, xC - 5.25, B + 10.25] }],
     depart: { x: X, y: 1, a: 0 }, sens: 'D', retro: null, arrivee: { x0: xC - 1.1, x1: xC + 1.1, y0: B + R2 + 1, y1: B + R2 + 9, a: 0 },
-    gestes: [rap('D', { auto: 'Passe sur D, pour avancer.', manuelle: 'Passe la première.' }), va(y1 - 1, 'Avance jusqu’au début du virage.'), vol(v1, 'Tourne le volant à droite, jusqu’au point orange.'), va(metres(v1, rad(-90)), 'Avance. Regarde loin, là où tu veux aller.'), vol(0, 'Remets le volant droit.'),
-      va(xC - R2 - (X + R1), 'Avance jusqu’au croisement.'), vol(v2, 'Tourne le volant à gauche, jusqu’au point orange.', 'À gauche, on tourne plus large qu’à droite.'), va(metres(v2, rad(90)), 'Avance. Passe au milieu du croisement.'), vol(0, 'Remets le volant droit.'), va(5, 'Avance, bien au milieu de ta voie.'), fin('Bien tourné !')]
+    gestes: [rap('D', { auto: 'Passe sur D, pour avancer.', manuelle: 'Passe la première.' }), va(y1 - 1, 'Avance jusqu’au début du virage.'), vol(v1, 'Tourne le volant à droite, jusqu’au point orange.'), va(metres(v1, rad(-90)), 'Avance. Regarde loin, là où tu veux aller.'), vol(0, 'Remets le volant au milieu.'),
+      va(xC - R2 - (X + R1), 'Avance jusqu’au croisement.'), vol(v2, 'Tourne le volant à gauche, jusqu’au point orange.', 'À gauche, on tourne plus large qu’à droite.'), va(metres(v2, rad(90)), 'Avance. Passe au milieu du croisement.'), vol(0, 'Remets le volant au milieu.'), va(5, 'Avance, bien au milieu de ta voie.'), fin('Bien tourné !')]
   };
 }
 const ROUTE = { genre: 'route', autos: [], vue: 'route' };
@@ -118,10 +119,10 @@ const demarrer = m => ({
     ped('frein', 'Relâche le frein : elle avance toute seule.', V => V.v > 0.9 && V.frein < 0.12, { frein: 0, ms: 1800 }), ped('gaz', 'Accélère jusqu’à 15 : garde le doigt sur la pédale.', V => V.kmh >= 15, { gaz: 0.32 }),
     laisse(23, 'Lâche tout. Laisse-la rouler vers la zone bleue.'), ped('frein', 'Freine doucement, jusqu’à l’arrêt.', V => V.v < 0.05 && V.frein > 0.2, { gaz: 0, frein: 0.42, ms: 700 }), rap('P', 'Arrêté ! Passe sur P, comme « Parking ».')
   ] : [
-    ped('emb', 'Appuie sur l’embrayage, à fond.', V => V.emb > 0.94, { emb: 1 }, { aide: 'Tout en bas. C’est la pédale du pied gauche.' }), rap('1', 'Passe la première.'),
+    ped('emb', 'Appuie sur l’embrayage, à fond.', V => V.emb > 0.94, { emb: 1 }, { aide: 'Pied gauche, tout en bas. Le frein est déjà mis.' }), rap('1', 'Passe la première.'),
     ped('frein', 'Relâche le frein. Tu ne bouges pas encore.', V => V.frein < 0.06, { frein: 0 }),
     ped('emb', 'Remonte l’embrayage jusqu’à la zone orange, puis attends.', V => V.v > 1 && V.emb > 0.2, { emb: 0.46, ms: 2600 }, { aide: 'Doucement : c’est là que la voiture se met à avancer.' }),
-    ped('emb', 'Elle roule ! Relâche le reste.', V => V.emb < 0.07 && V.v > 1.3, { emb: 0, ms: 1100 }),
+    ped('emb', 'Elle roule ! Relâche l’embrayage jusqu’en haut.', V => V.emb < 0.07 && V.v > 1.3, { emb: 0, ms: 1100 }),
     laisse(12.2, 'Laisse-la rouler jusqu’à la zone bleue.'), ped('emb', 'Pour t’arrêter : embrayage à fond.', V => V.emb > 0.94, { emb: 1, ms: 350 }), ped('frein', 'Et maintenant, le frein.', V => V.v < 0.05 && V.frein > 0.2, { frein: 0.5, ms: 700 }), rap('N', 'Arrêté ! Mets le point mort : N.')
   ],
   seul: m === 'auto' ? 'Démarre, puis arrête-toi dans la zone bleue.' : 'Démarre en première, puis arrête-toi dans la zone bleue.'
@@ -192,6 +193,11 @@ export function lecon(id, mode) {
 }
 /* tout le chemin idéal, point par point */
 export const chemin = L => deroule(L.depart, L.gestes.filter(g => g.k === 'va').map(g => ({ vol: g.vol, m: g.m })));
+
+/* là où l'on peut rouler, sans aide : des rectangles [x0, y0, x1, y1], et les angles arrondis { x, y, r } (le trottoir s'y écarte). Hugo a
+   traversé la rue et fini dans l'herbe avant qu'on l'arrête */
+const dansAire = (A, q) => A.some(z => (Array.isArray(z) ? q.x > z[0] - 0.02 && q.x < z[2] + 0.02 && q.y > z[1] - 0.02 && q.y < z[3] + 0.02 : q.x > z.de[0] && q.x < z.de[2] && q.y > z.de[1] && q.y < z.de[3] && Math.hypot(q.x - z.x, q.y - z.y) > z.r - 0.03));
+export const horsAire = (L, p) => !!L.aires && coins(p).some(c => !dansAire(L.aires, c));
 
 /* ---------- ce qu'on regarde à la fin, quand l'élève a conduit seul ---------- */
 /* de combien un point dépasse de la place (négatif : il est dedans) */

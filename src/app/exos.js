@@ -2,13 +2,13 @@
    Chaque exercice est décrit en JSON (content/exercices.json) et joué par une « mécanique » :
    freinage · vitesse · distance · feu · priorite · depassement · danger · eclairage. */
 import { vers } from '../engine/allure.js';
-import { $, $$, esc, fr, wait, store, haptic, calme, ordreChoix, discret } from './util.js';
+import { $, $$, esc, fr, store, haptic, calme, ordreChoix, discret } from './util.js';
 import { has3D, Engine, SIM } from './world.js';
 import { sign } from './signs.js';
 import { PLANCHES } from './planches.js';
 import { DESSINS, vise } from './scenes.js';
 import { voyantSvg } from './illu.js';
-import { EXOS, COURSES, QUESTIONS, course, courseNumber, sceneDe, question, theme } from './content.js';
+import { EXOS, COURSES, course, courseNumber, sceneDe, question, theme } from './content.js';
 import { conduire } from './conduite.js';
 import { TRAJETS, BILAN } from './trajets.js';
 import { Sound } from './sound.js';
@@ -17,7 +17,6 @@ import { register, show, syncRegion, glideRegion, currentScreen, toast } from '.
 import { markActive } from './streak.js';
 import { answer, saveCourse, NIVEAU, noteSeance, estimation } from './progress.js';
 import { tire, coute, phraseCout, phrase } from './niveau-core.js';
-import { plot } from './mascot.js';
 import { compte, etoiles } from './fete.js';
 import { CHEV, COCHE, CROIX, HP, tete, jauge, poseJauge, posePerles, cmd } from './nu.js';
 import { souligne } from './lexique.js';
@@ -111,6 +110,8 @@ function makeX(ex) {
         b.addEventListener('click', h); unsubs.push(off);
       });
     },
+    /* une scène qui se joue pendant qu'on lit : « coupe » l'arrête net, sans qu'elle déborde sur la suivante */
+    fork() { let vif = true; const Y = Object.create(X); Y.tick = pred => X.tick(dt => { if (!vif) throw new Abort(); return pred(dt); }); Y.sleep = async t => { const end = performance.now() + t; await Y.tick(() => performance.now() >= end); }; Y.coupe = () => { vif = false; }; return Y; },
     /* suivre la route image par image ; tout s'arrête avec l'exercice, même quitté au milieu d'une étape */
     suivre(f) { const off = W.onTick(f); unsubs.push(off); return off; },
     async sleep(t) { const end = performance.now() + t; await X.tick(() => performance.now() >= end); },
@@ -771,48 +772,44 @@ MECA.feu = async (ex, X) => {
   X.wet(meteo === 'pluie');
   const feux = Ss.map(S => { W.carrefour(S, { ligne: 'feu' }); return W.feu({ S: S - 4.6, x: 6.0, etat: 'vert' }); });
   X.speedo(true, 50);
-  let pressed = false, onPress = null, phase = 'drive';
+  let pressed = false, onPress = null, phase = 'drive', tHaut = 0;
   const REGLE = 'À l’orange : freine, sauf si tu es trop près de la ligne.', roule1 = () => X.dis('Vert : garde ta vitesse', REGLE);
-  X.defi([['Vert : garde ta vitesse', REGLE], ['Arrêté dans le carrefour', 'Orange à 88 m : 88 m suffisaient pour t’arrêter. À l’orange, on s’arrête si c’est possible sans danger.', 'ko']], '<div class="xbtns"><button class="btn" id="xBrake">Freiner</button></div>', 'frein');
+  X.defi([['Vert : garde ta vitesse', REGLE], ['Arrêté dans le carrefour', 'Orange à 88 m : 88 m suffisaient pour t’arrêter. À l’orange, on s’arrête si c’est possible sans danger.', 'ko']], '<div class="xbtns"><button class="btn" id="xBrake">Freiner</button><button class="btn" id="xNext" hidden>Continuer</button></div>', 'frein');
   let tenu = false, tAppui = 0, tLache = 0; const lache = () => { pressed = false; const b = $('#xBrake'); if (b) b.classList.remove('down'); if (phase === 'drive') W.auto(ex.kmh); };
   X.hold($('#xBrake'), () => { clearTimeout(tLache); tenu = true; tAppui = performance.now(); pressed = true; W.emergency(); Sound.ui('brake'); haptic('heavy'); if (onPress) onPress(); else if (phase === 'drive') X.dis('Il est vert : garde ta vitesse', 'Freine seulement quand il passe à l’orange.', 'ko'); },
-    () => { tenu = false; if (performance.now() - tAppui > 350) return lache(); const b = $('#xBrake'); if (b) b.classList.add('down'); if (phase === 'drive') tLache = setTimeout(lache, 900); });
+    () => { tenu = false; tHaut = performance.now(); if (performance.now() - tAppui > 350) return lache(); const b = $('#xBrake'); if (b) b.classList.add('down'); if (phase === 'drive') tLache = setTimeout(lache, 900); });
   const res = [];
   for (let i = 0; i < Ss.length; i++) {
-    X.step(i + 1, Ss.length);
     const line = Ss[i] - 4.1, D = ex.distances[i], f = feux[i], a = W.player.decel;
-    X.feu('vert');
-    if (i) { await X.tick(() => W.player.s + FRONT >= line - D - 32); roule1(); }   // la correction du feu d'avant reste le plus longtemps possible
+    if (i) { if (Engine.xfade) Engine.xfade(480); W.reprends(line - D - 42 - FRONT, v0); W.auto(ex.kmh); $('#xNext').hidden = true; $('#xBrake').hidden = false; }   // le feu suivant arrive en fondu : pas de rue vide à parcourir
+    X.step(i + 1, Ss.length); X.feu('vert'); roule1(); await W.slow(1, i ? 1 : 300); pressed = tenu; if (!tenu) lache();
     await X.tick(() => W.player.s + FRONT >= line - D);
-    f.set('orange'); X.feu('orange'); Sound.ui('tick'); X.dis('Orange !', REGLE);
-    const t0 = performance.now(), v = W.player.v, need = stopD(v, a, 1);
-    const should = D >= need;
+    f.set('orange'); X.feu('orange'); Sound.ui('tick'); X.dis('Orange !', REGLE); if (!i) W.slow(0.62, 260);   // le tout premier, au ralenti : le temps de comprendre le jeu
+    const t0 = performance.now(), v = W.player.v, need = stopD(v, a, 1), should = D >= need;
     let tPress = pressed ? t0 : 0; onPress = () => { if (!tPress) tPress = performance.now(); };
-    phase = 'light';
-    let red = false, crossState = null;
-    const redT = setTimeout(() => { f.set('rouge'); if (X.live() && phase === 'light') X.feu('rouge'); red = true; }, 3000);
-    await X.tick(() => {
-      const front = W.player.s + FRONT;
-      if (crossState === null && front > line + 0.3) crossState = red ? 'rouge' : 'orange';
-      if (W.player.v < 0.15 && tPress) return true;
-      return front > line + 14;
+    phase = 'light'; let red = false, crossState = null, tr = 0;
+    await X.tick(dt => {
+      tr += dt; if (!red && tr > 3) { red = true; f.set('rouge'); X.feu('rouge'); }
+      const front = W.player.s + FRONT; if (crossState === null && front > line + 0.3) crossState = red ? 'rouge' : 'orange';
+      return (W.player.v < 0.15 && tPress) || front > line + 9;
     });
-    onPress = null;
-    const stopped = W.player.v < 0.15, front = W.player.s + FRONT;
+    onPress = null; phase = 'fini';
+    const stopped = W.player.v < 0.15, front = W.player.s + FRONT, freine = !!tPress && v - W.player.v > 1.5;   // il a vraiment freiné : on ne lui dit plus « bonne décision » s'il fallait passer
     let ok, title, body;
     if (stopped && front <= line + 0.3) { ok = true; title = should ? 'Arrêt correct' : 'Arrêté, de justesse'; body = should ? `Orange à ${m0(D)} : il t’en fallait ${m0(need)} pour t’arrêter. L’arrêt s’imposait.` : `Orange à ${m0(D)} seulement. Un freinage aussi brusque peut surprendre celui qui te suit.`; }
-    else if (stopped) { ok = false; title = 'Arrêté dans le carrefour'; body = `Tu as freiné trop tard. À ${m0(D)} de la ligne, il fallait ${should ? 'freiner tout de suite' : 'continuer'}.`; }
+    else if (!should && freine) { ok = false; title = 'Il fallait continuer'; body = `Orange à ${m0(D)}, et il en faut ${m0(need)} pour t’arrêter. Trop près : freiner te laisse au milieu du carrefour.`; }
+    else if (stopped) { ok = false; title = 'Arrêté dans le carrefour'; body = `Tu as freiné trop tard. À ${m0(D)} de la ligne, il fallait freiner tout de suite.`; }
     else if (crossState === 'rouge') { ok = false; title = 'Feu rouge franchi'; body = `À ${m0(D)}, tu avais la place pour t’arrêter : ${m0(need)} suffisaient.`; Sound.ui('horn'); }
     else if (should) { ok = false; title = 'Tu pouvais t’arrêter'; body = `Orange à ${m0(D)} : ${m0(need)} suffisaient. À l’orange, on s’arrête si c’est possible sans danger.`; }
-    else { ok = true; title = 'Bonne décision'; body = `Orange à ${m0(D)} : trop près, il en fallait ${m0(need)} pour t’arrêter. Il fallait continuer.`; }
-    if (ok) { Sound.ui('ok'); haptic('ok'); } else { Sound.ui('ko'); haptic('ko'); }
+    else { ok = true; title = 'Bonne décision'; body = `Orange à ${m0(D)} : trop près pour t’arrêter, il en faut ${m0(need)}. Tu as bien fait de continuer.`; }
+    await W.slow(0, 420); if (ok) { Sound.ui('ok'); haptic('ok'); } else { Sound.ui('ko'); haptic('ko'); }
     res.push({ nom: `Feu ${i + 1} · orange à ${m0(D)}`, ok, score: ok ? 100 : 0, txt: title, exp: body });
-    X.dis(esc(title), body, ok ? 'ok' : 'ko');
-    if (stopped) { await X.tick(() => red); await X.sleep(2200); f.set('vert'); X.feu('vert'); await X.sleep(400); }
-    clearTimeout(redT); X.feu(null); setTimeout(() => f.set('vert'), 4000);
-    phase = 'drive'; if (!tenu) lache();
+    X.dis(esc(title), body, ok ? 'ok' : 'ko'); lire(ok ? `${title}.` : `${title}. ${body}`);
+    // « Continuer » prend la place de « Freiner » : un doigt encore posé, ou qui vient de se lever, ne compte pas
+    const b = $('#xNext'); $('#xBrake').hidden = true; b.hidden = false; b.textContent = i + 1 < Ss.length ? 'Continuer' : 'Résultat'; const tV = performance.now();
+    await X.premier(b, () => { if (performance.now() - tV < 600 || performance.now() - tHaut < 500) return false; haptic(); Sound.ui('tap'); });
+    taire(); clearTimeout(tLache); tenu = pressed = false; $('#xBrake').classList.remove('down'); phase = 'drive'; f.set('vert'); X.feu(null);
   }
-  await X.sleep(2600);
   const score = Math.round(res.filter(r => r.ok).length / res.length * 100);
   return { score, lignes: res, conseil: 'Calcule vite ta distance d’arrêt : à 50 km/h sur sol sec, il faut 25 à 30 m (réaction comprise).' };
 };
@@ -837,7 +834,7 @@ function mover(W, a, { axis, dir, speed, stopAt, wait }) {
 function stagePriorite(sc, X) {
   const W = X.W, Sc = 100, w = 7, env = sc.env || 'ville', gir = sc.ctrl === 'giratoire';
   // on démarre juste assez loin pour lire le panneau d'annonce, s'il y en a un : pas de rue vide à parcourir
-  const depart = gir || sc.ctrl === 'prioritaire' || sc.annonce || (sc.panneaux || []).length ? 34 : 50;
+  const depart = gir ? 66 : sc.ctrl === 'prioritaire' || sc.annonce || (sc.panneaux || []).length ? 52 : 70;   // trois à cinq secondes d'approche : le temps de voir, pas d'attendre
   W.load({ env, meteo: sc.meteo || 'jour', kmh: sc.kmh || 30, longueur: 300, depart, carrefours: gir ? [] : [Sc], zones: gir ? [{ de: Sc - 4, a: Sc + 34 }] : [], reserve: [Sc - 8, Sc + 8], graine: 31, camera: 'cockpit' });
   if (dedans(W.camMode)) dash(true, true);
   W.lights({ croisement: sc.meteo === 'nuit', position: false, route: false, brouillardAv: false, brouillardAr: false });
@@ -863,12 +860,13 @@ function stagePriorite(sc, X) {
     if (o.depuis === 'droite') { a = (o.type === 'velo' ? W.velo : SECOURS.includes(o.type) ? W[o.type] : W.voiture)({ S: Sc + 1.75, x: 41, couleur: o.couleur }); a.g.rotation.y = Math.PI / 2; mover(W, a, { axis: 'x', dir: -1, speed: sp, stopAt: 6.6, wait: cede }); a.place = eta => { a.x = 9.5 + sp * eta * 0.85; }; a.conflict = () => a.x < 7.5 && a.x > -3; a.dist = () => a.x - 3.5; }
     else if (o.depuis === 'gauche') { a = (o.type === 'velo' ? W.velo : SECOURS.includes(o.type) ? W[o.type] : W.voiture)({ S: Sc - 1.75, x: -41, couleur: o.couleur }); a.g.rotation.y = -Math.PI / 2; mover(W, a, { axis: 'x', dir: 1, speed: sp, stopAt: -6.6, wait: cede }); a.place = eta => { a.x = -(9.5 + sp * eta * 0.85); }; a.conflict = () => a.x > -7.5 && a.x < 3.5; a.dist = () => -3.5 - a.x; }
     else if (o.depuis === 'face') { a = (o.type === 'bus' ? W.bus : W.voiture)({ S: Sc + 48, x: -LANE, couleur: o.couleur, sens: -1 }); a.g.rotation.y = Math.PI; mover(W, a, { axis: 'S', dir: -1, speed: sp, stopAt: Sc + w / 2 + 2.4, wait: cede }); a.place = eta => { a.S = Sc + 12 + sp * eta * 0.85; }; a.conflict = () => a.S < Sc + w / 2 + 2 && a.S > Sc - w / 2 - 2; a.dist = () => a.S - (Sc + w / 2); }
-    else if (o.depuis === 'pieton') { a = W.pieton({ S: o.S ? Sc + o.S : Sc + w / 2 + 3, x: o.x ?? 6.4, haut: pick(SHIRTS) }); a.g.rotation.y = Math.PI / 2; mover(W, a, { axis: 'x', dir: -1, speed: 1.4, stopAt: -8, wait: false }); a.conflict = () => a.x < 3.8 && a.x > -0.2; a.dist = () => 0; a.ped = true; }
+    else if (o.depuis === 'pieton') { a = W.pieton({ S: o.S ? Sc + o.S : Sc + w / 2 + 3, x: o.x ?? 6.4, haut: pick(SHIRTS) }); a.g.rotation.y = Math.PI / 2; mover(W, a, { axis: 'x', dir: -1, speed: 1.4, stopAt: -8, wait: false }); a.place = eta => { a.x = Math.min(6.4, (o.x ?? 2.4) + 1.4 * eta); }; a.conflict = () => a.x < 3.8 && a.x > -0.2; a.dist = () => 0; a.ped = true; }   // devant nous quand il faut décider, pas déjà arrivé en face
     else if (o.depuis === 'derriere') { a = (SECOURS.includes(o.type) ? W[o.type] : W.ambulance)({ S: depart - 60, x: LANE }); mover(W, a, { axis: 'S', dir: 1, speed: ms(55), wait: false }); a.urgence = true; a.conflict = () => false; a.dist = () => 99; }
     else if (o.depuis === 'anneau') {
       a = W.voiture({ S: Sc, x: -12, couleur: o.couleur }); a.fixedHeading = true; const R = ring.R, cS = Sc + 14; let th = 1.5 * Math.PI - 14 / R - sp * 4 / R;
       a.data = { go: false, cur: 0, speed: sp, panic: false };
       a.tick = dt => { const d = a.data; const tgt = d.go && !d.panic ? d.speed : 0; d.cur += Math.sign(tgt - d.cur) * Math.min(Math.abs(tgt - d.cur), (d.panic ? 9 : 3) * dt); th += d.cur / R * dt; a.x = R * Math.cos(th); a.S = cS + R * Math.sin(th); a.vS = a.vx = 0; a.g.rotation.y = Math.atan2(R * Math.sin(th), R * Math.cos(th)) + Math.PI; a.brake = d.panic; a.th = th; };
+      a.place = eta => { th = 1.05 * Math.PI - Math.max(0, sp * eta - sp * sp / 6) / R; };   // quand il faut décider, elle arrive par la gauche, bien visible
       a.tick(0); a.conflict = () => { const t = ((a.th % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2); return t > Math.PI * 1.25 && t < Math.PI * 1.75; }; a.dist = () => { const t = ((a.th % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2); return (Math.PI * 1.25 - t) * R; };
     }
     a.role = o.role; actors.push(a);
@@ -890,7 +888,8 @@ async function playPriorite(st, sc, choice, X) {
     return;
   }
   st.actors.forEach(a => { if (a.data) a.data.go = true; });
-  let crossed = false, nearMiss = false, tMiss = 0, tLibre = 0;
+  if (st.gir && passer) st.actors.forEach(a => { if (a.role === 'prioritaire') a.data.cur = a.data.speed = Math.max(2.6, (a.dist() - 1) / 2.3); });   // ils arrivent ensemble à l'entrée : on voit ce qu'on a failli faire
+  let nearMiss = false, tMiss = 0, tLibre = 0;
   if (passer) W.auto(Math.max(20, sc.kmh || 30) * 0.8, 2.5);
   else W.auto(0, 2.6);
   const t0 = performance.now();
@@ -905,7 +904,6 @@ async function playPriorite(st, sc, choice, X) {
       if (a.role === 'cede' && a.data && W.player.s - 2 > st.meZone.out) a.data.wait = false;
       if (a.role === 'cede' && !passer && performance.now() - t0 > 2600 && a.data) a.data.wait = false;
     });
-    if (W.player.s - 2 > st.meZone.out) crossed = true;
     if (!passer) {
       const busy = st.actors.some(a => a.conflict() || (a.role === 'prioritaire' && a.dist() > -1 && a.dist() < 22) || (a.ped && a.x > -1));
       if (!busy && performance.now() - t0 > 1800) { W.auto(22, 2.4); tLibre = tLibre || performance.now(); }
@@ -950,7 +948,7 @@ MECA.priorite = async (ex, X) => decision(ex, X, stagePriorite, playPriorite, ['
 MECA.depassement = async (ex, X) => decision(ex, X, stageDepassement, playDepassement, ['Je dépasse', 'Je reste derrière'], ['doubler', 'rester']);
 
 /* tout ce qui compte pour décider : notre voiture, l'autre côté du carrefour, et chaque usager (d'un bout à l'autre) */
-const aVoir = (W, st) => [[W.player.s - 3, W.player.x - 1.6], [W.player.s - 3, W.player.x + 1.6], [st.Sc + (st.gir ? 15 : 4), 0]].concat(st.borne ? [[st.Sc - 4.7, 5.7]] : [], st.actors.filter(a => !a.hidden && Math.abs(a.x) < 24 && a.S > W.player.s - 26 && a.S < st.Sc + 30).flatMap(a => (Math.abs(a.x) > 4 && !a.ped ? [[a.S, a.x - 2.4], [a.S, a.x + 2.4]] : [[a.S - 2, a.x], [a.S + 2, a.x]])));
+const aVoir = (W, st) => [[W.player.s - 3, st.gir ? W.player.x - 1.6 : -5.9], [W.player.s - 3, st.gir ? W.player.x + 1.6 : 5.9], [st.Sc + (st.gir ? 15 : 4), 0]].concat(st.borne ? [[st.Sc - 4.7, 5.7]] : [], st.actors.filter(a => !a.hidden && Math.abs(a.x) < 24 && a.S > W.player.s - 26 && a.S < st.Sc + 30).flatMap(a => (Math.abs(a.x) > 4 && !a.ped ? [[a.S, a.x - 2.4], [a.S, a.x + 2.4]] : [[a.S - 2, a.x], [a.S + 2, a.x]])));
 async function decision(ex, X, stage, play, labels, keys) {
   const W = X.W, res = [], v3 = $('#v-exo'), passage = keys[0] === 'passer';
   const plein = () => { v3.style.bottom = v3.style.top = ''; if (Engine.tiens) Engine.tiens(false); syncRegion(); };
@@ -965,7 +963,7 @@ async function decision(ex, X, stage, play, labels, keys) {
     const q = sc.question || (passage ? 'Tu passes ou tu cèdes ?' : 'Tu dépasses maintenant ?'), demande = X.ask(q, labels, sc.contexte || '');
     if (keys[0] === 'passer') {
       W.auto(sc.kmh || 30);
-      await X.tick(() => { const rem = st.Sdec - W.player.s; if (rem < 30) W.auto(Math.max(14, (sc.kmh || 30) * 0.55), 2.5); if (rem < 22 && !st.woke) { st.woke = true; const vt = ms(Math.max(14, (sc.kmh || 30) * 0.55)), eta = rem / Math.max(2, (W.player.v + vt) / 2); st.actors.forEach(a => { if (a.place) a.place(eta); if (a.data && !a.urgence) a.data.go = true; }); } if (st.actors.some(a => a.urgence)) st.actors.forEach(a => { if (a.urgence) a.data.go = true; }); return rem <= 0; });
+      await X.tick(() => { const rem = st.Sdec - W.player.s, lente = Math.max(17, (sc.kmh || 30) * 0.68); if (rem < 22) W.auto(lente, 2.5); if (rem < 22 && !st.woke) { st.woke = true; const vt = ms(lente), eta = rem / Math.max(2, (W.player.v + vt) / 2); st.actors.forEach(a => { if (a.place) a.place(eta); if (a.data && !a.urgence) a.data.go = true; }); } if (st.actors.some(a => a.urgence)) st.actors.forEach(a => { if (a.urgence) a.data.go = true; }); return rem <= 0; });
       if (st.siren || st.actors.some(a => a.urgence)) Sound.ui('siren');
     } else await X.sleep(sc.attente || 2600);
     await W.slow(0.02, 500); X.speedo(false);
@@ -979,11 +977,11 @@ async function decision(ex, X, stage, play, labels, keys) {
     const c = await choisi;
     const choice = keys[c], ok = choice === sc.bonne;
     W.slow(1, 300); X.speedo(!passage, sc.limite || null);
-    const incident = await play(st, sc, choice, X);
+    const Y = X.fork(), joue = play(st, sc, choice, Y).catch(e => { if (!(e instanceof Abort)) throw e; }), incident = ok && !passage ? false : await joue; X.check();
     if (ok) { Sound.ui('ok'); haptic('ok'); } else { Sound.ui('ko'); haptic('ko'); }
     res.push({ nom: sc.titre, ctx: sc.contexte || '', ok, score: ok ? 100 : 0, donne: [{ t: labels[c] }], attendu: [{ t: labels[keys.indexOf(sc.bonne)] }], exp: sc.explication });
     const v = X.verdict(ok, ok ? 'Bonne décision' : incident ? 'Accident évité de justesse' : 'Mauvaise décision', fr(sc.explication || '')); lire(ok ? 'Bonne décision.' : sc.explication);
-    await v; taire();
+    await v; Y.coupe(); taire();
   } } finally { taire(); if (X.live()) { X.loupe(null); plein(); W.slow(1, 0); } }
   const score = Math.round(res.filter(r => r.ok).length / res.length * 100);
   return { score, lignes: res, conseil: keys[0] === 'passer' ? 'Regarde d’abord la signalisation, puis les autres usagers : agent > feu > panneau > priorité à droite.' : 'Pour dépasser : visibilité, ligne discontinue, personne en face, pas d’intersection. Si un seul manque, on attend.' };
@@ -1018,7 +1016,7 @@ function pastilles(X) {
   return {
     pose(o, html, cls, ms = 0) { const e = document.createElement('i'); e.className = `xmk ${cls}`; e.innerHTML = `<b>${html}</b>`; box.append(e); const m = { o, e }; L.push(m); place(); if (ms) setTimeout(() => { e.classList.add('part'); setTimeout(() => { e.remove(); L = L.filter(x => x !== m); }, 260); }, ms); },
     pres(els, x, y) { let k = -1, d = 40; els.forEach((o, i) => { const p = Engine.screenOf(o.obj.g, o.hit.scale.y / 2), q = p.vis === false ? 1e9 : Math.hypot(p.x - x, p.y - y) + (o.danger ? 0 : 14); if (q < d) { d = q; k = i; } }); return k; },
-    rien(x, y) { haptic(); const a = $('#app').getBoundingClientRect(), e = document.createElement('i'); e.className = 'xrien'; e.style.left = x - a.left + 'px'; e.style.top = y - a.top + 'px'; box.append(e); setTimeout(() => e.remove(), 520); },
+    rien(x, y) { haptic(); const a = $('#app').getBoundingClientRect(), e = document.createElement('i'); e.className = 'xrien'; e.style.left = x - a.left + 'px'; e.style.top = y - a.top + 'px'; box.append(e); setTimeout(() => e.remove(), 900); },
     fin() { off(); box.remove(); }
   };
 }
@@ -1047,14 +1045,14 @@ MECA.danger = async (ex, X) => {
     X.obs(false);
     if (Engine && Engine.hiRes) Engine.hiRes(true);
     W.setPick(els.map(e => e.hit));
-    const dang = els.filter(e => e.danger), n = dang.length, marks = new Set(), M = pastilles(X); let found = 0, wrong = 0;
+    const dang = els.filter(e => e.danger), n = dang.length, marks = new Set(), M = pastilles(X); let found = 0, wrong = 0, tapeN = 0;
     X.dis(`Touche les ${n} dangers`, 'Attention aux leurres.'); lire(`Touche les ${n} dangers.`);
     const T = sc.temps || 14; let reste = T * 1000, avant = 0;
     const view = $('#v-exo');
     const tap = e => {
       let k = Engine.pick(e.clientX, e.clientY); if (k === null || k === undefined || k < 0) k = M.pres(els, e.clientX, e.clientY);   // à côté, mais tout près : c'est bien lui qu'on visait
-      if (k < 0) { M.rien(e.clientX, e.clientY); return; } if (marks.has(k)) return;
-      marks.add(k); const el = els[k];
+      if (k < 0) { M.rien(e.clientX, e.clientY); X.dis(`Touche les ${n} dangers`, 'Rien à cet endroit.'); const q = ++tapeN; setTimeout(() => { if (X.live() && q === tapeN && found < n && reste > 0) X.dis(`Touche les ${n} dangers`, 'Attention aux leurres.'); }, 1500); return; } if (marks.has(k)) return;
+      marks.add(k); tapeN++; const el = els[k];
       if (el.danger) { found++; Sound.ui('ok'); haptic('ok'); M.pose(el, COCHE, 'ok'); const p = $$('.xpts li')[found - 1]; if (p) { p.innerHTML = COCHE; p.classList.add('on'); } }
       else { wrong++; Sound.ui('ko'); haptic('ko'); M.pose(el, CROIX, 'ko', 1500); X.dis(`Touche les ${n} dangers`, `${el.nom} : pas un danger.`); }
     };
@@ -1283,11 +1281,13 @@ function results(ex, out) {
   const entier = ex.extrait ? EXOS.find(e => e.id === ex.id) || ex : ex;
   if ($('#xAgain')) $('#xAgain').addEventListener('click', () => { haptic(); if (Engine.xfade) Engine.xfade(480); curEx = err; start(err); }, { once: true });
   if ($('#xTout')) $('#xTout').addEventListener('click', () => { haptic(); if (Engine.xfade) Engine.xfade(480); start(entier); }, { once: true });
-  if ($('#xDone')) $('#xDone').addEventListener('click', () => { haptic(); show(retourX); }, { once: true });
+  if ($('#xDone')) $('#xDone').addEventListener('click', () => { haptic(); rentre(); }, { once: true });
   if (!questions || blanc) Sound.ui(reussi ? 'ok' : 'tick');
 }
+/* fini ou quitté : un défi ramène à la liste des défis, sans refaire « Plus » puis « Défis 3D » (Fatou) */
+const rentre = () => { const d = curEx && DEFIS.includes(curEx.meca) && ['entrainer', 'exos', 'examen'].includes(retourX); show(retourX); if (d) setTimeout(() => { if (currentScreen() === 'entrainer') document.dispatchEvent(new Event('pb:defis')); }, 480); };
 const X0cache = () => { const pg = $('#xProg'); if (pg) pg.hidden = true; if ($('#xPas')) $('#xPas').hidden = true; const e = $('#xCombo'); if (e) e.classList.remove('on'); };
-function stopRun() { if (Engine && Engine.current === 'monde' && $('#s-exo').classList.contains('fin')) Engine.world('sim'); if (Engine && Engine.hidden) Engine.hidden(false); if (Engine && Engine.scenePlot) Engine.scenePlot(false); { const se = $('#s-exo'); if (se) se.classList.remove('qcm', 'fin', 'conduite', 'enq', 'route'); if (Engine && Engine.tiens) Engine.tiens(false); } { const e = $('#xCombo'); if (e) e.classList.remove('on'); } { const pg = $('#xProg'); if (pg) { pg.hidden = true; pg.innerHTML = ''; } } if (Engine && Engine.hiRes) Engine.hiRes(false); dash(false, true); const v3 = $('#v-exo'); if (v3 && (v3.style.bottom || v3.style.top)) { v3.style.bottom = v3.style.top = ''; syncRegion(); } { const z = $('#xZoom'); if (z) z.classList.remove('on'); const t = $('#s-exo .xtitle'); if (t) t.classList.remove('obs'); } if (X) X.stop(); X = null; if (SIM) { SIM.slow(1, 0); SIM.guide(0); SIM.setPick([]); SIM.setAnchors([]); } $$('#s-exo .xmks').forEach(e => e.remove()); Labels.clear(); }
+function stopRun() { taire(); if (Engine && Engine.current === 'monde' && $('#s-exo').classList.contains('fin')) Engine.world('sim'); if (Engine && Engine.hidden) Engine.hidden(false); if (Engine && Engine.scenePlot) Engine.scenePlot(false); { const se = $('#s-exo'); if (se) se.classList.remove('qcm', 'fin', 'conduite', 'enq', 'route'); if (Engine && Engine.tiens) Engine.tiens(false); } { const e = $('#xCombo'); if (e) e.classList.remove('on'); } { const pg = $('#xProg'); if (pg) { pg.hidden = true; pg.innerHTML = ''; } } if (Engine && Engine.hiRes) Engine.hiRes(false); dash(false, true); const v3 = $('#v-exo'); if (v3 && (v3.style.bottom || v3.style.top)) { v3.style.bottom = v3.style.top = ''; syncRegion(); } { const z = $('#xZoom'); if (z) z.classList.remove('on'); const t = $('#s-exo .xtitle'); if (t) t.classList.remove('obs'); } if (X) X.stop(); X = null; if (SIM) { SIM.slow(1, 0); SIM.guide(0); SIM.setPick([]); SIM.setAnchors([]); } $$('#s-exo .xmks').forEach(e => e.remove()); Labels.clear(); }
 
 document.addEventListener('click', e => { const b = e.target.closest('[data-exo]'); if (!b) return; haptic(); Sound.ui('tap'); runExo(b.dataset.exo, currentScreen(), { test: b.dataset.test !== undefined }); });
 
@@ -1295,7 +1295,7 @@ export function setupExos() {
   // la liste des exercices vit dans l'onglet « S'entraîner » (screens.js) ; « exos » y mène toujours, côté conduite
   register('exo', { world: 'sim', amb: null, noTab: true, tab: 'entrainer', region: () => $('#v-exo'), enter(prev, o) { if (o && o.arg) runExo(o.arg); }, leave() { stopRun(); vers(1); Sound.ambience(null); } });
   $('#xQuit').addEventListener('click', () => {
-    haptic(); const ex = curEx, faits = X && X.live() ? X.faits || 0 : 0, n = ex && (ex.situations || []).length, part = () => { stopRun(); show(retourX); };
+    haptic(); const ex = curEx, faits = X && X.live() ? X.faits || 0 : 0, n = ex && (ex.situations || []).length, part = () => { stopRun(); rentre(); };
     // un examen blanc ne se met pas en pause, comme le jour J : on le dit avant de tout perdre
     if (ex && ex.mode === 'blanc' && faits > 0) {
       openSheet(`${tete('Quitter l’examen ?', 'Il ne se met pas en pause : ton score sera perdu.')}<button class="btn" data-close>Continuer l’examen</button><button class="lien rouge" id="xPart" data-close>Quitter</button>`, sh => { $('#xPart', sh).addEventListener('click', part); });

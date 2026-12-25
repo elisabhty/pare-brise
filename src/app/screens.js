@@ -9,7 +9,7 @@ import { suite, direSemaine, minutes, N_RAPPEL, N_RETOUR } from './suite-core.js
 import { Voice, splitSentences } from './voice.js';
 import { duree as dureeScene } from './rythme.js';
 import { Sound } from './sound.js';
-import { register, show, curtain, toast } from './nav.js';
+import { register, show, curtain } from './nav.js';
 import { Player, setPlayerLinks, notes } from './player.js';
 import { Serie, setSerieDone, drawExam, pointEnCours, duelEnCours } from './serie.js';
 import { N_DEFI, defiRecu, lireLien, proposeDefi } from './duel.js';
@@ -22,7 +22,7 @@ import { etape as etapeJJ, joursAvant, heureFr } from './jourj-core.js';
 import { respirer } from './respire.js';
 import { erreursParCours } from './diagnostic.js';
 import { renderNouveautes } from './nouveautes.js';
-import { iso, today, fromIso, diffD } from './dates.js';
+import { today, fromIso, diffD } from './dates.js';
 import { setupLire, renderPieges, renderLexique } from './lire.js';
 import { setupPlanning, renderPlanning, todayInfo, nextItem, meta as metaDe, refreshBadge, launch, openSheet } from './planning.js';
 import { refDe } from './planning-core.js';
@@ -33,13 +33,12 @@ import { setupCoach, renderCoachAccueil, rappelAccueil } from './coach.js';
 import { MONDE, majMonde, lierAccueil, lierSurvol, rangActuel } from './parcours3d.js';
 import { ouvrirSerie, semaine } from './fete.js';
 import { memoLi } from './memo.js';
-import { CHEV, COCHE, rang, ligne, cmd, tete, poseJauge } from './nu.js';
+import { CHEV, COCHE, ligne, cmd, tete, poseJauge } from './nu.js';
 import { ICO } from './icones.js';
 import { ouEnEst } from './auvolant.js';
 
 /* ---------- utilitaires d'affichage ---------- */
 export const courseMinutes = c => Math.max(1, Math.round(c.scenes.reduce((a, s) => a + dureeScene(Object.assign({}, s, { sents: splitSentences(s.dire || '') }), Voice.pose), 0) / 60000));
-const qCount = c => (practiceOf(c.id) || { situations: [] }).situations.length;
 /* « Terminé » : le cours et sa pratique ; un cours vu dont la pratique attend le dit */
 const aPratiquer = c => { const pr = practiceOf(c.id), b = pr && exoBest(pr.id); return !pr ? '' : !b ? 'faire' : b.score < NIVEAU && erreursDe(c.id).length ? 'refaire' : ''; };
 export function drawPoster(c = nextCourse()) {
@@ -142,7 +141,6 @@ async function seatAndPlay(id) {
 }
 
 /* ---------- COURS : la route, une étape à la fois ; et la liste, en une feuille ---------- */
-const ETAT = { fait: ['✓', 'Fait'], pratique: ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2"/><path d="M12 4v5.6M4.8 14.8l5-2M19.2 14.8l-5-2"/></svg>', 'Cours vu, pratique à faire'], ici: ['', 'En cours'], todo: ['', 'À venir'] };
 const etatDe = c => { const st = courseState(c.id); return st.done ? (aPratiquer(c) ? 'pratique' : 'fait') : c === coursActuel() || st.scene > 0 ? 'ici' : 'todo'; };
 let etapeVue = null;
 function poseEtape(i) {
@@ -232,6 +230,7 @@ function ouvreDefis() {
   const l = Exos.list().filter(e => e.meca !== 'examen' && e.meca !== 'decodeur');
   feuilleRangs('Défis 3D', `<ul class="rangs">${l.map(e => { const b = exoBest(e.id); return `<li><button class="rang" data-exo="${e.id}" data-close><i class="rg-i" aria-hidden="true">${icon(e.meca)}</i><b>${esc(e.titre)}</b><span>${b ? etoilesTxt(b) : ''}</span>${CHEV}</button></li>`; }).join('')}</ul>`);
 }
+document.addEventListener('pb:defis', ouvreDefis);
 const ouvreAide = () => feuilleRangs('Aide-mémoire', `<ul class="rangs">${[['pieges', 'Les pièges'], ['lexique', 'Lexique'], ['nouveautes', 'Ce qui a changé'], ['decodeur', 'Décodeur de panneaux']].map(([g, n]) => `<li><button class="rang" data-go="${g}" data-close><b>${n}</b>${CHEV}</button></li>`).join('')}</ul>`);
 function ouvreRapide() {
   const n = Math.min(20, allQuestionIds().length), der = exams().slice(-1)[0];

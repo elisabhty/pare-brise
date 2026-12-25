@@ -2,7 +2,6 @@
    Noms : scènes des cours hors route « a1 », « f2 »… (codes de la liste de génération), étapes de l'examen « e1 » à « e4 »,
    expressions de Plot « p1 » à « p8 ». */
 import { IMAGES } from './content.js';
-import { esc } from './util.js';
 
 export const hasImg = k => !!k && IMAGES.has(k);
 export const imgSrc = k => `img/${k}.webp`;

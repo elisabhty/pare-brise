@@ -43,7 +43,7 @@ test('chaque manœuvre, faite comme on la dit, ne touche rien et finit bien', ()
   }
 });
 test('les repères tombent juste', () => {
-  const b = lecon('bataille', 'auto'), g = t => b.gestes.find(x => t.test(`${x.dit} ${x.aide || ''}`)); assert.ok(Math.abs(C.point(g(/épaule/).a, C.AUTO.epaule).y - 5) < 1e-9, 'l’épaule au milieu de la 2e place : 2 × 2,50 m');
+  const b = lecon('bataille', 'auto'), g = t => b.gestes.find(x => t.test(`${x.dit} ${x.aide || ''}`)); assert.ok(Math.abs(C.point(g(/milieu de la 2e place/).a, C.AUTO.epaule).y - 5) < 1e-9, 'l’épaule en face du milieu de la 2e place : 2 × 2,50 m');
   const c = lecon('creneau', 'auto'), h = t => c.gestes.find(x => t.test(`${x.dit} ${x.aide || ''}`)), devant = c.decor.autos[0]; assert.ok(Math.abs(C.point(h(/pare-chocs arrière/).a, -C.AUTO.ar).y - (devant.y - 2.1)) < 1e-9, 'pare-chocs arrière alignés');
   // « jusqu’à voir toute la voiture de derrière dans ton rétro gauche » : cachée par notre flanc au départ, visible à la fin
   const angle = (p, q) => { const R = C.point(p, C.AUTO.retro, -1), dx = q.x - R.x, dy = q.y - R.y, f = [-Math.sin(p.a), Math.cos(p.a)], r = [Math.cos(p.a), Math.sin(p.a)]; return C.deg(Math.atan2(-(dx * r[0] + dy * r[1]), -(dx * f[0] + dy * f[1]))); }, k = h(/rétro gauche/), avant = c.obstacles[1].slice(0, 2);
@@ -81,7 +81,7 @@ test('la caméra ne zoome pas, et change de place en fondu', () => {
   assert.match(piste, /calée une fois pour toute la manœuvre/); assert.ok(!/setFov\([^)]*zoom/.test(piste)); assert.match(app, /if \(Engine\.xfade\) Engine\.xfade\(320\); const bord/);
 });
 test('Plot freine avant qu’on touche quoi que ce soit, et fait regarder derrière', () => {
-  assert.match(app, /if \(e < 0\.06\) \{ S\.mur = s; J\.touche = true; V\.v = 0;/); assert.match(app, /On regarde avant de reculer/); assert.match(app, /Quelqu’un passe derrière toi/);
+  assert.match(app, /if \(e < 0\.06\) \{ J\.touche = true; touche2\(s, 'Trop près'/); assert.match(app, /touche2 = \(s, ou, sinon\) => \{ S\.mur = s; S\.perdu = true; V\.v = 0;/); assert.match(app, /On regarde avant de reculer/); assert.match(app, /Quelqu’un passe derrière toi/);
 });
 /* ---------- on comprend quoi faire (Elisa, 25 décembre 2026 : « on comprend pas trop ce qu'on doit faire, ça va trop vite ») ---------- */
 const cmds = lis('src/app/commandes.js');
@@ -89,7 +89,7 @@ test('avec Plot : un geste à la fois, une seule commande répond, un doigt la m
   const a = app.slice(app.indexOf('async function avec(S)'), app.indexOf('const avecDeNouveau')); assert.match(a, /C\.actifs\(actifsDe\(S, g\)\)/); assert.match(a, /guide\(S, g\)/); assert.match(a, /S\.but = L\.route && !g\.coule \? 0 : 1/); assert.match(a, /C\.bravo\(/);
   assert.match(cmds, /const ferme = k =>/); assert.match(cmds, /C\.doigt = o =>/); assert.match(app, /dt = Math\.max\(1e-4, dt \* S\.temps\)/);
 });
-test('on peut réécouter le prof, et demander un indice', () => { assert.match(html, /id="piRe" aria-label="Réécouter"/); assert.match(app, /lire\(parle\(S\.dernier\), true\)/); assert.match(html, /id="piInd" hidden>Aide-moi/); });
+test('on peut réécouter le prof, et demander un indice', () => { assert.match(html, /id="piRe" aria-label="Réécouter"/); assert.match(app, /lire\(parle\(\[S\.dernier, \$\('#piAide'\)\.textContent\]/); assert.match(app, /id="piRe2" aria-label="Réécouter"/); assert.match(html, /id="piInd" hidden>Aide-moi/); });
 test('chaque leçon dit à quoi elle sert, en une phrase courte', () => { for (const m of MODES) for (const l of leconsDe(m)) assert.ok(l.but && l.but.length < 62, l.id); });
 test('avec Plot, on ne cale jamais, même en lâchant tout d’un coup ; seul, si', () => { assert.match(app, /if \(S\.phase === 'avec' && V\.mode === 'manuelle'[^\n]*V\.emb = 0\.45/); });
 

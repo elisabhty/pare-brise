@@ -19,7 +19,7 @@ export function buildPiste(K) {
   const sun = new THREE.DirectionalLight(0xFFF3E2, 2.9), SOL = V(-13, 32, 20); sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.04; sun.shadow.radius = 2.5; sun.shadow.intensity = 0.78; Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 19, bottom: -19, near: 4, far: 90 }); s.add(sun, sun.target);
 
   const T = new THREE.Group(); s.add(T);                                       // tout ce qui est posé sur le sol : il penche dans la côte
-  let decor = new THREE.Group(); T.add(decor); let D = null, poses = [];
+  let decor = new THREE.Group(); T.add(decor); let D = null, bouee = null;
   const bitume = () => mat('piBitume', () => K3.solM(K3.grainT(), 1.7, { color: 0x77767A, roughness: 0.9 }, 0.62)), herbe = () => mat('piHerbe', () => K3.solM(K3.herbeT(), 4.8, { color: 0x9CCB6D, roughness: 1 }, 0.55)), dalle = () => mat('piDalle', () => K3.solM(K3.dallesT(), 2.4, { color: 0xD9D2C4, roughness: 0.92 }, 0.55));
   const peint = () => mat('piLigne', () => new THREE.MeshStandardMaterial({ color: 0xFAFAF5, roughness: 0.6 })), pierre = () => mat('piBord', () => std(0xE9E5DC, { roughness: 0.85, side: THREE.DoubleSide }));
 
@@ -125,7 +125,7 @@ export function buildPiste(K) {
   };
   const collines = new THREE.Group(); collines.visible = false; s.add(collines); { const hm = new THREE.MeshStandardMaterial({ color: 0xA6C4B4, roughness: 1, vertexColors: true, fog: false }); for (let i = 0; i < 20; i++) { const h = new THREE.Mesh(K3.collineG(), hm), a = -1.7 + i * 0.18; h.position.set(Math.sin(a) * 250, -3, -Math.cos(a) * 250); h.scale.set(62 + (i * 37) % 56, 8 + (i * 13) % 15, 38); h.rotation.y = -a; collines.add(h); } }
   const plotG = () => geo('piPlot', () => fusion([[new THREE.CylinderGeometry(0.05, 0.17, 0.62, 20), 0xFF7A1A, [0, 0.35, 0]], [new THREE.CylinderGeometry(0.088, 0.112, 0.12, 20), 0xffffff, [0, 0.4, 0]], [new THREE.BoxGeometry(0.42, 0.04, 0.42), 0xFF7A1A, [0, 0.02, 0]]]));
-  function vide() { T.remove(decor); decor.traverse(o => { if (o.isInstancedMesh) o.dispose(); else if (o.userData.propre) o.geometry.dispose(); if (o.userData.own) o.userData.own.forEach(m => m.dispose()); }); decor = new THREE.Group(); T.add(decor); placeM = null; poses = []; }
+  function vide() { T.remove(decor); decor.traverse(o => { if (o.isInstancedMesh) o.dispose(); else if (o.userData.propre) o.geometry.dispose(); if (o.userData.own) o.userData.own.forEach(m => m.dispose()); }); decor = new THREE.Group(); T.add(decor); placeM = bouee = null; }
 
   /* ---------- la voiture bouge ---------- */
   let P = { x: 0, y: 0, a: 0 }, vol = 0, volVu = 0, vit = 0, mot = null;
@@ -188,7 +188,7 @@ export function buildPiste(K) {
     /* une leçon : son décor, sa voiture au départ */
     charger(L) {
       vide(); D = L.decor; collines.visible = false; cle = ''; T.rotation.x = D.pente ? Math.atan(D.pente) : 0; DECORS[D.genre](D); if (D.place) place(D.place); traits(); L.trottoirs = D.trottoirs || [];
-      (D.autos || []).forEach(o => { const g = K3.carMesh(o.couleur, { type: o.type }); g.position.set(o.x, 0, -o.y); g.rotation.y = o.a; decor.add(g); }); semer('piPlot', plotG, K3.vcb(), (D.plots || []).map(([x, y]) => [x, 0, -y, 1, 1, 1]));
+      (D.autos || []).forEach(o => { const g = K3.carMesh(o.couleur, { type: o.type }); g.position.set(o.x, 0, -o.y); g.rotation.y = o.a; decor.add(g); }); semer('piPlot', plotG, K3.vcb(), (D.plots || []).map(([x, y]) => [x, 0, -y, 1, 1, 1])); if (D.plots) { const [x, y] = D.plots[0]; bouee = goutte(); bouee.position.set(x, 1.25, -y); decor.add(bouee); }   // « jusqu'au plot » : la goutte orange le montre de loin
       W2.net(L.depart); W2.aide(null); W2.retro(null); mode = Array.isArray(D.vue) || D.vue === 'suit' ? 'haut' : D.vue; oeilY = null; net = true; if (passant) { T.remove(passant.g); passant = null; } return W2;
     },
     net(p) { W2.loin = 0; P = { ...p }; vit = 0; volVu = vol; mot = null; B.net(); met(moi, P); },

@@ -1121,7 +1121,7 @@ export function buildSim(K) {
   const grossit = () => (camMode === 'fixe' ? (cfg.cadre && cfg.cadre.loupe) || 1.4 : LOUPE[camMode] || 1);
   let loupeK = 1;
   function panneauxLisibles(dt) {
-    const but = grossit(); cam = K.camera(); loupeK += (but - loupeK) * (1 - Math.exp(-7 * dt));
+    const but = grossit(), cam = K.camera(); loupeK += (but - loupeK) * (1 - Math.exp(-7 * dt));
     if (Math.abs(loupeK - but) < 0.002) loupeK = but;
     for (const g of signs) { const h = g.userData.head; if (!h) continue; g.scale.setScalar(loupeK); h.rotation.x = loupeK > 1.02 ? -Math.atan2(cam.position.y - 1.8 * loupeK, Math.max(2, Math.abs(cam.position.z - (g.position.z + root.position.z)))) * 0.8 * Math.min(1, (loupeK - 1) / 0.5) : 0; }
   }
@@ -1214,6 +1214,8 @@ export function buildSim(K) {
     manual() { P.mode = 'manual'; },
     pedals(gas, brake) { P.gas = gas; P.brake = brake; },
     emergency() { P.mode = 'code'; },
+    /* la voiture reprend plus loin, déjà lancée (sous un fondu) */
+    reprends(S, v) { P.s = S; P.v = v; P.mode = 'auto'; },
     kmh: () => P.v * 3.6,
     /* reculer de « m » mètres, en « ms » : la voiture qui laisse le passage */
     recule(m, ms = 3000) { const s0 = P.s, c = charge; let u0 = 0; P.v = 0; P.mode = 'auto'; P.target = 0; return K.tween(ms, e => { if (c !== charge) return; P.s = s0 - m * e;   // une autre scène est arrivée : elle a sa propre voiture
@@ -1262,7 +1264,28 @@ export function buildSim(K) {
        (elle ne suit pas la voiture) et recule juste assez pour que chacun tienne dans la fenêtre laissée libre par la carte.
        pts : [S, x] sur la route, ou des usagers ; sens : 1 on regarde vers l'avant, -1 vers l'arrière */
     /* vu de haut, les immeubles du premier plan cachent la rue sous leurs toits : on les retire jusqu'à S */
-    degage(S) { const o = new THREE.Object3D(); o.scale.setScalar(0); o.updateMatrix(); immeubles.forEach(({ im, list }) => { let n = 0; list.forEach((it, i) => { if (-it[2] < S) { im.setMatrixAt(i, o.matrix); n++; } }); if (n) im.instanceMatrix.needsUpdate = true; }); },
+    degage(S) { const o = new THREE.Object3D(); o.scale.setScalar(0); o.updateMatrix(); immeubles.forEach(({ im, list }) => { let n = 0; list.forEach((it, i) => { if (-it[2] < S) { im.setMatrixAt(i, o.matrix); n++; } }); if (n) im.instanceMatrix.needsUpdate = true; }); if (cfg.env === 'ville' && !cfg.parcs?.has(S)) { (cfg.parcs = cfg.parcs || new Set()).add(S); this.parc(S); } },
+    /* à la place des immeubles retirés, un petit parc de chaque côté : pelouse, allée, massif, bancs, arbres. Vu d'en haut, le carrefour est un vrai
+       coin de ville, plus un trottoir vide (Fatou, 25 décembre 2026 : « ça fait maquette ») */
+    parc(S, w = 7) {
+      const hi = cfg.meteo === 'neige', rb = rng(Math.round(S * 3) + 11), z0 = local(S) + w / 2 + 3.4, x0 = 9.3, V1 = hi ? [0xEAF0F6, 0xE2EAF2] : [0x79BC5C, 0x64AE5A, 0x8FC765, 0x5FA356], arb = [[], []], tr = [], om = [], ha = [], bu = [], ba = [], fl = [], pel = [], all = [], ron = [];
+      const arbre1 = (X, Z, k) => { arb[(rb() * 2) | 0].push([X, 2.3 + k * 0.72, Z, k, k * 0.95, k, rb() * 6, V1[(rb() * V1.length) | 0]]); tr.push([X, 1.2, Z, 1.1, 2.6, 1.1, rb() * 6]); om.push([X, 0.205, Z, k * 1.55, 1, k * 1.55]); };
+      for (const sd of [-1, 1]) {
+        const X = d => sd * (x0 + d), Z = d => z0 + d; pel.push([X(17), 0.1, Z(17), 34, 0.19, 34]);
+        // l'allée : du coin de la rue au rond, puis vers le fond ; le rond, et son massif de fleurs
+        all.push([X(5.2), 0.2, Z(5.2), 2.3, 1, 15, sd > 0 ? Math.PI / 4 : -Math.PI / 4], [X(11), 0.2, Z(24), 2.3, 1, 20, 0], [X(24), 0.2, Z(11), 20, 1, 2.3, 0]); ron.push([X(11), 0.203, Z(11), 4.3, 1, 4.3]);
+        for (let i = 0; i < 26; i++) { const a = i * 2.4, q = 0.42 * Math.sqrt(i); fl.push([X(11) + Math.cos(a) * q, 0.34, Z(11) + Math.sin(a) * q, 0.26, 0.2, 0.26, 0, hi ? 0xF4F7FB : [0xF25C54, 0xFFD23F, 0xF7F7F2, 0xB07BE0][i % 4]]); }
+        for (let i = 0; i < 9; i++) { const a = i * Math.PI * 2 / 9; bu.push([X(11) + Math.cos(a) * 2.35, 0.3, Z(11) + Math.sin(a) * 2.35, 0.5, 0.34, 0.5, a, V1[i % V1.length]]); }
+        for (const [dx, dz, r] of [[11, 7.5, Math.PI / 2], [11, 14.5, -Math.PI / 2], [14.5, 11, Math.PI]]) ba.push([X(dx), 0.2, Z(dz), 1, 1, 1, sd > 0 ? r : -r]);
+        // la haie basse, au bord des deux rues, ouverte au coin
+        for (let d = 5.2; d < 33; d += 1.55) ha.push([X(0.5), 0.36, Z(d), 0.85, 0.42, 0.72, Math.PI / 2, V1[(rb() * V1.length) | 0]], [X(d), 0.36, Z(0.5), 0.85, 0.42, 0.72, 0, V1[(rb() * V1.length) | 0]]);
+        for (const [dx, dz, k] of [[3.4, 11.4, 1.35], [17.6, 4.2, 1.45], [5, 18.4, 1.6], [17.4, 17.2, 1.75], [24.5, 6, 1.5], [6.4, 26, 1.7], [18.4, 25.4, 1.8], [26.6, 17, 1.7], [14.8, 31, 1.6]]) arbre1(X(dx + rb() * 0.8), Z(dz + rb() * 0.8), k);
+      }
+      const plat = () => new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), sable = mat('sableP' + hi, () => std(hi ? 0xEDF1F6 : 0xEAD9B4, { roughness: 1 }));
+      inst('pelouse', () => new THREE.BoxGeometry(1, 1, 1), mat('pelouseM' + hi, () => std(hi ? 0xE9EFF6 : 0x93CB6E, { roughness: 1 })), pel, false); inst('allee', plat, sable, all, false); inst('rondP', () => new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), sable, ron, false);
+      inst('fleurB', () => new THREE.SphereGeometry(1, 9, 7), mat('fleurM', () => std(0xffffff, { roughness: 0.8 })), fl, false); inst('buisson', K3.buissonG, K3.feuillageM(), bu, true); inst('haie', K3.haieG, K3.feuillageM(), ha, true); inst('banc', K3.bancG, K3.vc(), ba, true);
+      arb.forEach((L2, k) => inst('houppier' + k, () => K3.houppier(k), K3.feuillageM(), L2, true)); inst('trunk', K3.tronc, K3.troncM(), tr, true); inst('ombreG', K3.ombreGeo, K3.ombreMat(), om);
+    },
     ensemble(pts, ms = 1200, { pente = 54, marge = 0.1, min = 20, max = 74, fov = 40, sens = 1 } = {}) {
       const L = pts.map(p => (Array.isArray(p) ? { S: p[0], x: p[1] } : p)).filter(Boolean), s0 = P.s;
       if (!L.length) return Promise.resolve();

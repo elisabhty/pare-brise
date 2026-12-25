@@ -6,7 +6,7 @@
 import { $, $$, haptic, calme, appui } from './util.js';
 import { surface, touche } from './vibre.js';
 
-const TOUR = 270;   // du milieu à la butée : trois quarts de tour
+const TOUR = 220;   // du milieu à la butée : un peu plus d'un demi-tour, un seul rond de pouce (Nour en faisait trois)
 const VOLANT = '<svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="67" fill="none" stroke="currentColor" stroke-width="17"/><path d="M80 92v52M60 77 16 66M100 77l44-11" stroke="currentColor" stroke-width="13" stroke-linecap="round" fill="none"/><circle cx="80" cy="80" r="21" fill="currentColor"/><path d="M69.5 13.9A67 67 0 0 1 90.5 13.9" stroke="#FF9A3D" stroke-width="17" fill="none"/></svg>';
 const NOMS = { emb: 'Embrayage', frein: 'Frein', gaz: 'Accélérer' };
 const ped = k => `<div class="pi-ped ${k}" data-p="${k}" role="slider" tabindex="0" aria-label="${NOMS[k]}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="pi-rail"><u hidden></u><i></i></div><span aria-hidden="true">${NOMS[k]}</span></div>`;

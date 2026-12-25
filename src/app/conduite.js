@@ -5,7 +5,7 @@
    Rien à valider, pas de « Juste », pas de « Faux », et aucun cadre posé sur la route.
    Ce fichier : les commandes, la voiture, ce que la route remarque. Les trajets eux-mêmes sont dans trajets.js.
    ============================================================================================================ */
-import { $, $$, fr, haptic, calme } from './util.js';
+import { $, $$, fr, haptic } from './util.js';
 import { Engine } from './world.js';
 import { sign } from './signs.js';
 import { Sound } from './sound.js';

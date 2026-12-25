@@ -390,7 +390,7 @@ html,body,#app{touch-action:pan-x pan-y}
 #s-parcours #pvListe{margin-top:10px;display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:14px;background:var(--touche);color:#fff;font-size:17px;font-weight:600}
 
 /* les défis 3D : la même planche bleue, le même bouton, aucun cadre blanc sur la route */
-#xBrake{min-height:72px;font-size:21px;touch-action:none}#xBrake::before{inset:0 36px 0 0}#xBrake::after{width:50.9px;height:50.9px;margin-top:-25.45px;inset:50% 10.55px auto auto}#xBrake.down{transform:scale(.98)}
+#xBrake,.xdefi.frein #xNext{min-height:72px;font-size:21px;touch-action:none}:is(#xBrake,.xdefi.frein #xNext)::before{inset:0 36px 0 0}:is(#xBrake,.xdefi.frein #xNext)::after{width:50.9px;height:50.9px;margin-top:-25.45px;inset:50% 10.55px auto auto}#xBrake.down{transform:scale(.98)}
 #s-exo:not(.enq) .xspeed{background:none!important;box-shadow:none!important;padding:0}#s-exo:not(.enq) .xspeed :is(b,span){color:#fff!important;text-shadow:var(--lisere)}
 
 /* une étiquette ne cache pas ce qu'elle montre : elle s'écrit plus petit */
@@ -475,7 +475,12 @@ html.grand #s-cours .ovt .nums.n3 b{font-size:30px}html.grand #s-cours .ovt .num
 .pi-bord.demo{pointer-events:none}
 .pi-compt{display:flex;align-items:baseline;gap:5px;height:48px;padding:0 16px;border-radius:24px;background:#fff;color:var(--encre-b);box-shadow:0 1px 6px rgba(10,22,54,.16);position:absolute;left:50%;top:0;transform:translateX(-50%)}.pi-compt[hidden]{display:none}.pi-compt b{min-width:2ch;font-family:var(--fd);font-size:26px;font-weight:700;line-height:48px;text-align:right}.pi-compt span{font-size:13px;font-weight:600}
 .pi-compt i{align-self:center;width:44px;height:8px;margin-left:5px;border-radius:4px;background:#DDE4F0;overflow:hidden}.pi-compt u{display:block;height:100%;border-radius:4px;background:var(--bleu);transform-origin:0 50%;transform:scaleX(var(--r,0))}.pi-compt u.haut{background:#E8791A}
+/* « Regarder » : en bas de l'image, sous le pouce, du côté opposé au rétroviseur */
+#v-piste{position:relative}#piOeil{position:absolute;right:var(--marge);bottom:26px;z-index:4;pointer-events:auto}#piOeil.g{right:auto;left:var(--marge)}#piOeil[hidden]{display:none}
 #piOeil.on{background:var(--bleu);color:#fff}
+/* il a regardé : il ne reste que l'œil, au même coin, et la place se voit en entier. Le mot revient quand il faut regarder encore */
+#piOeil.vu:not(.vise):not(.on){width:48px;padding:0;gap:0;justify-content:center}#piOeil.vu:not(.vise):not(.on) span{display:none}
+.pi-tt{display:flex;align-items:center;justify-content:space-between;gap:12px}.pi-tt .titre{margin:0}
 /* le bilan : ce qui y est, ce qui manque */
 .pi-bil{list-style:none;display:grid;gap:8px;margin:12px 0 0;padding:0}.pi-bil li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center;font-size:17px;font-weight:600;line-height:1.25;color:#fff}.pi-bil i{width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:#fff}.pi-bil svg{width:17px;height:17px;color:#0E7A3E}.pi-bil .ko svg{color:#C81E36}
 #piFin .btn{width:100%;margin-top:16px}#piFin .cmds{margin-top:16px}
@@ -508,7 +513,9 @@ html.grand .pi-dit{font-size:22px;line-height:27px;min-height:81px}html.grand .p
 @keyframes piBravo{0%{opacity:0;transform:scale(.5)}22%{opacity:1;transform:scale(1.08)}34%{transform:scale(1)}75%{opacity:1}100%{opacity:0}}
 .pi-but-l{margin:4px 0 0}
 @media(prefers-reduced-motion:reduce){.bravo::after{animation:none}.pi-va.vise{animation:none;box-shadow:0 0 0 4px var(--orange)}}
-@media(max-height:700px){.pi-lg2{min-height:34px}.pi-re{width:44px;height:44px}.pi-va svg{width:32px;height:32px}}
+/* le bilan tient sur un petit écran : ce qui manque d'abord, trois lignes au plus */
+@media(max-height:620px){.pi-bil li:nth-child(n+4){display:none}}
+@media(max-height:700px){.pi-lg2{min-height:40px}.pi-re{width:44px;height:44px}.pi-va svg{width:32px;height:32px}}
 
 /* ================= Les défis au volant : une seule planche, du début à la fin ================= */
 /* le texte y est, le geste aussi ; rien ne s'écrit sur la route. Elle garde sa hauteur : la scène ne bouge jamais. */
@@ -522,7 +529,7 @@ html.grand .pi-dit{font-size:22px;line-height:27px;min-height:81px}html.grand .p
 .xmk>b{position:absolute;left:-17px;bottom:9px;width:34px;height:34px;font-size:20px;box-shadow:0 2px 8px rgba(8,16,32,.34);animation:xmkVient .34s cubic-bezier(.34,1.35,.64,1) both}.xmk>b svg{width:22px;height:22px}
 .xmk>b::after{content:"";position:absolute;left:50%;bottom:-6px;width:12px;height:12px;margin-left:-6px;background:inherit;clip-path:polygon(0 30%,100% 30%,50% 100%)}
 .xmk.part{opacity:0;transition:opacity .24s}@keyframes xmkVient{from{transform:scale(.3);opacity:0}}
-.xrien{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;box-shadow:inset 0 0 0 2.5px rgba(255,255,255,.9);animation:xRien .5s ease-out both}@keyframes xRien{from{transform:scale(.4);opacity:.9}to{transform:scale(1.1);opacity:0}}
+.xrien{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;box-shadow:inset 0 0 0 2.5px rgba(255,255,255,.9);animation:xRien .85s ease-out both}@keyframes xRien{from{transform:scale(.4);opacity:.9}to{transform:scale(1.1);opacity:0}}
 .xverdict .xver{font-size:26px}
 .xdefi .xchoices{transition:opacity .3s ease}.xdefi.attend .xchoices{opacity:.3}
 #s-exo .xchoice[disabled]{background:#fff!important;color:var(--bleu)!important}#s-exo .xchoice.dim{opacity:.38}
@@ -539,10 +546,17 @@ html.grand .pi-dit{font-size:22px;line-height:27px;min-height:81px}html.grand .p
 /* la leçon des vitesses : les tours du moteur en chiffres, orange quand c'est le moment de changer */
 .pi-compt.tours em{margin-left:9px;padding:0 7px;border-radius:10px;font-family:var(--fd);font-style:normal;font-size:21px;font-weight:700;line-height:30px;min-width:58px;text-align:right;transition:background .2s}.pi-compt.tours.bon em{background:var(--orange)}
 @media(max-width:380px){.pi-compt.tours{gap:3px;padding:0 11px}.pi-compt.tours b{font-size:21px}.pi-compt.tours em{margin-left:3px;padding:0 4px;font-size:18px;min-width:48px}.pi-compt.tours span{font-size:11px}}
-/* bloqué : le bouton « Reprendre » se fait remarquer, sans qu'on répète */
+/* bloqué : « Reprendre » est le seul bouton plein ; la grande pédale s'efface, sans disparaître */
+.bloque .pi-ind{padding:0 18px;background:#fff;color:var(--bleu);font-size:17px}.bloque .pi-va:not(.la):not([data-arret]){background:rgba(255,255,255,.13);color:#fff}
+/* il se fait remarquer, sans qu'on répète */
 .pi-ind.appel{animation:piAppel .7s ease-out 2}@keyframes piAppel{0%,100%{box-shadow:0 0 0 0 rgba(255,154,61,0)}40%{box-shadow:0 0 0 7px rgba(255,154,61,.75)}}@media(prefers-reduced-motion:reduce){.pi-ind.appel{animation:none;box-shadow:0 0 0 4px var(--orange)}}
 
 /* les six raisons de venir tiennent sur un petit iPhone */
 @media(max-height:700px){#s-bienvenue[data-step="but"] #v-bienv{height:158px}#s-bienvenue[data-step="but"] .but{min-height:56px;padding:5px 0}}
 @media(max-height:620px){#s-bienvenue[data-step="but"] #v-bienv{height:112px}#s-bienvenue[data-step="but"] .but{min-height:50px;padding:3px 0}#s-bienvenue[data-step="but"] .but-i{width:38px;height:38px}#s-bienvenue[data-step="but"] .but-i svg{width:26px;height:26px}#s-bienvenue[data-step="but"] .titre{font-size:27px}}
 @media(max-width:350px){#s-bienvenue .but{font-size:16px;gap:10px}#s-bienvenue .but-c{width:20px}}
+
+/* « Continuer » a la place exacte de « Freiner » : la planche ne bouge pas d'un feu à l'autre */
+.xdefi.frein .btn[hidden]{display:none}
+/* une réponse choisie devient blanche d'un coup : jamais de texte bleu sur fond bleu, même un instant */
+.xan[aria-pressed="true"],.ex-opt[aria-pressed="true"]{transition:none}
