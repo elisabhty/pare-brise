@@ -48,9 +48,9 @@ test('le repère se dit en entier, et on a le temps de le regarder', () => {
   for (const m of ['auto', 'manuelle']) for (const id of ['bataille', 'creneau', 'epi', 'epi-avant']) { const g = lecon(id, m).gestes.find(x => x.repere); assert.match(g.ici, /^C’est ici : /, id); assert.ok(g.ici.length < 64, g.ici); }
   assert.match(app, /wait\(1500 \+ t\.length \* 62\)/);
 });
-test('on ne fait pas relire le but qu’on vient de lire sur la page d’avant', () => { assert.match(app, /debut: lu \? false : undefined/); assert.match(app, /ouvrir\(l\.id, f\.avec \|\| f\.etoiles \? 'seul' : debut\(l\), true\)/); });
+test('on ne fait pas relire le but qu’on vient de lire sur la page d’avant', () => { assert.match(app, /debut: lu \? false : undefined/); assert.match(app, /else ouvrir\(l\.id, phase, true\)/); });
 test('sans aide, avec l’aide affichée, la voiture s’arrête d’elle-même au bon endroit', () => { assert.match(app, /const resteA = S =>/); assert.match(app, /S\.stop = C\.roule/); });
-test('les lignes bleues montrent où ira la voiture, puis s’effacent quand la leçon est réussie', () => { assert.match(app, /S\.lignes = !\(\(faitDe\(S\.m, L\.id\)\.etoiles \|\| 0\) >= 2\)/); });
+test('les lignes bleues montrent où ira la voiture, puis s’effacent quand la leçon est réussie', () => { assert.match(app, /S\.lignes = !S\.blanc && !\(\(faitDe\(S\.m, L\.id\)\.etoiles \|\| 0\) >= 2\)/); });
 test('les mots vont à tout le monde : « sans aide », pas « tout seul »', () => { assert.ok(!/['>]Tout seul['<]/.test(app)); assert.match(app, /Maintenant, sans aide/); });
 test('le bilan d’une leçon sur route se voit de dehors, sans compteur par-dessus', () => { assert.match(app, /if \(S\.L\.route && S\.vue === 'bord'\)[^\n]*S\.W\.vue\(S\.W\.base\)/); assert.match(app, /\$\('#piCompt'\)\.hidden = \$\('#piVue'\)\.hidden = true/); });
 test('la leçon des vitesses montre les tours en chiffres, orange quand c’est le moment', () => { assert.match(app, /classList\.toggle\('bon', n >= 2300/); assert.match(css, /\.pi-compt\.tours\.bon em\{background:var\(--orange\)\}/); });
@@ -62,7 +62,7 @@ test('« J’apprends à conduire » : on arrive sur les leçons, et l’accueil
   assert.equal(s.k, 'conduire'); assert.equal(s.titre, 'Passer les vitesses'); assert.match(s.sur, /2 sur 12/); assert.equal(s.mot, 'Continuer'); assert.deepEqual(s.lien, ['Apprendre le code', 'code']);
   assert.equal(suite({ ...base, conduite: { ...base.conduite, total: 0, titre: 'Apprendre à conduire', commence: false } }).mot, 'Choisir ma boîte'); assert.equal(suite({ ...base, conduite: { ...base.conduite, fini: true } }).k, 'cours'); assert.notEqual(suite({ ...base, but: 'code' }).k, 'conduire');
 });
-test('qui conduit déjà va droit au but : « Sans aide » dès l’onglet, et les vraies pédales après la leçon guidée', () => { assert.match(app, /cmd\('Sans aide', ICO\.volant, \{ attr: 'data-pi="seul"' \}\)/); assert.match(app, /\['Vraies pédales', LEVIER\[m\], va\('seul', L\.id, true\)\]/); assert.ok(leconsDe('manuelle').length === 12); });
+test('qui conduit déjà va droit au but : « Sans aide » dès l’onglet, et les vraies pédales après la leçon guidée', () => { assert.match(app, /lance\(b\.dataset\.temps === '2' \? 'seul' : debut\(L0\)\)/); assert.match(app, /\['Vraies pédales', LEVIER\[m\], va\('seul', L\.id, true\)\]/); assert.ok(leconsDe('manuelle').length === 13); });
 
 /* ---------- les défis : une seule planche ---------- */
 test('les défis : ni compte à rebours, ni phrase posée sur la route', () => {

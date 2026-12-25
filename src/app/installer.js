@@ -6,6 +6,7 @@ import { $, $$, haptic, calme, wait } from './util.js';
 import { Sound } from './sound.js';
 import { vibre, surface } from './vibre.js';
 import { cmd, COCHE } from './nu.js';
+import { REGLAGES, AVANT, BORNES, GAIN, ecart, bilanInstalle } from './installer-core.js';
 
 const t = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const DESSIN = {
@@ -15,26 +16,6 @@ const DESSIN = {
   d: t('<path d="M4 16V8.500C4 7 5 6 6.500 6H16c2.500 0 4 1.500 4 4v1.500c0 3-2 5.500-5 5.500H5c-.6 0-1-.4-1-1Z"/><path d="M12 17v2.500H7.500"/>').replace(/(\.\d)00/g, '$1'),
   c: t('<circle cx="12" cy="5" r="2.300"/><path d="M7 20v-6.500C7 11 9 9.500 12 9.500s5 1.500 5 4V20"/><path d="M8.500 11 16.500 19"/>').replace(/(\.\d)00/g, '$1')
 };
-export const REGLAGES = [
-  { k: 'siege', nom: 'Siège', dit: 'Avance ton siège : glisse le doigt vers le haut.', aide: 'Bon quand tes poignets touchent le haut du volant.' },
-  { k: 'm', nom: 'Milieu', dit: 'Tourne le rétro du milieu, pour voir toute la vitre arrière.', aide: 'Glisse le doigt : l’image suit.' },
-  { k: 'g', nom: 'Gauche', dit: 'Rétro gauche : l’horizon au milieu, et un petit bout de ta voiture.', aide: 'Suis les deux lignes orange.' },
-  { k: 'd', nom: 'Droite', dit: 'Rétro droit : pareil.', aide: 'L’horizon au milieu, un petit bout de ta voiture.' },
-  { k: 'c', nom: 'Ceinture', dit: 'Ta ceinture : tire-la jusqu’à la boucle.', aide: 'Elle passe sur l’épaule, pas sur le cou.' }
-];
-/* de combien on peut se tromper : le siège en mètres, les rétros en radians (en travers, en hauteur) */
-export const JUSTE = { siege: 0.04, m: [0.05, 0.026], g: [0.055, 0.06], d: [0.055, 0.06] };
-/* où tout se trouve quand on monte : quelqu'un d'autre a conduit avant */
-export const AVANT = { siege: 0.27, m: [0.17, -0.05], g: [-0.2, -0.13], d: [0.19, 0.12] };
-const BORNES = { siege: [-0.13, 0.34], m: [0.26, 0.09], g: [0.32, 0.24], d: [0.32, 0.24] }, GAIN = { m: [0.0019, 0.0021], g: [0.0034, 0.0034], d: [0.0034, 0.0034] };
-const ecart = (k, v) => (k === 'siege' ? Math.abs(v) / JUSTE.siege : Math.max(Math.abs(v[0]) / JUSTE[k][0], Math.abs(v[1]) / JUSTE[k][1]));
-/* ce qui est bien réglé : une ligne par chose, comme à la fin des autres leçons. ordre : les réglages, dans l'ordre où il les a touchés */
-export function bilanInstalle(v, ordre) {
-  const l = [['Siège', ecart('siege', v.siege) <= 1], ['Rétro du milieu', ecart('m', v.m) <= 1], ['Rétros de côté', ecart('g', v.g) <= 1 && ecart('d', v.d) <= 1], ['Ceinture', !!v.c]];
-  const iS = ordre.lastIndexOf('siege'), iR = ordre.findIndex(k => ['m', 'g', 'd'].includes(k)); if (iS >= 0 && iR >= 0 && iS > iR) l.push(['Dans l’ordre', false]);
-  const rate = l.filter(x => !x[1]).length; return { lignes: l, etoiles: rate === 0 ? 3 : rate === 1 ? 2 : 1, ok: !!v.c && l[0][1] };
-}
-
 /* o : { W, seul, sur (ce qui est écrit au-dessus, sans aide), dire, aide, vif, fini(bilan) } */
 export function installe({ W, seul, sur = 'Sans aide', dire, aide, vif, fini }) {
   const R = W.reglage, scene = $('#v-piste'), bord = $('#piBord'), v = { siege: AVANT.siege, m: AVANT.m.slice(), g: AVANT.g.slice(), d: AVANT.d.slice(), c: 0 }, faits = new Set(), ordre = [];

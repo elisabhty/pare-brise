@@ -74,7 +74,7 @@ test('les six manœuvres de l’examen y sont, et l’arrêt de précision', () 
 
 /* ---------- l'écran ---------- */
 test('on conduit, on ne répond pas : aucune question dans cet espace, un seul bouton plein par étape', () => {
-  assert.ok(!/xan|bonnes|Valider/.test(app)); const f = app.slice(app.indexOf('function fin(S'), app.indexOf('les écrans ===')); assert.equal((f.match(/class="btn"/g) || []).length, 3, 'un par étape : regarder, avec Plot, tout seul');
+  assert.ok(!/xan|bonnes|Valider/.test(app)); const f = app.slice(app.indexOf('function fin(S'), app.indexOf('le permis blanc : quatre')); assert.equal((f.match(/class="btn"/g) || []).length, 3, 'un par étape : regarder, avec Plot, tout seul');
   for (const id of ['conduire', 'piste']) assert.ok(html.includes(`id="s-${id}"`)); assert.match(app, /noTab: true, tab: 'conduire'/);
 });
 test('la caméra ne zoome pas, et change de place en fondu', () => {

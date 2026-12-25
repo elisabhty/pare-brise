@@ -8,7 +8,7 @@ const cours = fs.readdirSync('content/cours').map(f => JSON.parse(lis('content/c
 
 test('chaque cours a son paysage sur la route des 35 étapes', () => {
   const b = parcours.slice(parcours.indexOf('const BIOMES'), parcours.indexOf('export const rangActuel'));
-  const biomes = new Set([...monde.matchAll(/'(ville|village|campagne|foret|montagne|neige)'/g)].map(m => m[1]));
+  const biomes = new Set([...monde.matchAll(/'(ville|village|campagne|foret|montagne|neige|mer)'/g)].map(m => m[1]));
   for (const c of cours) { const m = b.match(new RegExp(`['\\s{]${c.id}'?: '(\\w+)'`)); assert.ok(m, `${c.id} n’a pas de paysage`); assert.ok(biomes.has(m[1]), `${m[1]} inconnu du moteur`); }
 });
 test('l’accueil, les cours et l’arrivée partagent le même monde : pas de coupure de l’un à l’autre', () => {

@@ -97,5 +97,5 @@ test('à l’examen blanc et au test, sa place est vide ; « Suivant » marche d
 });
 
 /* ---------- la fin d'une leçon, la première minute ---------- */
-test('une leçon finit sur la route des 35 cours, à la borne qui devient verte', () => { assert.match(lis('src/app/player.js'), /borneFinie\(this\.c\.id\)/); assert.match(lis('src/engine/monde.js'), /etapes\[i\]\.etat = 'fait'; grande = i; bornes\(\)/); });
+test('une leçon finit sur la route du parcours, à la borne qui se remplit', () => { assert.match(lis('src/app/player.js'), /borneFinie\(this\.c\.id\)/); assert.match(lis('src/engine/monde.js'), /etapes\[i\]\.etat = etat; allumer\(false\)/); });
 test('sous la neige : une réponse fausse n’est pas jugée', () => { const n = lis('src/app/neige.js'); assert.ok(!/Faux|Raté|'ko'|✕/.test(n)); assert.match(n, /Huit côtés : c’est un stop\./); });
