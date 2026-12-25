@@ -686,7 +686,7 @@ html.grand .pi-dit{font-size:22px;line-height:27px;min-height:81px}html.grand .p
 /* l'étiquette sous le doigt : son titre était blanc sur blanc */
 .tracktip{gap:2px;padding:9px 14px 10px;border-radius:14px}.tracktip span{font-size:13px}.tracktip b{font-size:16px;color:var(--encre-n)}.tracktip em{font-size:13px}.tracktip b:empty{display:none}
 /* « reste 3 min » d'un seul tenant */
-.pas2 small{white-space:nowrap}@media(max-width:350px){.pas2{gap:7px}.pas2>button{gap:7px}.pas2 i{width:27px;height:27px}html.grand .pas2 span{font-size:16px}}
+.pas2 small{white-space:nowrap}.pas2 small em{font-style:normal}@media(max-width:350px){.pas2 small em{display:none}.pas2{gap:7px}.pas2>button{gap:7px}.pas2 i{width:27px;height:27px}html.grand .pas2 span{font-size:16px}}
 /* « S'entraîner » : les cinq commandes restent au-dessus de la barre, même en lecture facile sur un petit écran */
 @media(max-height:700px){html.grand #v-ent{min-height:168px}}@media(max-height:620px){html.grand #v-ent{min-height:104px}html.grand #eCmds{gap:8px 4px;margin-top:14px}}
 /* petit écran : la loupe du panneau se range à côté de la croix, dans le ciel ; sous elle, la planche la coupait */

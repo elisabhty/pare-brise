@@ -6,6 +6,7 @@ import { ici, apres, fil, compte } from '../src/app/chemin-core.js';
 import { buildOrder, selonChemin, replan } from '../src/app/planning-core.js';
 import { REGLAGES, GAIN, JUSTE, AVANT, conseil, encore, sens, ecart, bilanInstalle } from '../src/app/installer-core.js';
 import { suite } from '../src/app/suite-core.js';
+import { range } from '../src/app/niveau-core.js';
 import { lecon, bilan, position } from '../src/app/lecons.js';
 import { ZONE, AUTO } from '../src/engine/conduite-core.js';
 const lis = f => fs.readFileSync(f, 'utf8'), EX = JSON.parse(lis('content/exercices.json')), exos = lis('src/app/exos.js'), app = lis('src/app/auvolant.js'), css = lis('src/volant.css'), html = lis('src/index.html');
@@ -92,6 +93,7 @@ test('l’accueil et la route disent la même chose : ce qu’il a raté hier d�
   L[1].relance = false; assert.equal(L[ici(L)].id, 'bilan:e1', 'repris aujourd’hui, même raté : il ne retient plus'); L.push(L0('e', { encours: true, part: 0.5, t: 3 })); L[1].relance = true; assert.equal(L[ici(L)].id, 'e', 'ce qui est commencé passe devant');
   const s = lis('src/app/screens.js'); assert.match(s, /C\.L\.find\(x => x\.relance && !x\.bilan && !x\.deux\)/); assert.match(s, /er\.length > 1 \? 'Refaire mes erreurs' : 'Refaire mon erreur'/);
 });
+test('une erreur corrigée revient demain, et on le dit', () => { assert.match(exos, /On te \$\{tour > 1 \? 'les' : 'la'\} repose demain\./); assert.equal(range({ box: 0, seen: 1, ok: 0, due: 0, vu: 1 }, true, new Date(2026, 11, 25, 10).getTime()).due, new Date(2026, 11, 26).getTime()); });
 test('un bilan raté un autre jour revient avec le suivant ; raté aujourd’hui, il attend', () => {
   const L = o => [L0('a', F), L0('bilan:e1', { refaire: true, ...o }), L0('b', F), L0('bilan:e2'), L0('c')]; assert.equal(L()[ici(L({ relance: true }))].id, 'bilan:e1'); assert.equal(L()[ici(L())].id, 'bilan:e2'); assert.match(exos, /all\[id\]\.vu = Date\.now\(\)/);
 });
@@ -139,5 +141,5 @@ test('la conduite : un mot du geste d’avant ne reste pas, la pédale suit le d
   assert.match(app, /if \(S\.aideGeste\) \{ S\.aideGeste = false; petite\(S, '', true\); \}/); assert.match(lis('src/app/commandes.js'), /d\._reveille = \(\) => \{ if \(attend\) prend\(attend\.id, attend\.y\); \};/); assert.match(app, /S\.but = 0; C\.lache\(\); C\.gaz = 0;/); assert.match(app, /classList\.toggle\('pause', arret\)/); assert.match(css, /\.pi-compt\.pause b::after/);
 });
 test('une leçon regardée n’est pas la sienne : la ligne du bas dit où il en est, et il n’y a qu’un rond orange', () => {
-  const c = lis('src/app/chemin.js'); assert.match(c, /\$\{la \? 'Tu en es là' : 'Ensuite'\}/); assert.match(c, /ici = la \? 'ici' : 'apres'/); assert.ok(!/pvIci|cdIci/.test(html + app + lis('src/app/screens.js')), 'plus de bouton en double en haut');
+  const c = lis('src/app/chemin.js'); assert.match(c, /la \? 'Tu en es là' : `Ensuite/); assert.match(c, /ici = la \? 'ici' : 'apres'/); assert.ok(!/pvIci|cdIci/.test(html + app + lis('src/app/screens.js')), 'plus de bouton en double en haut');
 });

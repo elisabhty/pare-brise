@@ -41,7 +41,7 @@ export function deuxTemps(noms, l, sous = [], la = true) {
 /* ce qui vient après (on y va d'un toucher), et la porte vers tout le reste */
 /* « second » : le nom du deuxième temps, dit quand la leçon d'après est déjà à moitié faite (Tom : « ensuite, S'installer ? je l'ai déjà faite »).
    « la » : il regarde une autre leçon que la sienne ; la ligne dit alors où il en est, et l'y ramène (Tom : « ensuite, Le créneau ? j'en suis aux vitesses ») */
-export const ensuite = (l, second = '', la = null) => { const q = la || l; return `<div class="ensuite">${q ? `<button type="button" class="en-l${la ? ' la' : ''}" data-apres="${q.id}"><small>${la ? 'Tu en es là' : 'Ensuite'}${second && !q.bilan && etat(q) === 'moitie' ? `, ${second}` : ''}</small><b>${esc(q.titre === 'Bilan' ? 'Le bilan de l’étape' : q.titre)}</b></button>` : '<span></span>'}<button type="button" class="en-t" data-tout>Tout voir${CHEV}</button></div>`; };
+export const ensuite = (l, second = '', la = null) => { const q = la || l; return `<div class="ensuite">${q ? `<button type="button" class="en-l${la ? ' la' : ''}" data-apres="${q.id}"><small>${la ? 'Tu en es là' : `Ensuite${second && !q.bilan && etat(q) === 'moitie' ? `, ${second}` : ''}`}</small><b>${esc(q.titre === 'Bilan' ? 'Le bilan de l’étape' : q.titre)}</b></button>` : '<span></span>'}<button type="button" class="en-t" data-tout>Tout voir${CHEV}</button></div>`; };
 
 /* « Tout voir » : toutes les étapes, dans l'ordre ; celle où l'on est, ouverte, avec sa route et ses leçons.
    o : { titre, etapes, la, noms, choisir(id), pied : { t, fait() } } */
