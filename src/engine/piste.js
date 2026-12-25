@@ -100,13 +100,28 @@ export function buildPiste(K) {
     },
     /* une route de campagne, longue, droite ; elle monte quand la leçon le demande */
     route(d) {
-      const y1 = d.pente ? 60 : 640, r = rng(3); plaque(-90, -40, 90, y1 + 60, -0.03, herbe()); plaque(-3.9, -40, 3.9, y1 + 60, -0.006, mat('piRive', () => std(0xE4DCC8, { roughness: 0.95 }))); plaque(-3.5, -40, 3.5, y1 + 60, 0, bitume());
-      for (let y = -36; y < y1 + 50; y += 6) trait(0, y, 0, y + 2.4, 0.12); trait(3.3, -40, 3.3, y1 + 60, 0.12); trait(-3.3, -40, -3.3, y1 + 60, 0.12);
-      const A = [], M = []; for (let y = -20; y < y1 + 50; y += d.pente ? 9 : 13) { A.push([7.5 + r() * 9, y + r() * 5, 1.1 + r() * 0.8], [-8 - r() * 9, y + r() * 5, 1.1 + r() * 0.8]); if (!d.pente && r() < 0.3) M.push([(r() < 0.5 ? -1 : 1) * (19 + r() * 6), y, r() * 6, 0.9]); } arbres(d.pente ? A.filter(q => q[0] < 0) : A); maisons(M);
+      // une vraie départementale : chaussée marquée par les roues, traits réglementaires (3 m tous les 13 m), champs, haies, balises, collines au loin
+      const y1 = d.pente ? 60 : 640, r = rng(3), long = y1 + 100; plaque(-190, -60, 190, y1 + 200, -0.05, herbe()); plaque(-4.6, -40, 4.6, y1 + 60, -0.006, mat('piRive', () => K3.solM(K3.herbeT(), 2.4, { color: 0xC4BE9C, roughness: 1 })));
+      const cle = 'piRoute' + long, sol = mat(cle, () => { const t = new THREE.CanvasTexture(canvas(512, 1024, (x, w, h) => { x.fillStyle = '#74726F'; x.fillRect(0, 0, w, h); for (const cx of [w * 0.25, w * 0.75]) for (const k of [-1, 1]) { const X = cx + k * 52, g = x.createLinearGradient(X - 30, 0, X + 30, 0); g.addColorStop(0, 'rgba(50,52,58,0)'); g.addColorStop(0.5, 'rgba(50,52,58,.2)'); g.addColorStop(1, 'rgba(50,52,58,0)'); x.fillStyle = g; x.fillRect(X - 30, 0, 60, h); } const m = h / 13; x.fillStyle = '#F4F4EF'; x.fillRect(w / 2 - 5, 0, 10, 3 * m); for (const y of [0, 6.5]) for (const X of [14, w - 26]) x.fillRect(X, y * m, 12, 3 * m); })); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, long / 13); t.anisotropy = 8; return K3.solM(K3.grainT(), 1.6, { map: t, roughness: 0.86, metalness: 0.02, envMapIntensity: 0.55 }, 0.85); });
+      plaque(-3.7, -40, 3.7, y1 + 60, 0, sol);
+      const VERTS = [0x7FBE55, 0x6FB04C, 0x8CC75E, 0x62A548], CHAMPS = [0xEBCF72, 0xB7D06A, 0xC9A877, 0x9CC95F, 0xE8D94F], vert = () => VERTS[(r() * 4) | 0], z0 = T.rotation.x ? 0.02 : 0; let nc = 0;
+      const h0 = [], h1 = [], tr = [], bu = [], ha = [], ch = [], bo = [], ta = [], sa = [], fl = [], ba = [], M = []; for (const c of [-1, 1]) { const vu = d.pente && c > 0, X0 = vu ? 8 : 0;   // en côte, on regarde la voiture de la droite : rien entre elle et nous
+        for (let y = -30; y < y1 + 40; y += 78) { const w = 30 + r() * 16, k = CHAMPS[nc++ % 5]; ch.push([c * (13 + X0 + w / 2), z0, -(y + 37), w, 0.05, 74, 0, k]); if (k === 0xEBCF72 || k === 0xE8D94F) for (let q = 0; q < 4; q++) { const x = c * (17 + X0 + r() * (w - 9)), Y = y + 6 + r() * 60; bo.push([x, 0.68, -Y, 1, 1, 1, r() * 3]); ta.push([x, 0.06, -Y, 2.1, 1, 2.1]); } }
+        for (let y = -34; y < y1 + 50; y += 2.4) if (r() < 0.84) ha.push([c * (11.6 + X0), 0.5, -y, 1.5, 0.95, 1.05, Math.PI / 2 + (r() - 0.5) * 0.2, vert()]);
+        for (let y = -20; y < y1 + 50; y += 7 + r() * 9) { const x = c * (13 + X0 + r() * 26), k = 1.6 + r() * 1.2, H = 1.7 + r() * 0.8; if (r() < 0.26) { const q = 5 + r() * 5; sa.push([x, q * 0.43, -y, 1.5 + r(), q, 1.5 + r(), r() * 6, 0x4F9152]); ta.push([x, 0.07, -y, 3.6, 1, 3.6]); } else { (r() < 0.5 ? h0 : h1).push([x, H + k * 0.72, -y, k, k, k, r() * 6, vert()]); tr.push([x, H / 2, -y, 0.8 + k * 0.28, H + 0.5, 0.8 + k * 0.28, r() * 6]); ta.push([x, 0.07, -y, k * 1.5, 1, k * 1.5]); } }
+        if (!vu) for (let y = -20; y < y1 + 40; y += 6 + r() * 10) { const k = 0.5 + r() * 0.5; bu.push([c * (7.6 + r() * 2.6), 0.4 * k, -y, k, 0.85 * k, k, r() * 6, vert()]); }
+        if (!vu) for (let q = 0; q < (d.pente ? 50 : 220); q++) fl.push([c * (5.8 + r() * 4.6), 0.16, 30 - r() * (y1 + 60), 0.055 + r() * 0.035, 0.09, 0.055 + r() * 0.035, 0, [0xE8483B, 0xFFFFFF, 0xF5C93C, 0x8E6FE0][(r() * 4) | 0]]);
+        for (let y = c > 0 ? 6 : 18; y < y1 + 50; y += 25) if (!d.poteau || Math.abs(y - d.poteau) > 9) ba.push([c * 4.75, 0.5, -y, 1, 1, 1]);
+        if (!d.pente) for (let y = 70; y < y1; y += 95 + r() * 60) M.push([c * (20 + r() * 5), y, (c > 0 ? Math.PI : 0) + 0.2, 1.05]);
+      }
+      semer('cube1', () => new THREE.BoxGeometry(1, 1, 1), mat('fieldM', () => K3.solM(K3.sillonT(), 2.4, { color: 0xffffff, roughness: 1 }, 0.62)), ch, false); semer('haie', K3.haieG, K3.feuillageM(), ha, false); semer('houppier0', () => K3.houppier(0), K3.feuillageM(), h0); semer('houppier1', () => K3.houppier(1), K3.feuillageM(), h1); semer('trunk', K3.tronc, K3.troncM(), tr); semer('buisson', K3.buissonG, K3.feuillageM(), bu, false); semer('pine', K3.sapinG, K3.sapinM(), sa); semer('botte', K3.botteG, K3.vc(), bo);
+      semer('fleurP', () => new THREE.SphereGeometry(1, 7, 5), mat('fleurM', () => std(0xffffff, { roughness: 0.8 })), fl, false); semer('balise0', () => fusion([[new THREE.CylinderGeometry(0.07, 0.08, 1, 12), 0xF8F8F5], [new THREE.CylinderGeometry(0.078, 0.078, 0.14, 12), 0x23272F, [0, 0.3, 0]], [new THREE.CylinderGeometry(0.081, 0.081, 0.05, 12), 0xE33B2E, [0, 0.3, 0]]]), K3.vc(), ba); semer('ombreG', K3.ombreGeo, K3.ombreMat(), ta, false); maisons(M);
+      collines.visible = !d.pente;
       if (d.poteau) { const g = new THREE.Group(); g.position.set(4.35, 0, -d.poteau); g.add(new THREE.Mesh(geo('piPoteau', () => fusion([[new THREE.CylinderGeometry(0.075, 0.09, 2.5, 16), 0xF4F5F2, [0, 1.25, 0]], ...[0.5, 1.15, 1.8].map(y => [new THREE.CylinderGeometry(0.094, 0.098, 0.3, 16), 0xE4572E, [0, y, 0]]), [new THREE.SphereGeometry(0.12, 16, 12), 0xE4572E, [0, 2.54, 0]]])), K3.vcb())); K3.shadowAll(g); decor.add(g); }
       if (d.zone) { const z = d.zone, m = new THREE.Mesh(new THREE.PlaneGeometry(3.1, z[1] - z[0]).rotateX(-Math.PI / 2), plat(0x2F7BFF, 0.62)); m.position.set(1.7, 0.016, -(z[0] + z[1]) / 2); m.renderOrder = 3; decor.add(m); placeM = m; }
     }
   };
+  const collines = new THREE.Group(); collines.visible = false; s.add(collines); { const hm = new THREE.MeshStandardMaterial({ color: 0xA6C4B4, roughness: 1, vertexColors: true, fog: false }); for (let i = 0; i < 20; i++) { const h = new THREE.Mesh(K3.collineG(), hm), a = -1.7 + i * 0.18; h.position.set(Math.sin(a) * 250, -3, -Math.cos(a) * 250); h.scale.set(62 + (i * 37) % 56, 8 + (i * 13) % 15, 38); h.rotation.y = -a; collines.add(h); } }
   const plotG = () => geo('piPlot', () => fusion([[new THREE.CylinderGeometry(0.05, 0.17, 0.62, 20), 0xFF7A1A, [0, 0.35, 0]], [new THREE.CylinderGeometry(0.088, 0.112, 0.12, 20), 0xffffff, [0, 0.4, 0]], [new THREE.BoxGeometry(0.42, 0.04, 0.42), 0xFF7A1A, [0, 0.02, 0]]]));
   function vide() { T.remove(decor); decor.traverse(o => { if (o.isInstancedMesh) o.dispose(); else if (o.userData.propre) o.geometry.dispose(); if (o.userData.own) o.userData.own.forEach(m => m.dispose()); }); decor = new THREE.Group(); T.add(decor); placeM = null; poses = []; }
 
@@ -149,6 +164,7 @@ export function buildPiste(K) {
   const forme = (w, h, r) => { const q = new THREE.Shape(), x = w / 2, y = h / 2; q.moveTo(-x + r, -y); q.lineTo(x - r * 1.3, -y); q.quadraticCurveTo(x, -y, x, -y + r * 1.3); q.lineTo(x * 0.98, y - r); q.quadraticCurveTo(x * 0.97, y, x * 0.97 - r, y); q.lineTo(-x + r * 0.7, y * 0.94); q.quadraticCurveTo(-x, y * 0.92, -x, y * 0.92 - r * 0.7); q.lineTo(-x, -y + r); q.quadraticCurveTo(-x, -y, -x + r, -y); return q; };
   const retro = new THREE.Group(), verreDe = sg => { const g = new THREE.ShapeGeometry(forme(1.4, 1, 0.26), 12), p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, 0.5 - sg * p.getX(i) / 1.4, 0.5 + p.getY(i)); return g; }, VERRES = { d: verreDe(1), g: verreDe(-1) };   // le rétro gauche est le droit, retourné : son image, elle, reste celle d'un miroir
   const coque = new THREE.Mesh(new THREE.ShapeGeometry(forme(1.56, 1.16, 0.33), 12), new THREE.MeshBasicMaterial({ color: 0x1A2130, toneMapped: false })), glace = new THREE.Mesh(VERRES.d, new THREE.MeshBasicMaterial({ map: rt.texture, toneMapped: true })); coque.position.z = -0.1; retro.add(coque, glace); rs.add(retro);
+  const nomRetro = c => { const t = new THREE.CanvasTexture(canvas(256, 64, x => { x.fillStyle = '#1A2130'; x.beginPath(); if (x.roundRect) x.roundRect(0, 0, 256, 64, 32); else x.rect(0, 0, 256, 64); x.fill(); x.fillStyle = '#fff'; x.font = '700 34px Barlow, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(c === 'd' ? 'Rétro droit' : 'Rétro gauche', 128, 34); })); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false }); }, NOMS = {}, nomR = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.25), new THREE.MeshBasicMaterial()); nomR.position.z = 0.1; rs.add(nomR);
   let rCote = null, rK = 0, rVu = 'd', nI = 0, neuf = true;
   function peintRetro(r, W, H, region, dt) {
     const but = rCote ? 1 : 0; rK += (but - rK) * (1 - Math.exp(-dt * 9)); if (Math.abs(but - rK) < 0.004) rK = but; if (rK <= 0) return; if (rCote) rVu = rCote; const sg = rVu === 'd' ? 1 : -1;
@@ -159,7 +175,7 @@ export function buildPiste(K) {
       const o = local(sg * 1.06, 0.98, -2.05), y = P.a + Math.PI + sg * 0.21; arr.position.copy(o); arr.lookAt(o.x - Math.sin(y) * 6, 0.98 - 0.75, o.z - Math.cos(y) * 6); T.updateMatrixWorld(); if (T.rotation.x) arr.position.applyAxisAngle(V(1, 0, 0), T.rotation.x); arr.updateMatrixWorld(); r.setRenderTarget(rt); r.clear(); r.render(s, arr); r.setRenderTarget(ci); r.shadowMap.autoUpdate = au; r.toneMapping = tm;
       caisse.visible = m; cabine.visible = c; aides.visible = a; repAuto.visible = !!repAuto.userData.on;
     }
-    const e = rK * rK * (3 - 2 * rK), l = Math.min(150, W * 0.35), k = l / 1.56, y = D && D.retroHaut ? H - region.top * H - 84 - k * 0.58 : H - (region.top + region.height) * H + 34 + k * 0.58; glace.geometry = VERRES[rVu]; rc.left = 0; rc.right = W; rc.top = H; rc.bottom = 0; rc.updateProjectionMatrix(); retro.position.set(sg > 0 ? W - 14 - l / 2 + (1 - e) * (l + 30) : 14 + l / 2 - (1 - e) * (l + 30), y, 0); retro.scale.set(k * sg, k, 1); glace.material.side = coque.material.side = THREE.DoubleSide; const ac = r.autoClear; r.autoClear = false; r.clearDepth(); r.render(rs, rc); r.autoClear = ac;
+    const e = rK * rK * (3 - 2 * rK), l = Math.min(150, W * 0.35), k = l / 1.56, y = D && D.retroHaut ? H - region.top * H - 84 - k * 0.58 : H - (region.top + region.height) * H + 34 + k * 0.58; glace.geometry = VERRES[rVu]; const cote = D && (D.place || D.genre === 'rue') && !D.retroHaut ? -1 : sg; if (!NOMS[rVu]) NOMS[rVu] = nomRetro(rVu); nomR.material = NOMS[rVu]; rc.left = 0; rc.right = W; rc.top = H; rc.bottom = 0; rc.updateProjectionMatrix(); retro.position.set(cote > 0 ? W - 14 - l / 2 + (1 - e) * (l + 30) : 14 + l / 2 - (1 - e) * (l + 30), y, 0); nomR.position.set(retro.position.x, y - k * 0.58 + 3, 0.1); nomR.scale.set(92, 92, 1); retro.scale.set(k * sg, k, 1); glace.material.side = coque.material.side = THREE.DoubleSide; const ac = r.autoClear; r.autoClear = false; r.clearDepth(); r.render(rs, rc); r.autoClear = ac;
   }
 
   /* ---------- quelqu'un passe derrière ---------- */
@@ -169,7 +185,7 @@ export function buildPiste(K) {
     scene: s, bloom: 0.18, get mode() { return mode; }, get pose() { return P; }, get vif() { return true; }, caisse,
     /* une leçon : son décor, sa voiture au départ */
     charger(L) {
-      vide(); D = L.decor; cle = ''; T.rotation.x = D.pente ? Math.atan(D.pente) : 0; DECORS[D.genre](D); if (D.place) place(D.place); traits(); L.trottoirs = D.trottoirs || [];
+      vide(); D = L.decor; collines.visible = false; cle = ''; T.rotation.x = D.pente ? Math.atan(D.pente) : 0; DECORS[D.genre](D); if (D.place) place(D.place); traits(); L.trottoirs = D.trottoirs || [];
       (D.autos || []).forEach(o => { const g = K3.carMesh(o.couleur, { type: o.type }); g.position.set(o.x, 0, -o.y); g.rotation.y = o.a; decor.add(g); }); semer('piPlot', plotG, K3.vcb(), (D.plots || []).map(([x, y]) => [x, 0, -y, 1, 1, 1]));
       W2.net(L.depart); W2.aide(null); W2.retro(null); mode = Array.isArray(D.vue) || D.vue === 'suit' ? 'haut' : D.vue; oeilY = null; net = true; if (passant) { T.remove(passant.g); passant = null; } return W2;
     },
@@ -178,6 +194,8 @@ export function buildPiste(K) {
     /* ce que fait le moteur (mecanique) : la caisse le sent, les compteurs le montrent */
     moteur(m) { mot = m; }, get corps() { return B; }, coup(k, f) { B.coup(k, f); }, get devant() { return mode === 'bord' && Math.cos(oeilY || 0) > 0.2; },
     volant(v) { vol = v; }, freine(on) { aFrein.v = on ? 1 : 0; },
+    camT: () => K.camera(),
+    temps: 1,   // 0 : le monde attend l'élève ; 1 : il coule (auvolant.js)
     vue(n) { mode = n; net = true; }, get base() { return !D ? 'haut' : Array.isArray(D.vue) || D.vue === 'suit' ? 'haut' : D.vue; },
     /* la tête : null devant ; un angle, positif vers la gauche */
     tete(a) { oeilY = a; }, get teteA() { return oeilY; },
@@ -201,16 +219,16 @@ export function buildPiste(K) {
     fond(x, y) { return V(x, 0.02, -y).applyAxisAngle(V(1, 0, 0), T.rotation.x); },
     update(dt, t) {
       vent.value = t; K3.defile.value = 0; for (const f of ticks) f(dt); if (!D) return;
-      met(moi, P); volVu += (vol - volVu) * (1 - Math.exp(-dt * 16)); R[0].rotation.y = R[1].rotation.y = -volVu * BRAQUE; R.forEach(w => { w.rotation.x -= vit * dt / 0.35; });
-      const m = mot, kc = calme() ? 0.4 : 1; B.pas(dt, { v: vit, vol: volVu, pousse: m ? tire(m) : 0, w: m ? m.w : 0, prise: m && m.mode !== 'auto' && m.rap !== 'N' ? prise(m.emb) : 0, cale: !!(m && m.cale) });
+      met(moi, P); volVu += (vol - volVu) * (1 - Math.exp(-dt * 16)); R[0].rotation.y = R[1].rotation.y = -volVu * BRAQUE; R.forEach(w => { w.rotation.x -= vit * dt / 0.35; }); const dc = dt * W2.temps, vr = W2.temps > 0.02 ? vit / W2.temps : vit;
+      const m = mot, kc = calme() ? 0.4 : 1; B.pas(dc, { v: vr, vol: volVu, pousse: m ? tire(m) : 0, w: m ? m.w : 0, prise: m && m.mode !== 'auto' && m.rap !== 'N' ? prise(m.emb) : 0, cale: !!(m && m.cale) });
       const ral = m && !m.cale ? Math.sin(t * 88) * 0.0011 * kc : 0; susp.rotation.set(B.tg * kc, 0, B.ro * kc + ral); susp.position.y = B.po * kc; cabine.rotation.set(kc < 1 ? 0 : B.tg, 0, kc < 1 ? 0 : B.ro); cabine.position.y = kc < 1 ? 0 : B.po * 0.6;   // au ralenti, la caisse frémit à peine
       caisse.userData.tail.emissiveIntensity = aFrein.v ? 1.6 : 0.25;
       const dedans = mode === 'bord'; caisse.visible = !dedans; cabine.visible = dedans;
       if (W2._trace) { const sg = W2._trace; trace.forEach(({ m, l }) => { const A = m.geometry.attributes.position; for (let i = 0; i <= NT; i++) { const d = sg * i / NT * 7.2, q = roule(P, vol, d), av = sg > 0 ? AUTO.emp + 0.35 : -0.35, w = 0.085 * (1 - 0.35 * i / NT), cx = q.x - Math.sin(q.a) * av, cy = q.y + Math.cos(q.a) * av, c = Math.cos(q.a), n = Math.sin(q.a); A.setXYZ(i * 2, cx + c * (l - w), 0.02, -(cy + n * (l - w))); A.setXYZ(i * 2 + 1, cx + c * (l + w), 0.02, -(cy + n * (l + w))); } A.needsUpdate = true; }); }
       if (passant) { const q = passant; q.t += dt; const u = Math.min(1, q.t / q.d), x = lerp(q.de[0], q.a[0], u), y = lerp(q.de[1], q.a[1], u), d = Math.hypot(x - q.g.position.x, y + q.g.position.z); q.g.position.set(x, 0, -y); if (u < 1) K3.animWalk(q.g, d); else if (q.t > q.d + 0.1) { T.remove(q.g); passant = null; } }
-      if (dedans) { H.volant(volVu + (D.genre === 'route' ? 0.006 * Math.sin(t * 1.7) * B.allure * kc : 0), ral * 2.5); H.cadrans({ kmh: vit * 3.6, tours: m ? m.tours : 850, rap: m ? m.rap : 'D', fam: !!(m && (m.fam || m.rap === 'P')), cale: !!(m && m.cale) }, dt); }
+      if (dedans) { H.volant(volVu + (D.genre === 'route' ? 0.006 * Math.sin(t * 1.7) * B.allure * kc : 0), ral * 2.5); H.cadrans({ kmh: (m ? m.v : vit) * 3.6, tours: m ? m.tours : 850, rap: m ? m.rap : 'D', fam: !!(m && (m.fam || m.rap === 'P')), cale: !!(m && m.cale) }, dt); }
       const v = VUES[mode](), C = K.camera(), k = net || mode !== 'haut' ? 1 : 1 - Math.exp(-dt * 6); net = false; cam.p.lerp(v.p, k); cam.t.lerp(v.t, k); cam.f = v.f; C.position.copy(cam.p); C.lookAt(cam.t); K.setFov(dedans ? siege(C) : cam.f, true);
-      const ce = Array.isArray(D.vue) && calee ? calee.t : W2.fond(P.x, P.y); sun.target.position.set(Math.round(ce.x), ce.y, Math.round(ce.z)); sun.position.copy(sun.target.position).add(SOL); sky.position.set(C.position.x, 0, C.position.z);
+      const ce = Array.isArray(D.vue) && calee ? calee.t : W2.fond(P.x, P.y); sun.target.position.set(Math.round(ce.x), ce.y, Math.round(ce.z)); sun.position.copy(sun.target.position).add(SOL); sky.position.set(C.position.x, 0, C.position.z); collines.position.set(0, 0, C.position.z);
     }
   };
   W2.reflets = tex => { s.environment = tex; s.environmentIntensity = 0.6; };

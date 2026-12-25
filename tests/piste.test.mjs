@@ -43,8 +43,8 @@ test('chaque manœuvre, faite comme on la dit, ne touche rien et finit bien', ()
   }
 });
 test('les repères tombent juste', () => {
-  const b = lecon('bataille', 'auto'), g = t => b.gestes.find(x => t.test(x.dit)); assert.ok(Math.abs(C.point(g(/épaule/).a, C.AUTO.epaule).y - 5) < 1e-9, 'l’épaule au milieu de la 2e place : 2 × 2,50 m');
-  const c = lecon('creneau', 'auto'), h = t => c.gestes.find(x => t.test(x.dit)), devant = c.decor.autos[0]; assert.ok(Math.abs(C.point(h(/pare-chocs arrière/).a, -C.AUTO.ar).y - (devant.y - 2.1)) < 1e-9, 'pare-chocs arrière alignés');
+  const b = lecon('bataille', 'auto'), g = t => b.gestes.find(x => t.test(`${x.dit} ${x.aide || ''}`)); assert.ok(Math.abs(C.point(g(/épaule/).a, C.AUTO.epaule).y - 5) < 1e-9, 'l’épaule au milieu de la 2e place : 2 × 2,50 m');
+  const c = lecon('creneau', 'auto'), h = t => c.gestes.find(x => t.test(`${x.dit} ${x.aide || ''}`)), devant = c.decor.autos[0]; assert.ok(Math.abs(C.point(h(/pare-chocs arrière/).a, -C.AUTO.ar).y - (devant.y - 2.1)) < 1e-9, 'pare-chocs arrière alignés');
   // « jusqu’à voir toute la voiture de derrière dans ton rétro gauche » : cachée par notre flanc au départ, visible à la fin
   const angle = (p, q) => { const R = C.point(p, C.AUTO.retro, -1), dx = q.x - R.x, dy = q.y - R.y, f = [-Math.sin(p.a), Math.cos(p.a)], r = [Math.cos(p.a), Math.sin(p.a)]; return C.deg(Math.atan2(-(dx * r[0] + dy * r[1]), -(dx * f[0] + dy * f[1]))); }, k = h(/rétro gauche/), avant = c.obstacles[1].slice(0, 2);
   assert.ok(avant.every(q => angle(k.de, q) < -8)); assert.ok(avant.every(q => angle(k.a, q) > -4)); assert.ok(angle(k.a, avant[0]) > 5);
@@ -83,3 +83,13 @@ test('la caméra ne zoome pas, et change de place en fondu', () => {
 test('Plot freine avant qu’on touche quoi que ce soit, et fait regarder derrière', () => {
   assert.match(app, /if \(e < 0\.06\) \{ S\.mur = s; J\.touche = true; V\.v = 0;/); assert.match(app, /Regarde d’abord derrière toi/); assert.match(app, /Quelqu’un passe derrière toi/);
 });
+/* ---------- on comprend quoi faire (Elisa, 25 décembre 2026 : « on comprend pas trop ce qu'on doit faire, ça va trop vite ») ---------- */
+const cmds = lis('src/app/commandes.js');
+test('avec Plot : un geste à la fois, une seule commande répond, un doigt la montre, le temps attend', () => {
+  const a = app.slice(app.indexOf('async function avec(S)'), app.indexOf('const avecDeNouveau')); assert.match(a, /C\.actifs\(actifsDe\(S, g\)\)/); assert.match(a, /guide\(S, g\)/); assert.match(a, /S\.but = L\.route && !g\.coule \? 0 : 1/); assert.match(a, /C\.bravo\(/);
+  assert.match(cmds, /const ferme = k =>/); assert.match(cmds, /C\.doigt = o =>/); assert.match(app, /dt = Math\.max\(1e-4, dt \* S\.temps\)/);
+});
+test('on peut réécouter le prof, et demander un indice', () => { assert.match(html, /id="piRe" aria-label="Réécouter"/); assert.match(app, /lire\(parle\(S\.dernier\), true\)/); assert.match(html, /id="piInd" hidden>Un indice/); });
+test('chaque leçon dit à quoi elle sert, en une phrase courte', () => { for (const m of MODES) for (const l of leconsDe(m)) assert.ok(l.but && l.but.length < 62, l.id); });
+test('avec Plot, on ne cale jamais, même en lâchant tout d’un coup ; seul, si', () => { assert.match(app, /if \(S\.phase === 'avec' && V\.mode === 'manuelle'[^\n]*V\.emb = 0\.45/); });
+

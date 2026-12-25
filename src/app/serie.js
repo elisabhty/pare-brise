@@ -94,7 +94,7 @@ export const Serie = {
     if (ex) { $('#sSec').textContent = 20; $('#sRing').style.strokeDashoffset = 0; $('#sTimer').classList.remove('hurry'); $('#sTimer').classList.add('lit'); }
     lire(questionLue(q.q, q.type === 'qcm' && ordre && !q.panneauxChoix ? ordre.map(k => q.choix[k]) : [])).then(ok => {
       if (!ok || !ex || this.i !== i || this.locked || $('#sRun').hidden) return;
-      $('#sTimer').classList.remove('lit'); this.deadline = performance.now() + 20000; this.lastTick = 99; clearInterval(this.timer); this.timer = setInterval(() => this.tick(), 100); this.tick();
+      this.vuA = 0; $('#sTimer').classList.remove('lit'); this.deadline = performance.now() + 20000; this.lastTick = 99; clearInterval(this.timer); this.timer = setInterval(() => this.tick(), 100); this.tick();
     });
   },
   /* la planche est tout de suite assez haute pour la question et pour sa correction : elle ne bouge plus au verdict */
@@ -110,7 +110,7 @@ export const Serie = {
     if (court) { clearInterval(this.timer); $('#sTimer').classList.add('lit'); }
     lire(questionLue(q.q, q.type === 'qcm' && ordre && !q.panneauxChoix ? ordre.map(k => q.choix[k]) : []), true).then(ok => {
       if (!ok || !court || this.i !== i || this.locked || $('#sRun').hidden) return;
-      $('#sTimer').classList.remove('lit'); this.deadline = performance.now() + Math.max(3000, reste); this.timer = setInterval(() => this.tick(), 100);
+      this.vuA = 0; $('#sTimer').classList.remove('lit'); this.deadline = performance.now() + Math.max(3000, reste); this.timer = setInterval(() => this.tick(), 100);
     });
   },
   renderQcm(q) {
@@ -151,6 +151,7 @@ export const Serie = {
     $('#sOk').disabled = Object.keys(this.pairs).length !== q.paires.length;
   },
   tick() {
+    const t = performance.now(); if (this.vuA && t - this.vuA > 700 && t - this.vuA < 36e5) this.deadline += Math.min(t - this.vuA - 100, Math.max(0, t - this.vuA)); this.vuA = t;   // l'app quittée un moment : le temps passé dehors ne compte pas
     const ms = Math.max(0, this.deadline - performance.now()), s = Math.ceil(ms / 1000);
     $('#sSec').textContent = s;
     $('#sRing').style.strokeDashoffset = (150.8 * (1 - ms / 20000)).toFixed(1);
@@ -241,7 +242,7 @@ export const Serie = {
     clearInterval(this.timer); const reste = this.deadline - performance.now();
     openSheet(`${tete('Quitter l’examen ?', 'Il ne se met pas en pause : ton score sera perdu.')}<button class="btn" id="sReste" data-close>Continuer l’examen</button><button class="lien rouge" id="sPart" data-close>Quitter</button>`, sh => {
       $('#sPart', sh).addEventListener('click', part);
-      $('#sReste', sh).addEventListener('click', () => { this.deadline = performance.now() + Math.max(4000, Math.min(20000, reste)); clearInterval(this.timer); this.timer = setInterval(() => this.tick(), 100); });
+      $('#sReste', sh).addEventListener('click', () => { this.vuA = 0; this.deadline = performance.now() + Math.max(4000, Math.min(20000, reste)); clearInterval(this.timer); this.timer = setInterval(() => this.tick(), 100); });
     });
   }
 };

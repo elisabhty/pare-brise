@@ -2,7 +2,7 @@
 import { store } from './util.js';
 
 export const Sound = {
-  ctx: null, master: null, on: store.get('sound', true), amb: null, ambKind: null, duckG: null, wantAmb: null,
+  ctx: null, master: null, on: store.get('sound', true), amb: null, ambKind: null, duckG: null, wantAmb: null, fort: 1,
   init() {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -119,12 +119,12 @@ export const Sound = {
     const m = M || this.mot, c = M ? M.g.context : this.ctx; if (!m || !c) return; const t = quand === undefined ? c.currentTime : quand; m.t = t;
     const rl = Math.min(1, 900 / Math.max(300, tours)) ** 2, irr = 1 + (0.008 * Math.sin(t * 14.3) + 0.006 * Math.sin(t * 31.7)) * rl + 0.13 * tremble * Math.sin(t * 53), f = Math.max(6, tours / 60 * irr), va = (p, v, k = 0.04) => p.setTargetAtTime(v, t, k), d = dedans ? 0.62 : 1;
     va(m.o1.frequency, f); va(m.o2.frequency, f * 1.006); va(m.bat.frequency, f * 2); va(m.force.gain, 1 + charge * 1.6 + tremble * 0.8, 0.08); va(m.lp.frequency, (860 + tours * 0.22 + charge * 1300) * d, 0.08); va(m.bp.frequency, 700 + tours * 0.32, 0.08);
-    const s = 0.01 + charge * 0.07 + tours / 90000; va(m.ad.gain, s, 0.08); va(m.pr.gain, s * 0.8, 0.08); va(m.g.gain, tours < 100 ? 0.0001 : (0.046 + charge * 0.03 + tours / 110000 + tremble * 0.02) * (dedans ? 1.1 : 1), tours < 100 ? 0.05 : 0.07);
+    const s = 0.01 + charge * 0.07 + tours / 90000; va(m.ad.gain, s, 0.08); va(m.pr.gain, s * 0.8, 0.08); va(m.g.gain, tours < 100 ? 0.0001 : (0.046 + charge * 0.03 + tours / 110000 + tremble * 0.02) * (dedans ? 1.1 : 1) * this.fort, tours < 100 ? 0.05 : 0.07);
   },
   /* la route sous les roues, l'air, les freins qui frottent */
   roule(kmh, frein = 0, ralentit = 0, dedans = false, M = null, quand) {
     const m = M || this.mot, c = M ? M.g.context : this.ctx; if (!m || !c) return; const t = quand === undefined ? c.currentTime : quand, v = Math.abs(kmh), k = Math.min(1, v / 90), va = (p, x, q = 0.1) => p.setTargetAtTime(x, t, q);
-    va(m.r1.gain, v < 0.4 ? 0.0001 : 0.03 + 0.24 * k); va(m.rl.frequency, (190 + 900 * k) * (dedans ? 0.75 : 1)); va(m.v1.gain, v < 12 ? 0.0001 : 0.05 * k * k + 0.004); va(m.vl.frequency, 700 + 1100 * k);
+    va(m.r1.gain, v < 0.4 || this.fort < 0.4 ? 0.0001 : (0.03 + 0.24 * k) * this.fort); va(m.rl.frequency, (190 + 900 * k) * (dedans ? 0.75 : 1)); va(m.v1.gain, v < 12 ? 0.0001 : 0.05 * k * k + 0.004); va(m.vl.frequency, 700 + 1100 * k);
     const fr = v > 0.8 ? Math.min(1, Math.max(0, ralentit) / 8) * Math.min(1, frein * 1.6) : 0; va(m.f1.gain, fr < 0.12 ? 0.0001 : 0.05 * fr * fr, 0.06); va(m.fl.frequency, 1250 + v * 14);
   },
   duck(v) { if (this.duckG && this.ctx) this.duckG.gain.setTargetAtTime(v ? 0.45 : 1, this.ctx.currentTime, 0.15); }

@@ -22,7 +22,7 @@ test('l’embrayage qui mord soulève l’avant avant même que la voiture bouge
   const r = roule('manuelle', 3, (V, t) => { V.rap = '1'; V.frein = 0; V.fam = true; V.gaz = 0.25; V.emb = Math.max(0.5, 1 - t * 0.5); }); assert.equal(r.V.v, 0); assert.ok(r.T[r.T.length - 1].tg > 0.4, r.T[r.T.length - 1].tg); assert.ok(r.E.length > 6, 'et la main le sent'); assert.ok(r.E.every(([, q]) => q !== 'lourd')); assert.ok(r.E.every(([t]) => t < 1.75), 'tenu au point de patinage, ça se calme');
 });
 test('lâché trop vite : elle tremble, puis elle cale', () => {
-  const r = roule('manuelle', 4, (V, t) => { V.rap = '1'; V.frein = 0; V.emb = Math.max(0, 1 - t / 1.4); }); assert.ok(r.V.cale); const c = r.T.find(x => x.cale).t, tr = r.T.find(x => x.tremble > 0.25); assert.ok(tr && tr.t < c, 'le tremblement prévient'); assert.ok(r.min('tg') < -0.8);
+  const r = roule('manuelle', 4, (V, t) => { V.rap = '1'; V.frein = 0; V.emb = Math.max(0, 1 - t / 0.8); }); assert.ok(r.V.cale); const c = r.T.find(x => x.cale).t, tr = r.T.find(x => x.tremble > 0.25); assert.ok(tr && tr.t < c, 'le tremblement prévient'); assert.ok(r.min('tg') < -0.8);
 });
 test('rien ne se passe : rien ne vibre, rien ne bouge', () => {
   for (const m of ['auto', 'manuelle']) { const r = roule(m, 4, V => { V.frein = 1; }); assert.equal(r.E.length, 0); assert.ok(Math.abs(r.max('tg')) < 0.05); }

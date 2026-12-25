@@ -198,7 +198,7 @@
     <div class="view3d" id="v-piste"></div>
     <header class="ac-top"><button class="rond" id="piQuit" aria-label="Quitter la leçon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="pi-compt" id="piCompt" hidden></div><button class="rond mot" id="piOeil" hidden></button><button class="rond" id="piVue"></button></header>
     <div class="pied pi" id="piPied">
-      <div id="piHaut"><p class="sur"><span id="piK"></span><button type="button" class="pi-lien" id="piPasser" hidden></button></p><p class="pi-dit" id="piDit" aria-live="polite"></p><p class="pi-aide" id="piAide" aria-live="polite"></p></div>
+      <div id="piHaut"><p class="sur"><span id="piK"></span><button type="button" class="pi-lien" id="piPasser" hidden></button></p><div class="pi-lg"><p class="pi-dit" id="piDit" aria-live="polite"></p><button type="button" class="pi-re" id="piRe" aria-label="Réécouter"></button></div><div class="pi-lg2"><p class="pi-aide" id="piAide" aria-live="polite"></p><button type="button" class="pi-lien pi-ind" id="piInd" hidden>Un indice ?</button></div></div>
       <div class="pi-bord" id="piBord"></div>
       <div id="piFin" hidden></div>
     </div>
@@ -237,10 +237,7 @@
     </header>
     <div class="xspeed" id="xSpeed" hidden><b class="num" id="xKmh">0</b><span>km/h</span><i id="xLimit" hidden></i></div>
     <div class="xgap" id="xGap" hidden><b class="num" id="xGapV">—</b><span>d’écart</span></div>
-    <div class="xmsg" id="xMsg" aria-live="polite"></div>
-    <div class="xcount num" id="xCount" hidden></div>
     <div class="xcard" id="xCard" hidden></div>
-    <div class="xctl" id="xCtl"></div>
     <div class="xcombo" id="xCombo" aria-hidden="true"></div>
     <div class="xzoom" id="xZoom" hidden aria-hidden="true"></div>
     

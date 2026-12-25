@@ -25,7 +25,7 @@ const RB = (w, h, d, r = 0.05, s = 2) => new RoundedBoxGeometry(w, h, d, s, r);
 /* matières communes : pièces peintes par sommet (mates), pièces brillantes, vitrage, peinture de carrosserie */
 export const vc = () => mat('vc', () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0 }));
 export const vcb = () => mat('vcb', () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.15 }));
-export const verre = () => mat('glass', () => new THREE.MeshStandardMaterial({ color: 0x77818E, roughness: 0.06, metalness: 0.88 }));
+export const verre = () => mat('glass', () => new THREE.MeshStandardMaterial({ color: 0x3C4653, roughness: 0.05, metalness: 0.86, envMapIntensity: 1.25 }));
 export const peinture = color => mat('paint' + color, () => new THREE.MeshStandardMaterial({ color, roughness: 0.24, metalness: 0.12, envMapIntensity: 1.15 }));
 
 /* ---------- fusion : [géométrie, couleur, position, rotation, échelle] → une géométrie avec couleurs par sommet ---------- */
@@ -113,38 +113,62 @@ function carrosserie(type, len, fin) {
   const vitres = couture(nappe(bulle, rs(4), ps), rs(4).length, ps.length);
   const toit = couture(nappe(bulle, (fin ? [2.86, 3, 3.5, 4, 5, 6, 7, 8] : [2.86, 4, 5, 6.5, 8]), ps, { off: 0.012 }), fin ? 8 : 5, ps.length);
   const mont = (p0, p1, r0 = 0, r1 = 3.1, n = 4) => nappe(bulle, pas(r0, r1, fin ? 5 : 2), pas(p0, p1, n), { off: 0.01 });
-  const peint = [[corps, 0xffffff], [toit, 0xffffff],
-    [mont(6.9, 8.06), 0xffffff], [mont(4.94, 6.1), 0xffffff],                                  // montants de pare-brise
-    [mont(0.84, 2.1), 0xffffff], [mont(2.9, 4.16), 0xffffff],                                  // montants de hayon, plus larges
-    [mont(0.44, 0.5, 0, 3.1, 1), 0xffffff], [mont(4.5, 4.56, 0, 3.1, 1), 0xffffff]];            // montant central
-  const wz = h - 0.75, wx = W - 0.115;
-  // passages de roue : une lèvre peinte, un fond sombre
-  for (const sx of [-1, 1]) for (const z of [-wz, wz + 0.05]) peint.push([geo('aile' + fin, () => new THREE.TorusGeometry(0.4, 0.05, fin ? 8 : 4, fin ? 24 : 8, Math.PI * 1.06).rotateZ(-Math.PI * 0.03)), 0xffffff, [sx * (W - 0.045), 0.36, z], [0, Math.PI / 2, 0], [1, 1, 1.15]]);
-  // rétroviseurs
-  for (const sx of [-1, 1]) peint.push([geo('retroC' + fin, () => new THREE.SphereGeometry(0.1, fin ? 14 : 7, fin ? 10 : 5)), 0xffffff, [sx * (W + 0.005), S.toit - 0.46, S.F0 + 0.42], [0, 0, 0], [1.5, 0.72, 0.62]]);
-  // pièces : bas de caisse, calandre, joints de portes, poignées, plaques
-  const N = 0x14181F, flanc = (y, z) => { let lo = 0, hi = 0.5; for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; if (caisse(Math.asin(clamp(z / h, -1, 1)) / Math.PI + 0.5, 0.25 + m * 0.5)[1] < y) lo = m; else hi = m; } return caisse(Math.asin(z / h) / Math.PI + 0.5, 0.25 + lo * 0.5)[0]; };
-  const det = [], RB = (w, h2, d, r, s2 = 2) => (fin ? new RoundedBoxGeometry(w, h2, d, s2, r) : new THREE.BoxGeometry(w, h2, d));
-  for (const sx of [-1, 1]) for (const z of [-wz, wz + 0.05]) det.push([geo('puits' + fin, () => new THREE.CylinderGeometry(0.385, 0.385, 0.42, fin ? 22 : 12).rotateZ(Math.PI / 2)), 0x0A0C10, [sx * (W - 0.232), 0.36, z]]);
-  det.push([RB(1.12, 0.17, 0.12, 0.05), N, [0, 0.43, -h + 0.02]], [RB(0.62, 0.075, 0.1, 0.03), 0x2A313C, [0, S.top[0][1] - 0.02, -h + 0.03]], [RB(1.2, 0.15, 0.12, 0.05), N, [0, 0.36, h - 0.02]]);
-  det.push([RB(0.52, 0.115, 0.03, 0.012, 1), 0xF4F5F2, [0, 0.43, -h - 0.045]], [RB(0.52, 0.115, 0.03, 0.012, 1), 0xF4F5F2, [0, 0.6, h - 0.005]]);
-  det.push([RB(0.06, 0.11, 0.012, 0.005, 1), 0x1F55C8, [-0.235, 0.43, -h - 0.058]], [RB(0.06, 0.11, 0.012, 0.005, 1), 0x1F55C8, [-0.235, 0.6, h + 0.008]]);
-  for (const sx of [-1, 1]) det.push([geo('bague' + fin, () => new THREE.SphereGeometry(0.1, fin ? 18 : 8, fin ? 10 : 5).scale(2.12, 1.08, 0.72)), 0x1A1F28, [sx * (W - 0.3), S.top[0][1] - 0.04, -h + 0.142], [0, sx * -0.42, sx * 0.12]]);
-  if (fin) {
-    const joint = (pts) => { const C = new THREE.CatmullRomCurve3(pts.map(([y, z]) => V(flanc(y, z) + 0.002, y, z)), false, 'catmullrom', 0.12); return new THREE.TubeGeometry(C, 18, 0.0065, 4); };
-    const yh = top(0) - 0.04, mz = (S.F0 + S.B0) / 2 - 0.02;
-    [joint([[yh, S.F0 + 0.34], [0.7, S.F0 + 0.3], [0.4, S.F0 + 0.36], [0.33, S.F0 + 0.55]]), joint([[yh, mz], [0.6, mz - 0.01], [0.33, mz]]), joint([[yh, S.B0 - 0.42], [0.72, S.B0 - 0.44], [0.6, S.B0 - 0.66], [0.42, S.B0 - 0.8]])].forEach(g => { det.push([g, 0x20252E], [g, 0x20252E, [0, 0, 0], [0, 0, 0], [-1, 1, 1]]); });
-    for (const z of [mz - 0.16, S.B0 - 0.58]) for (const sx of [-1, 1]) det.push([geo('poignee', () => new THREE.CapsuleGeometry(0.014, 0.12, 3, 6).rotateX(Math.PI / 2)), 0x39414E, [sx * (flanc(yh - 0.09, z) + 0.008), yh - 0.09, z]]);
-    for (const sx of [-1, 1]) det.push([geo('essuie', () => new THREE.CapsuleGeometry(0.01, 0.5, 2, 5).rotateZ(Math.PI / 2)), N, [sx * 0.3 - 0.06, top(S.F0) + 0.05, S.F0 - 0.02], [0, sx * 0.05, 0.06]]);
+  /* poser une pièce sur la tôle : elle en suit le galbe, au lieu d'y être collée. face(x, y, s) : où est la caisse, devant (s = -1) ou derrière (1) ; flanc(y, z) : sur le côté */
+  const dedans = (x, y, z) => {
+    const k = Math.abs(z / h); if (k >= 1) return false; const ew = Math.pow(1 - Math.pow(k, 9), 1 / 5), eh = Math.pow(1 - Math.pow(k, 12), 1 / 3.2), haut = y > 0.52, H = (haut ? top(z) - 0.52 : 0.52 - yb) * eh; let X = W * (1 - 0.05 * Math.pow(k, 4)) * ew;
+    if (y > 0.62) X *= 1 - 0.07 * Math.pow((y - 0.62) / 0.36, 2); else if (y < 0.5) X *= 1 - 0.06 * Math.pow((0.5 - y) / 0.26, 2); return Math.pow(Math.abs(x) / X, 4.2) + Math.pow(Math.abs(y - 0.52) / H, haut ? 4.2 : 5) < 1;
+  };
+  const face = (x, y, c) => { let lo = 0, hi = h; for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (dedans(x, y, c * m)) lo = m; else hi = m; } return c * lo; };
+  const flanc = (y, z) => { let lo = 0, hi = W + 0.1; for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (dedans(m, y, z)) lo = m; else hi = m; } return lo; };
+  /* une pièce au contour arrondi (rond : 0, un rectangle ; 1, une ellipse), penchée (biais), posée devant ou derrière */
+  const piece = (c, cx, cy, l, H, { rond = 0.5, biais = 0, fuite = 0, e = 0.006, n = fin ? 16 : 5, m = fin ? 7 : 3 } = {}) => nappe((u, v) => { const A = u * 2 - 1, B = v * 2 - 1, a = A * Math.sqrt(1 - rond * B * B / 2), b2 = B * Math.sqrt(1 - rond * A * A / 2), x = cx + a * l + b2 * biais, y = cy + b2 * H * (1 - fuite * a) + 0; return [x, y, face(x, y, c) + c * e]; }, pas(0, 1, n), pas(0, 1, m), { flip: c < 0 });
+  const miroir = (P, coul) => [[P, coul], [P, coul, [0, 0, 0], [0, 0, 0], [-1, 1, 1]]];
+  const wz = h - 0.75, wx = W - 0.088, yh = top(0) - 0.04, N = 0x171C24, N2 = 0x232A34;
+  // les montants : fins devant, un vrai montant de custode derrière, et la vitre qui file entre les deux
+  const custode = type === 'berline' ? 1.86 : 1.62, ext = [];
+  const peint = [[corps, 0xffffff], [toit, 0xffffff], [mont(7.16, 7.78), 0xffffff], [mont(5.22, 5.84), 0xffffff], [mont(0.86, custode), 0xffffff], [mont(5 - custode, 4.14), 0xffffff]];
+  // les rétroviseurs : une coque, son miroir derrière, sur un pied
+  const RB = (w, h2, d, r, s2 = 3) => (fin ? new RoundedBoxGeometry(w, h2, d, s2, r) : new THREE.BoxGeometry(w, h2, d));
+  for (const sx of [-1, 1]) ext.push([RB(0.2, 0.125, 0.11, 0.045, 4), 0xffffff, [sx * (W + 0.045), S.toit - 0.475, S.F0 + 0.44], [0, sx * 0.14, sx * 0.05]]);
+  peint.push(...ext);
+  const det = [], arcade = geo('arcade' + fin, () => { const q = new THREE.Shape(), t = -0.1 * Math.PI; q.absarc(0, 0, 0.405, t, Math.PI - t, false); q.closePath(); return new THREE.ExtrudeGeometry(q, { depth: 0.36, bevelEnabled: false, curveSegments: fin ? 36 : 12 }).rotateY(Math.PI / 2); });
+  // les passages de roue : un puits sombre ouvert dans la tôle, ourlé d'une lèvre fine
+  for (const sx of [-1, 1]) for (const z of [-wz, wz + 0.05]) {
+    const x = Math.max(...[-0.4, -0.2, 0, 0.2, 0.4].map(d => flanc(0.6, clamp(z + d, -h + 0.2, h - 0.2)))) + 0.004;
+    det.push([arcade, 0x0B0E13, [sx > 0 ? x - 0.36 : -x, 0.36, z]]);
+    if (fin) det.push([geo('levre', () => new THREE.TorusGeometry(0.408, 0.017, 8, 44, Math.PI * 1.14).rotateZ(-Math.PI * 0.07).rotateY(Math.PI / 2)), N2, [sx * (x - 0.002), 0.36, z]]);
+    else det.push([geo('levre0', () => new THREE.TorusGeometry(0.408, 0.017, 4, 12, Math.PI * 1.1).rotateZ(-Math.PI * 0.05).rotateY(Math.PI / 2)), N2, [sx * (x - 0.002), 0.36, z]]);
   }
-  return { paint: fusion(peint), glass: vitres, trim: fusion(det), S, h, W, wx, wz, top, corps, bulle, mont, det, peint };
+  // le bas de caisse et les boucliers : un plastique sombre qui court tout autour, au ras de la tôle
+  const u0 = 0.075, sous = nappe((u, v) => { const y = lerp(yb + 0.012, type === 'suv' ? 0.45 : 0.355, v), z = lerp(-wz + 0.4, wz - 0.35, u); return [flanc(y, z) + 0.005, y, z]; }, pas(0, 1, fin ? 14 : 4), pas(0, 1, fin ? 5 : 2), { flip: true });
+  det.push(...miroir(sous, N2)); void u0;
+  det.push([piece(1, 0, 0.352, 0.74, 0.085, { rond: 0.22, fuite: 0, e: 0.008 }), N2], [piece(-1, 0, 0.4, 0.66, 0.1, { rond: 0.3, e: 0.008 }), N]);
+  // devant : la calandre fine entre les phares ; derrière : le bandeau qui relie les feux
+  const yp = S.top[0][1] + (type === 'suv' ? -0.02 : 0.005), yf = Math.min(top(h - 0.05) - 0.1, type === 'suv' ? 0.92 : 0.82);
+  det.push([piece(-1, 0, yp - 0.035, 0.46, 0.032, { rond: 0.5, e: 0.007 }), N], [piece(1, 0, yf, 0.6, 0.03, { rond: 0.1, e: 0.006 }), N]);
+  for (const sx of [-1, 1]) { det.push([piece(-1, sx * 0.565, yp - 0.03, 0.232, 0.068, { rond: 0.7, biais: sx * 0.04, fuite: sx * -0.2, e: 0.007 }), N]); det.push([piece(1, sx * 0.62, yf, 0.235, 0.088, { rond: 0.55, biais: sx * -0.03, e: 0.007 }), 0x2A0A10]); }
+  const phare = fusion([-1, 1].map(sx => [piece(-1, sx * 0.572, yp - 0.027, 0.196, 0.044, { rond: 0.75, biais: sx * 0.034, fuite: sx * -0.2, e: 0.016 }), 0xffffff])), feu = fusion([-1, 1].map(sx => [piece(1, sx * 0.622, yf, 0.21, 0.068, { rond: 0.6, biais: sx * -0.026, e: 0.016 }), 0xffffff]));
+  const recul = fusion([-1, 1].map(sx => [piece(1, sx * 0.6, yf - 0.128, 0.12, 0.036, { rond: 0.4, e: 0.02 }), 0xffffff]));   // les feux blancs de la marche arrière
+  // les plaques : le blanc, la bande bleue, sept signes
+  for (const [c, y] of [[-1, 0.44], [1, 0.6]]) { det.push([piece(c, 0, y, 0.283, 0.075, { rond: 0.05, e: 0.009 }), N2], [piece(c, 0, y, 0.265, 0.058, { rond: 0.03, e: 0.013 }), 0xF4F5F2], [piece(c, c * -0.238, y, 0.027, 0.06, { rond: 0.04, e: 0.017, n: 3, m: 3 }), 0x1F55C8]); if (fin) [-0.17, -0.125, -0.045, 0, 0.045, 0.135, 0.18].forEach(x => det.push([RB(0.02, 0.058, 0.005, 0.002, 1), 0x3A414C, [c * x, y, face(c * x, y, c) + c * 0.016]])); }
+  if (fin) {
+    // les portes : une seule ligne fine, du bas de vitre au bas de caisse
+    const mz = (S.F0 + S.B0) / 2 - 0.02, joint = pts => { const C = new THREE.CatmullRomCurve3(pts.map(([y, z]) => V(flanc(y, z) + 0.0015, y, z)), false, 'catmullrom', 0.05); return new THREE.TubeGeometry(C, 40, 0.0052, 5); }, zA = S.F0 + 0.3, zD = Math.min(S.B0 - 0.3, wz - 0.06);
+    [joint([[yh + 0.02, zA + 0.05], [0.72, zA], [0.5, zA + 0.01], [0.372, zA + 0.07]]), joint([[yh + 0.02, mz], [0.72, mz - 0.004], [0.5, mz - 0.004], [0.372, mz]]), joint([[yh + 0.02, zD], [0.84, zD - 0.02], [0.76, zD - 0.1]]), joint([[0.374, zA + 0.07], [0.374, mz], [0.374, wz - 0.4]])].forEach(g => det.push(...miroir(g, 0x59616E)));
+    for (const z of [mz - 0.17, zD - 0.17]) for (const sx of [-1, 1]) det.push([geo('poignee', () => new THREE.CapsuleGeometry(0.0125, 0.13, 4, 8).rotateX(Math.PI / 2).scale(0.8, 1, 1)), 0xB9C0CA, [sx * (flanc(yh - 0.085, z) + 0.008), yh - 0.085, z]]);
+    // le montant du milieu, noir, et le jonc sous les vitres
+    det.push([mont(0.475, 0.535, 0, 3.1, 1), N], [mont(4.465, 4.525, 0, 3.1, 1), N]);
+    for (const sx of [-1, 1]) det.push([RB(0.135, 0.078, 0.01, 0.004, 1), 0x7C8FA4, [sx * (W + 0.052), S.toit - 0.475, S.F0 + 0.4925], [0, sx * 0.14, sx * 0.05]], [RB(0.1, 0.03, 0.05, 0.012, 2), N, [sx * (W - 0.05), S.toit - 0.515, S.F0 + 0.44]]);
+    for (const sx of [-1, 1]) det.push([geo('essuie', () => new THREE.CapsuleGeometry(0.008, 0.46, 2, 6).rotateZ(Math.PI / 2)), N, [sx * 0.29 - 0.05, top(S.F0) + 0.028, S.F0 - 0.035], [0, sx * 0.05, 0.03]]);
+  }
+  return { paint: fusion(peint), glass: vitres, trim: fusion(det), phare, feu, recul, S, h, W, wx, wz, top, corps, bulle, mont, det, peint, ext };
 }
 const CAISSES = {};
 export const caisseDe = (type, len, fin) => CAISSES[type + len + fin] || (CAISSES[type + len + fin] = carrosserie(type, len, fin));
 
 /* une roue : pneu arrondi, jante à cinq branches, moyeu */
 export const roueGeo = (fin = true, R = 0.35, w = 0.24, jante = 0xD9DEE6) => geo(`roue${fin}${R}${w}${jante}`, () => {
-  const n = fin ? 26 : 12, k = R / 0.35;
+  const n = fin ? 48 : 14, k = R / 0.35;
   if (!fin) return fusion([[new THREE.LatheGeometry([[0.24 * k, -w / 2], [0.33 * k, -w / 2], [R, -w * 0.28], [R, w * 0.28], [0.33 * k, w / 2], [0.24 * k, w / 2]].map(([x, y]) => new THREE.Vector2(x, y)), n).rotateZ(Math.PI / 2), 0x1B1E24], [new THREE.CylinderGeometry(0.24 * k, 0.24 * k, w - 0.05, n).rotateZ(Math.PI / 2), jante], [new THREE.CylinderGeometry(0.13 * k, 0.13 * k, w - 0.03, 8).rotateZ(Math.PI / 2), 0x6A727E]]);
   const pneu = new THREE.LatheGeometry([[0.2 * k, -w / 2 + 0.01], [0.3 * k, -w / 2], [0.34 * k, -w / 2 + 0.035], [R, -w * 0.2], [R, w * 0.2], [0.34 * k, w / 2 - 0.035], [0.3 * k, w / 2], [0.2 * k, w / 2 - 0.01]].map(([x, y]) => new THREE.Vector2(x, y)), n).rotateZ(Math.PI / 2);
   const P = [[pneu, 0x1B1E24], [new THREE.CylinderGeometry(0.235 * k, 0.235 * k, w - 0.07, n).rotateZ(Math.PI / 2), 0x3A414C]];
@@ -185,13 +209,10 @@ export function carMesh(color = 0x3A6DF0, o = {}) {
   for (const [sx, z] of [[-1, -C.wz], [1, -C.wz], [-1, C.wz + 0.05], [1, C.wz + 0.05]]) { const w = mesh(roueGeo(), vcb()); w.position.set(sx * C.wx, 0.35, z); g.add(w); g.userData.wheels.push(w); }
   const head = new THREE.MeshStandardMaterial({ color: 0xF6F9FF, emissive: 0xfff3dc, emissiveIntensity: 0.25, roughness: 0.12, metalness: 0.1 });
   const tail = new THREE.MeshStandardMaterial({ color: 0xA00F1C, emissive: 0xff1a2a, emissiveIntensity: 0.25, roughness: 0.2 });
-  const yh = C.S.top[0][1] - 0.02, yt = Math.min(0.8, C.S.top[C.S.top.length - 1][1] - 0.1);
-  for (const sx of [-1, 1]) {
-    const p = mesh(phareG(), head); p.position.set(sx * (C.W - 0.3), yh - 0.02, -h + 0.118); p.rotation.y = sx * -0.42; p.rotation.z = sx * 0.12; g.add(p);
-    const t = mesh(feuArG(), tail); t.position.set(sx * (C.W - 0.3), yt, h - 0.1); t.rotation.y = sx * 0.4; g.add(t);
-  }
+  g.add(mesh(C.phare, head), mesh(C.feu, tail));
   g.add(ombre(2.5, len + 0.75));
   g.userData.head = head; g.userData.tail = tail; g.userData.own = [head, tail]; g.userData.toit = C.S.toit;
+  g.userData.marcheAr = () => { const m = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 2.4, roughness: 0.3 }); g.userData.own.push(m); g.add(mesh(C.recul, m)); };
   if (o.ecole) {
     const s = new THREE.Group(); s.position.set(0, C.S.toit + 0.17, 0.35); g.add(s);
     s.add(mesh(geo('ecolePied', () => fusion([[RB(0.5, 0.08, 0.2, 0.03), 0x20252E, [0, -0.15, 0]]])), vcb()));
@@ -306,7 +327,7 @@ export function policeMesh(gendarmerie = false) {
 export function cabrioMesh(color = 0x0A66FF) {
   const g = new THREE.Group(), C = carrosserie('citadine', 3.7, true), h = C.h, yb = C.top(0), F = C.S.F0, B = C.S.B0;
   const lèvre = new THREE.TorusGeometry(1, 0.05, 10, 60); lèvre.rotateX(Math.PI / 2); lèvre.scale(0.7, 1, (B - F) / 2 - 0.1);
-  g.add(mesh(fusion([[C.corps, 0xffffff], ...C.peint.slice(8), [lèvre, 0xffffff, [0, yb + 0.005, (F + B) / 2 + 0.03]], [nappe(C.bulle, pas(0, 1.26, 4), pas(7.28, 7.46, 2), { off: 0.012 }), 0xffffff], [nappe(C.bulle, pas(0, 1.26, 4), pas(5.54, 5.72, 2), { off: 0.012 }), 0xffffff], [nappe(C.bulle, pas(1.2, 1.3, 2), pas(5.54, 7.46, 24), { off: 0.014 }), 0xffffff]]), peinture(color)));
+  g.add(mesh(fusion([[C.corps, 0xffffff], ...C.ext, [lèvre, 0xffffff, [0, yb + 0.005, (F + B) / 2 + 0.03]], [nappe(C.bulle, pas(0, 1.26, 4), pas(7.28, 7.46, 2), { off: 0.012 }), 0xffffff], [nappe(C.bulle, pas(0, 1.26, 4), pas(5.54, 5.72, 2), { off: 0.012 }), 0xffffff], [nappe(C.bulle, pas(1.2, 1.3, 2), pas(5.54, 7.46, 24), { off: 0.014 }), 0xffffff]]), peinture(color)));
   const vit = nappe(C.bulle, pas(0, 1.24, 4), pas(5.6, 7.4, 18)), vd = nappe(C.bulle, pas(0, 1.24, 4), pas(5.6, 7.4, 18), { flip: true });
   g.add(mesh(fusion([[vit, 0xffffff], [vd, 0xffffff]]), mat('verreClair', () => new THREE.MeshStandardMaterial({ color: 0x9CC4E4, roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.34, depthWrite: false }))));
   const cuir = 0xF1E3CF, L = [[new THREE.SphereGeometry(1, 40, 16).scale(0.69, 0.12, (B - F) / 2 - 0.12), 0x2A303B, [0, yb - 0.045, (F + B) / 2 + 0.03]]];
@@ -315,7 +336,7 @@ export function cabrioMesh(color = 0x0A66FF) {
   g.add(mesh(fusion([...C.det, ...L]), vcb())); g.userData.wheels = [];
   for (const [sx, z] of [[-1, -C.wz], [1, -C.wz], [-1, C.wz + 0.05], [1, C.wz + 0.05]]) { const w = mesh(roueGeo(), vcb()); w.position.set(sx * C.wx, 0.35, z); g.add(w); g.userData.wheels.push(w); }
   const head = new THREE.MeshStandardMaterial({ color: 0xF6F9FF, emissive: 0xfff3dc, emissiveIntensity: 0.3, roughness: 0.12 }), tail = new THREE.MeshStandardMaterial({ color: 0xA00F1C, emissive: 0xff1a2a, emissiveIntensity: 0.3, roughness: 0.2 });
-  for (const sx of [-1, 1]) { const p = mesh(phareG(), head); p.position.set(sx * (C.W - 0.3), C.S.top[0][1] - 0.04, -h + 0.118); p.rotation.set(0, sx * -0.42, sx * 0.12); const t = mesh(feuArG(), tail); t.position.set(sx * (C.W - 0.3), 0.76, h - 0.1); t.rotation.y = sx * 0.4; g.add(p, t); }
+  g.add(mesh(C.phare, head), mesh(C.feu, tail));
   g.add(ombre(2.5, 4.4)); g.userData.tail = tail; g.userData.siege = [0, yb, 0.36];
   return shadowAll(g);
 }

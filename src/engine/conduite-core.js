@@ -77,7 +77,7 @@ export function mecanique(mode = 'auto') {
       const k = G[this.rap], e = k ? prise(this.emb) : 0, cap = 190 * e * e * e, wr = this.v * k / R, d = this.w * Math.min(1, 0.12 + e * 1.15) - wr;
       const Tc = e ? cap * cl(d / 5, -1, 1) : 0; this.patine = e && Math.abs(this.w - wr) > 6 ? e : 0;
       if (!this.cale) {
-        const ral = cl((RAL + 6 - this.w) * 4, 0, 58), T = ral + this.gaz * 128 * cl((640 - this.w) / 60, 0, 1) - 7 - this.w * 0.055;
+        const ral = cl((RAL + 6 - this.w) * 4, 0, 74), T = ral + this.gaz * 128 * cl((640 - this.w) / 60, 0, 1) - 7 - this.w * 0.055;
         this.w = Math.max(0, this.w + (T - Tc) / J * h); if (this.w < CALE) { this.cale = true; this.w = 0; this.gaz = 0; }
       } else this.w = 0;
       this._pose(Tc * k / R * 0.9 * (this.cale && Math.abs(this.v) < 0.05 ? 0 : 1), h);

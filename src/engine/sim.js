@@ -86,7 +86,7 @@ export function buildSim(K) {
   Object.assign(sun.shadow.camera, { left: -32, right: 32, top: 40, bottom: -40, near: 10, far: 220 });
   s.add(sun, sun.target);
   const heads = [-0.62, 0.62].map(dx => { const l = new THREE.SpotLight(0xfff1dc, 0, 70, 0.42, 0.55, 1.2); s.add(l, l.target); l.userData.dx = dx; return l; });
-  const fogLamps = [-0.7, 0.7].map(dx => { const l = new THREE.SpotLight(0xfff6e6, 0, 24, 1.0, 0.8, 1.5); s.add(l, l.target); l.userData.dx = dx; return l; });
+  const fogLamps = [-0.7, 0.7].map(dx => { const l = new THREE.SpotLight(0xfff6e6, 0, 30, 1.18, 1, 1.15); s.add(l, l.target); l.userData.dx = dx; return l; });
 
   /* notre voiture : capot (cockpit) + modèle complet (vues extérieures) */
   const hood = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 14, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: 0xF2F5FA, roughness: 0.25, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 0.9 }));
@@ -125,7 +125,7 @@ export function buildSim(K) {
   // la caisse de notre voiture : cap (elle pointe là où elle va), tangage (elle plonge au freinage), roulis (elle penche)
   const corps = { cap: 0, tang: 0, roul: 0, px: LANE };
   let cfg = { env: 'route', meteo: 'jour' }, cockpit = null, graineP = 7;
-  let actors = [], ticks = new Set(), pick = [], anchorList = [], ownMats = [], signs = [], chunks = [];
+  let actors = [], ticks = new Set(), pick = [], anchorList = [], ownMats = [], signs = [], chunks = [], immeubles = [];
   let camMode = 'cockpit', camT = { pos: V(0, 0, 0), target: V(0, 0, 0), fov: 58 }, camFree = null;
   let camFrom = null, camBlend = 1;
   let garees = [], shakeK = 0, envLen = 1600, stopAtEnd = true, timeScale = 1;
@@ -143,7 +143,7 @@ export function buildSim(K) {
     signs.forEach(g => K.disposeObj(g));
     ownMats.forEach(m => m.dispose());
     root.remove(run); run = new THREE.Group(); root.add(run);
-    actors = []; signs = []; ownMats = []; pick = []; anchorList = []; chunks = [];
+    actors = []; signs = []; ownMats = []; pick = []; anchorList = []; chunks = []; immeubles = [];
     if (typeof egoG !== 'undefined') { egoG.clear(); aideTicks = []; aideGeos.forEach(g => g.dispose()); aideGeos.length = 0; texList.forEach(t => t.dispose()); texList = []; egoReset(); }
   }
   const own = g => { (g.userData.own || []).forEach(m => ownMats.push(m)); return g; };
@@ -269,7 +269,7 @@ export function buildSim(K) {
     groups.forEach((list, k) => {
       const im = new THREE.InstancedMesh(geo(geoK, geoF), material, list.length);
       list.forEach((it, i) => { o.position.set(it[0], it[1], it[2]); o.rotation.set(0, it[6] || 0, 0); o.scale.set(it[3], it[4], it[5]); o.updateMatrix(); im.setMatrixAt(i, o.matrix); if (it[7] !== undefined) im.setColorAt(i, col.set(it[7])); });
-      im.castShadow = cast; im.receiveShadow = true; im.computeBoundingSphere(); run.add(im);
+      im.castShadow = cast; im.receiveShadow = true; im.computeBoundingSphere(); run.add(im); if (geoK.startsWith('imm')) immeubles.push({ im, list });
       chunks.push({ m: im, S0: k * CHUNK - 30, S1: (k + 1) * CHUNK + 30 }); first = first || im;
     });
     return first;
@@ -361,7 +361,7 @@ export function buildSim(K) {
       const masque = (S2, sd) => (spec.montres || []).some(([S, x]) => Math.sign(x) === sd && Math.abs(x) > 4.4 && S2 > S - 24 && S2 < S + 4);
       for (const sd of [-1, 1]) {
         let S = -210, avant = -1; while (S < L) { let k = (rb() * IMM.length) | 0; if (k === avant) k = (k + 1) % IMM.length; const w = K3.largeurDe(IMM[k][1]); if (free(S) && free(S + w) && free(S + w / 2)) { murs[k].push([sd * 9.5, 0, local(S + w / 2), 1, 1, 1, sd > 0 ? Math.PI : 0, TEINTE[(rb() * TEINTE.length) | 0]]); avant = k; S += w; } else S += free(S) ? 1 : 2; }
-        for (let S2 = -190; S2 < L; S2 += 6 + r() * 7) { if (spec.sansGarees || !free(S2) || r() < 0.35 || reserve.some(q => Math.abs(q - S2) < 9)) continue; garees.push([S2, sd * 4.6]); parked.push({ S: S2, x: sd * 4.6, c: [0x3A6DF0, 0xE84A4A, 0x2E3440, 0xF4F6FA, 0x9AA3AF, 0x2FA37A, 0xF2B233][(r() * 7) | 0], t: (r() * 3) | 0, sd }); S2 += 3; }
+        for (let S2 = -190; S2 < L; S2 += 6 + r() * 7) { if (spec.sansGarees || !free(S2) || r() < 0.35 || reserve.some(q => Math.abs(q - S2) < 9)) continue; const g = { S: S2, x: sd * 4.6, c: [0x3A6DF0, 0xE84A4A, 0x2E3440, 0xF4F6FA, 0x9AA3AF, 0x2FA37A, 0xF2B233][(r() * 7) | 0], t: (r() * 3) | 0, sd }; if (!masque(S2, sd)) { garees.push([S2, g.x]); parked.push(g); } S2 += 3; }   // ni derrière une voiture garée (Elisa, 24 décembre 2026 : le panneau ZFE)
         for (let S2 = -190; S2 < L; S2 += 18) if (free(S2)) { const n0 = [arbres.h0, arbres.h1, arbres.t, taches].map(l => l.length); arbre(sd * 6.75, S2, 1.42 + rb() * 0.22, 2.75); if (masque(S2, sd)) [arbres.h0, arbres.h1, arbres.t, taches].forEach((l, i) => { l.length = n0[i]; }); else fosses.push([sd * 6.75, 0.156, local(S2), 1.1, 1, 1.1]); }
         for (let S2 = -208; S2 < L; S2 += 26) if (free(S2)) { lampP.push([sd * 6.15, 0.1, local(S2), 1, 1, 1, sd > 0 ? 0 : Math.PI]); lampH.push([sd * 6.15, 0.1, local(S2), 1, 1, 1, sd > 0 ? 0 : Math.PI]); pools.push([sd * 4.6, 0.03, local(S2), 10, 1, 10]); taches.push([sd * 6.15, 0.16, local(S2), 0.7, 1, 0.7]); }
         for (let S2 = -196; S2 < L; S2 += 18) { if (!calme(S2) || rb() < 0.3) continue; if (rb() < 0.5) bancs.push([sd * 8.45, 0.15, local(S2), 1, 1, 1, sd > 0 ? 0 : Math.PI]); else jard.push([sd * 8.75, 0.02, local(S2), 1, 1, 1, 0]); taches.push([sd * 8.5, 0.16, local(S2), 1.0, 1, 2.3]); }
@@ -473,7 +473,7 @@ export function buildSim(K) {
       const g = carMesh(o.couleur ?? 0x2E3440); const door = new THREE.Group(); door.position.set(-0.92, 0.62, -0.55);
       const d = new THREE.Mesh(geo('door', () => new RoundedBoxGeometry(0.08, 0.95, 1.05, 2, 0.03).translate(0, 0.1, 0.52)), M['paint' + (o.couleur ?? 0x2E3440)]); door.add(d); g.add(door);
       const p = personMesh({ haut: 0x5856D6 }); p.scale.setScalar(0.92); p.position.set(-0.35, -0.55, 0.1); g.add(p);
-      const a = actor(g, { kind: 'portiere', x: 4.6, ...o }); a.open = (ms = 650) => K.tween(ms, e => { door.rotation.y = -1.05 * e; }); return a;
+      const a = actor(g, { kind: 'portiere', x: 4.6, ...o }); a.entrouvre = k => { door.rotation.y = -1.05 * k; }; a.open = (ms = 650) => K.tween(ms, a.entrouvre); return a;
     },
     panneau(id, S, x = 4.3, o = {}) { const g = K.makeSign(id, o.taille || 0.9, o.mat ?? 1.35, 0.15); g.userData.signId = id; g.position.set(x, 0, local(S)); if (o.face) g.rotation.y = o.face;
       if (o.pan) { const t = o.taille || 0.9, tp = t * 0.94, h = K.makeSign('M:' + o.pan, tp, 0, 0.15); h.position.set(0, (o.mat ?? 1.35) - t * 0.1 - tp / 2, 0); g.add(h); }   // la petite plaque blanche, dessous : elle précise
@@ -1163,12 +1163,14 @@ export function buildSim(K) {
     if (c && c.clignotant && c.clignotant !== lightsCfg.clignotant) { clT0 = tLu; bat = true; }
     Object.assign(lightsCfg, c);
     const night = cfg.meteo === 'nuit', murk = night || cfg.meteo === 'brouillard' || cfg.meteo === 'pluie';
-    heads.forEach(l => {
-      l.intensity = lightsCfg.route ? (night ? 140 : 20) : lightsCfg.croisement ? (night ? 105 : 10) : lightsCfg.position ? (night ? 2 : 0) : 0;
-      l.distance = lightsCfg.route ? 150 : 62; l.angle = lightsCfg.route ? 0.34 : 0.7; l.penumbra = 0.95;
-      l.userData.far = lightsCfg.route ? -120 : -28;
+    // feux de route : un faisceau long, qui porte à plus de 100 m, et un autre qui remplit le devant ; ils éclairent plus loin que les feux de croisement, jamais moins
+    heads.forEach((l, i) => {
+      const long = lightsCfg.route && !i, pres = lightsCfg.route && i;
+      l.intensity = long ? (night ? 118 : 10) : pres ? (night ? 170 : 14) : lightsCfg.croisement ? (night ? 105 : 10) : lightsCfg.position ? (night ? 2 : 0) : 0;
+      l.distance = long ? 320 : pres ? 84 : 62; l.angle = long ? 0.46 : pres ? 0.74 : 0.7; l.penumbra = long ? 0.86 : 0.95; l.decay = long ? 0.62 : 1.2;
+      Object.assign(l.userData, long ? { far: -130, haut: 5.2, axe: 0 } : pres ? { far: -40, haut: 0, axe: 0, bas: 1.5 } : { far: -28, haut: 0, axe: 1 });
     });
-    fogLamps.forEach(l => { l.intensity = lightsCfg.brouillardAv ? (murk ? 30 : 6) : 0; });
+    fogLamps.forEach(l => { l.intensity = lightsCfg.brouillardAv ? (murk ? 26 : 6) : 0; });
   }
   /* tunnel : murs, voûte et éclairage, entre deux positions S */
   function tunnel(de, a) {
@@ -1259,6 +1261,8 @@ export function buildSim(K) {
     /* Vue de haut qui contient TOUT ce dont on parle : notre voiture et ceux qui arrivent. La caméra se pose au-dessus du lieu
        (elle ne suit pas la voiture) et recule juste assez pour que chacun tienne dans la fenêtre laissée libre par la carte.
        pts : [S, x] sur la route, ou des usagers ; sens : 1 on regarde vers l'avant, -1 vers l'arrière */
+    /* vu de haut, les immeubles du premier plan cachent la rue sous leurs toits : on les retire jusqu'à S */
+    degage(S) { const o = new THREE.Object3D(); o.scale.setScalar(0); o.updateMatrix(); immeubles.forEach(({ im, list }) => { let n = 0; list.forEach((it, i) => { if (-it[2] < S) { im.setMatrixAt(i, o.matrix); n++; } }); if (n) im.instanceMatrix.needsUpdate = true; }); },
     ensemble(pts, ms = 1200, { pente = 54, marge = 0.1, min = 20, max = 74, fov = 40, sens = 1 } = {}) {
       const L = pts.map(p => (Array.isArray(p) ? { S: p[0], x: p[1] } : p)).filter(Boolean), s0 = P.s;
       if (!L.length) return Promise.resolve();
@@ -1336,8 +1340,8 @@ export function buildSim(K) {
       tLu = t; bat = Math.sin((t - clT0) * 8) >= 0;   // il s'allume tout de suite, puis bat 76 fois par minute
       orangeG.set((lightsCfg.detresse || lightsCfg.clignotant === 'g') && bat); orangeD.set((lightsCfg.detresse || lightsCfg.clignotant === 'd') && bat);
       fogR.emissiveIntensity = lightsCfg.brouillardAr ? 4 : 0;
-      { const d = dedans(camMode); heads.forEach(l => { l.position.set(P.x + l.userData.dx, d ? 1.0 : 0.72, d ? 0.7 : -2.0); l.target.position.set(P.x + l.userData.dx * 2, 0, l.userData.far || -28); }); }
-      fogLamps.forEach(l => { l.position.set(P.x + l.userData.dx, 0.4, -2.1); l.target.position.set(P.x + l.userData.dx * 4, 0, -12); });
+      { const d = dedans(camMode); heads.forEach(({ position: q, target: c, userData: u }) => { const k = u.axe ?? 1; q.set(P.x + u.dx * k, u.haut || (d ? 1.0 : u.bas || 0.72), d ? 0.7 : u.haut ? -3 : -2.0); c.position.set(P.x + u.dx * 2 * k, 0, u.far || -28); }); }
+      fogLamps.forEach(l => { l.position.set(P.x + l.userData.dx, dedans(camMode) ? 1.5 : 0.8, dedans(camMode) ? 1.2 : -2.1); l.target.position.set(P.x + l.userData.dx * 5, 0, -8); });
       // caméra
       const p = camFree ? camFree() : POSES.cockpit();
       if (camBlend < 1 && camFrom) { camT.pos.copy(camFrom.pos).lerp(p.pos, camBlend); camT.target.copy(camFrom.target).lerp(p.target, camBlend); camT.fov = lerp(camFrom.fov, p.fov, camBlend); }

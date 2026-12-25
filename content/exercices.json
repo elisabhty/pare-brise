@@ -18100,20 +18100,21 @@
     "env": "ville",
     "elements": [
      [
-      "ballon",
-      12
+      "portiere",
+      13
      ],
      [
-      "portiere",
-      26
+      "ballon",
+      19
      ],
      [
       "passant",
-      20
+      29,
+      -7.4
      ],
      [
       "face",
-      34
+      23
      ]
     ]
    },
@@ -18123,19 +18124,20 @@
     "elements": [
      [
       "bus",
-      30
+      27
      ],
      [
       "telephone",
-      12
+      14
      ],
      [
       "garee",
-      20
+      25,
+      -4.7
      ],
      [
       "face",
-      44
+      17
      ]
     ]
    },
@@ -18145,7 +18147,7 @@
     "elements": [
      [
       "camion",
-      30
+      34
      ],
      [
       "velo",
@@ -18153,7 +18155,7 @@
      ],
      [
       "passant",
-      44
+      22
      ]
     ]
    },
@@ -18163,19 +18165,20 @@
     "elements": [
      [
       "recul",
-      14
+      21
      ],
      [
       "portiere",
-      30
+      32
      ],
      [
       "face",
-      22
+      16
      ],
      [
       "passant",
-      40
+      28,
+      -7.3
      ]
     ]
    },
@@ -18189,21 +18192,22 @@
      ],
      [
       "ballon",
-      28
+      19
      ],
      [
       "garee",
-      40
+      24,
+      -4.7
      ],
      [
       "face",
-      34
+      18
      ]
     ],
     "panneaux": [
      [
       "A13a",
-      30,
+      20,
       6.2
      ]
     ]
@@ -18214,15 +18218,15 @@
     "elements": [
      [
       "telephone",
-      10
+      14
      ],
      [
       "recul",
-      26
+      22
      ],
      [
       "bus",
-      44
+      42
      ],
      [
       "face",
@@ -18236,15 +18240,17 @@
     "elements": [
      [
       "velo",
-      14
+      26,
+      2.4
      ],
      [
       "camion",
-      36
+      20
      ],
      [
       "passant",
-      26
+      29,
+      -7.4
      ]
     ]
    },
@@ -18253,26 +18259,27 @@
     "env": "ville",
     "elements": [
      [
-      "portiere",
-      12
+      "enfants",
+      13.5
      ],
      [
-      "enfants",
-      26
+      "portiere",
+      25
      ],
      [
       "garee",
-      38
+      21,
+      -4.7
      ],
      [
       "face",
-      30
+      29
      ]
     ],
     "panneaux": [
      [
       "A13a",
-      30,
+      20,
       6.2
      ]
     ]
@@ -18282,20 +18289,20 @@
     "env": "ville",
     "elements": [
      [
-      "ballon",
+      "telephone",
       14
      ],
      [
-      "bus",
-      34
+      "ballon",
+      17
      ],
      [
-      "telephone",
-      48
+      "bus",
+      44
      ],
      [
       "face",
-      24
+      21
      ]
     ]
    },
@@ -18304,26 +18311,27 @@
     "env": "ville",
     "elements": [
      [
+      "enfants",
+      13.5
+     ],
+     [
       "recul",
-      12
+      22
      ],
      [
       "camion",
-      30
-     ],
-     [
-      "enfants",
-      48
+      42
      ],
      [
       "passant",
-      22
+      28,
+      -7.3
      ]
     ],
     "panneaux": [
      [
       "A13a",
-      30,
+      20,
       6.2
      ]
     ]
@@ -18348,16 +18356,16 @@
     "meteo": "jour",
     "elements": [
      [
-      "tracteur",
-      22
+      "joggeur",
+      16
      ],
      [
-      "joggeur",
-      36
+      "tracteur",
+      27
      ],
      [
       "face",
-      48
+      31
      ]
     ]
    },
@@ -18368,15 +18376,15 @@
     "elements": [
      [
       "panne",
-      24
+      15
      ],
      [
       "velo",
-      12
+      27
      ],
      [
       "face",
-      40
+      34
      ]
     ]
    },
@@ -18387,19 +18395,19 @@
     "elements": [
      [
       "pietonNuit",
-      20
+      18
      ],
      [
       "veloNuit",
-      34
+      28
      ],
      [
       "biche",
-      44
+      25
      ],
      [
       "face",
-      52
+      40
      ]
     ],
     "temps": 16
@@ -18411,15 +18419,15 @@
     "elements": [
      [
       "biche",
-      20
+      25
      ],
      [
       "tracteur",
-      38
+      27
      ],
      [
       "face",
-      30
+      20
      ]
     ]
    },
@@ -18430,15 +18438,15 @@
     "elements": [
      [
       "panne",
-      26
+      17
      ],
      [
       "joggeur",
-      14
+      27
      ],
      [
       "face",
-      40
+      33
      ]
     ],
     "temps": 16
@@ -18450,15 +18458,15 @@
     "elements": [
      [
       "velo",
-      16
+      14
      ],
      [
       "tracteur",
-      34
+      28
      ],
      [
-      "passant",
-      26
+      "face",
+      34
      ]
     ]
    },
@@ -18469,15 +18477,15 @@
     "elements": [
      [
       "veloNuit",
-      18
+      17
      ],
      [
       "biche",
-      36
+      25
      ],
      [
       "face",
-      28
+      36
      ]
     ],
     "temps": 16
@@ -18493,11 +18501,11 @@
      ],
      [
       "panne",
-      32
+      31
      ],
      [
       "face",
-      46
+      25
      ]
     ]
    },
@@ -18512,11 +18520,11 @@
      ],
      [
       "tracteur",
-      34
+      27
      ],
      [
       "face",
-      26
+      24
      ]
     ],
     "temps": 16
@@ -18528,15 +18536,19 @@
     "elements": [
      [
       "biche",
-      14
+      25
      ],
      [
       "velo",
-      28
+      14
      ],
      [
       "tracteur",
-      44
+      29
+     ],
+     [
+      "face",
+      38
      ]
     ]
    }

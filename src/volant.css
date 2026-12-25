@@ -238,10 +238,7 @@ html,body{background:var(--bleu)}
 .xchoice:active{transform:scale(.98)}
 .xv{gap:12px;align-items:start}.xv>i{background:#fff!important;box-shadow:none;color:#0E7A3E}.xv.ko>i{color:#C81E36}.xv.neutre>i{display:none}
 .xv b{font-size:24px;color:#fff}.xv p,.xv .xli{font-size:17px;line-height:1.4;color:#fff}.xv .xli b{font-size:17px}
-.xctl:has(.xlights),.xctl:has(.xfound){left:0;right:0;bottom:0;padding:12px var(--marge) calc(env(safe-area-inset-bottom) + 18px);background:var(--bleu);gap:14px}
-.xctl:has(.xlights)::before,.xctl:has(.xfound)::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:20px;background:var(--bleu);-webkit-mask:var(--bord) 0 0/100% 100% no-repeat;mask:var(--bord) 0 0/100% 100% no-repeat}
-.xctl .xlights{width:100%;gap:10px 8px}.xctl .xlight{background:var(--touche);color:#fff;box-shadow:none;border-radius:14px;min-height:64px}.xctl .xlight span{color:#fff;font-size:13px}.xctl .xlight[aria-pressed="true"]{background:#fff;color:var(--bleu)}.xctl .xlight[aria-pressed="true"] span{color:var(--bleu)}
-.xctl .xfound{background:none;box-shadow:none;color:#fff;padding:0}.xctl .xfound :is(b,span){color:#fff}.xctl .xtimer{width:100%;background:var(--touche)}.xctl .xtimer i{background:#fff}
+.xcard .xlights{width:100%;gap:10px 8px}.xcard .xlight{background:var(--touche);color:#fff;box-shadow:none;border-radius:14px;min-height:64px}.xcard .xlight span{color:#fff;font-size:13px}.xcard .xlight[aria-pressed="true"]{background:#fff;color:var(--bleu)}.xcard .xlight[aria-pressed="true"] span{color:var(--bleu)}
 #s-decodeur #decRes *{color:inherit!important}#s-decodeur #decRes p{color:var(--second)!important}
 #s-decodeur .dec-f{gap:11px;margin-bottom:13px}#s-decodeur .dec-f button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bleu),0 0 0 5px #fff}
 
@@ -391,10 +388,7 @@ html,body,#app{touch-action:pan-x pan-y}
 #s-parcours #pvListe{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:14px;background:var(--touche);color:#fff;font-size:17px;font-weight:600}
 
 /* les défis 3D : la même planche bleue, le même bouton, aucun cadre blanc sur la route */
-.xctl:has(#xBrake){left:0;right:0;bottom:0;padding:14px var(--marge) calc(env(safe-area-inset-bottom) + 18px);background:var(--bleu)}
-.xctl:has(#xBrake)::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:20px;background:var(--bleu);-webkit-mask:var(--bord) 0 0/100% 100% no-repeat;mask:var(--bord) 0 0/100% 100% no-repeat}
 #xBrake{min-height:72px;font-size:21px;touch-action:none}#xBrake::before{inset:0 36px 0 0}#xBrake::after{width:50.9px;height:50.9px;margin-top:-25.45px;inset:50% 10.55px auto auto}#xBrake.down{transform:scale(.98)}
-.xmsg{background:none!important;box-shadow:none!important;border-radius:0;padding:0}.xmsg :is(b,span,em){color:#fff!important;text-shadow:var(--lisere)}.xmsg b{font-size:22px;line-height:1.15}.xmsg span{font-size:17px;font-weight:600}
 #s-exo:not(.enq) .xspeed{background:none!important;box-shadow:none!important;padding:0}#s-exo:not(.enq) .xspeed :is(b,span){color:#fff!important;text-shadow:var(--lisere)}
 
 /* une étiquette ne cache pas ce qu'elle montre : elle s'écrit plus petit */
@@ -449,6 +443,10 @@ html.grand #s-cours .ovt .nums.n3 b{font-size:30px}html.grand #s-cours .ovt .num
 #s-piste .pied.pi.fini{touch-action:auto}
 .pi .sur{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:28px;margin:0}
 .pi-lien{min-height:44px;margin:-8px -10px -8px 0;padding:0 10px;border:0;background:none;color:#fff;font:inherit;font-weight:700;text-decoration:none}.pi-lien[hidden]{display:none}
+.pi-lg{display:flex;align-items:flex-start;gap:10px}.pi-lg .pi-dit{flex:1;min-width:0}.pi-lg2{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px}.pi-lg2 .pi-aide{flex:1;min-width:0;margin:0}
+/* réécouter le prof : toujours là, à droite de ce qu'il dit */
+.pi-re{flex:none;width:48px;height:48px;margin:-4px -4px 0 0;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:var(--touche);color:#fff}.pi-re svg{width:25px;height:25px}.pi-re.on{background:#fff;color:var(--bleu)}.pi-re:active{transform:scale(.94)}
+.pi-ind{flex:none;margin:0 -10px 0 0;color:#FFC48A}
 .pi-dit{margin:2px 0 0;min-height:75px;font-family:var(--fd);font-size:20px;font-weight:700;line-height:25px;color:#fff;text-wrap:pretty}.pi-dit.neuf{animation:cdDit .3s ease both}.pi-dit.al{color:#FFC48A}
 .pi-aide{margin:2px 0 0;min-height:20px;font-size:15px;font-weight:600;line-height:1.3;color:var(--second)}
 .pi-bord{display:flex;gap:12px;height:176px;margin-top:8px}.pi-bord[hidden],#piFin[hidden],#piHaut[hidden]{display:none}
@@ -456,7 +454,7 @@ html.grand #s-cours .ovt .nums.n3 b{font-size:30px}html.grand #s-cours .ovt .num
 .pi-but[hidden]{display:none}.pi-vol.vise{animation:none}
 .pi-peds{flex:1 1 0;min-width:0;display:flex;gap:10px}
 .pi-ped{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;touch-action:none;outline-offset:3px;border-radius:18px;color:#fff}
-.pi-rail{position:relative;flex:1;width:100%;max-width:92px;border-radius:18px;background:rgba(255,255,255,.13);overflow:hidden}
+.pi-ped.bravo::after{top:38%}.pi-rail{position:relative;flex:1;width:100%;max-width:92px;border-radius:18px;background:rgba(255,255,255,.13);overflow:hidden}
 .pi-rail i{position:absolute;left:5px;right:5px;top:5px;height:40px;border-radius:13px;background:#fff;transform:translateY(calc(var(--p,0)*var(--course,101px)));transition:transform .16s cubic-bezier(.3,.8,.4,1),background .15s}
 .pi-rail i::before{content:"";position:absolute;inset:11px 24%;background:repeating-linear-gradient(0deg,var(--bleu) 0 3px,transparent 3px 7.5px);opacity:.55}
 .pi-ped.la .pi-rail i{transition:none;background:#DCE8FF}.pi-ped.gaz .pi-rail i{background:#CFE0FF}
@@ -488,3 +486,47 @@ html.grand .pi-dit{font-size:22px;line-height:27px;min-height:81px}html.grand .p
 .pi-compt{transition:opacity .3s}@media(min-height:701px){html:not(.grand) #s-piste.siege .pi-compt{opacity:0}}   /* petit écran ou grands textes : la pastille reste, le compteur serait trop petit */
 /* sous le doigt, l'interrupteur qui fait vibrer un iPhone (vibre.js) : on ne le voit jamais */
 .pi-r,.pi-fam,#piGo,#piFin .btn{position:relative}.tic{position:absolute;inset:0;border-radius:inherit;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.tic input{position:absolute;width:1px;height:1px;opacity:0;visibility:hidden;pointer-events:none}
+/* le temps est écoulé : dit à la place de « 4 sur 40 », sur la question elle-même */
+.xcard.ecoule .sur{color:#FFB46B;opacity:1}.xcard.ecoule .xans{opacity:.45}
+/* ---------- on comprend tout de suite quoi toucher (25 décembre 2026) ---------- */
+/* ce qui ne sert pas maintenant s'endort */
+.pi-ped,.pi-vol,.pi-lev,.pi-gr,.pi-fam,.pi-va{transition:opacity .3s}.dort{opacity:.26}
+/* la grande pédale : tant qu'on la tient, la voiture roule au pas */
+.pi-va{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 6px;border:0;border-radius:24px;background:#fff;color:var(--bleu);font-family:var(--fd);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pi-va svg{width:40px;height:40px;transition:transform .2s}.pi-va[data-sens="ar"] svg{transform:rotate(180deg)}.pi-va b{font-size:20px;font-weight:700;line-height:1.1}.pi-va small{font-size:14px;font-weight:600;opacity:.72}
+.pi-va.la{background:#FFC48A;color:#3A1D00;transform:scale(.97)}.pi-va[data-arret]{background:rgba(255,255,255,.13);color:#fff}.pi-va[data-arret] :is(svg,small){display:none}.pi-va.vise{animation:cdVise .8s ease-in-out infinite alternate}
+.pi-bord.seulvol{justify-content:center}.pi-bord.seulvol .pi-peds{display:none}
+/* le doigt qui montre */
+.pi-doigt{position:absolute;z-index:8;width:0;height:0;pointer-events:none}.pi-doigt[hidden]{display:none}.pi-doigt b{position:absolute;left:-25px;top:-25px;width:50px;height:50px;border-radius:50%;background:rgba(255,154,61,.62);box-shadow:0 0 0 3px #fff,0 4px 14px rgba(5,20,60,.4);opacity:0}
+/* fait : une coche, brève */
+.bravo{position:relative}.bravo::after{content:"";position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;z-index:3;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E7A3E' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.8l4.6 4.6L19.2 7'/%3E%3C/svg%3E") center/28px no-repeat;box-shadow:0 2px 10px rgba(5,20,60,.3);animation:piBravo .9s ease both;pointer-events:none}
+@keyframes piBravo{0%{opacity:0;transform:scale(.5)}22%{opacity:1;transform:scale(1.08)}34%{transform:scale(1)}75%{opacity:1}100%{opacity:0}}
+.pi-but-l{margin:4px 0 0}
+@media(prefers-reduced-motion:reduce){.bravo::after{animation:none}.pi-va.vise{animation:none;box-shadow:0 0 0 4px var(--orange)}}
+@media(max-height:700px){.pi-lg2{min-height:34px}.pi-re{width:44px;height:44px}.pi-va svg{width:32px;height:32px}}
+
+/* ================= Les défis au volant : une seule planche, du début à la fin ================= */
+/* le texte y est, le geste aussi ; rien ne s'écrit sur la route. Elle garde sa hauteur : la scène ne bouge jamais. */
+.xd{display:grid;gap:6px;animation:xcNeuf .28s ease both}
+.xd>b{font-family:var(--fd);font-size:28px;font-weight:700;line-height:1.1;color:#fff}
+.xd-p{margin:0;font-size:17px;line-height:1.38;color:var(--second)}.xd .xver+.xd-p{color:#fff}
+.xd-p .xli{display:grid;grid-template-columns:26px 1fr;gap:10px;padding:0;color:var(--second);font-size:16px;line-height:1.35}.xd-p .xli::before{content:none}.xd-p .xli+.xli{margin-top:10px}.xd-p .xli b{display:block;color:#fff;font-size:17px}
+.xli>i,.xmk>b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;color:#0E7A3E;font:800 16px/1 var(--fd)}.xli>i svg{width:17px;height:17px}.xli.manque>i,.xmk.manque>b{background:var(--orange);color:#1B1300}.xmk.ko>b{color:#C81E36}
+/* les pastilles posées sur la scène */
+.xmks{position:absolute;inset:0;z-index:4;overflow:hidden;pointer-events:none}.xmk{position:absolute;left:0;top:0}
+.xmk>b{position:absolute;left:-17px;bottom:9px;width:34px;height:34px;font-size:20px;box-shadow:0 2px 8px rgba(8,16,32,.34);animation:xmkVient .34s cubic-bezier(.34,1.35,.64,1) both}.xmk>b svg{width:22px;height:22px}
+.xmk>b::after{content:"";position:absolute;left:50%;bottom:-6px;width:12px;height:12px;margin-left:-6px;background:inherit;clip-path:polygon(0 30%,100% 30%,50% 100%)}
+.xmk.part{opacity:0;transition:opacity .24s}@keyframes xmkVient{from{transform:scale(.3);opacity:0}}
+.xrien{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;box-shadow:inset 0 0 0 2.5px rgba(255,255,255,.9);animation:xRien .5s ease-out both}@keyframes xRien{from{transform:scale(.4);opacity:.9}to{transform:scale(1.1);opacity:0}}
+.xverdict .xver{font-size:26px}
+.xdefi .xchoices{transition:opacity .3s ease}.xdefi.attend .xchoices{opacity:.3}
+#s-exo .xchoice[disabled]{background:#fff!important;color:var(--bleu)!important}#s-exo .xchoice.dim{opacity:.38}
+.xpts{display:flex;gap:10px;margin:2px 0 4px;padding:0;list-style:none}
+.xpts li{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.62);color:var(--bleu);transition:transform .3s cubic-bezier(.34,1.35,.64,1),background .16s}
+.xpts li.on{background:#fff;box-shadow:none;transform:scale(1.08)}.xpts svg{width:19px;height:19px}
+.xcard.feux .xc-in{gap:14px}
+/* le planning tient sur un écran : la route prend la place qui reste, jamais plus */
+#s-planning.neuf #v-planning{flex:1 1 112px;min-height:112px}
+@media(max-height:620px){#s-planning.neuf #v-planning{min-height:88px;height:88px}#s-planning.neuf .rf{gap:10px}#s-planning.neuf .rf-q{gap:6px}#s-planning.neuf .rf-ex{min-height:46px}#s-planning.neuf #plBody>.btn{margin-top:14px;min-height:54px}#s-planning.neuf #plBody>.titre:first-child{margin-bottom:6px}}
+/* « Toutes ces phrases sont fausses » : dit une fois, en haut ; chaque ligne porte sa croix. Collée au bord, la liste défilait au-dessus d'elle. */
+#pgFaux>.note{position:static;margin-top:6px}

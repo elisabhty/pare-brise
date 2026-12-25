@@ -75,7 +75,7 @@ export const Labels = {
     const dt = Math.min(0.1, (t0 - (this.t || t0)) / 1000); this.t = t0;
     if (!this.fixes || t0 - (this.mesure || 0) > 220 || !this.vus) {   // la mise en page ne bouge pas à chaque image : on la relit quatre fois par seconde
       this.mesure = t0; this.top = this.haut(app);
-      this.fixes = [...document.querySelectorAll('#s-exo #xZoom.on, #s-exo #xSpeed:not([hidden]), #s-exo #xGap:not([hidden]), #s-exo #xMsg.on, #s-exo #xCombo.on, #s-cours #cLoupe:not([hidden]), #s-cours #illu:not([hidden])')].filter(e => e.offsetParent !== null).map(e => e.getBoundingClientRect()).filter(r => r.width && r.height).map(r => ({ l: r.left - app.left - 4, r: r.right - app.left + 4, t: r.top - app.top - 4, b: r.bottom - app.top + 4 }));
+      this.fixes = [...document.querySelectorAll('#s-exo #xZoom.on, #s-exo #xSpeed:not([hidden]), #s-exo #xGap:not([hidden]), #s-exo #xCombo.on, #s-cours #cLoupe:not([hidden]), #s-cours #illu:not([hidden])')].filter(e => e.offsetParent !== null).map(e => e.getBoundingClientRect()).filter(r => r.width && r.height).map(r => ({ l: r.left - app.left - 4, r: r.right - app.left + 4, t: r.top - app.top - 4, b: r.bottom - app.top + 4 }));
       this.items.forEach(l => { l._w = l.offsetWidth || 110; l._h = l.offsetHeight || 38; });
     }
     this.vus++;

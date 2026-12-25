@@ -191,3 +191,10 @@ test('scènes : l’action part sur la phrase qui en parle, les décors de monta
   // les deux chevrons, vus de la route : la voix et l'image au même moment
   assert.ok(/chevron|flèches en V/i.test(C.autoroute.scenes[3].dire) && JSON.stringify(C.autoroute.scenes[3]).includes('"chevrons":true'));
 });
+/* ---------- l'examen blanc (Elisa, 24 décembre 2026 : trois captures) ---------- */
+test('le chrono s’arrête avec sa question : « Temps écoulé » ne tombe jamais sur la suivante', () => {
+  const e = fs.readFileSync('src/app/exos.js', 'utf8'); assert.match(e, /premier\(b, geste, vrai\)/); assert.match(e, /await X\.premier\(\$\('#xOk', c\)/); assert.ok(!/Promise\.race\(\[new Promise\(r => \$\('#x/.test(e), 'plus aucune attente qui survit à sa question'); assert.ok(!/toast\('Temps écoulé'/.test(e)); assert.match(e, /if \(avant\) reste -= Math\.min\(250, t - avant\)/, 'il attend quand on quitte l’app');
+});
+test('la page d’entrée ne garde pas la hauteur de la dernière question, et annonce les 20 secondes', () => { const e = fs.readFileSync('src/app/exos.js', 'utf8'), i = e.slice(e.indexOf('function intro(ex)')); assert.match(i.slice(0, 1600), /c\.style\.height = ''/); assert.match(e, /20 secondes pour répondre à chacune/); });
+test('une voiture garée ne cache jamais le panneau dont on parle', () => { assert.match(fs.readFileSync('src/engine/sim.js', 'utf8'), /if \(!masque\(S2, sd\)\) \{ garees\.push/); });
+
