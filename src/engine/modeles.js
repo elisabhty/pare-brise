@@ -612,7 +612,7 @@ function feuille(m, souffle) {
       transformed.z += cos(uVent * 1.05 + ph * 1.3 + position.y) * ${(souffle * 0.7).toFixed(3)} * (0.6 + position.y);`);
     sh.fragmentShader = `varying vec3 vFeu;
       float fh(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
-      float fn3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+      float fn3(vec3 p){ vec3 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f);
         return mix(mix(mix(fh(i), fh(i + vec3(1,0,0)), f.x), mix(fh(i + vec3(0,1,0)), fh(i + vec3(1,1,0)), f.x), f.y), mix(mix(fh(i + vec3(0,0,1)), fh(i + vec3(1,0,1)), f.x), mix(fh(i + vec3(0,1,1)), fh(i + vec3(1,1,1)), f.x), f.y), f.z); }
       ` + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
       float gr = fn3(vFeu) * 0.65 + fn3(vFeu * 2.3) * 0.35; diffuseColor.rgb *= 0.8 + 0.42 * smoothstep(0.25, 0.8, gr);`);
@@ -765,7 +765,7 @@ export function ciel(R = 400) {
     vertexShader: 'varying vec3 vP; void main(){ vP=normalize(position); vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.0); gl_Position=p.xyww; }',
     fragmentShader: `uniform vec3 top; uniform vec3 mid; uniform vec3 hor; uniform vec3 sunDir; uniform float sunK; uniform float cloudK; uniform vec3 cloudC; uniform float uT; varying vec3 vP;
       float hh(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
-      float nn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(hh(i),hh(i+vec2(1.0,0.0)),f.x),mix(hh(i+vec2(0.0,1.0)),hh(i+vec2(1.0,1.0)),f.x),f.y); }
+      float nn(vec2 p){ vec2 i=floor(p), f=p-i; f=f*f*(3.0-2.0*f); return mix(mix(hh(i),hh(i+vec2(1.0,0.0)),f.x),mix(hh(i+vec2(0.0,1.0)),hh(i+vec2(1.0,1.0)),f.x),f.y); }
       float fbm(vec2 p){ float a=0.5, s=0.0; for(int i=0;i<4;i++){ s+=a*nn(p); p=p*2.03+vec2(7.1,3.3); a*=0.5; } return s; }
       void main(){ vec3 d=normalize(vP); float h=d.y; vec3 c=mix(hor,mid,smoothstep(-0.02,0.26,h)); c=mix(c,top,smoothstep(0.2,0.85,h));
       float sd=max(dot(d,sunDir),0.0); c+=sunK*(vec3(1.0,0.93,0.78)*pow(sd,6.0)*0.16+vec3(1.0,0.96,0.86)*pow(sd,48.0)*0.32+vec3(1.0)*pow(sd,1500.0)*1.8);

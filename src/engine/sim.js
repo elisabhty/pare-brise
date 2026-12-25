@@ -483,7 +483,7 @@ export function buildSim(K) {
       const { front, head, size } = g.userData, u = { p: { value: 0 }, n: { value: ech < 1 ? 0.05 : 0.018 } };
       const m = new THREE.ShaderMaterial({ transparent: true, uniforms: u, toneMapped: false,
         vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-        fragmentShader: `uniform float p; varying vec2 vU; float h(vec2 q){ return fract(sin(dot(q, vec2(41.3, 289.1))) * 43758.5); } float b(vec2 q){ vec2 i = floor(q), f = fract(q); f = f*f*(3.0-2.0*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
+        fragmentShader: `uniform float p; varying vec2 vU; float h(vec2 q){ return fract(sin(dot(q, vec2(41.3, 289.1))) * 43758.5); } float b(vec2 q){ vec2 i = floor(q), f = q - i; f = f*f*(3.0-2.0*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
           void main(){ float n = b(vU * 7.0) * 0.6 + b(vU * 17.0) * 0.4, e = b(vU * 7.0 + vec2(0.06, 0.1)) * 0.6 + b(vU * 17.0 + vec2(0.1, 0.16)) * 0.4; float l = clamp(0.5 + (n - e) * 2.4 + (vU.y - 0.5) * 0.22, 0.0, 1.0); vec3 c = mix(vec3(0.71, 0.79, 0.90), vec3(1.0), l); gl_FragColor = vec4(c, 1.0 - smoothstep(0.72, 1.0, p)); }` });
       const f = new THREE.Mesh(front.geometry, m); f.scale.setScalar(size * ech); f.position.set(0, ech < 1 ? -size * 0.055 : 0, 0.035); f.renderOrder = 3; head.add(f); ownMats.push(m);
       // des flocons qui se détachent quand la plaque part

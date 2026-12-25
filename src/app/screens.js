@@ -126,6 +126,8 @@ function renderHome(encore = false) {
   else { const rt = px && reprise(cleTest(px.id)); t.hidden = !px || ['code', 'conduire'].includes(but()) || st.scene > 0 || st.done; if (px) { t.dataset.exo = px.id; t.dataset.test = ''; t.textContent = rt ? `Reprendre mon test · ${rt.rep.length + 1} sur ${rt.n}` : 'Me tester d’abord'; } }
   // au retour d'une absence et autour de l'examen : ni ronds vides, ni flamme
   { const l = joursActifs(), sem = $('#ncSem'), html = semaine(new Set(l)); sem.hidden = !!s.sobre; if (s.sobre) $('#stkPill').hidden = true; sem.innerHTML = `<ol class="sr-sem" aria-hidden="true">${html}</ol>`; sem.setAttribute('aria-label', direSemaine((html.match(/class="on/g) || []).length, activeToday())); }
+  // au retour d'une absence, quelques questions d'abord : on dit quelle leçon l'attend juste après
+  { const b = $('#ncSuite'), C = s.retour ? chemin() : null, l = C && C.i >= 0 ? C.L[C.i] : null; b.hidden = !l; b.innerHTML = l ? ensuite(l) : ''; if (l) { const vers = id => show('parcours', { arg: id }); $('[data-apres]', b).addEventListener('click', () => { haptic(); Sound.ui('tap'); vers(l.id); }); $('[data-tout]', b).addEventListener('click', () => { haptic(); Sound.ui('tap'); ouvreParcours(vers); }); } }
   { const b = $('#plBtn'); b.hidden = !doneCount() && !i; b.setAttribute('aria-label', !i ? 'Mon planning' : i.s && i.reste.length ? `Mon planning, ${i.reste.length} à faire aujourd’hui` : 'Mon planning, rien à faire aujourd’hui'); }
   if (MONDE && MONDE.humeur) MONDE.humeur(s.fini ? 'fait' : s.retour ? 'retour' : 'faire');
 }
@@ -164,7 +166,7 @@ function poseArret(i, C = chemin()) {
 }
 /* aller à un arrêt : la route défile jusqu'à lui */
 function va(id) { const C = chemin(), i = C.L.findIndex(l => l.id === id); if (i < 0) return; poseArret(i, C); if (MONDE) { surv.pose(i); versBorne(i); } }
-const ouvreParcours = () => { const C = chemin(); ouvreChemin({ titre: 'Mon parcours', etapes: C.E, la: C.la, noms: NOMS, choisir: va, pied: { t: 'Examen blanc', s: '40 questions, comme le jour J', fait: () => Exos.run('x-exam-blanc', 'parcours') } }); };
+const ouvreParcours = (choisir = va) => { const C = chemin(); ouvreChemin({ titre: 'Mon parcours', etapes: C.E, la: C.la, noms: NOMS, choisir, pied: { t: 'Examen blanc', s: '40 questions, comme le jour J', fait: () => Exos.run('x-exam-blanc', 'parcours') } }); };
 let surv = { pose() {}, oublie() {} };
 
 /* ---------- FICHE D'UN COURS ---------- */
