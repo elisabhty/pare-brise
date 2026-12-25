@@ -39,6 +39,8 @@ export function majMonde({ roule = false, de = -1 } = {}) {
 
 /* une leçon vient de finir : on quitte la route de la leçon pour celle du parcours, et la borne de ce cours se remplit (à moitié, tant que
    la pratique attend) */
+/* aller voir une borne : la caméra y file ; mouvement réduit : l'image fond, sans glisser */
+export const versBorne = i => { if (!MONDE) return; if (calme()) { if (Engine.xfade) Engine.xfade(420); MONDE.versBorne(i, 0); } else MONDE.versBorne(i); };
 export function borneFinie(cid) {
   if (!MONDE) return Promise.resolve(); const l = liste(), i = l.findIndex(c => c.id === cid), C = chemin(), e = C.L[i].deux ? 'fait' : 'moitie'; l[i].etat = 'cours'; MONDE.heure(typeof window !== 'undefined' && window.__heure !== undefined ? window.__heure : new Date().getHours());
   MONDE.calme = calme(); MONDE.charger(l, i, i); return MONDE.termine(i, calme(), e);
@@ -66,6 +68,6 @@ export function lierSurvol({ choisir, ouvrir }) {
   const v = $('#v-parcours'); if (!v || !MONDE) return;
   let i0 = -1, vol = -1;   // vol : on file vers un arrêt précis ; ceux qu'on dépasse ne changent pas le tableau
   MONDE.auBord = i => { if (i === i0) return; if (vol >= 0) { if (i !== vol) return; vol = -1; i0 = i; return; } const premier = i0 < 0; i0 = i; if (!premier) { haptic(); Sound.ui('tick'); } choisir(i); };
-  geste(v, { debut: () => { vol = -1; MONDE.tire(true); }, bouge: (dx, dy) => MONDE.glisse(-dy), fin: () => MONDE.tire(false), touche(x, y) { const i = MONDE.borneA(x, y, Engine.projette); if (i < 0) return; if (i === i0) { ouvrir(i); return; } haptic(); Sound.ui('tick'); choisir(i); vol = i; MONDE.versBorne(i); } });
+  geste(v, { debut: () => { vol = -1; MONDE.tire(true); }, bouge: (dx, dy) => MONDE.glisse(-dy), fin: () => MONDE.tire(false), touche(x, y) { const i = MONDE.borneA(x, y, Engine.projette); if (i < 0) return; if (i === i0) { ouvrir(i); return; } haptic(); Sound.ui('tick'); choisir(i); vol = i; versBorne(i); } });
   return { oublie() { i0 = -1; vol = -1; }, pose(i) { vol = i === i0 ? -1 : i; } };
 }

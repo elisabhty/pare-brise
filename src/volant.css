@@ -603,7 +603,7 @@ html.grand .pi-dit{font-size:22px;line-height:27px;min-height:81px}html.grand .p
 /* ce qui vient après, et tout le reste */
 .ensuite{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;margin:14px 0 0}
 .ensuite button{min-height:48px;border:0;background:none;color:#fff;font:inherit;text-align:left}
-.en-l{min-width:0;display:grid;padding:4px 0}.en-l small{font-size:13px;font-weight:600;line-height:1.2;color:var(--second)}.en-l b{font-size:17px;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.en-l{min-width:0;display:grid;padding:4px 0}.en-l small{font-size:13px;font-weight:600;line-height:1.2;color:var(--second)}.en-l b{font-size:17px;font-weight:600;line-height:1.2;text-wrap:balance}
 .en-t{display:flex;align-items:center;gap:6px;padding:0 12px 0 18px!important;border-radius:24px;background:var(--touche)!important;font-size:16px!important;font-weight:700!important;white-space:nowrap}.en-t svg{width:18px;height:18px;opacity:.85}.ensuite button:active{opacity:.7}
 #v-parcours{min-height:max(210px,calc(100% - 404px))}#pvCarte{min-height:0}#pvCarte>.btn{margin-top:14px}
 #pvFiche{margin-left:auto}
@@ -647,3 +647,4 @@ html.grand .pi-dit{font-size:22px;line-height:27px;min-height:81px}html.grand .p
 /* la vidéo vient de finir : le trait file jusqu'à la pratique */
 .endcard .pas2 s.fait{transform-origin:left;animation:p2Trace .7s cubic-bezier(.3,.7,.3,1) .35s both}.endcard .pas2 .ici i{animation:chSaute .55s cubic-bezier(.3,1.5,.5,1) .95s both}@keyframes p2Trace{from{transform:scaleX(0)}}@media(prefers-reduced-motion:reduce){.endcard .pas2 s.fait,.endcard .pas2 .ici i{animation:none}}
 #plBtn .tbadge{background:var(--orange);color:var(--encre-b)}
+@media(max-width:340px){html.lf .tabbar button{font-size:11.5px!important}}

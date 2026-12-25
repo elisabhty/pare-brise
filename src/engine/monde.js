@@ -55,7 +55,7 @@ export function buildMonde(K) {
   const biomeA = z => etapes[clamp(Math.round(-z / PAS), 0, N - 1)] || {};
   /* le bord de mer : de 0 à 1 le long de la route ; à droite, la plage descend sous l'eau */
   const merA = z => { const u = -z / PAS, i = Math.floor(u), f = u - i, m = k => ((etapes[clamp(k, 0, N - 1)] || {}).biome === 'mer' ? 1 : 0); return lerp(m(i), m(i + 1), lisse(0.1, 0.9, f)); };
-  function hauteur(x, z) { const w = merA(z), h = colline(x, z); if (!w) return h; const [d, q] = proche(x, z); return x > q.x ? lerp(h, q.y - 0.05 - lisse(6.2, 14.5, d) * 3.6, w) : h; }
+  function hauteur(x, z) { const w = merA(z), h = colline(x, z); if (!w) return h; const [d, q] = proche(x, z); return x > q.x ? lerp(h, q.y - 0.05 - lisse(6.2, 14.5, d) * 3.6, w) : Math.max(h, lerp(h, MER + 0.5, w)); }   // côté terre, le sol reste au-dessus de l'eau : pas de flaque dans les creux
   function colline(x, z) { const [d, q] = proche(x, z), k = lisse(5, 20, d), b = biomeA(z).biome; return q.y - 0.05 + k * (bosse(x, z) * (b === 'ville' ? 0.15 : 1) + (b === 'montagne' || b === 'neige' ? lisse(14, 60, d) * 14 : lisse(26, 80, d) * 4)); }
 
   /* ---------- le paysage ---------- */
@@ -105,7 +105,7 @@ export function buildMonde(K) {
       // côté caméra (droite), rien de haut : on voit toujours la route, la borne et Plot
       for (const sd of [-1, 1]) {
         if (b === 'ville' && sd < 0) {
-          for (let k = 0; k < 1; k++) { const q = cote(i, 0), e = 8.0; const T = [['pierre', 4, 3, 3], ['enduit', 4, 2, 3], ['moderne', 4, 3, 3]][(r() * 3) | 0], x = q.x + q.nx * sd * e, z = q.z + q.nz * sd * e; if (!libre(x + q.nx * sd * 4, z + q.nz * sd * 4, 7)) continue; const key = T.join(); (fac[key] = fac[key] || { T, L: [] }).L.push([x, q.y - 0.05, z, 0.62, 0.62, 0.98, Math.atan2(-q.nz * -sd, q.nx * -sd), [0xFFF8EC, 0xF6E9D6, 0xFFFFFF, 0xFBE9DC][(r() * 4) | 0]]); }
+          for (let k = 0; k < 1; k++) { const q = cote(i, 0), e = i === 4 ? 11 : 8.0; const T = [['pierre', 4, 3, 3], ['enduit', 4, 2, 3], ['moderne', 4, 3, 3]][(r() * 3) | 0], x = q.x + q.nx * sd * e, z = q.z + q.nz * sd * e; if (!libre(x + q.nx * sd * 4, z + q.nz * sd * 4, 7)) continue; const key = T.join(); (fac[key] = fac[key] || { T, L: [] }).L.push([x, q.y - 0.05, z, 0.62, 0.62, 0.98, Math.atan2(-q.nz * -sd, q.nx * -sd), [0xFFF8EC, 0xF6E9D6, 0xFFFFFF, 0xFBE9DC][(r() * 4) | 0]]); }
           const q = cote(i, 0.25), x = q.x + q.nx * sd * 4.1, z = q.z + q.nz * sd * 4.1; if (r() < 0.75) arbre(x, z, 0.9); else { lam.push([x, q.y, z, 0.62, 0.62, 0.62, Math.atan2(-q.nz * sd, q.nx * sd)]); }
         } else if (b === 'mer') {
           const q = cote(i, r() * 0.4 - 0.2);
@@ -145,13 +145,17 @@ export function buildMonde(K) {
 
   /* un palmier : un tronc qui penche un peu, huit palmes */
   const palmierG = () => { const L = []; for (let k = 0; k < 7; k++) L.push([new THREE.CylinderGeometry(0.1 - k * 0.006, 0.12 - k * 0.006, 0.62, 9), k % 2 ? 0x9C7A55 : 0xA98763, [k * k * 0.018, 0.3 + k * 0.58, 0], [0, 0, -k * 0.05]]); const f = () => { const q = new THREE.Shape(); q.moveTo(0, 0); q.quadraticCurveTo(0.7, 0.34, 1.75, 0); q.quadraticCurveTo(0.7, -0.34, 0, 0); const g = new THREE.ShapeGeometry(q, 8), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setXYZ(i, x, 0.42 * Math.sin(x * 1.25) - x * x * 0.3 - Math.abs(y) * 0.5, y); } g.computeVertexNormals(); return g; }; for (let k = 0; k < 9; k++) { const g = f(); for (const c of [0, 1]) L.push([c ? (() => { const h = g.clone(), i = h.index.array; for (let j = 0; j < i.length; j += 3) { const t = i[j]; i[j] = i[j + 1]; i[j + 1] = t; } h.computeVertexNormals(); return h; })() : g, k % 2 ? 0x4E9E55 : 0x66B45F, [0.86, 4.2, 0], [0, k * 0.698 + 0.2, 0]]); } return fusion(L); };
-  let mer = null, vies = [];
+  let mer = null, vies = [], vuP = 0, frais = 2;
   /* le bord de mer : l'eau, l'écume, trois voiliers et un phare au bout de la route */
   function rivage() {
     mer = null; vies = []; const i0 = etapes.findIndex(e => e.biome === 'mer');
     if (i0 >= 0) {
       const z0 = -(i0 - 0.9) * PAS, L = (N - i0 + 14) * PAS, tx = mat('merT', () => { const t = new THREE.CanvasTexture(canvas(256, 256, (x, w) => { x.fillStyle = '#2E8FDC'; x.fillRect(0, 0, w, w); const r = rng(5); for (let k = 0; k < 46; k++) { const y = r() * w, a = r() * w, l = 18 + r() * 46; x.strokeStyle = `rgba(255,255,255,${0.1 + r() * 0.24})`; x.lineWidth = 1.5 + r() * 2; for (const d of [-w, 0, w]) { x.beginPath(); x.moveTo(a + d, y); x.quadraticCurveTo(a + d + l / 2, y - 5, a + d + l, y); x.stroke(); } } })); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t; });
       const g = new THREE.PlaneGeometry(260, L).rotateX(-Math.PI / 2); tx.repeat.set(260 / 11, L / 11); const eau = new THREE.Mesh(g, mat('merM', () => new THREE.MeshStandardMaterial({ map: tx, color: 0xffffff, roughness: 0.22, metalness: 0.05, envMapIntensity: 1.1 }))); eau.position.set(echant[echant.length - 1].x + 130, MER, z0 - L / 2); eau.receiveShadow = true; eau.userData.propre = true; monde.add(eau);
+      // au bout de la route : la mer passe devant, des caps au loin, et la brume qui fond l'eau dans le ciel
+      const bx = echant[echant.length - 1].x, bz = -(N + 2.7) * PAS, lg = z0 - L, g2 = new THREE.PlaneGeometry(260, bz - lg).rotateX(-Math.PI / 2); { const uv = g2.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) * (bz - lg) / L); } const eau2 = new THREE.Mesh(g2, eau.material); eau2.position.set(bx - 130, MER, (bz + lg) / 2); eau2.userData.propre = true; monde.add(eau2);
+      const capM = mat('capM', () => new THREE.MeshStandardMaterial({ color: 0x8FC07A, vertexColors: true, roughness: 1, envMapIntensity: 0.4 })); [[-40, -20, 36, 10, 17], [-96, -44, 54, 19, 26], [-20, -62, 30, 6.5, 13], [104, -84, 34, 6, 12]].forEach(([x, z, a, h, b]) => { const o = new THREE.Mesh(K3.collineG(), capM); o.position.set(bx + x, MER - 0.3, bz + z); o.scale.set(a, h, b); monde.add(o); });
+      const br = new THREE.Mesh(geo('brumeG', () => new THREE.PlaneGeometry(640, 30).translate(0, 15, 0)), mat('brumeM', () => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: (() => { const t = new THREE.CanvasTexture(canvas(4, 128, (x, w, h) => { const q = x.createLinearGradient(0, h, 0, 0); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(0.25, 'rgba(255,255,255,.72)'); q.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = q; x.fillRect(0, 0, w, h); })); return t; })() }))); br.position.set(bx, MER, lg + 0.5); monde.add(br);
       // l'écume : une bande claire qui monte et qui descend sur le sable
       const d0 = aS[Math.max(0, i0)] - PAS * 0.3, ecume = ruban(d0, LONG - 2, 0.8, 0, mat('ecume', () => new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.72, depthWrite: false })), 9.7); { const p = ecume.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, MER + 0.1); } monde.add(ecume); mer = { tx, ecume };
       const voileG = () => geo('voilier', () => { const v = (w, h) => { const q = new THREE.Shape(); q.moveTo(0, 0); q.lineTo(w, 0); q.quadraticCurveTo(w * 0.42, h * 0.5, 0, h); q.lineTo(0, 0); return new THREE.ExtrudeGeometry(q, { depth: 0.04, bevelEnabled: false }); }; return fusion([[new THREE.SphereGeometry(1, 18, 10, 0, 6.2832, Math.PI / 2, Math.PI / 2), 0xffffff, [0, 0.42, 0], [0, 0, 0], [2.3, 0.62, 0.72]], [new THREE.CylinderGeometry(0.04, 0.05, 5.2, 8), 0xB98B5E, [0.1, 3, 0]], [v(1.9, 4.4), 0xffffff, [0.2, 0.9, 0]], [v(1.35, 3.6), 0xFF9A3D, [0, 0.9, 0], [0, Math.PI, 0]]]); });
@@ -257,7 +261,7 @@ export function buildMonde(K) {
     get pret() { return N > 0; }, get enRoute() { return Math.abs(but - pos) > 0.05; },
     enter() {},
     vue(n, ms = 1100) { if (n !== mode) { de = { p: cam.p.clone(), t: cam.t.clone(), f: cam.f }; mel = 0; mode = n; glis = 0; orb = 0; centre = -1; if (!ms) { mel = 1; return Promise.resolve(); } return K.tween(ms, e => { mel = e; }, K.ease.io); } return Promise.resolve(); },
-    net(n) { mode = n; mel = 1; glis = 0; orb = 0; centre = -1; },
+    net(n) { mode = n; mel = 1; glis = 0; orb = 0; centre = -1; frais = 2; },
     tire(on) { tire = on; if (on) suis = false; }, glisse(px) { vglis = -px * 0.052; glis += vglis; }, tourne(px) { vorb = -px * 0.006; orb = clamp(orb + vorb, -1.5, 1.5); },
     /* centrer une borne, et dire laquelle est au centre */
     versBorne(i, ms = -1) { suis = false; if (!ms) { glis = aS[clamp(i, 0, N - 1)] - 1.5 - pos; vglis = 0; centre = -1; return Promise.resolve(); } const g0 = glis, g1 = aS[clamp(i, 0, N - 1)] - 1.5 - pos; vglis = 0; return K.tween(clamp(Math.abs(g1 - g0) * 26, 260, 1100), e => { glis = lerp(g0, g1, e); }, K.ease.io); },
@@ -307,17 +311,21 @@ export function buildMonde(K) {
       const ce = mode === 'survol' ? cam.t : o; sun.target.position.set(Math.round(ce.x), ce.y, Math.round(ce.z)); sun.position.copy(sun.target.position).add(SOLH);
       // de loin, une borne grandit : on lit toujours son numéro ; celle qu'on regarde est la plus grande
       const su = mode === 'survol' ? Math.min(1, mel) : 0, cz = C.position.z;
+      // de face, une borne qui tomberait juste derrière la tête de Plot s'efface : il se découpe sur le paysage
+      const faceA = su ? null : mode === 'face' || mode === 'large' || mode === 'salut' ? Math.atan2(o.x - C.position.x, o.z - cz) : null, sec = frais > 0; if (frais) frais--;
       B.forEach((b, i) => {
         const g = b.g, dz = Math.abs(g.position.z - cz); g.visible = su ? cz - g.position.z > -2 && dz < 125 : dz < 95; b.t += dt; b.neuf += dt; if (!g.visible) return;
         const D = C.position.distanceTo(g.position), v = lerp(i === moi ? 2 : 1.65, (i === centre ? 2.5 : 2) * clamp(Math.pow(D / 26, 0.72), 1, 2.3), su); b.k += (v - b.k) * (mel < 1 || b.k === 1 ? 1 : 1 - Math.exp(-dt * 9));
-        g.scale.setScalar(b.k * ressort(b.t)); if (b.coche.visible) b.coche.rotation.y = b.neuf < 0.9 ? (1 - lisse(0, 0.9, b.neuf)) * Math.PI * 4 : 0;
+        let q1 = 1; if (faceA !== null && i !== moi) { const e = Math.atan2(g.position.x - C.position.x, g.position.z - cz) - faceA, ec = Math.abs(Math.atan2(Math.sin(e), Math.cos(e))); if (ec < 0.1 + 0.5 * v / Math.max(D, 4)) q1 = 0; } b.f = sec || b.f === undefined ? q1 : b.f + (q1 - b.f) * (1 - Math.exp(-dt * 9)); if (b.f < 0.02) { g.visible = false; return; }
+        g.scale.setScalar(b.k * ressort(b.t) * b.f); if (b.coche.visible) b.coche.rotation.y = b.neuf < 0.9 ? (1 - lisse(0, 0.9, b.neuf)) * Math.PI * 4 : 0;
       });
       if (B[moi]) { const b = B[moi], u = W.calme ? 0.35 : (t % 1.9) / 1.9; anneau.visible = su > 0.02 && b.g.visible; anneau.position.copy(b.g.position); anneau.position.y += 0.07; anneau.scale.setScalar(b.k * (0.8 + u * 0.75)); anneauM.opacity = su * (W.calme ? 0.8 : 0.9 * (1 - u) * lisse(0, 0.12, u)); }
       rouleTrafic(dt, su, pos + glis);
       if (mer) { mer.tx.offset.set(t * 0.012, t * 0.02); mer.ecume.position.x = Math.sin(t * 0.7) * 0.35; }
       for (const v of vies) { v.o.visible = Math.abs(v.o.position.z - cz) < 175 && (v.k !== 'ballon' || mode === 'survol' || mode === 'face'); if (!v.o.visible || W.calme) continue; if (v.k === 'ballon') { v.o.position.y = v.y + Math.sin(t * 0.42 + v.p) * 0.7; v.o.position.x = v.x + Math.sin(t * 0.19 + v.p) * 1.4; v.o.rotation.y = v.p + t * 0.05; } else { v.o.rotation.z = Math.sin(t * 0.9 + v.p) * 0.05; v.o.position.x = v.x + Math.sin(t * 0.1 + v.p) * 4; } }
       // un portique qui passerait devant la caméra s'efface ; de loin, son panneau se tourne vers nous
-      for (const p of P) { const dz = cz - p.z, o = mode === 'survol' ? lisse(15, 21, dz) : lisse(3, 6, Math.abs(dz)); p.g.visible = o > 0.01 && dz < 170 && dz > -60; if (!p.g.visible) continue; p.m.opacity = p.acier.opacity = o; p.g.children[0].castShadow = o > 0.6; const l = lerp(1, clamp(Math.pow(dz / 34, 0.55), 1, 1.75), su); p.tete.scale.setScalar(l); p.tete.position.y = 5.5 + (l - 1) * 1.1; p.tete.rotation.x = -0.24 * su; }
+      vuP += ((mode === 'face' || mode === 'large' || mode === 'salut' ? 0 : 1) - vuP) * (1 - Math.exp(-dt * 9));   // de face, pas de poteau derrière la tête de Plot
+      for (const p of P) { const dz = cz - p.z, o = (mode === 'survol' ? lisse(15, 21, dz) : lisse(3, 6, Math.abs(dz))) * vuP; p.g.visible = o > 0.01 && dz < 170 && dz > -60; if (!p.g.visible) continue; p.m.opacity = p.acier.opacity = o; p.g.children[0].castShadow = o > 0.6; const l = lerp(1, clamp(Math.pow(dz / 34, 0.55), 1, 1.75), su); p.tete.scale.setScalar(l); p.tete.position.y = 5.5 + (l - 1) * 1.1; p.tete.rotation.x = -0.24 * su; }
       // on ne dessine que ce qu'on regarde : devant nous sur la carte, derrière la voiture quand on la voit de face
       const zc = -C.position.z, av = mode === 'survol' && mel >= 1 ? [6, 138] : mode === 'depart' || mel < 1 ? [90, 160] : [128, 22]; for (const l of lots) l[0].visible = l[2] > zc - av[0] && l[1] < zc + av[1];
       sky.position.set(C.position.x, 0, C.position.z);

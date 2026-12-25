@@ -6,7 +6,7 @@ Une app iOS (Capacitor 8) de code de la route en 3D.
 
 Dans cette version, **l'app est un moteur** et **le contenu est en JSON**. Tu ajoutes un cours, une série ou des questions en écrivant un fichier dans `content/`, sans toucher au code. Le build vérifie tout le contenu avant de fabriquer l'app.
 
-Contenu fourni : les 10 thèmes officiels, **35 cours** (238 scènes), chacun suivi de sa **pratique en 3D**, 193 questions, 35 séries, 14 défis 3D et un **examen blanc de 40 situations**.
+Contenu fourni : les 10 thèmes officiels, **35 cours** (238 scènes) en **huit étapes**, chacun suivi de sa **pratique en 3D**, un **bilan** au bout de chaque étape, 193 questions, 35 séries, 14 défis 3D et un **examen blanc de 40 situations**.
 
 Les cours 2 à 35 viennent du fichier « cours immersifs » (`gen/cours-immersifs-35.json`, intégré par `gen/integrer35.py`) : textes nettoyés des phrases répétées, indications de mise en scène gardées dans le champ `realisation_3d` du fichier source. Les cours 30 à 35 sont plus récents : leurs règles, délais et seuils ont été relus en novembre 2026 avec les retours des élèves testeurs (ci-dessous).
 
@@ -151,11 +151,33 @@ Deux relecteurs **simulés** (une IA joue chaque rôle) ont repris toute l'appli
 - **Étiquettes** : « À ta droite » s'efface dès que celui qu'elle montre passe à gauche ; une étiquette qui couvre plus du quart de son sujet s'écrit plus petit.
 - **Tests** : `tests/relecture.test.mjs`.
 
+## Le chemin : quoi, dans quel ordre, où j'en suis (25 décembre 2026)
+
+Elisa : « c'est pas clair du tout, le suivi des leçons, l'ordre ». Les 35 cours se suivaient sans ordre visible, et chaque écran disait à sa façon où l'on en était. Il y a maintenant **un seul chemin**, et la même règle partout : accueil, « Cours », « Mon parcours », fiche, planning, et « Conduire ».
+
+- **Huit étapes** (`content/parcours.json`), dans l'ordre où l'on apprend : lire la route, les carrefours, rouler, partager la route, nuit-pluie-montagne, toi et tes passagers, ta voiture, tes papiers. Le numéro d'un cours est sa place sur le chemin.
+- **Deux temps par leçon** : la vidéo, puis la pratique (au volant : guidé, puis sans aide). L'anneau autour du numéro se remplit à moitié, puis en entier. Réussir la pratique sans la vidéo vaut pour les deux.
+- **Une borne = une leçon** sur la route 3D : bleue et cochée, c'est fait ; à moitié bleue, la vidéo est vue ; orange, c'est maintenant ; pâle, c'est pour plus tard. Rien n'est fermé : on peut aller où l'on veut.
+- **Un bilan ferme chaque étape** : dix questions tirées dans toute l'étape, celles qu'il a ratées d'abord, une par cours au moins. Il en faut huit. Un bilan raté ne bloque pas la suite.
+- **Quand une leçon est finie**, la coche saute, puis la voiture roule jusqu'à la borne suivante. Chaque étape a son paysage ; la route finit à la mer.
+- **Où il en est** (`ici`, dans `chemin-core.js`) : ce qu'il a commencé pour de vrai, sinon la première leçon pas faite. Une pratique ratée ne retient personne : elle revient à l'accueil le lendemain.
+- **Mêmes couleurs partout** : le bleu et la coche pour ce qui est fait, l'orange pour maintenant. Le rouge et le vert ne servent qu'à dire faux ou juste.
+
+| Fichier | Ce qu'il fait |
+|---|---|
+| `content/parcours.json` | l'ordre, et rien d'autre |
+| `src/app/chemin-core.js` | la règle, sans page ni image : état d'une leçon, où l'on en est, ce qui suit, questions d'un bilan |
+| `src/app/chemin.js` | les pièces à l'écran : la frise sur la courbe, « Vidéo, puis Pratique », « Ensuite », la feuille « Mon parcours » |
+| `src/app/parcours.js` | le parcours du code tel que l'élève l'a fait ; tout le monde lit ici |
+| `src/engine/monde.js` | la route : 43 bornes, un paysage par étape, les portiques, la voiture dans sa voie |
+| `tests/chemin.test.mjs` | l'ordre, la règle, les bilans, et « une seule réponse à : où j'en suis ? » |
+
 ## Structure
 
 ```
 content/
   themes.json            les 10 thèmes officiels de l'examen
+  parcours.json          l'ordre des cours, en huit étapes
   cours/*.json           un fichier par cours
   questions/*.json       la banque de questions (autant de fichiers que tu veux)
   series.json            les séries d'exercices (des listes de questions)
@@ -163,7 +185,7 @@ content/
 src/
   engine/engine.js       moteur 3D : les mondes, les fondus, la fenêtre utile (Three.js + bloom + ombres)
   engine/modeles.js      bibliothèque de modèles 3D (véhicules, passants, végétation, immeubles, ciel, sols)
-  engine/monde.js        la route des 35 étapes (accueil, onglet Cours)
+  engine/monde.js        la route : 35 cours et 8 bilans, un paysage par étape (accueil, onglet Cours)
   engine/campagne.js     la route des leçons de panneaux
   engine/cockpit.js      le poste de conduite, avec son vrai rétroviseur
   engine/plot3d.js       Plot en 3D : gestes et humeurs
@@ -181,7 +203,7 @@ src/
   app/planning-core.js   répartition des activités dans les jours choisis, retards, série (sans DOM, testé)
   app/streak.js          série de jours actifs
   app/fete.js            page « Ma série », bandeau du jour, étoiles et compteur du résultat
-  app/parcours3d.js      l'état des 35 étapes et les gestes sur la route 3D
+  app/parcours3d.js      l'état des bornes et les gestes sur la route 3D
   app/profil.js          arrivée en trois pages, profil, objectif, personnage (10 avatars SVG)
   app/nu.js              les pièces de la mise en page : ligne, ligne qui se déplie, haut de feuille
   app/mascot.js          Plot, le moniteur (sprite animé)
@@ -236,14 +258,14 @@ La scène animée de l'accueil est `src/assets/plot-scene.webp`. Pour changer de
 
 Au premier lancement, trois pages : Plot, « Tu viens pour quoi ? » (toucher suffit), le prénom (facultatif). Le pseudo se crée tout
 seul (`pseudoAuto`), le personnage se choisit dans le profil, le rythme dans le planning, proposé à l'accueil après le premier cours.
-Le planning range tout le parcours dans l'ordre : chaque cours, sa pratique, et 4 examens blancs. On choisit ses jours, ses minutes,
+Le planning range tout le parcours dans l'ordre : chaque cours, sa pratique, le bilan de chaque étape, et 4 examens blancs. On choisit ses jours, ses minutes,
 sa date d'examen ; une seule réponse : « Fini le 22 janvier ». La page montre les jours en une bande qui glisse et les activités du jour
 choisi ; les retards se replacent d'un appui. La série compte les jours où l'élève a fait au moins une activité. Le profil s'ouvre
 d'un appui sur l'avatar de l'accueil : l'objectif, puis quatre interrupteurs qui s'appliquent aussitôt.
 
 ## Les onglets, et la réservation de l'examen
 
-Quatre onglets, dans l'ordre de ce qu'il faut pour réussir : **Accueil**, **Cours**, **S'entraîner**, **Mon examen**. Le planning est
+Cinq onglets : **Accueil**, **Cours**, **S'entraîner**, **Conduire**, **Mon examen**. Le planning est
 une page de l'accueil, et le compteur d'activités du jour est sur l'onglet Accueil. Les anciens noms d'écran `examen` et `exos` mènent
 toujours à S'entraîner (`ALIAS` dans `nav.js`) : retour d'une série, d'un exercice, vieux liens.
 
@@ -450,12 +472,12 @@ Les distances suivent ce qu'on enseigne au code : environ 1 seconde de réaction
 
 ## Ajouter un cours
 
-Crée `content/cours/06-mon-cours.json` :
+Crée `content/cours/36-croisement.json`, puis ajoute son `id` dans `content/parcours.json`, à l'endroit où il doit être appris. Son `ordre` est sa place dans cette liste : décale celui des cours qui suivent (le build dit lesquels). Le titre tient sur une ligne : 24 lettres au plus.
 
 ```json
 {
   "id": "croisement",
-  "ordre": 6,
+  "ordre": 11,
   "theme": "circulation",
   "titre": "Croiser et dépasser",
   "accroche": "la bonne distance au bon moment",
@@ -465,7 +487,7 @@ Crée `content/cours/06-mon-cours.json` :
   "series": ["serie-croisement"],
   "memo": [{ "panneau": "B14:90", "texte": "Ce qu'il faut retenir", "tag": "90 km/h" }],
   "scenes": [
-    { "type": "titre", "ch": 0, "eyebrow": "Cours 6", "titre": "Croiser et dépasser", "dire": "Texte lu par la voix." }
+    { "type": "titre", "ch": 0, "eyebrow": "Cours 11", "titre": "Croiser et dépasser", "dire": "Texte lu par la voix." }
   ]
 }
 ```
@@ -534,9 +556,13 @@ Une rue à sens unique à deux voies : `env: "ville"`, le panneau `C12`, et notr
 
 ## Conduire : apprendre à conduire, en boîte auto ou manuelle
 
-Un onglet à part, sans une seule question. La boîte se choisit à l'arrivée (« Auto ou manuelle ? »), se change dans l'onglet et dans le profil ; elle est rangée dans `conduite.boite`. Elle change les leçons (12 en manuelle, 11 en auto), les pédales, le levier et les phrases.
+Un onglet à part, sans une seule question. La boîte se choisit à l'arrivée (« Auto ou manuelle ? »), se change dans l'onglet et dans le profil ; elle est rangée dans `conduite.boite`. Elle change les leçons (13 en manuelle, 12 en auto), les pédales, le levier et les phrases. Les leçons suivent le même chemin que le code, en trois étapes : les bases, se garer, manœuvrer ; puis le **permis blanc**.
 
 Chaque leçon se fait en trois fois : **on regarde Plot** (les manœuvres seulement), **on le fait avec lui**, puis **sans aide** (bilan de trois à cinq lignes, de une à trois étoiles). Qui conduit déjà va droit à « Sans aide » depuis l'onglet.
+
+**« S'installer »** ouvre le chemin (`installer.js`, `installer-core.js`) : au doigt, on règle le siège, le rétro du milieu, les deux rétros de côté (de vrais reflets), puis on tire sa ceinture. Guidé, puis sans aide, avec « Prêt à partir » : le bilan dit ce qui est mal réglé.
+
+**Le permis blanc** (`lancePermis`, dans `auvolant.js`) : quatre exercices tirés au sort (s'installer, l'arrêt, une place, une manœuvre), sans aide, une seule chance. Il en faut trois. La première faute arrête l'exercice, avec sa cause, et on passe au suivant.
 
 **On comprend quoi faire, et rien ne va trop vite** (Elisa, 25 décembre 2026 : « on comprend pas trop ce qu'on doit faire, ça va trop vite » ; dix élèves simulés ont essayé, leurs remarques sont dans `tests/guide.test.mjs`) :
 
@@ -557,7 +583,7 @@ Sans aide, il faut avoir regardé derrière soi (« Regarder », au bas de l'ima
 | `src/app/lecons.js` | les leçons : décor, gestes, repères, phrases pour chaque boîte, bilan. Les trajectoires sont calculées, jamais dessinées à la main |
 | `src/engine/ressenti.js` | ce que le corps et la main sentent, sans image : l'avant qui plonge ou se lève, le roulis, la tête, le tremblement avant de caler, les crans du volant |
 | `src/engine/piste.js` | la piste en 3D : parking, rue, carrefour, ville, route, côte ; la vue d'en haut, la vue du siège, les vrais rétroviseurs |
-| `src/engine/habitacle.js` | l'intérieur, vu du siège : planche de bord, compteurs qui marchent, volant qui tourne, capot, rétroviseur du milieu |
+| `src/engine/habitacle.js` | l'intérieur, vu du siège : planche de bord, compteurs qui marchent, volant qui tourne avec les mains dessus, siège et rétros réglables, ceinture |
 | `src/app/vibre.js` | les vibrations (voir plus bas) |
 | `src/app/commandes.js` | le volant, les pédales (elles viennent au doigt, restent où on les laisse, sauf l'accélérateur ; deux à la fois), la grande pédale, le levier, le frein à main, le doigt qui montre |
 | `src/app/auvolant.js` | l'onglet, les trois étapes, les erreurs et « Reprendre », le bilan, le choix de la boîte |

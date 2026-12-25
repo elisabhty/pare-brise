@@ -30,7 +30,7 @@ import { getProfil, moiHTML, openProfil } from './profil.js';
 import { streak, activeToday, joursActifs, lastActive, prochaine, FLAME } from './streak.js';
 import { currentScreen } from './nav.js';
 import { setupCoach, renderCoachAccueil, rappelAccueil } from './coach.js';
-import { MONDE, majMonde, lierAccueil, lierSurvol, rangActuel } from './parcours3d.js';
+import { MONDE, majMonde, lierAccueil, lierSurvol, rangActuel, versBorne } from './parcours3d.js';
 import { chemin, coursIci, suivant, idsBilan, cleBilan, BILAN, posePriorite } from './parcours.js';
 import { temps, N_BILAN, BILAN_OK } from './chemin-core.js';
 import { poseFrise, deuxTemps, ensuite, ouvreChemin } from './chemin.js';
@@ -69,7 +69,7 @@ function gesteDe(c, quel = 0, l = etatCours(c)) {
   return { t: 1, sur: `Cours ${n} · Vidéo, ${min} min`, titre: c.titre, mot: st.scene > 0 && !st.done ? 'Reprendre la vidéo' : st.done ? 'Revoir la vidéo' : 'Voir la vidéo', fait: () => lancer(c.id), cours: true };
 }
 /* sous le titre : les deux temps, leur durée tant qu'ils sont à faire */
-const pasDe = (c, l) => { const px = practiceOf(c.id), vv = has3D && trajetDe(c.id); return deuxTemps(nomsDe(c), l, [l.un ? '' : `${vv ? vv.minutes : courseMinutes(c)} min`, l.deux || !px ? '' : `${px.situations.length} questions`]); };
+const pasDe = (c, l) => { const px = practiceOf(c.id), vv = has3D && trajetDe(c.id), r = px && reprise(px.id); return deuxTemps(nomsDe(c), l, [l.un ? '' : `${vv ? vv.minutes : courseMinutes(c)} min`, r ? `${Math.min(r.rep.length + 1, r.n)} sur ${r.n}` : l.deux || !px ? '' : `${px.situations.length} questions`]); };
 const lierPas = (host, c) => $$('[data-temps]', host).forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tap'); gesteDe(c, +b.dataset.temps).fait(); }));
 /* le bilan d'une étape : dix questions de ses cours, huit justes et elle est validée */
 function lanceBilan(e, retour = currentScreen()) { ouvreListe3D({ titre: 'Bilan', genre: 'bilan', cle: cleBilan(e.id), etape: e.nom, ids: idsBilan(e) }, retour); }
@@ -163,7 +163,7 @@ function poseArret(i, C = chemin()) {
   $('#pvIci').hidden = C.i < 0 || l.id === C.la; $('#pvFiche').hidden = !c;
 }
 /* aller à un arrêt : la route défile jusqu'à lui */
-function va(id) { const C = chemin(), i = C.L.findIndex(l => l.id === id); if (i < 0) return; poseArret(i, C); if (MONDE) { surv.pose(i); MONDE.versBorne(i); } }
+function va(id) { const C = chemin(), i = C.L.findIndex(l => l.id === id); if (i < 0) return; poseArret(i, C); if (MONDE) { surv.pose(i); versBorne(i); } }
 const ouvreParcours = () => { const C = chemin(); ouvreChemin({ titre: 'Mon parcours', etapes: C.E, la: C.la, noms: NOMS, choisir: va, pied: { t: 'Examen blanc', s: '40 questions, comme le jour J', fait: () => Exos.run('x-exam-blanc', 'parcours') } }); };
 let surv = { pose() {}, oublie() {} };
 
@@ -262,8 +262,8 @@ function defiIds() {
 }
 /* on revient sur la route : ce qui vient d'être fait se coche sous ses yeux, puis Plot roule jusqu'à la suite */
 function entreParcours(prev, o = {}) {
-  const C = chemin(), i = rangActuel(), av = C.L.findIndex(l => l.id === store.get('mondeVu', null)), avance = !!MONDE && !o.arg && av >= 0 && av < i && C.L[av].deux && !calme();
-  if (!avance) { store.set('mondeVu', C.L[i].id); const j = o.arg ? C.L.findIndex(l => l.id === o.arg) : i; poseArret(j < 0 ? i : j, C); majMonde(); if (MONDE) { surv.oublie(); if (prev === 'salle' && Engine.xfade) Engine.xfade(420); MONDE.net('survol'); if (j >= 0 && j !== i) { surv.pose(j); MONDE.versBorne(j, 0); } } return; }
+  const C = chemin(), i = rangActuel(), av = C.L.findIndex(l => l.id === store.get('mondeVu', null)), avance = !!MONDE && !o.arg && av >= 0 && av < i && C.L[av].deux && !calme(), vers = o.arg || (prev === 'fiche' ? ficheId : null);   // de la fiche, on revient à la leçon qu'on regardait
+  if (!avance) { store.set('mondeVu', C.L[i].id); const j = vers ? C.L.findIndex(l => l.id === vers) : i; poseArret(j < 0 ? i : j, C); majMonde(); if (MONDE) { surv.oublie(); if (prev === 'salle' && Engine.xfade) Engine.xfade(420); MONDE.net('survol'); if (j >= 0 && j !== i) { surv.pose(j); MONDE.versBorne(j, 0); } } return; }
   const L = C.L.map((l, k) => (k === av ? { ...l, deux: false, un: !l.bilan } : l)), av0 = { L, i: av, la: L[av].id, E: C.E.map(e => ({ ...e, etat: e.lecons.some(l => l.id === L[av].id) ? 'ici' : e.etat, lecons: e.lecons.map(l => L.find(x => x.id === l.id)) })) };
   store.set('mondeVu', C.L[i].id); poseArret(av, av0); majMonde({ de: av }); surv.oublie(); surv.pose(av); if (Engine.xfade) Engine.xfade(420); MONDE.net('survol'); const ok = () => currentScreen() === 'parcours';
   setTimeout(() => { if (!ok()) return; MONDE.marque(av, 'fait'); haptic('ok'); Sound.ui('ok'); poseArret(av, C); $('#pvIci').hidden = true; }, 620);

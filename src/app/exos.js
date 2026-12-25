@@ -1308,8 +1308,8 @@ export function setupExos() {
       return;
     }
     if (faits > 0) document.dispatchEvent(new Event('pb:quitte'));   // on ne fête pas quelqu'un qui s'en va en route
-    // l'accueil, « S'entraîner » et la fiche portent déjà « Reprendre la pratique » : un message de plus cacherait leurs boutons pour redire la même chose
-    if (ex && ex.meca === 'examen' && !ex.extrait && faits > 0 && faits < n && !['salle', 'entrainer', 'examen', 'exos', 'fiche'].includes(retourX)) { const id = ex.id, r = retourX, test = ex.mode === 'test';
+    // l'accueil, « Cours », « S'entraîner » et la fiche portent déjà « Reprendre la pratique » : un message de plus cacherait leurs boutons pour redire la même chose
+    if (ex && ex.meca === 'examen' && !ex.extrait && faits > 0 && faits < n && !['salle', 'parcours', 'entrainer', 'examen', 'exos', 'fiche'].includes(retourX)) { const id = ex.id, r = retourX, test = ex.mode === 'test';
       toast(`Ta place est gardée : question ${faits + 1} sur ${n}`, 6500, { bas: true, suit: 1, bouton: 'Continuer', fn: () => runExo(id, r, { direct: true, test }) }); }
     // un cours quitté en route : l'accueil propose de le reprendre
     if (ex && ex.meca === 'trajet' && faits > 0 && faits < ex.etapes.length) { saveCourse(ex.cours, { scene: 1 }); toast('Ta place est gardée sur la route', 2600); }
