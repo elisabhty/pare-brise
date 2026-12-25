@@ -641,7 +641,7 @@ function carteQ(sc, ordre, ou, { muet = false, blanc = false } = {}) {
   const pc = sc.panneauxChoix, answers = pc
     ? `<div class="xans xsigns n${pc.length}">${ordre.map((k, pos) => `<button class="xan xsg" data-k="${k}" aria-pressed="false" aria-label="Panneau ${L[pos]}"><span class="xsg-s">${sign(pc[k])}</span><i>${L[pos]}</i></button>`).join('')}</div>`
     : `<div class="xans">${ordre.map((k, pos) => `<button class="xan" data-k="${k}" aria-pressed="false"><i>${L[pos]}</i><span>${fr(sc.choix[k])}</span></button>`).join('')}</div>`;
-  return `${blanc ? CHRONO : ''}<p class="sur num"><span class="q-n">${ou}${sc.bonnes.length > 1 ? ' · Plusieurs réponses' : muet ? ' · 1 réponse' : ''}</span></p>
+  return `${blanc ? CHRONO : ''}<p class="sur num"><span class="q-n">${ou}${sc.bonnes.length > 1 ? ' · Plusieurs réponses' : muet ? '<span class="q-u"> · 1\u00a0réponse</span>' : ''}</span></p>
     <div class="xq">${sc.contexte ? `<p class="xq-ctx">${fr(sc.contexte)}</p>` : ''}<b>${fr(sc.q)}</b></div>
     ${answers}
     <div class="xbtns">${blanc ? '' : redire()}<button class="cmdi" id="xRej" aria-label="Revoir la scène" hidden>${FLECHE}<small aria-hidden="true">Revoir</small></button><button class="btn" id="xOk" disabled>Valider</button></div>`;
@@ -688,7 +688,7 @@ MECA.examen = async (ex, X) => {
       // lettre = position à l'écran, data-k = index du contenu, donc chosen/bonnes restent en index d'origine
       const ordre = autreOrdre(sc.id || sc.q, (pc || sc.choix).length), html = carteQ(sc, ordre, `Question ${i + 1} sur ${n}`, { muet, blanc }), cls = 'xask' + (qcm ? ' xqcm' : '');
       // la planche d'abord, à sa hauteur définitive ; pendant la vidéo, elle porte la phrase et le volant, et la question prend leur place
-      const dit = explique(sc.explication, pc ? [] : sc.bonnes.map(k => sc.choix[k])), h = X.haut = mesure(html, cls, muet ? '' : verdict(false, '', dit)), c = X.card(html, cls, h); if (video && sc.bonnes.length < 2 && (sc.kmh ?? 30) > 0 && !sc.compteur && !vendu(sc)) $('.q-n', c).insertAdjacentHTML('beforeend', `<span class="q-v"><span class="vo">, tu roules à </span>${CADRAN}${sc.kmh ?? 30} km/h</span>`);   // la vitesse compte pour décider : elle reste écrite, avec son cadran ; déjà en haut, on ne la répète pas
+      const dit = explique(sc.explication, pc ? [] : sc.bonnes.map(k => sc.choix[k])), h = X.haut = mesure(html, cls, muet ? '' : verdict(false, '', dit)), c = X.card(html, cls, h); if (video && sc.bonnes.length < 2 && (sc.kmh ?? 30) > 0 && !sc.compteur && !vendu(sc)) $('.q-n', c).insertAdjacentHTML('beforeend', `&ensp; <span class="q-v"><span class="vo">, tu roules à </span>${CADRAN}${sc.kmh ?? 30} km/h</span>`);   // la vitesse compte pour décider : elle reste écrite, avec son cadran ; déjà en haut, on ne la répète pas
       if (video) abaisse(c, h); poseJauge(c, i / n, { de: i ? (i - 1) / n : 0 });
       const monte = () => remonte(c, X.haut);
       let st = qcm ? await showSheet(X, h, tenue()) : video ? await playScene(X, sc, h, c, monte) : await showStill(X, sc, h);
