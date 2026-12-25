@@ -27,7 +27,7 @@ export function poseJauge(el, part, { de = null, ms = 620, barre = null, zone = 
   { const z = el.querySelector(':scope>.jauge>.j-z'), s2 = el.querySelector(':scope>.jauge'); if (z) z.remove(); if (zone && s2) { const N = 14, p = Array.from({ length: N + 1 }, (_, k) => courbe(zone[0] + (zone[1] - zone[0]) * k / N).map(v => v.toFixed(1)).join(' ')); const e = document.createElementNS('http://www.w3.org/2000/svg', 'path'); e.setAttribute('class', 'j-z'); e.setAttribute('d', 'M' + p.join('L')); s2.insertBefore(e, s2.querySelector('.j-f')); } }
   { const k = el.querySelector(':scope>.j-ks'); if (k) k.remove(); el.classList.remove('perlee'); }
   el.classList.toggle('jaugee', part !== null && part !== undefined); if (part === null || part === undefined) return;
-  const but = Math.max(0, Math.min(1, part)), a = de === null ? (el._j ?? but) : de; el._j = but; cancelAnimationFrame(el._jr);
+  const but = Math.max(0, Math.min(1, part)); el.classList.toggle('vide', but === 0 && !barre); const a = de === null ? (el._j ?? but) : de; el._j = but; cancelAnimationFrame(el._jr);
   if (Math.abs(a - but) < 0.004 || calme()) { trace(el, but); return; }
   const t0 = performance.now(), f = () => { const k = Math.min(1, (performance.now() - t0) / ms), e = 1 - Math.pow(1 - k, 3); trace(el, a + (but - a) * e); if (k < 1 && el.isConnected) el._jr = requestAnimationFrame(f); }; f();
 }

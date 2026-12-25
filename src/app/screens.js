@@ -35,6 +35,7 @@ import { ouvrirSerie, semaine } from './fete.js';
 import { memoLi } from './memo.js';
 import { CHEV, COCHE, rang, ligne, cmd, tete, poseJauge } from './nu.js';
 import { ICO } from './icones.js';
+import { ouEnEst } from './auvolant.js';
 
 /* ---------- utilitaires d'affichage ---------- */
 export const courseMinutes = c => Math.max(1, Math.round(c.scenes.reduce((a, s) => a + dureeScene(Object.assign({}, s, { sents: splitSentences(s.dire || '') }), Voice.pose), 0) / 60000));
@@ -78,14 +79,14 @@ export function etatSuite() {
     enRoute: cEr || null, coursEnCours: st.scene > 0 && !st.done, actif, absence: !actif && l ? diffD(fromIso(l), today()) : 0, rdv: prochaine(),
     finie: actif && (i ? (i.s ? !i.reste.length : true) : !!(fait.pratique || fait.blanc)), sues: sues(5).length, dues: du.length, rappelFait: !!(fait.rappel || fait.retour), repriseFaite: !!fait.reprise, erreursFaites: !!(fait.erreurs || fait.reprise),
     reprise: rp ? { num: courseNumber(rp.c), titre: rp.c.titre, n: rp.ids.length, ids: rp.ids } : null, plan, pratique: pr || null, coursVus: doneCount(), coursTotal: COURSES.length,
-    erreurs: erreurs().length, blancFait: !!fait.blanc, dernier: n.dernier, reussis: n.reussis, pret: n.pret, prochain: { titre: (pr || ca).titre } };
+    erreurs: erreurs().length, blancFait: !!fait.blanc, dernier: n.dernier, reussis: n.reussis, pret: n.pret, prochain: { titre: (pr || ca).titre }, conduite: has3D && but() === 'conduire' ? ouEnEst() : null };
 }
 function laSuite(encore = false) {
   const e = etatSuite(); e.encore = encore; const s = suite(e), ca = coursDuPoint() || coursActuel();
   if (s.k === 'pratique') { const c = e.enRoute || e.pratique; return Object.assign(gesteDe(c), { c }); }
   if (s.k === 'cours') return Object.assign(gesteDe(ca), { c: ca });
   const F = {
-    jourj: () => show('jourj'), respirer, encore: () => renderHome(true), point: () => document.dispatchEvent(new CustomEvent('pb:point')), blanc: () => Exos.run('x-exam-blanc', 'salle'),
+    jourj: () => show('jourj'), conduire: () => show('conduire'), code: () => show('parcours'), respirer, encore: () => renderHome(true), point: () => document.dispatchEvent(new CustomEvent('pb:point')), blanc: () => Exos.run('x-exam-blanc', 'salle'),
     rappel: () => enSalle({ titre: 'Tu t’en souviens ?', genre: 'rappel', ids: choisis(dues(), N_RAPPEL).map(d => d.id) }), retour: () => enSalle({ titre: 'On repart d’ici', genre: 'retour', ids: sues(N_RETOUR) }), sues: () => enSalle({ titre: 'Tu les sais', genre: 'sues', ids: sues(5) }),
     erreurs: () => enSalle({ titre: 'Mes erreurs', genre: 'erreurs', ids: erreurs().slice(0, 10) }), reprise: () => enSalle({ titre: e.reprise.titre, genre: 'reprise', ids: e.reprise.ids }), plan: () => (e.plan.c ? lancer(e.plan.c.id) : launch(e.plan.nx))
   };
@@ -109,11 +110,11 @@ function renderHome(encore = false) {
   const s = suiteA = laSuite(encore === true), i = todayInfo(), px = s.c && s.cours && practiceOf(s.c.id), st = s.c && courseState(s.c.id), g = $('#takeSeat'), t = $('#ncTest'), nt = $('#ncNote');
   $('#ncK').textContent = s.sur || ''; $('#ncK').hidden = !s.sur; $('#ncTitle').textContent = s.titre; $('#ncTitle').classList.toggle('geant', !!s.geant); $('#ncTitle').classList.toggle('num', !!s.geant); nt.textContent = s.note || ''; nt.hidden = !s.note;
   g.hidden = !s.mot; g.textContent = s.mot || ''; if (s.c) g.setAttribute('aria-label', `${s.mot}, ${s.titre}`); else g.removeAttribute('aria-label');
-  poseJauge($('#ncCarte'), s.part || (s.c ? courseNumber(s.c) / COURSES.length : faits35()), { barre: s.barre || null });
+  poseJauge($('#ncCarte'), s.part || (s.c ? (courseNumber(s.c) - 1) / COURSES.length : faits35()), { barre: s.barre || null });
   // le lien, sous le bouton : ce que la suite propose d'autre ; sinon, pour qui connaît déjà le code, se tester avant le cours
   delete t.dataset.exo; delete t.dataset.test; lienA = null;
   if (s.lien) { t.hidden = false; t.textContent = s.lien[0]; lienA = s.lienFait; }
-  else { const rt = px && reprise(cleTest(px.id)); t.hidden = !px || but() === 'code' || st.scene > 0 || st.done; if (px) { t.dataset.exo = px.id; t.dataset.test = ''; t.textContent = rt ? `Reprendre mon test · ${rt.rep.length + 1} sur ${rt.n}` : 'Me tester d’abord'; } }
+  else { const rt = px && reprise(cleTest(px.id)); t.hidden = !px || ['code', 'conduire'].includes(but()) || st.scene > 0 || st.done; if (px) { t.dataset.exo = px.id; t.dataset.test = ''; t.textContent = rt ? `Reprendre mon test · ${rt.rep.length + 1} sur ${rt.n}` : 'Me tester d’abord'; } }
   // au retour d'une absence et autour de l'examen : ni ronds vides, ni flamme
   { const l = joursActifs(), sem = $('#ncSem'), html = semaine(new Set(l)); sem.hidden = !!s.sobre; if (s.sobre) $('#stkPill').hidden = true; sem.innerHTML = `<ol class="sr-sem" aria-hidden="true">${html}</ol>`; sem.setAttribute('aria-label', direSemaine((html.match(/class="on/g) || []).length, activeToday())); }
   { const b = $('#plBtn'); b.hidden = !doneCount() && !i; b.setAttribute('aria-label', !i ? 'Mon planning' : i.s && i.reste.length ? `Mon planning, ${i.reste.length} à faire aujourd’hui` : 'Mon planning, rien à faire aujourd’hui'); }
@@ -245,7 +246,7 @@ function aRappeler() {
 function defiIds() {
   const rap = aRappeler();
   const vus = COURSES.filter(c => courseState(c.id).done || seriesBest((seriesOfCourse(c.id)[0] || {}).id) !== undefined).map(c => c.id), rev = toReview().filter(id => QUESTIONS.has(id));
-  const base = [...QUESTIONS.values()].filter(q => (vus.length ? vus.includes(q.cours) : but() === 'code' ? q.cours === COURSES[0].id : true)).map(q => q.id);
+  const base = [...QUESTIONS.values()].filter(q => (vus.length ? vus.includes(q.cours) : ['code', 'conduire'].includes(but()) ? q.cours === COURSES[0].id : true)).map(q => q.id);
   const vieux = rap ? aTravailler([...QUESTIONS.values()].filter(q => q.cours === rap.id).map(q => q.id), 3) : [];
   if (rap) store.set('rappels', Object.assign({}, store.get('rappels', {}), { [rap.id]: Date.now() }));
   return [...new Set(vieux.concat(shuffle(rev).slice(0, DEFI), aTravailler(base, DEFI * 2)))].slice(0, DEFI);

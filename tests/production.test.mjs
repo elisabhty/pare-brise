@@ -50,7 +50,7 @@ test('chaque écran nouveau a un nom pour VoiceOver', () => {
 test('aucun flou d’arrière-plan : il faisait sauter le haut de la 3D et alourdissait le défilement', () => {
   const fin = css.slice(css.indexOf("/* plus aucun flou d'arrière-plan"));
   const regle = fin.match(/([^{}]*)\{-webkit-backdrop-filter:none!important;backdrop-filter:none!important\}/); assert.ok(regle);
-  for (const k of ['.glass', '.ibtn.glass', '.xmsg', '.seekflash']) assert.ok(regle[1].includes(k), k);
+  for (const k of ['.glass', '.ibtn.glass', '.seekflash']) assert.ok(regle[1].includes(k), k);
 });
 
 /* Retours d'Elisa du 22 décembre 2026 : panneaux flous, arrêts pour rien, typographie. */

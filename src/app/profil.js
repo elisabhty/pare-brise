@@ -111,6 +111,7 @@ const STEPS = neigePossible() ? ['neige0', 'neige1', 'but', ...(has3D ? ['boite'
 /* pour quoi tu es là : chacun a son parcours (l'accueil et « Mon examen » s'y adaptent) */
 export const BUTS = [
   { id: 'code', t: 'Je prépare le code', ic: ICO.examen },
+  ...(has3D ? [{ id: 'conduire', t: 'J’apprends à conduire', ic: ICO.volant }] : []),
   { id: 'rate', t: 'J’ai déjà raté le code', ic: ICO.refaire },
   { id: 'annule', t: 'Je repasse mon permis', ic: ICO.permis },
   { id: 'niveau', t: 'J’ai déjà le permis', ic: ICO.auto },

@@ -21,11 +21,13 @@ setupScreens();
 setupExos();
 setupVolant();
 setupRetour();
-setupProfil({ done: () => show('salle'), enter: () => drawPoster() });
+/* il est là pour conduire : l'appli s'ouvre sur ses leçons de conduite, pas sur les cours du code */
+const maison = () => (has3D && but() === 'conduire' ? 'conduire' : 'salle');
+setupProfil({ done: () => show(maison()), enter: () => drawPoster() });
 if (has3D) Engine.preload(COURSES.flatMap(c => signsOfCourse(c)).slice(0, 24));
 lireLien();   // un défi envoyé par un ami : il attend l'accueil, même après l'arrivée
 const start = location.hash.slice(1);
-show(needsOnboarding() ? 'bienvenue' : ['salle', 'planning', 'parcours', 'entrainer', 'conduire', 'jourj', 'examen', 'exos', 'decodeur'].includes(start) ? start : 'salle');
+show(needsOnboarding() ? 'bienvenue' : ['salle', 'planning', 'parcours', 'entrainer', 'conduire', 'jourj', 'examen', 'exos', 'decodeur'].includes(start) ? start : maison());
 // l'écran de chargement s'efface quand le premier écran est dessiné (la 3D comprise)
 frames(2).then(() => { const sp = $('#splash'); if (!sp) return; sp.classList.add('out'); setTimeout(() => sp.remove(), 700); });
 // pendant qu'on lit l'accueil, la 3D du prochain cours se prépare (compilation des shaders) : la séance démarrera sans attente

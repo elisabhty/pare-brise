@@ -10,6 +10,8 @@ import { habitacle, OEIL } from './habitacle.js';
 
 const HT = 0.13;   // hauteur du trottoir
 const calme = (() => { try { const m = matchMedia('(prefers-reduced-motion: reduce)'); return () => m.matches; } catch (e) { return () => false; } })();   // moins d'animations : la tête ne bouge plus
+/* la goutte orange qui montre où s'arrêter : on la trouve de loin, au-dessus du poteau ou de la zone bleue */
+const goutte = () => new THREE.Mesh(geo('piBouee', () => fusion([[new THREE.ConeGeometry(0.36, 0.62, 28).rotateX(Math.PI), 0xFF9A3D, [0, 0, 0]], [new THREE.SphereGeometry(0.36, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), 0xFF9A3D, [0, 0.31, 0]]])), mat('piBoueeM', () => new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })));
 export function buildPiste(K) {
   const s = new THREE.Scene(); s.fog = new THREE.Fog(0xE6EFF5, 60, 240);
   const sky = ciel(300); s.add(sky); { const u = sky.userData.u; u.sunDir.value.set(-0.45, 0.55, 0.7).normalize(); u.top.value.set(CIELS.jour[0]); u.mid.value.set(CIELS.jour[1]); u.hor.value.set(0xE6EFF5); }
@@ -117,8 +119,8 @@ export function buildPiste(K) {
       semer('cube1', () => new THREE.BoxGeometry(1, 1, 1), mat('fieldM', () => K3.solM(K3.sillonT(), 2.4, { color: 0xffffff, roughness: 1 }, 0.62)), ch, false); semer('haie', K3.haieG, K3.feuillageM(), ha, false); semer('houppier0', () => K3.houppier(0), K3.feuillageM(), h0); semer('houppier1', () => K3.houppier(1), K3.feuillageM(), h1); semer('trunk', K3.tronc, K3.troncM(), tr); semer('buisson', K3.buissonG, K3.feuillageM(), bu, false); semer('pine', K3.sapinG, K3.sapinM(), sa); semer('botte', K3.botteG, K3.vc(), bo);
       semer('fleurP', () => new THREE.SphereGeometry(1, 7, 5), mat('fleurM', () => std(0xffffff, { roughness: 0.8 })), fl, false); semer('balise0', () => fusion([[new THREE.CylinderGeometry(0.07, 0.08, 1, 12), 0xF8F8F5], [new THREE.CylinderGeometry(0.078, 0.078, 0.14, 12), 0x23272F, [0, 0.3, 0]], [new THREE.CylinderGeometry(0.081, 0.081, 0.05, 12), 0xE33B2E, [0, 0.3, 0]]]), K3.vc(), ba); semer('ombreG', K3.ombreGeo, K3.ombreMat(), ta, false); maisons(M);
       collines.visible = !d.pente;
-      if (d.poteau) { const g = new THREE.Group(); g.position.set(4.35, 0, -d.poteau); g.add(new THREE.Mesh(geo('piPoteau', () => fusion([[new THREE.CylinderGeometry(0.075, 0.09, 2.5, 16), 0xF4F5F2, [0, 1.25, 0]], ...[0.5, 1.15, 1.8].map(y => [new THREE.CylinderGeometry(0.094, 0.098, 0.3, 16), 0xE4572E, [0, y, 0]]), [new THREE.SphereGeometry(0.12, 16, 12), 0xE4572E, [0, 2.54, 0]]])), K3.vcb())); K3.shadowAll(g); decor.add(g); bouee = new THREE.Mesh(geo('piBouee', () => fusion([[new THREE.ConeGeometry(0.36, 0.62, 28).rotateX(Math.PI), 0xFF9A3D, [0, 0, 0]], [new THREE.SphereGeometry(0.36, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), 0xFF9A3D, [0, 0.31, 0]]])), mat('piBoueeM', () => new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }))); bouee.position.set(0, 3.5, 0); g.add(bouee); }   // une goutte orange au-dessus : on le trouve de loin
-      if (d.zone) { const z = d.zone, m = new THREE.Mesh(new THREE.PlaneGeometry(3.1, z[1] - z[0]).rotateX(-Math.PI / 2), plat(0x2F7BFF, 0.62)); m.position.set(1.7, 0.016, -(z[0] + z[1]) / 2); m.renderOrder = 3; decor.add(m); placeM = m; }
+      if (d.poteau) { const g = new THREE.Group(); g.position.set(4.35, 0, -d.poteau); g.add(new THREE.Mesh(geo('piPoteau', () => fusion([[new THREE.CylinderGeometry(0.075, 0.09, 2.5, 16), 0xF4F5F2, [0, 1.25, 0]], ...[0.5, 1.15, 1.8].map(y => [new THREE.CylinderGeometry(0.094, 0.098, 0.3, 16), 0xE4572E, [0, y, 0]]), [new THREE.SphereGeometry(0.12, 16, 12), 0xE4572E, [0, 2.54, 0]]])), K3.vcb())); K3.shadowAll(g); decor.add(g); bouee = goutte(); bouee.position.set(0, 3.5, 0); g.add(bouee); }   // une goutte orange au-dessus : on le trouve de loin
+      if (d.zone) { const z = d.zone, m = new THREE.Mesh(new THREE.PlaneGeometry(3.1, z[1] - z[0]).rotateX(-Math.PI / 2), plat(0x2F7BFF, 0.62)); m.position.set(1.7, 0.016, -(z[0] + z[1]) / 2); m.renderOrder = 3; decor.add(m); placeM = m; bouee = goutte(); bouee.position.set(1.7, 2.7, -(z[0] + z[1]) / 2); decor.add(bouee); }
     }
   };
   const collines = new THREE.Group(); collines.visible = false; s.add(collines); { const hm = new THREE.MeshStandardMaterial({ color: 0xA6C4B4, roughness: 1, vertexColors: true, fog: false }); for (let i = 0; i < 20; i++) { const h = new THREE.Mesh(K3.collineG(), hm), a = -1.7 + i * 0.18; h.position.set(Math.sin(a) * 250, -3, -Math.cos(a) * 250); h.scale.set(62 + (i * 37) % 56, 8 + (i * 13) % 15, 38); h.rotation.y = -a; collines.add(h); } }
@@ -143,7 +145,7 @@ export function buildPiste(K) {
     haut() { const v = D && D.vue; if (Array.isArray(v)) { const q = cale(v), hors = (x, a, b) => (x < a ? x - a : x > b ? x - b : 0), dx = hors(P.x, v[0] + 1.4, v[2] - 1.4), dy = hors(P.y, v[1] + 2.4, v[3] - 1); return dx || dy ? { p: q.p.clone().add(V(dx, 0, -dy)), t: q.t.clone().add(V(dx, 0, -dy)), f: q.f } : q; }   // il s'éloigne : la vue le suit, sans changer d'échelle
       const e = 21 * Math.max(1, 0.8 / asp()); return { p: V(P.x + 1.6, Math.sin(TILT) * e, -P.y - 3 + Math.cos(TILT) * e), t: V(P.x + 1.6, 0, -P.y - 3), f: 40 }; },
     /* derrière la voiture, un peu haut : on voit loin devant */
-    route() { const c = calme() ? 0 : 1, e = B.suit * c, k = B.allure * c; return { p: V(P.x - 1.1, 4.3 - 0.5 * k, -P.y + 6.6 + e), t: V(P.x - 0.5, 0.5, -P.y - 8), f: 46 + 5 * k }; },   // elle part : la caméra prend un temps de retard ; elle freine : la caméra la rattrape
+    route() { const c = calme() ? 0 : 1, e = B.suit * c, k = B.allure * c, bas = clamp((asp() - 1.2) / 0.8, 0, 1); return { p: V(P.x - 1.1, 4.3 - 0.5 * k + 0.22 * W2.loin, -P.y + 6.6 + e + 1.9 * bas + W2.loin), t: V(P.x - 0.5, 0.5 - 1.5 * bas, -P.y - 8), f: 46 + 5 * k }; },   // fenêtre basse (petit iPhone) : on recule et on baisse les yeux, la voiture reste entière   // elle part : la caméra prend un temps de retard ; elle freine : la caméra la rattrape
     /* de côté : la pente se voit */
     cote() { const h = Math.sin(T.rotation.x) * (P.y + 1.5), z = -(P.y + 1.4) * Math.cos(T.rotation.x); return { p: V(P.x + 9.8, h + 2.5, z + 4.6), t: V(P.x, h + 0.85, z), f: 42 }; },
     /* de sa place : devant, sur les côtés, ou par la lunette arrière ; on tourne la tête, on ne change pas de siège */
@@ -189,8 +191,9 @@ export function buildPiste(K) {
       (D.autos || []).forEach(o => { const g = K3.carMesh(o.couleur, { type: o.type }); g.position.set(o.x, 0, -o.y); g.rotation.y = o.a; decor.add(g); }); semer('piPlot', plotG, K3.vcb(), (D.plots || []).map(([x, y]) => [x, 0, -y, 1, 1, 1]));
       W2.net(L.depart); W2.aide(null); W2.retro(null); mode = Array.isArray(D.vue) || D.vue === 'suit' ? 'haut' : D.vue; oeilY = null; net = true; if (passant) { T.remove(passant.g); passant = null; } return W2;
     },
-    net(p) { P = { ...p }; vit = 0; volVu = vol; mot = null; B.net(); met(moi, P); },
+    net(p) { W2.loin = 0; P = { ...p }; vit = 0; volVu = vol; mot = null; B.net(); met(moi, P); },
     pose2(p, v, w) { P = p; vit = v; vol = w; },
+    loin: 0,   // la caméra recule d'autant de mètres : pour montrer le poteau qu'on a dépassé
     /* ce que fait le moteur (mecanique) : la caisse le sent, les compteurs le montrent */
     moteur(m) { mot = m; }, get corps() { return B; }, coup(k, f) { B.coup(k, f); }, get devant() { return mode === 'bord' && Math.cos(oeilY || 0) > 0.2; },
     volant(v) { vol = v; }, freine(on) { aFrein.v = on ? 1 : 0; },
@@ -226,7 +229,7 @@ export function buildPiste(K) {
       const dedans = mode === 'bord'; caisse.visible = !dedans; cabine.visible = dedans;
       if (W2._trace) { const sg = W2._trace; trace.forEach(({ m, l }) => { const A = m.geometry.attributes.position; for (let i = 0; i <= NT; i++) { const d = sg * i / NT * 7.2, q = roule(P, vol, d), av = sg > 0 ? AUTO.emp + 0.35 : -0.35, w = 0.085 * (1 - 0.35 * i / NT), cx = q.x - Math.sin(q.a) * av, cy = q.y + Math.cos(q.a) * av, c = Math.cos(q.a), n = Math.sin(q.a); A.setXYZ(i * 2, cx + c * (l - w), 0.02, -(cy + n * (l - w))); A.setXYZ(i * 2 + 1, cx + c * (l + w), 0.02, -(cy + n * (l + w))); } A.needsUpdate = true; }); }
       if (passant) { const q = passant; q.t += dt; const u = Math.min(1, q.t / q.d), x = lerp(q.de[0], q.a[0], u), y = lerp(q.de[1], q.a[1], u), d = Math.hypot(x - q.g.position.x, y + q.g.position.z); q.g.position.set(x, 0, -y); if (u < 1) K3.animWalk(q.g, d); else if (q.t > q.d + 0.1) { T.remove(q.g); passant = null; } }
-      if (dedans) { H.volant(volVu + (D.genre === 'route' ? 0.006 * Math.sin(t * 1.7) * B.allure * kc : 0), ral * 2.5); H.cadrans({ kmh: (m ? m.v : vit) * 3.6, tours: m ? m.tours : 850, rap: m ? m.rap : 'D', fam: !!(m && (m.fam || m.rap === 'P')), cale: !!(m && m.cale) }, dt); }
+      if (dedans) { H.volant(volVu + (D.genre === 'route' ? 0.006 * Math.sin(t * 1.7) * B.allure * kc : 0), ral * 2.5); H.cadrans({ kmh: (m ? m.v : vit) * 3.6, tours: m ? m.tours : 850, rap: m ? m.rap : '', fam: !!(m && (m.fam || m.rap === 'P')), cale: !!(m && m.cale) }, dt); }
       const v = VUES[mode](), C = K.camera(), k = net || mode !== 'haut' ? 1 : 1 - Math.exp(-dt * 6); net = false; cam.p.lerp(v.p, k); cam.t.lerp(v.t, k); cam.f = v.f; C.position.copy(cam.p); C.lookAt(cam.t); K.setFov(dedans ? siege(C) : cam.f, true);
       const ce = Array.isArray(D.vue) && calee ? calee.t : W2.fond(P.x, P.y); sun.target.position.set(Math.round(ce.x), ce.y, Math.round(ce.z)); sun.position.copy(sun.target.position).add(SOL); sky.position.set(C.position.x, 0, C.position.z); collines.position.set(0, 0, C.position.z);
     }

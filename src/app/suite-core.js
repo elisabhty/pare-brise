@@ -3,7 +3,8 @@
 
    L'état reçu : { jj: { etape, j, heure, neph, resa }, but, pointFait, enRoute, coursEnCours, finie, rdv, absence, actif, sues, dues, rappelFait,
      reprise: { num, titre, n } | null, repriseFaite, plan (l'activité du jour, déjà mise en mots) | null, pratique, coursVus, coursTotal,
-     erreurs, erreursFaites, blancFait, dernier (sur 40) | null, reussis, pret, prochain }
+     erreurs, erreursFaites, blancFait, dernier (sur 40) | null, reussis, pret, prochain,
+     conduite: { rang, total, titre, part, fini, commence } | null (ses leçons de conduite) }
    Ce qu'il renvoie : { k (quoi lancer), sur, titre, mot, note, lien: [mot, k], part, barre, geant, sobre (ni semaine, ni flamme) } */
 const pl = (n, m) => `${n} ${m}${n > 1 ? 's' : ''}`;
 const cap = s => s[0].toUpperCase() + s.slice(1);
@@ -42,6 +43,10 @@ function quoi(s) {
     if (err && !s.erreursFaites) return { k: 'erreurs', sur: `Dans ${jj.j} jours · ${minutes(Math.min(10, err))} min`, titre: 'Tes erreurs d’abord', mot: 'Commencer' };
   }
   if (jj.etape === 'rate' && err && !s.erreursFaites) return { k: 'erreurs', sur: `${pl(Math.min(10, err), 'question')} · ${minutes(Math.min(10, err))} min`, titre: 'Tes erreurs d’abord', mot: 'Commencer' };
+
+  // il vient pour conduire : sa prochaine leçon au volant, et le code juste à côté
+  const cd = s.conduite;
+  if (s.but === 'conduire' && cd && !cd.fini) return { k: 'conduire', sur: cd.total ? `Leçon de conduite · ${cd.rang} sur ${cd.total}` : 'Leçons de conduite', titre: cd.titre, mot: !cd.total ? 'Choisir ma boîte' : cd.commence ? 'Continuer' : 'Commencer', lien: ['Apprendre le code', 'code'], part: cd.part || 0 };
 
   // 6. ce qu'il oublie : la pratique ratée la veille (une fois par jour, elle ne bloque jamais la suite), ou les questions dues
   if (s.reprise && !s.repriseFaite) return { k: 'reprise', sur: `Cours ${s.reprise.num} · ${pl(s.reprise.n, 'erreur')}`, titre: s.reprise.titre, mot: s.reprise.n > 1 ? 'Refaire mes erreurs' : 'Refaire mon erreur' };

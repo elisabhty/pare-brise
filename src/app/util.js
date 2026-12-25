@@ -31,7 +31,7 @@ poseVibre(store.get('vibre', true) !== false);
 
 /* « Plot discret » (réglage du profil) : pas de félicitations animées, des phrases neutres, un Plot en retrait */
 export const discret = () => !!store.get('discret', false);
-/* pour quoi l'élève est là : 'code' (premier passage), 'rate', 'annule', 'niveau' (il a déjà le permis), 'etranger' */
+/* pour quoi l'élève est là : 'code' (premier passage), 'conduire' (il vient pour les leçons de conduite), 'rate', 'annule', 'niveau' (il a déjà le permis), 'etranger' */
 export const but = () => (store.get('profil', null) || {}).but || 'code';
 export const poseDiscret = () => document.documentElement.classList.toggle('discret', discret());
 

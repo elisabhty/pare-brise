@@ -467,13 +467,6 @@ html,body{font-family:var(--f);font-feature-settings:"ss01","cv11"}
 .xgap b{font-size:28px;font-weight:700}
 .xgap span{font-size:11px;color:var(--label2);font-weight:600}
 .xgap[data-k="ok"] b{color:#1A9E54} .xgap[data-k="mid"] b{color:#E58A00} .xgap[data-k="ko"] b{color:#E5263F}
-.xmsg{position:absolute;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 160px);z-index:7;display:grid;gap:4px;justify-items:center;text-align:center;padding:14px 18px;border-radius:22px;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.8),0 18px 40px -18px rgba(16,24,40,.45);opacity:0;transform:translateY(-8px) scale(.98);transition:opacity .3s,transform .4s cubic-bezier(.2,.9,.3,1.2);pointer-events:none}
-.xmsg.on{opacity:1;transform:none}
-.xmsg b{font-size:17px;font-weight:700;}
-.xmsg span{font-size:15px;line-height:1.38;color:var(--label2)}
-.xmsg em{font-style:normal;font-size:13px;font-weight:600;color:#B35A00;margin-top:2px}
-.xmsg.ok b{color:#12884A} .xmsg.ko b{color:#D11F36}
-.xctl{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:6;display:flex;gap:12px;justify-content:center;align-items:flex-end;flex-wrap:wrap}
 .pedal{flex:1;max-width:180px;height:112px;border-radius:28px;display:grid;place-items:center;align-content:center;gap:4px;color:#fff;font-size:17px;font-weight:600;touch-action:none;-webkit-user-select:none;user-select:none;transition:transform .1s,filter .1s;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 14px 30px -12px rgba(16,24,40,.5)}
 .pedal svg{width:30px;height:30px}
 .pedal.brake{background:linear-gradient(160deg,#FF5A5F,#D11F36)}
@@ -503,21 +496,14 @@ html,body{font-family:var(--f);font-feature-settings:"ss01","cv11"}
 
  
 
-.xcount{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:8;font-size:96px;font-weight:800;color:#fff;text-shadow:0 10px 40px rgba(10,30,90,.45);pointer-events:none}
-.xcount.pop{animation:xpop .65s cubic-bezier(.2,.9,.3,1.3) both}
-@keyframes xpop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}40%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}100%{opacity:.0;transform:translate(-50%,-50%) scale(.92)}}
 .xtimer{flex:1 1 100%;height:6px;border-radius:99px;background:rgba(255,255,255,.6);overflow:hidden;box-shadow:inset 0 0 0 .5px rgba(20,28,48,.1)}
 .xtimer i{display:block;height:100%;background:var(--accent);transform-origin:left center}
-.xfound{display:flex;align-items:baseline;gap:6px;padding:10px 18px;border-radius:999px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:var(--sh-1)}
-.xfound b{font-size:28px;font-weight:700;color:var(--accent)}
-.xfound span{font-size:15px;font-weight:600;color:var(--label2)}
 .xlights{flex:1 1 100%;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .xlight{display:grid;justify-items:center;gap:4px;padding:10px 2px 8px;border-radius:18px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:var(--sh-1);color:#5B6478;font-size:11px;font-weight:600;line-height:1.1;text-align:center}
 .xlight svg{width:26px;height:26px}
 .xlight[aria-pressed="true"]{background:#1A9E54;color:#fff}
 .xlight[data-k="route"][aria-pressed="true"]{background:#0A66FF}
 .xlight[data-k^="brouillard"][aria-pressed="true"]{background:#FF8A00}
-.xctl .btn{flex:1 1 100%}
 /* pluie sur le pare-brise + essuie-glace */
 .xwet{position:absolute;left:0;right:0;top:0;bottom:calc(min(100vw,560px)*.44);z-index:1;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .35s}
 #s-exo.poste .xwet{opacity:1}
@@ -535,8 +521,8 @@ html,body{font-family:var(--f);font-feature-settings:"ss01","cv11"}
 .screen.dimbg{background:var(--nuit)}
 .xlights{grid-template-columns:repeat(3,1fr)}
 /* Fluidité : pas de flou d'arrière-plan sur ce qui reste affiché pendant la conduite (le flou d'une 3D animée coûte cher) */
-.xspeed,.xtitle,.xgap,.xfound,.xlight,.lab,.olist li,.lower3 .chip{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.xspeed,.xtitle,.xgap,.xfound{background:rgba(255,255,255,.9)}
+.xspeed,.xtitle,.xgap,.xlight,.lab,.olist li,.lower3 .chip{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.xspeed,.xtitle,.xgap{background:rgba(255,255,255,.9)}
 .xlight{background:rgba(255,255,255,.92)}
 .lab{background:rgba(255,255,255,.94)}
 .olist li{background:rgba(255,255,255,.93)}
@@ -1513,12 +1499,11 @@ html.lf #caption{letter-spacing:.012em;line-height:1.55;word-spacing:.08em}
 @media (max-width:359px){.ac-moi{padding-right:13px}.ac-top .stk-pill{padding:0 12px 0 9px}}
 /* plus aucun flou d'arrière-plan : sur un fond uni il ne se voit pas mais coûte cher au défilement,
    et devant la 3D il faisait sauter le haut du décor sur les écrans 1× */
-.glass,.ibtn.glass,.xmsg,.seekflash,.tabbar,.illu-card{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.glass,.ibtn.glass,.seekflash,.tabbar,.illu-card{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .ibtn.glass{background:var(--verre-net)}
 
 .tabbar{background:#fff}
 
-.xmsg{background:rgba(255,255,255,.95)}
 .seekflash{background:rgba(255,255,255,.7)}
 
 /* ================= TYPOGRAPHIE =================
@@ -1779,7 +1764,6 @@ html.grand .rf-seg button{padding-left:4px;padding-right:4px;font-size:13px}
 .xq-multi.plus{background:#FFE9D2;color:#8A4300;border-radius:9px}
 .xq-multi.plus::before{content:'';display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;background:currentColor;-webkit-mask:var(--m2) center/contain no-repeat;mask:var(--m2) center/contain no-repeat;--m2:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 7 3 3 5-6'/%3E%3Cpath d='m3 18 3 3 5-6'/%3E%3Cpath d='M15 7h6M15 18h6'/%3E%3C/svg%3E")}
 /* le verdict du feu orange passe sous le médaillon du feu, jamais dessus */
-#s-exo.conduite .xmsg{top:calc(env(safe-area-inset-top) + 218px)}
 /* dans le lecteur, un message ne couvre pas le titre du cours */
 #s-cours.active~.gtoast:not(.bas){top:calc(env(safe-area-inset-top) + 74px)}
 
