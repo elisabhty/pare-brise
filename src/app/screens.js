@@ -280,6 +280,7 @@ export function setupScreens() {
     const from = currentScreen() || 'planning';
     if (kind === 'cours') { Voice.unlock(); Sound.init(); show('cours', { course: ref, play: true, slate: slateOf(ref) }); }
     else if (kind === 'serie') startSerie(ref, { retour: from });
+    else if (kind === 'bilan') lanceBilan(BILAN('bilan:' + ref), from);
     else Exos.run(ref, from);
   } });
   $('#meBtn').addEventListener('click', () => { haptic(); Sound.ui('tap'); openProfil(openSheet, renderHome); });

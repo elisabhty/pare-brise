@@ -2,7 +2,8 @@
    L'écran : les jours en une bande qu'on fait glisser, les activités du jour choisi, un bouton. « Mon rythme » se règle dans une feuille.
    La bulle de l'onglet compte les activités qui restent aujourd'hui. */
 import { $, $$, esc, store, haptic, but } from './util.js';
-import { COURSES, EXOS, SERIES, course, courseNumber } from './content.js';
+import { COURSES, EXOS, SERIES, ETAPES, course, courseNumber, etapeDe } from './content.js';
+import { N_BILAN } from './chemin-core.js';
 import { courseState, seriesBest, NIVEAU } from './progress.js';
 import { iso, fromIso, today, addD, wd, diffD, JL, longJour, relJour } from './dates.js';
 import { buildOrder, replan, lateItems, sessionOf, lastDay, preview, refDe, partieDe } from './planning-core.js';
@@ -20,6 +21,7 @@ export const coupe = c => { if (!c || c !== COURSES[0]) return 0; return Math.ma
 let ORDER = null;
 export const order = () => ORDER || (ORDER = buildOrder(COURSES, {
   seriesOf: () => [], exosOf, parties: c => { const k = coupe(c); return k ? [cfg.minutesCours({ scenes: c.scenes.slice(0, k) }), cfg.minutesCours({ scenes: c.scenes.slice(k) })] : null; },
+  bilanDe: c => { const e = etapeDe(c); return e && e.cours[e.cours.length - 1] === c ? e.id : null; },
   minCours: c => cfg.minutesCours(c), minSerie: s => Math.max(3, Math.round(s.questions.length * 0.45)), minExo: e => parseInt(e.duree, 10) || 3
 }));
 const minOf = id => (order().find(o => o.id === id) || { min: 0 }).min;
@@ -31,6 +33,7 @@ export function isDone(id) {
   if (k === 'c') return !!st.done || (partieDe(id) === 1 && st.scene >= coupe(course(ref)));
   if (k === 's') return seriesBest(ref) !== undefined;
   if (k === 'x') return !!exoBest(ref);
+  if (k === 'e') return !!exoBest('e-' + ref);
   if (k === 'b') return (exoRuns()['x-exam-blanc'] || 0) >= +ref;
   return false;
 }
@@ -38,6 +41,7 @@ const IC = {
   cours: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4V5.5Z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H14a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6V5.5Z"/>',
   serie: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/>',
   exo: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2"/><path d="M12 14.2v6.3M9.9 11.4 4 9.6M14.1 11.4 20 9.6"/>',
+  bilan: '<path d="M7 21V4M7 5h10l-2.4 3.5L17 12H7"/>',
   blanc: '<path d="M9 4.5h6M9 4.5A1.5 1.5 0 0 0 7.5 6H6a1.5 1.5 0 0 0-1.5 1.5v11A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-11A1.5 1.5 0 0 0 18 6h-1.5A1.5 1.5 0 0 0 15 4.5"/><path d="m8.5 13 2.3 2.3L15.5 10.5"/>'
 };
 const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
@@ -46,27 +50,30 @@ export function meta(id) {
   if (k === 'c') { const c = course(ref); return { kind: 'cours', titre: c ? c.titre : ref, sous: c ? `Cours ${courseNumber(c)}${pt ? (pt === 1 ? ', chapitres 1 et 2' : ', la suite') : ''} · ${min} min` : '', min }; }
   if (k === 's') { const s = SERIES.get(ref); return { kind: 'serie', titre: s ? s.titre : ref, sous: `Série · ${s ? s.questions.length : ''} questions`, min }; }
   if (k === 'x') { const e = EXOS.find(x => x.id === ref); const pr = e && e.meca === 'examen'; return { kind: 'exo', titre: e ? (pr ? `Pratique : ${e.titre}` : e.titre) : ref, sous: pr ? `${e.situations.length} questions · ${min} min` : `Défi 3D · ${e ? e.duree : ''}`, min }; }
+  if (k === 'e') { const e = ETAPES.find(x => x.id === ref); return { kind: 'bilan', titre: `Bilan : ${e ? e.nom : ref}`, sous: `${N_BILAN} questions · ${min} min`, min }; }
   return { kind: 'blanc', titre: `Examen blanc n°${ref}`, sous: '40 questions, comme à l’examen', min };
 }
 export function launch(id) {
   haptic(); Sound.ui('tap');
   const k = id[0], ref = refDe(id);
-  cfg.ouvrir(k === 'c' ? 'cours' : k === 's' ? 'serie' : 'exo', k === 'b' ? 'x-exam-blanc' : ref);
+  cfg.ouvrir(k === 'c' ? 'cours' : k === 's' ? 'serie' : k === 'e' ? 'bilan' : 'exo', k === 'b' ? 'x-exam-blanc' : ref);
 }
 
 /* ---------- le plan ---------- */
 /* un ancien planning (séries, anciens exercices) est réparti à nouveau sur le parcours actuel, avec les mêmes réglages */
 export function getPlan() {
   const p = store.get('plan', null); if (!p) return null;
-  const ids = new Set(order().map(o => o.id));
+  const ids = new Set(order().map(o => o.id)), sig = [...ids].reduce((h, id) => { for (const c of id) h = (Math.imul(h, 33) ^ c.charCodeAt(0)) >>> 0; return h; }, 5381).toString(36);
+  // l'ordre des cours a changé : ce qui reste est replacé dans le nouvel ordre, ce qui est fait reste à sa date
+  if (p.ordre !== sig && !(p.sessions || []).some(s => s.items.some(id => !ids.has(id)))) { const n = Object.assign(replan(p, order(), isDone, today()), { ordre: sig }); store.set('plan', n); return n; }
   // un plan fait avant l'ajout de cours (ou d'une pratique) est refait : rien de nouveau ne doit rester hors planning
   const planned = new Set((p.sessions || []).flatMap(s => s.items));
-  if ((p.sessions || []).some(s => s.items.some(id => !ids.has(id))) || order().some(o => !planned.has(o.id) && !isDone(o.id))) { const n = replan(Object.assign({}, p, { sessions: [] }), order(), isDone, today()); store.set('plan', n); return n; }
+  if ((p.sessions || []).some(s => s.items.some(id => !ids.has(id))) || order().some(o => !planned.has(o.id) && !isDone(o.id))) { const n = Object.assign(replan(Object.assign({}, p, { sessions: [] }), order(), isDone, today()), { ordre: sig }); store.set('plan', n); return n; }
   return p;
 }
 function savePlan(p) { store.set('plan', p); refreshBadge(); }
 /* le jour où une activité a été faite */
-const faitA = id => { const r = refDe(id); return (id[0] === 'c' ? courseState(r).t : id[0] === 'x' ? (exoBest(r) || {}).at : 0) || 0; };
+const faitA = id => { const r = refDe(id); return (id[0] === 'c' ? courseState(r).t : id[0] === 'x' || id[0] === 'e' ? (exoBest((id[0] === 'e' ? 'e-' : '') + r) || {}).at : 0) || 0; };
 const faitLe = id => { const t = faitA(id); return t ? iso(new Date(t)) : null; };
 /* ce qui a déjà été fait aujourd'hui compte dans la séance du jour : un planning créé après la première activité ne redonne pas tout.
    La séance garde la durée choisie : au-delà, le travail le plus ancien est fait, hors calendrier (Julien : « 12 activités, 90 min ») */

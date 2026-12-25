@@ -13,11 +13,12 @@ export const BILAN = id => id && id.startsWith('bilan:') ? ETAPES.find(e => e.id
 
 /* les 43 arrêts du chemin, dans l'ordre : chaque cours, puis le bilan de son étape */
 export function arrets() {
+  const tM = Math.max(1, ...COURSES.map(c => courseState(c.id).t || 0));   // le dernier cours touché : sa vidéo vient d'être vue, sa pratique l'attend tout de suite
   const er = new Set(erreurs().map(id => (question(id) || {}).cours));
   return ETAPES.flatMap(e => [...e.cours.map(c => {
     const st = courseState(c.id), p = pratique(c.id), b = p && meilleur(p.id), ok = !p || (!!b && (b.score >= NIVEAU || !er.has(c.id))), r = p && enRoute(p.id), tr = enRoute('t-' + c.id), n = c.scenes.length;
     const pt = st.done ? 0 : Math.max((st.scene || 0) / Math.max(1, n - 1), tr ? tr.rep.length / tr.n : 0);
-    return { id: c.id, num: courseNumber(c), titre: c.titre, un: !!st.done, deux: !!st.done && ok, refaire: !!st.done && !!b && !ok, part: pt, encours: st.done ? !!r : pt >= 0.2, t: Math.max(st.t || 0, (r && r.t) || 0) };
+    return { id: c.id, num: courseNumber(c), titre: c.titre, un: !!st.done, deux: !!st.done && ok, refaire: !!st.done && !!b && !ok, part: pt, encours: st.done ? !!r || (!ok && !b && st.t === tM) : pt >= 0.2, t: Math.max(st.t || 0, (r && r.t) || 0) };
   }), (() => { const b = meilleur(cleBilan(e.id)), ok = !!b && b.score >= BILAN_OK * 10; return { id: 'bilan:' + e.id, bilan: true, titre: 'Bilan', un: ok, deux: ok, refaire: !!b && !ok, part: 0, t: (b && b.at) || 0 }; })()]);
 }
 export const E_IDS = ETAPES.map(e => ({ id: e.id, nom: e.nom, ids: [...e.cours.map(c => c.id), 'bilan:' + e.id] }));

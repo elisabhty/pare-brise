@@ -9,10 +9,15 @@ import { Sound } from './sound.js';
 export const MONDE = has3D ? Engine.get('monde') : null;
 /* le paysage de chaque étape, d'après ce dont parle le cours */
 const BIOMES = {
-  panneaux: 'ville', vitesses: 'campagne', priorites: 'ville', distances: 'campagne', alcool: 'village', 'carrefours-feux': 'ville', marquages: 'ville', depassement: 'campagne', 'arret-stationnement': 'ville', autoroute: 'campagne',
-  'usagers-vulnerables': 'village', 'cyclistes-edpm': 'ville', 'poids-lourds-2rm': 'campagne', 'vehicules-prioritaires': 'ville', 'nuit-eclairage': 'foret', intemperies: 'neige', 'montagne-tunnels-pn': 'montagne', 'fatigue-distractions': 'campagne', 'drogues-medicaments': 'village', 'permis-points': 'ville',
-  'poste-conduite': 'campagne', 'securite-passagers': 'village', entretien: 'foret', 'aides-conduite': 'campagne', 'premiers-secours': 'village', 'papiers-assurance': 'ville', infractions: 'ville', ecoconduite: 'foret', 'vehicules-propres': 'campagne', 'changer-direction-voie': 'ville',
-  'placement-chaussee': 'ville', 'intersections-complexes': 'ville', 'anticiper-dangers': 'campagne', 'controles-vehicule': 'village', 'demarches-conducteur': 'ville'
+  // de la ville à la mer : chaque étape a son paysage, et on sent qu'on avance
+  panneaux: 'ville', marquages: 'ville', vitesses: 'campagne',
+  priorites: 'ville', 'carrefours-feux': 'ville', 'intersections-complexes': 'ville', 'changer-direction-voie': 'village',
+  'placement-chaussee': 'campagne', distances: 'campagne', depassement: 'campagne', autoroute: 'campagne', 'arret-stationnement': 'ville',
+  'usagers-vulnerables': 'village', 'cyclistes-edpm': 'village', 'poids-lourds-2rm': 'campagne', 'vehicules-prioritaires': 'ville', 'anticiper-dangers': 'campagne',
+  'nuit-eclairage': 'foret', intemperies: 'neige', 'montagne-tunnels-pn': 'montagne',
+  'poste-conduite': 'foret', 'securite-passagers': 'village', alcool: 'village', 'drogues-medicaments': 'campagne', 'fatigue-distractions': 'campagne', 'premiers-secours': 'village',
+  entretien: 'foret', 'controles-vehicule': 'campagne', 'aides-conduite': 'campagne', ecoconduite: 'foret', 'vehicules-propres': 'ville',
+  'permis-points': 'village', infractions: 'mer', 'papiers-assurance': 'mer', 'demarches-conducteur': 'mer'
 };
 /* les arrêts de la route, dans l'ordre : chaque cours, puis le bilan de son étape ; un portique annonce chaque étape */
 const liste = (C = chemin()) => C.L.map((l, k) => { const e = ETAPES.find(x => (l.bilan ? 'bilan:' + x.id === l.id : x.cours.some(c => c.id === l.id))), bio = l.bilan ? BIOMES[e.cours[e.cours.length - 1].id] : BIOMES[l.id]; return { id: l.id, num: l.num || 0, bilan: !!l.bilan, biome: bio || 'campagne', etat: k === C.i ? 'cours' : l.deux ? 'fait' : l.un ? 'moitie' : 'todo', portique: !l.bilan && e.cours[0].id === l.id ? [`Étape ${e.num}`, e.nom] : null }; });

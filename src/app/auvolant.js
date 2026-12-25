@@ -44,7 +44,8 @@ function note(m, id, o) { const f = Object.assign({}, faits()), k = cleDe(m, id)
    aide, et elle est faite. { L (les leçons), i (où il en est, -1 : tout est fait), la (son id), E (les étapes) } */
 const NOMS = ['Guidé', 'Sans aide'];
 export function cheminC(m = boite()) {
-  const L = leconsDe(m).map((l, k) => { const f = faitDe(m, l.id), e = f.etoiles || 0; return { id: l.id, num: k + 1, titre: l.nom, un: !!f.avec || e > 0, deux: e >= 2, refaire: e === 1, part: 0, encours: false, t: f.t || 0, etoiles: e, sous: e >= 2 ? `${'★'.repeat(e)}${'☆'.repeat(3 - e)}` : '' }; }), i = ici(L);
+  const tM = Math.max(1, ...leconsDe(m).map(l => faitDe(m, l.id).t || 0));   // la dernière leçon touchée : faite avec Plot, elle attend d'être refaite sans aide
+  const L = leconsDe(m).map((l, k) => { const f = faitDe(m, l.id), e = f.etoiles || 0; return { id: l.id, num: k + 1, titre: l.nom, un: !!f.avec || e > 0, deux: e >= 2, refaire: e === 1, part: 0, encours: !!f.avec && !e && f.t === tM, t: f.t || 0, etoiles: e, sous: e >= 2 ? `${'★'.repeat(e)}${'☆'.repeat(3 - e)}` : '' }; }), i = ici(L);
   return { L, i, la: i >= 0 ? L[i].id : null, E: etapes(ETAPES_C.map(e => ({ ...e, ids: leconsDe(m).filter(l => l.groupe === e.id).map(l => l.id) })), L, i) };
 }
 /* pour l'accueil de ceux qui viennent apprendre à conduire : la prochaine leçon, et où ils en sont */

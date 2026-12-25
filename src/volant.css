@@ -599,7 +599,7 @@ html.grand .pi-dit{font-size:22px;line-height:27px;min-height:81px}html.grand .p
 .pas2 i svg{width:19px;height:19px}.pas2 .fait i{background:#fff;color:var(--bleu);box-shadow:none}.pas2 .ici i{background:var(--orange);color:var(--encre-b);box-shadow:none}
 .pas2 span{display:grid;font-size:17px;font-weight:700;line-height:1.15}.pas2 small{font-size:13px;font-weight:600;color:var(--second)}.pas2 .apres span{color:var(--second)}
 .pas2 s{height:3px;border-radius:2px;background:#7FA2F5;text-decoration:none}.pas2 s.fait{background:#fff}
-#pvPas .note{margin:8px 0 0;font-size:16px}
+#pvPas{min-height:56px}#pvPas .note{margin:8px 0 0;font-size:16px}
 /* ce qui vient après, et tout le reste */
 .ensuite{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;margin:14px 0 0}
 .ensuite button{min-height:48px;border:0;background:none;color:#fff;font:inherit;text-align:left}

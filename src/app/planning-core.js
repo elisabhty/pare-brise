@@ -24,19 +24,20 @@ export function bestStreak(days, jours = null) {
 export function prochainJour(t, jours = null) { let d = addD(t, 1), g = 0; while (repos(d, jours) && g++ < 7) d = addD(d, 1); return d; }
 
 /* ---------- Ordre du parcours ---------- */
-/* Pour chaque cours : le cours, sa série de questions, puis ses exercices 3D. Les examens blancs arrivent à 60 % et 85 % du
-   programme, puis deux à la fin, juste avant le jour J. */
+/* Pour chaque cours : le cours, sa série de questions, puis ses exercices 3D ; au bout de chaque étape, son bilan (« e:étape »). Les examens
+   blancs arrivent vers 60 % et 85 % du programme, à la fin d'une étape, puis deux à la fin, juste avant le jour J. */
 /* un cours peut se faire en deux fois (parties : [minutes, minutes]) : la première séance d'un débutant reste courte */
 export const refDe = id => id.slice(2).split('~')[0];
 export const partieDe = id => +(id.split('~')[1] || 0);
-export function buildOrder(courses, { seriesOf, exosOf, minCours, minSerie, minExo, parties = () => null, blancMin = 25 }) {
-  const out = [], n = courses.length;
-  const marks = { [Math.ceil(n * 0.6)]: 1, [Math.ceil(n * 0.85)]: 2 };
+export function buildOrder(courses, { seriesOf, exosOf, minCours, minSerie, minExo, parties = () => null, bilanDe = () => null, minBilan = 7, blancMin = 25 }) {
+  const out = [], n = courses.length, fins = courses.map((c, i) => (bilanDe(c) ? i + 1 : 0)).filter(Boolean), vers = x => (fins.length ? fins.reduce((a, b) => (Math.abs(b - x) < Math.abs(a - x) ? b : a)) : Math.ceil(x));
+  const marks = { [vers(n * 0.6)]: 1, [vers(n * 0.85)]: 2 };
   courses.forEach((c, i) => {
     const p = parties(c);
     if (p) p.forEach((min, k) => out.push({ id: `c:${c.id}~${k + 1}`, min })); else out.push({ id: 'c:' + c.id, min: minCours(c) });
     seriesOf(c).forEach(s => out.push({ id: 's:' + s.id, min: minSerie(s) }));
     exosOf(c).forEach(e => out.push({ id: 'x:' + e.id, min: minExo(e) }));
+    if (bilanDe(c)) out.push({ id: 'e:' + bilanDe(c), min: minBilan });
     if (marks[i + 1]) out.push({ id: 'b:' + marks[i + 1], min: blancMin });
   });
   out.push({ id: 'b:3', min: blancMin }, { id: 'b:4', min: blancMin });
