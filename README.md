@@ -543,10 +543,11 @@ Chaque leçon se fait en trois fois : **on regarde Plot** (les manœuvres seulem
 - **avec Plot** : un geste à la fois. Une seule commande répond, un doigt orange la montre, les autres s'endorment, et le temps s'arrête tant que le geste n'est pas commencé ;
 - **pour se garer**, une seule grande pédale : on la tient, la voiture roule au pas ; on la lâche, elle s'arrête. Les vraies pédales viennent après, si on veut ;
 - **sans aide**, des lignes bleues montrent où ira la voiture ; elles s'effacent quand la leçon est réussie. « Aide-moi » donne le geste du moment ;
-- **une seule erreur à la fois** (`erreur`) : la cause exacte (`pourquoi`, `causeCale` : « Volant tourné trop tôt », « Tu as reculé 2 m trop loin »), ce qu'il faut faire, et rien d'autre tant qu'on n'a pas agi. Une manœuvre mal partie n'a qu'une issue, « Reprendre » (`reprend`) : la voiture revient au dernier bon endroit ;
+- **une seule erreur à la fois** (`erreur`) : la cause exacte (`pourquoi`, `causeCale` : « Volant tourné trop tôt », « Tu as reculé 2 m trop loin »), ce qu'il faut faire, et rien d'autre tant qu'on n'a pas agi. Une manœuvre mal partie n'a qu'une issue, « Reprendre » (`reprend`) : tout le reste s'endort, plus rien ne bouge, et la voiture revient au dernier bon endroit. Si la faute vient du trajet d'avant (avancé trop loin, braqué trop tard), c'est ce trajet-là qu'on refait (`S.refaire`) ;
+- **l'allure** (`allure`) : tout droit en avant, elle ne fait pas attendre ; près des autres voitures, elle va au pas. Chaque phrase reste le temps d'être lue, même quand le geste est déjà fait ;
 - **un coup de pouce invisible** (`aimant`) : volant au bon cran et voiture à moins de 95 cm du bon chemin, elle y glisse doucement. Au doigt, personne ne vise à 25 cm près ;
 - **là où l'on peut rouler** : `aires` dans `lecons.js`, une par manœuvre (`horsAire`). Le test vérifie que tout le bon chemin y tient ;
-- le haut-parleur réécoute la phrase et le conseil ; le bilan se lit et se réécoute aussi. Les écarts sont en mètres (« Il manquait 3 m »).
+- **le haut-parleur** fait répéter la phrase et le conseil ; le bilan se réécoute aussi. C'est vrai partout où la voix parle : « Réécouter » est sur les pratiques et sur le verdict des défis ; pour couper la voix, le haut-parleur du bandeau. Les écarts sont en mètres (« Il manquait 3 m »).
 
 Sans aide, il faut avoir regardé derrière soi (« Regarder », au bas de l'image), un piéton peut passer, et Plot freine avant qu'on touche quoi que ce soit.
 
