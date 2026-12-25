@@ -1,6 +1,6 @@
 {
  "id": "fatigue-distractions",
- "ordre": 18,
+ "ordre": 25,
  "theme": "conducteur",
  "titre": "Fatigue et distractions",
  "accroche": "garder la tête à la route",
@@ -41,10 +41,10 @@
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 18 · Le conducteur",
+   "eyebrow": "Cours 23 · Le conducteur",
    "titre": "Fatigue et distractions",
    "sous": "garder la tête à la route",
-   "dire": "Tu conduis depuis longtemps. Tes paupières deviennent lourdes, ton attention baisse. Cours numéro 18 : la fatigue et les distractions. Regarde : à 90 kilomètres heure, une seconde d’inattention, c’est 27 mètres parcourus sans regarder la route.",
+   "dire": "Tu conduis depuis longtemps. Tes paupières deviennent lourdes, ton attention baisse. Cours numéro 25 : la fatigue et les distractions. Regarde : à 90 kilomètres heure, une seconde d’inattention, c’est 27 mètres parcourus sans regarder la route.",
    "vitesse": 90,
    "decor": {
     "env": "autoroute",
@@ -95,7 +95,7 @@
      "à 130 km/h"
     ]
    ],
-   "dire": "Regarde : en une seconde, à 50, tu parcours environ 15 mètres. À 90, c’est 27 mètres. Et à 130, 39 mètres. C’est ta vitesse sans le zéro, fois 3, comme au cours 4. Essaie avec 90 : 9 fois 3, 27 mètres. Et lire un message prend bien plus qu’une seconde.",
+   "dire": "Regarde : en une seconde, à 50, tu parcours environ 15 mètres. À 90, c’est 27 mètres. Et à 130, 39 mètres. C’est ta vitesse sans le zéro, fois 3. Essaie avec 90 : 9 fois 3, 27 mètres. Et lire un message prend bien plus qu’une seconde.",
    "vitesse": 90,
    "decor": {
     "env": "autoroute",
@@ -1050,7 +1050,7 @@
   {
    "type": "fin",
    "ch": 1,
-   "eyebrow": "Fin du cours 18",
+   "eyebrow": "Fin du cours 25",
    "titre": "Ce qu’il faut retenir",
    "stats": [
     [

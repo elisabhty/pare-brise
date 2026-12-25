@@ -1,8 +1,8 @@
 {
  "id": "autoroute",
- "ordre": 10,
+ "ordre": 11,
  "theme": "circulation",
- "titre": "Autoroute et voies rapides",
+ "titre": "L’autoroute",
  "accroche": "Rouler vite, en sécurité",
  "resume": "Entrer sur l’autoroute, choisir ta voie, garder tes distances, réagir en cas de panne, et le corridor de sécurité.",
  "affiche": [
@@ -71,9 +71,9 @@
    "type": "titre",
    "ch": 0,
    "eyebrow": "Cours 10 · La circulation routière",
-   "titre": "Autoroute et voies rapides",
+   "titre": "L’autoroute",
    "sous": "vitesse et rigueur",
-   "dire": "Tu arrives à l’entrée d’une autoroute. Autour de toi, camions et voitures accélèrent. Cours numéro 10 : l’autoroute et les voies rapides. On y roule vite : la moindre erreur devient très grave.",
+   "dire": "Tu arrives à l’entrée d’une autoroute. Autour de toi, camions et voitures accélèrent. Cours numéro 11 : l’autoroute et les voies rapides. On y roule vite : la moindre erreur devient très grave.",
    "vitesse": 110,
    "decor": {
     "env": "autoroute",
@@ -421,7 +421,7 @@
      "110 au maximum · 100 sous la pluie ou en probatoire"
     ]
    ],
-   "dire": "Te voilà sur l’autoroute : ta voie normale, c’est celle de droite. Tu doubles par la gauche, puis tu reviens à droite. Marche arrière, demi-tour et arrêt hors urgence sont interdits : derrière toi, tout le monde arrive vite. Sortie ratée ? Continue jusqu’à la suivante. L’autoroute commence à ce panneau bleu, avec une route qui passe sous un pont. Piétons, vélos et petits scooters de 50 centimètres cubes y sont interdits. La voie rapide, c’est la route à chaussées séparées du cours 2 : les deux sens sont séparés au milieu. Là, c’est 110 au maximum. Sous la pluie ou en permis probatoire : 100.",
+   "dire": "Te voilà sur l’autoroute : ta voie normale, c’est celle de droite. Tu doubles par la gauche, puis tu reviens à droite. Marche arrière, demi-tour et arrêt hors urgence sont interdits : derrière toi, tout le monde arrive vite. Sortie ratée ? Continue jusqu’à la suivante. L’autoroute commence à ce panneau bleu, avec une route qui passe sous un pont. Piétons, vélos et petits scooters de 50 centimètres cubes y sont interdits. La voie rapide, c’est la route à chaussées séparées, comme au cours sur les vitesses : les deux sens sont séparés au milieu. Là, c’est 110 au maximum. Sous la pluie ou en permis probatoire : 100.",
    "decor": {
     "env": "autoroute",
     "kmh": 110,
@@ -788,7 +788,7 @@
    "ch": 1,
    "eyebrow": "Les distances",
    "titre": "Deux chevrons",
-   "dire": "Tu roules vite, derrière une autre voiture. Sur certaines autoroutes, de grandes flèches en V sont peintes sur ta voie : ce sont les chevrons. Garde au moins deux chevrons entre toi et la voiture de devant. Un chevron, danger ; deux chevrons, sécurité. À cette vitesse, il te faut de la place pour freiner. Sans chevrons, garde deux traits de la bande d’arrêt d’urgence, comme au cours 4. Bouchon soudain devant toi ? Allume tes feux de détresse pour prévenir ceux qui te suivent.",
+   "dire": "Tu roules vite, derrière une autre voiture. Sur certaines autoroutes, de grandes flèches en V sont peintes sur ta voie : ce sont les chevrons. Garde au moins deux chevrons entre toi et la voiture de devant. Un chevron, danger ; deux chevrons, sécurité. À cette vitesse, il te faut de la place pour freiner. Sans chevrons, garde deux traits de la bande d’arrêt d’urgence. Bouchon soudain devant toi ? Allume tes feux de détresse pour prévenir ceux qui te suivent.",
    "env": "autoroute",
    "kmh": 78,
    "camera": "fixe",
@@ -1884,7 +1884,7 @@
   {
    "type": "fin",
    "ch": 2,
-   "eyebrow": "Fin du cours 10",
+   "eyebrow": "Fin du cours 11",
    "titre": "Ce qu’il faut retenir",
    "stats": [
     [

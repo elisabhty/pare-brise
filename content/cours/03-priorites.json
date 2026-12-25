@@ -1,8 +1,8 @@
 {
  "id": "priorites",
- "ordre": 3,
+ "ordre": 4,
  "theme": "circulation",
- "titre": "Les priorités aux intersections",
+ "titre": "Les priorités",
  "accroche": "qui passe en premier ?",
  "resume": "Priorité à droite, prioritaire une seule fois, route prioritaire, stop, cédez-le-passage et giratoire.",
  "affiche": [
@@ -70,11 +70,11 @@
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 3 · La circulation routière",
-   "titre": "Les priorités aux intersections",
+   "eyebrow": "Cours 4 · La circulation routière",
+   "titre": "Les priorités",
    "sous": "qui passe en premier ?",
    "vitesse": 50,
-   "dire": "Tu approches d’une intersection. Des voitures et un vélo arrivent de plusieurs côtés. Cours numéro 3 : les priorités. À chaque intersection, une seule question : qui passe en premier ? Ce cours te donne la réponse, cas par cas.",
+   "dire": "Tu approches d’une intersection. Des voitures et un vélo arrivent de plusieurs côtés. Cours numéro 4 : les priorités. À chaque intersection, une seule question : qui passe en premier ? Ce cours te donne la réponse, cas par cas.",
    "decor": {
     "env": "ville",
     "kmh": 25,
@@ -1006,7 +1006,7 @@
   {
    "type": "fin",
    "ch": 2,
-   "eyebrow": "Fin du cours 3",
+   "eyebrow": "Fin du cours 4",
    "titre": "Ce qu’il faut retenir",
    "stats": [
     [

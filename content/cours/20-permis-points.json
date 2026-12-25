@@ -1,6 +1,6 @@
 {
  "id": "permis-points",
- "ordre": 20,
+ "ordre": 32,
  "theme": "conducteur",
  "titre": "Le permis à points",
  "accroche": "tes points, à garder et à gagner",
@@ -49,10 +49,10 @@
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 20 · Le conducteur",
+   "eyebrow": "Cours 32 · Le conducteur",
    "titre": "Le permis à points",
    "sous": "un capital à protéger",
-   "dire": "Tu viens d’obtenir ton permis et tu roules en ville. Cours numéro 20 : le permis à points. Tu commences avec six points. Ton défi : les garder.",
+   "dire": "Tu viens d’obtenir ton permis et tu roules en ville. Cours numéro 32 : le permis à points. Tu commences avec six points. Ton défi : les garder.",
    "vitesse": 50,
    "decor": {
     "env": "ville",
@@ -603,7 +603,7 @@
   {
    "type": "fin",
    "ch": 1,
-   "eyebrow": "Fin du cours 20",
+   "eyebrow": "Fin du cours 32",
    "titre": "Ce qu’il faut retenir",
    "stats": [
     [

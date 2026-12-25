@@ -561,3 +561,70 @@ html.grand .pi-dit{font-size:22px;line-height:27px;min-height:81px}html.grand .p
 .xdefi.frein .btn[hidden]{display:none}
 /* une réponse choisie devient blanche d'un coup : jamais de texte bleu sur fond bleu, même un instant */
 .xan[aria-pressed="true"],.ex-opt[aria-pressed="true"]{transition:none}
+
+
+/* ============================================================================================================
+   LE CHEMIN (25 décembre 2026). Elisa : « C'est pas clair du tout, le suivi des leçons, l'ordre. »
+   Trois signes, les mêmes sur la route, sur le tableau et dans la liste. Plein et coché : fait. Orange : maintenant. Creux : après.
+   ============================================================================================================ */
+/* le disque d'une leçon : son numéro, et l'anneau de ce qui est fait */
+.ch-d{--c:var(--bleu);--f:#D5DEEC;position:relative;flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font-style:normal;color:var(--encre-b);background:conic-gradient(var(--c) calc(var(--p,0)*360deg),var(--f) 0)}
+.ch-d::before{content:"";position:absolute;inset:3px;border-radius:50%;background:#fff}
+.ch-d>*{position:relative}.ch-d b{font-family:var(--fd);font-size:17px;font-weight:700;line-height:1}.ch-d svg{width:20px;height:20px}
+.ch-d.fait{background:var(--c);color:#fff}.ch-d.fait::before{display:none}.ch-d.fait svg{width:22px;height:22px}
+.ch-d.ici{--c:var(--bleu);background:var(--orange)}.ch-d.ici::before{background:var(--orange);inset:0}.ch-d.ici.moitie::after,.ch-d.ici.entame::after{content:"";position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p,0)*360deg),#FFD9B5 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px))}
+
+/* ---------- la frise : l'étape, sur le bord du tableau ---------- */
+.frisee>.j-p{display:none!important}.frisee>.jauge .j-f{stroke-width:5}
+.frise{position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:0;margin:0;padding:0;list-style:none;z-index:4}
+.frise li{position:absolute;width:0;height:0}
+.frise button{position:absolute;left:-24px;top:-24px;width:48px;height:48px;display:grid;place-items:center;padding:0;border:0;background:none;-webkit-tap-highlight-color:transparent}
+.frise .ch-d{--c:#fff;--f:#7FA2F5;width:30px;height:30px;color:#fff;transition:transform .34s cubic-bezier(.34,1.4,.64,1)}
+.frise .ch-d::before{inset:2.5px;background:var(--bleu)}.frise .ch-d b{font-size:15px}.frise .ch-d svg{width:16px;height:16px}
+.frise .ch-d.fait{color:var(--bleu)}.frise .ch-d.fait svg{width:19px;height:19px}
+.frise .ch-d.ici{width:36px;height:36px;color:var(--encre-b);box-shadow:0 0 0 3px #fff}.frise .ch-d.ici b{font-size:18px}.frise .ch-d.ici::before{background:var(--orange);inset:0}.frise .ch-d.ici::after{display:none!important}
+.frise .vu .ch-d:not(.ici){transform:scale(1.22);box-shadow:0 0 0 3px var(--bleu),0 0 0 5.5px #fff}
+.frise .vu .ch-d.ici{transform:scale(1.08)}
+.frise .change .ch-d{animation:chSaute .62s cubic-bezier(.3,1.5,.5,1) both}@keyframes chSaute{0%{transform:scale(.55)}55%{transform:scale(1.3)}100%{transform:scale(1)}}
+.frise.neuve button{animation:chVient .34s ease-out both}@keyframes chVient{from{opacity:0}}
+.pied.frisee{padding-top:22px}
+
+/* ---------- le tableau ---------- */
+.sur.deux{display:flex;justify-content:space-between;gap:12px}.sur.deux>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sur.deux>.num{flex:none}
+.titre.une{white-space:nowrap;overflow:hidden;line-height:1.16}.titre.une.neuf{animation:xcNeuf .26s ease both}
+/* les deux temps : le même geste partout, d'abord on regarde, ensuite on fait */
+.pas2{display:grid;grid-template-columns:auto minmax(14px,1fr) auto;align-items:center;gap:10px;margin:12px 0 0}
+.pas2>button{min-height:44px;display:flex;align-items:center;gap:10px;padding:0;border:0;background:none;color:#fff;font:inherit;text-align:left}
+.pas2 i{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;font-family:var(--fd);font-size:16px;font-style:normal;font-weight:700;color:#fff;box-shadow:inset 0 0 0 2.5px #7FA2F5;transition:background .3s}
+.pas2 i svg{width:19px;height:19px}.pas2 .fait i{background:#fff;color:var(--bleu);box-shadow:none}.pas2 .ici i{background:var(--orange);color:var(--encre-b);box-shadow:none}
+.pas2 span{display:grid;font-size:17px;font-weight:700;line-height:1.15}.pas2 small{font-size:13px;font-weight:600;color:var(--second)}.pas2 .apres span{color:var(--second)}
+.pas2 s{height:3px;border-radius:2px;background:#7FA2F5;text-decoration:none}.pas2 s.fait{background:#fff}
+#pvPas .note{margin:8px 0 0;font-size:16px}
+/* ce qui vient après, et tout le reste */
+.ensuite{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;margin:14px 0 0}
+.ensuite button{min-height:48px;border:0;background:none;color:#fff;font:inherit;text-align:left}
+.en-l{min-width:0;display:grid;padding:4px 0}.en-l small{font-size:13px;font-weight:600;line-height:1.2;color:var(--second)}.en-l b{font-size:17px;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.en-t{display:flex;align-items:center;gap:6px;padding:0 12px 0 18px!important;border-radius:24px;background:var(--touche)!important;font-size:16px!important;font-weight:700!important;white-space:nowrap}.en-t svg{width:18px;height:18px;opacity:.85}.ensuite button:active{opacity:.7}
+#v-parcours{min-height:max(210px,calc(100% - 404px))}#pvCarte{min-height:0}#pvCarte>.btn{margin-top:14px}
+#pvFiche{margin-left:auto}
+
+/* ---------- « Mon parcours » ---------- */
+.ch-h p{display:flex;align-items:center;gap:12px;font-weight:600}.ch-b{flex:1;height:8px;border-radius:4px;background:#E3EAF6;overflow:hidden}.ch-b i{display:block;height:100%;border-radius:4px;background:var(--bleu)}.ch-h p>span:last-child{flex:none}
+.bs-head.ch-h{padding-right:0;margin-bottom:6px}.ch-h h2{padding-right:56px}
+.chemin h3{margin:0;font:inherit}.chemin section+section{border-top:1px solid var(--filet-n)}
+.ch-t{width:100%;min-height:68px;display:flex;align-items:center;gap:14px;padding:10px 0;border:0;background:none;color:var(--encre-b);font:inherit;text-align:left}
+.ch-t>span{flex:1;min-width:0;display:grid;gap:1px}.ch-t b{font-family:var(--fd);font-size:21px;font-weight:700;line-height:1.15}.ch-t small{font-size:15px;font-weight:500;color:var(--gris)}
+.ch-t .rg-c{transition:transform .22s;transform:rotate(90deg)}.ch-t[aria-expanded="true"] .rg-c{transform:rotate(-90deg)}
+.ch-e{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:14px;font-family:var(--fd);font-size:21px;font-style:normal;font-weight:700;color:var(--encre-b);background:#E9EFF9}.ch-e svg{width:25px;height:25px}.ch-e.fait{background:var(--bleu);color:#fff}.ch-e.ici{background:var(--orange)}
+.chemin ol{margin:0 0 14px;padding:0;list-style:none}.chemin ol.neuf{animation:xcNeuf .24s ease both}
+.chemin li{position:relative}
+.chemin li>button{position:relative;width:100%;min-height:60px;display:flex;align-items:center;gap:17px;padding:9px 0 9px 3px;border:0;background:none;color:var(--encre-b);font:inherit;text-align:left}
+.chemin li>button>span{flex:1;min-width:0;display:grid;gap:1px}.chemin li b{font-size:18px;font-weight:600;line-height:1.25}.chemin li .ch-d b{font-size:17px;font-weight:700}.chemin li small{font-size:15px;line-height:1.25;color:var(--gris)}
+/* la route entre deux leçons : bleue là où l'on est passé */
+.chemin li+li::before{content:"";position:absolute;left:20px;top:-14px;height:28px;width:4px;border-radius:2px;background:#D5DEEC}.chemin li.fait+li::before{background:var(--bleu)}
+.chemin li.todo b{font-weight:500}.chemin li.ici>button{border-radius:18px;background:#FFF1E2;margin:4px -10px;padding:11px 10px 11px 13px;width:calc(100% + 20px)}.chemin li.ici b{font-weight:700}.chemin li.ici small{color:#8A4306;font-weight:600}.chemin li.moitie:not(.ici) small{color:#8A4306;font-weight:600}
+.chemin li.ici .rg-c{color:#8A4306}.chemin li>button:active{opacity:.65}
+.ch-fin{width:100%;min-height:68px;display:flex;align-items:center;gap:14px;margin:0;padding:10px 0;border:0;border-top:1px solid var(--filet-n);background:none;color:var(--encre-b);font:inherit;text-align:left}.ch-fin>svg:first-child{flex:none;box-sizing:border-box;width:44px;height:44px;padding:9px;border-radius:14px;background:#E9EFF9}.ch-fin>span{flex:1;display:grid;gap:1px}.ch-fin b{font-family:var(--fd);font-size:21px;font-weight:700;line-height:1.15}.ch-fin small{font-size:15px;color:var(--gris)}
+@media(prefers-reduced-motion:reduce){.frise .change .ch-d,.frise.neuve button,.titre.une.neuf,.chemin ol.neuf{animation:none}.frise .ch-d{transition:none}}
+#cdBoite{margin-left:auto}#cdBoite[hidden]{display:none}.pied.frisee .pi-but-l{margin:2px 0 0;font-size:16px}
+#v-conduire{min-height:max(210px,calc(100% - 430px))}#s-conduire>.pied{min-height:0}#s-conduire .pied>.btn{margin-top:14px}

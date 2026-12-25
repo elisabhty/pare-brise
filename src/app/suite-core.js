@@ -3,9 +3,10 @@
 
    L'état reçu : { jj: { etape, j, heure, neph, resa }, but, pointFait, enRoute, coursEnCours, finie, rdv, absence, actif, sues, dues, rappelFait,
      reprise: { num, titre, n } | null, repriseFaite, plan (l'activité du jour, déjà mise en mots) | null, pratique, coursVus, coursTotal,
-     erreurs, erreursFaites, blancFait, dernier (sur 40) | null, reussis, pret, prochain,
+     bilan: { num, nom, refaire } | null (le bilan de l'étape qu'il vient de finir), erreurs, erreursFaites, blancFait, dernier (sur 40) | null, reussis, pret, prochain,
      conduite: { rang, total, titre, part, fini, commence } | null (ses leçons de conduite) }
    Ce qu'il renvoie : { k (quoi lancer), sur, titre, mot, note, lien: [mot, k], part, barre, geant, sobre (ni semaine, ni flamme) } */
+import { N_BILAN } from './chemin-core.js';
 const pl = (n, m) => `${n} ${m}${n > 1 ? 's' : ''}`;
 const cap = s => s[0].toUpperCase() + s.slice(1);
 export const N_RAPPEL = 6, N_RETOUR = 3;
@@ -56,6 +57,7 @@ function quoi(s) {
   // 7. du neuf : le planning, la pratique d'un cours vu, puis le prochain cours
   if (s.plan) return Object.assign({ k: 'plan', mot: 'Commencer' }, s.plan);
   if (s.pratique) return { k: 'pratique' };
+  if (s.bilan) return { k: 'bilan', sur: `Étape ${s.bilan.num} · ${N_BILAN} questions`, titre: `Bilan : ${s.bilan.nom}`, mot: s.bilan.refaire ? 'Refaire le bilan' : 'Commencer' };
   if (!tout) return { k: 'cours' };
 
   // 8. tous les cours sont vus

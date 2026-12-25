@@ -2,7 +2,7 @@
  "id": "demarches-conducteur",
  "ordre": 35,
  "theme": "notions",
- "titre": "Documents et démarches du conducteur",
+ "titre": "Papiers et démarches",
  "accroche": "les obligations à connaître au quotidien",
  "resume": "Permis, carte grise, assurance, contrôle technique, et les démarches pour acheter ou vendre.",
  "chapitres": [
@@ -47,7 +47,7 @@
    "type": "titre",
    "ch": 0,
    "eyebrow": "Cours 35 · Les notions diverses",
-   "titre": "Documents et démarches du conducteur",
+   "titre": "Papiers et démarches",
    "sous": "les obligations à connaître au quotidien",
    "vitesse": 30,
    "dire": "Tu viens de récupérer une voiture. Avant de prendre la route, regarde ces documents : certains concernent la voiture, d’autres te concernent, toi. Chaque document a ses démarches : on fait le point, avec des exemples simples.",

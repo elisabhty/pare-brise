@@ -1,6 +1,6 @@
 {
  "id": "cyclistes-edpm",
- "ordre": 12,
+ "ordre": 14,
  "theme": "usagers",
  "titre": "Vélos et trottinettes",
  "accroche": "partager la route",
@@ -56,10 +56,10 @@
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 12 · Les autres usagers",
+   "eyebrow": "Cours 14 · Les autres usagers",
    "titre": "Vélos et trottinettes",
    "sous": "partager la route",
-   "dire": "Regarde : une piste cyclable longe la route, juste à côté de toi. Voitures, vélos, trottinettes et piétons se partagent la rue. Cours numéro 12 : les vélos et les trottinettes. Ils vont moins vite que toi, et ils sont beaucoup plus fragiles.",
+   "dire": "Regarde : une piste cyclable longe la route, juste à côté de toi. Voitures, vélos, trottinettes et piétons se partagent la rue. Cours numéro 14 : les vélos et les trottinettes. Ils vont moins vite que toi, et ils sont beaucoup plus fragiles.",
    "vitesse": 30,
    "decor": {
     "env": "ville",
@@ -1290,7 +1290,7 @@
   {
    "type": "fin",
    "ch": 1,
-   "eyebrow": "Fin du cours 12",
+   "eyebrow": "Fin du cours 14",
    "titre": "Ce qu’il faut retenir",
    "stats": [
     [

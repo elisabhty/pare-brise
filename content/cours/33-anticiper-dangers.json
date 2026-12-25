@@ -1,6 +1,6 @@
 {
  "id": "anticiper-dangers",
- "ordre": 33,
+ "ordre": 17,
  "theme": "conducteur",
  "titre": "Anticiper les dangers",
  "accroche": "voir le risque avant qu’il apparaisse",
@@ -50,7 +50,7 @@
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 33 · Le conducteur",
+   "eyebrow": "Cours 17 · Le conducteur",
    "titre": "Anticiper les dangers",
    "sous": "voir le risque avant qu’il apparaisse",
    "vitesse": 30,
@@ -1378,7 +1378,7 @@
   },
   {
    "type": "fin",
-   "eyebrow": "Fin du cours 33",
+   "eyebrow": "Fin du cours 17",
    "titre": "Ce qu’il faut retenir",
    "stats": [
     [

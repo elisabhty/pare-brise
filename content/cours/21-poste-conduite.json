@@ -2,7 +2,7 @@
  "id": "poste-conduite",
  "ordre": 21,
  "theme": "vehicule",
- "titre": "S’installer et quitter son véhicule",
+ "titre": "S’installer au volant",
  "accroche": "avant même de démarrer",
  "resume": "Régler ton siège, ton appui-tête, tes rétroviseurs et ta ceinture, puis partir et quitter ta voiture en sécurité.",
  "affiche": [
@@ -54,8 +54,8 @@
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 21 · Prendre et quitter son véhicule",
-   "titre": "S’installer et quitter son véhicule",
+   "eyebrow": "Cours 24 · Prendre et quitter son véhicule",
+   "titre": "S’installer au volant",
    "sous": "avant même de démarrer",
    "dire": "Au volant, tout est réglé pour quelqu’un d’autre. Cours numéro 21 : s’installer, et quitter ta voiture. Regarde ce siège : une bonne position, c’est plus de contrôle et moins de blessures en cas de choc.",
    "decor": {

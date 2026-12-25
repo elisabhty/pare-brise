@@ -1,6 +1,6 @@
 {
  "id": "usagers-vulnerables",
- "ordre": 11,
+ "ordre": 13,
  "theme": "usagers",
  "titre": "Piétons et enfants",
  "accroche": "les plus fragiles d’abord",
@@ -53,10 +53,10 @@
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 11 · Les autres usagers",
+   "eyebrow": "Cours 13 · Les autres usagers",
    "titre": "Piétons et enfants",
    "sous": "les plus fragiles d’abord",
-   "dire": "Tu roules dans une rue commerçante pleine de piétons. Cours numéro 11 : les piétons et les enfants. Regarde-les : face à une voiture, ils sont sans protection. Leur protection, c’est ton attention.",
+   "dire": "Tu roules dans une rue commerçante pleine de piétons. Cours numéro 13 : les piétons et les enfants. Regarde-les : face à une voiture, ils sont sans protection. Leur protection, c’est ton attention.",
    "vitesse": 30,
    "decor": {
     "env": "ville",
@@ -1194,7 +1194,7 @@
   {
    "type": "fin",
    "ch": 2,
-   "eyebrow": "Fin du cours 11",
+   "eyebrow": "Fin du cours 13",
    "titre": "Ce qu’il faut retenir",
    "stats": [
     [

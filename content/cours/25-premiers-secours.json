@@ -1,8 +1,8 @@
 {
  "id": "premiers-secours",
- "ordre": 25,
+ "ordre": 26,
  "theme": "secours",
- "titre": "Protéger, alerter, secourir",
+ "titre": "Les premiers secours",
  "accroche": "les gestes qui sauvent",
  "resume": "Protéger les lieux d’un accident, alerter avec les bons numéros, et faire les bons gestes de secours.",
  "affiche": [
@@ -53,10 +53,10 @@
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 25 · Les premiers secours",
-   "titre": "Protéger, alerter, secourir",
+   "eyebrow": "Cours 26 · Les premiers secours",
+   "titre": "Les premiers secours",
    "sous": "les gestes qui sauvent",
-   "dire": "Devant toi, un accident : deux voitures viennent de se percuter. Ta priorité : éviter un second accident, avec les feux de détresse, puis le triangle. Cours numéro 25 : les premiers secours. Trois mots, dans cet ordre : protéger, alerter, secourir. La loi t’oblige à agir, au minimum en alertant les secours. Ne rien faire est un délit, une infraction grave jugée au tribunal : la non-assistance à personne en danger.",
+   "dire": "Devant toi, un accident : deux voitures viennent de se percuter. Ta priorité : éviter un second accident, avec les feux de détresse, puis le triangle. Cours numéro 26 : les premiers secours. Trois mots, dans cet ordre : protéger, alerter, secourir. La loi t’oblige à agir, au minimum en alertant les secours. Ne rien faire est un délit, une infraction grave jugée au tribunal : la non-assistance à personne en danger.",
    "vitesse": 30,
    "decor": {
     "env": "route",
@@ -910,7 +910,7 @@
   {
    "type": "fin",
    "ch": 2,
-   "eyebrow": "Fin du cours 25",
+   "eyebrow": "Fin du cours 26",
    "titre": "Ce qu’il faut retenir",
    "stats": [
     [

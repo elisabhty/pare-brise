@@ -12,6 +12,7 @@ export function validate(root = '.') {
   const cours = dir(P('content/cours')).map(f => Object.assign(read(f), { _file: path.relative(root, f) }));
   const questions = dir(P('content/questions')).flatMap(f => read(f).map(q => Object.assign(q, { _file: path.relative(root, f) })));
   const series = read(P('content/series.json'));
+  const parcours = read(P('content/parcours.json'));
   const exercices = fs.existsSync(P('content/exercices.json')) ? read(P('content/exercices.json')) : [];
   const TYPES = [...fs.readFileSync(P('src/app/scenes.js'), 'utf8').matchAll(/^  (\w+): \{$/gm)].map(m => m[1]);
   const ACTEURS = ['voiture', 'trottinette', 'velo', 'pieton', 'enfant', 'bus', 'camion', 'tracteur', 'tram', 'train', 'moto', 'biche', 'ambulance', 'police', 'pompiers', 'samu', 'vsav', 'gendarmerie', 'fourgon', 'depanneuse', 'triangle', 'portiere', 'feu', 'ballon'];
@@ -55,6 +56,8 @@ export function validate(root = '.') {
   const SHAPES = ['tri', 'triBas', 'cercle', 'carre', 'octo', 'losange'];
   const uniq = (list, what) => { const seen = new Set(); list.forEach(x => { if (seen.has(x.id)) warn(`${what} en double : ${x.id}`); seen.add(x.id); }); return seen; };
   const themeIds = uniq(themes, 'Thème'), coursIds = uniq(cours, 'Cours'), qIds = uniq(questions, 'Question'), sIds = uniq(series, 'Série');
+  /* le parcours : huit étapes, chaque cours une fois, et son numéro est sa place */
+  { const l = parcours.flatMap(e => e.cours); uniq(parcours, 'Étape'); l.forEach(id => { if (!coursIds.has(id)) warn(`parcours.json : cours inconnu « ${id} »`); }); cours.forEach(c => { const i = l.indexOf(c.id); if (i < 0) warn(`parcours.json : il manque le cours « ${c.id} »`); else if (l.lastIndexOf(c.id) !== i) warn(`parcours.json : « ${c.id} » y est deux fois`); else if (c.ordre !== i + 1) warn(`${c._file} : ordre ${c.ordre}, mais sa place dans parcours.json est ${i + 1}`); (JSON.stringify(c.scenes).match(/Cours numéro \d+/g) || []).forEach(x => { if (+x.slice(13) !== i + 1) warn(`${c._file} : la voix dit « ${x} », c’est le cours ${i + 1}`); }); }); }
   const checkSigns = (list, where) => (list || []).forEach(id => { if (!isSign(id)) warn(`${where} : panneau inconnu « ${id} »`); });
 
   for (const c of cours) {
@@ -141,6 +144,6 @@ export function validate(root = '.') {
     });
   }
   const strip = o => JSON.parse(JSON.stringify(o, (k, v) => (k === '_file' ? undefined : v)));
-  return { errors, types: TYPES, data: strip({ themes, cours, questions, series, exercices }),
+  return { errors, types: TYPES, data: strip({ themes, parcours, cours, questions, series, exercices }),
     stats: { themes: themes.length, cours: cours.length, scenes: cours.reduce((a, c) => a + c.scenes.length, 0), questions: questions.length, series: series.length, exercices: exercices.length } };
 }

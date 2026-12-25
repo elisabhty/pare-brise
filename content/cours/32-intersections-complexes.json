@@ -1,8 +1,8 @@
 {
  "id": "intersections-complexes",
- "ordre": 32,
+ "ordre": 6,
  "theme": "circulation",
- "titre": "Les intersections complexes",
+ "titre": "Carrefours complexes",
  "accroche": "qui commande, et qui croise ta route",
  "resume": "Qui commande au carrefour, comment tourner à gauche, et comment passer avec un tramway.",
  "chapitres": [
@@ -48,8 +48,8 @@
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 32 · La circulation routière",
-   "titre": "Les intersections complexes",
+   "eyebrow": "Cours 6 · La circulation routière",
+   "titre": "Carrefours complexes",
    "sous": "comprendre les trajectoires qui se croisent",
    "vitesse": 30,
    "dire": "Tu approches d’un carrefour où des voitures, un vélo et un tramway peuvent se croiser. Regarde ces flèches : chacune montre une trajectoire, c’est-à-dire le chemin que va suivre un véhicule. Avant de décider, observe aussi les feux, les panneaux et les marquages au sol.",
@@ -1509,7 +1509,7 @@
   },
   {
    "type": "fin",
-   "eyebrow": "Fin du cours 32",
+   "eyebrow": "Fin du cours 6",
    "titre": "Ce qu’il faut retenir",
    "stats": [
     [

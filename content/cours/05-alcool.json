@@ -1,6 +1,6 @@
 {
  "id": "alcool",
- "ordre": 5,
+ "ordre": 23,
  "theme": "conducteur",
  "titre": "Alcool et conduite",
  "accroche": "les taux, et ce qu’ils changent",
@@ -39,11 +39,11 @@
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 5 · Le conducteur",
+   "eyebrow": "Cours 21 · Le conducteur",
    "titre": "Alcool et conduite",
    "sous": "les taux, et ce qu’ils changent",
    "vitesse": 50,
-   "dire": "Une soirée se termine, la musique baisse, tes amis cherchent leurs clés. Avant de prendre le volant, un sujet compte plus que tout : l’alcool. Cours numéro 5 : l’alcool au volant. Les taux d’alcool à connaître, et pourquoi ils existent.",
+   "dire": "Une soirée se termine, la musique baisse, tes amis cherchent leurs clés. Avant de prendre le volant, un sujet compte plus que tout : l’alcool. Cours numéro 23 : l’alcool au volant. Les taux d’alcool à connaître, et pourquoi ils existent.",
    "decor": {
     "env": "ville",
     "kmh": 0,
@@ -338,7 +338,7 @@
   {
    "type": "fin",
    "ch": 1,
-   "eyebrow": "Fin du cours 5",
+   "eyebrow": "Fin du cours 23",
    "titre": "Ce qu’il faut retenir",
    "stats": [
     [

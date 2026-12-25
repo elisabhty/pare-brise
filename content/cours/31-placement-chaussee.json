@@ -1,8 +1,8 @@
 {
  "id": "placement-chaussee",
- "ordre": 31,
+ "ordre": 8,
  "theme": "circulation",
- "titre": "Se positionner sur la chaussée",
+ "titre": "Se placer sur la route",
  "accroche": "choisir la bonne voie au bon moment",
  "resume": "Rouler à droite, lire les flèches, entrer et sortir de l’autoroute, et céder quand ta voie se termine.",
  "chapitres": [
@@ -51,8 +51,8 @@
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 31 · La circulation routière",
-   "titre": "Se positionner sur la chaussée",
+   "eyebrow": "Cours 11 · La circulation routière",
+   "titre": "Se placer sur la route",
    "sous": "choisir la bonne voie au bon moment",
    "vitesse": 90,
    "dire": "Tu roules sur une grande route à plusieurs voies. La chaussée, c’est la partie de la route où roulent les voitures : elle peut avoir plusieurs voies. À la bonne place, tu roules sans gêner les autres, et tu prépares déjà ta prochaine direction. D’abord, la règle générale : en France, on roule à droite.",
@@ -1504,7 +1504,7 @@
   },
   {
    "type": "fin",
-   "eyebrow": "Fin du cours 31",
+   "eyebrow": "Fin du cours 8",
    "titre": "Ce qu’il faut retenir",
    "stats": [
     [

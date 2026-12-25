@@ -1,0 +1,10 @@
+[
+  {"id": "lire", "nom": "Lire la route", "cours": ["panneaux", "marquages", "vitesses"]},
+  {"id": "carrefours", "nom": "Les carrefours", "cours": ["priorites", "carrefours-feux", "intersections-complexes", "changer-direction-voie"]},
+  {"id": "rouler", "nom": "Rouler", "cours": ["placement-chaussee", "distances", "depassement", "autoroute", "arret-stationnement"]},
+  {"id": "partager", "nom": "Partager la route", "cours": ["usagers-vulnerables", "cyclistes-edpm", "poids-lourds-2rm", "vehicules-prioritaires", "anticiper-dangers"]},
+  {"id": "difficile", "nom": "Nuit, pluie, montagne", "cours": ["nuit-eclairage", "intemperies", "montagne-tunnels-pn"]},
+  {"id": "conducteur", "nom": "Toi et tes passagers", "cours": ["poste-conduite", "securite-passagers", "alcool", "drogues-medicaments", "fatigue-distractions", "premiers-secours"]},
+  {"id": "voiture", "nom": "Ta voiture", "cours": ["entretien", "controles-vehicule", "aides-conduite", "ecoconduite", "vehicules-propres"]},
+  {"id": "papiers", "nom": "Tes papiers", "cours": ["permis-points", "infractions", "papiers-assurance", "demarches-conducteur"]}
+]

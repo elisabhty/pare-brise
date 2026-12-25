@@ -1,6 +1,6 @@
 {
  "id": "aides-conduite",
- "ordre": 24,
+ "ordre": 29,
  "theme": "mecanique",
  "titre": "Les aides à la conduite",
  "accroche": "utiles, mais tu restes le pilote",
@@ -41,10 +41,10 @@
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 24 · La mécanique et les équipements",
+   "eyebrow": "Cours 29 · La mécanique et les équipements",
    "titre": "Les aides à la conduite",
    "sous": "utiles, mais tu restes le pilote",
-   "dire": "Regarde ces ondes bleues devant ta voiture : son radar surveille la route. Cours numéro 24 : les aides à la conduite. Les voitures récentes en sont pleines. Elles t’aident, mais c’est toi qui conduis.",
+   "dire": "Regarde ces ondes bleues devant ta voiture : son radar surveille la route. Cours numéro 29 : les aides à la conduite. Les voitures récentes en sont pleines. Elles t’aident, mais c’est toi qui conduis.",
    "vitesse": 80,
    "decor": {
     "env": "autoroute",
@@ -766,7 +766,7 @@
   {
    "type": "fin",
    "ch": 1,
-   "eyebrow": "Fin du cours 24",
+   "eyebrow": "Fin du cours 29",
    "titre": "Ce qu’il faut retenir",
    "stats": [
     [

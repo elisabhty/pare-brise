@@ -1,8 +1,8 @@
 {
  "id": "changer-direction-voie",
- "ordre": 30,
+ "ordre": 7,
  "theme": "circulation",
- "titre": "Changer de direction et de voie",
+ "titre": "Tourner, changer de voie",
  "accroche": "préparer chaque manœuvre sans surprise",
  "resume": "Les 4 étapes, toujours dans le même ordre, pour tourner et changer de voie : rétros, clignotant, angle mort, puis y aller.",
  "chapitres": [
@@ -55,8 +55,8 @@
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 30 · La circulation routière",
-   "titre": "Changer de direction et de voie",
+   "eyebrow": "Cours 7 · La circulation routière",
+   "titre": "Tourner, changer de voie",
    "sous": "préparer chaque manœuvre sans surprise",
    "vitesse": 40,
    "dire": "Tu roules en ville. Au prochain carrefour, tu vas tourner à droite. Avant de tourner, il y a 4 étapes, toujours dans le même ordre. Les rétros, le clignotant, l’angle mort, puis tu y vas seulement si c’est libre. C’est pareil pour changer de voie.",
@@ -805,7 +805,7 @@
   },
   {
    "type": "fin",
-   "eyebrow": "Fin du cours 30",
+   "eyebrow": "Fin du cours 7",
    "titre": "Ce qu’il faut retenir",
    "stats": [
     [

@@ -1,8 +1,8 @@
 {
  "id": "carrefours-feux",
- "ordre": 6,
+ "ordre": 5,
  "theme": "circulation",
- "titre": "Carrefours, giratoires et feux",
+ "titre": "Feux et giratoires",
  "accroche": "qui commande à l’intersection",
  "resume": "L’ordre de priorité entre agent, feux et panneaux, le feu orange, le feu clignotant, les giratoires et les sas vélo.",
  "affiche": [
@@ -68,10 +68,10 @@
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 6 · La circulation routière",
-   "titre": "Carrefours, giratoires et feux",
+   "eyebrow": "Cours 5 · La circulation routière",
+   "titre": "Feux et giratoires",
    "sous": "qui commande à l’intersection",
-   "dire": "Tu arrives dans un quartier animé : voitures, vélos et piétons se croisent. Cours numéro 6 : les carrefours. Qui commande, comment lire un feu, et comment entrer dans un giratoire sans hésiter.",
+   "dire": "Tu arrives dans un quartier animé : voitures, vélos et piétons se croisent. Cours numéro 5 : les carrefours. Qui commande, comment lire un feu, et comment entrer dans un giratoire sans hésiter.",
    "vitesse": 45,
    "decor": {
     "env": "ville",
@@ -1639,7 +1639,7 @@
     "AB25",
     "AB3a"
    ],
-   "dire": "Rappel du cours 3 : ce triangle avec trois flèches en cercle annonce un carrefour giratoire. À l’entrée, tu trouves un cédez le passage. Tu laisses passer ceux qui y tournent déjà : ils arrivent de ta gauche. Ton réflexe à l’entrée ? Un regard à gauche.",
+   "dire": "Rappel : ce triangle avec trois flèches en cercle annonce un carrefour giratoire. À l’entrée, tu trouves un cédez le passage. Tu laisses passer ceux qui y tournent déjà : ils arrivent de ta gauche. Ton réflexe à l’entrée ? Un regard à gauche.",
    "etiquettes": [
     [
      "AB25",
@@ -2015,7 +2015,7 @@
   {
    "type": "fin",
    "ch": 2,
-   "eyebrow": "Fin du cours 6",
+   "eyebrow": "Fin du cours 5",
    "titre": "Ce qu’il faut retenir",
    "stats": [
     [

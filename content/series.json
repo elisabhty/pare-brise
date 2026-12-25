@@ -21,7 +21,7 @@
  },
  {
   "id": "serie-vitesses",
-  "titre": "Les limitations de vitesse",
+  "titre": "Limitations de vitesse",
   "cours": "vitesses",
   "questions": [
    "v01",
@@ -51,7 +51,7 @@
  },
  {
   "id": "serie-distances",
-  "titre": "Distances d’arrêt et de sécurité",
+  "titre": "Distances et freinage",
   "cours": "distances",
   "questions": [
    "d01",
@@ -76,7 +76,7 @@
  },
  {
   "id": "serie-carrefours-feux",
-  "titre": "Carrefours, giratoires et feux",
+  "titre": "Feux et giratoires",
   "cours": "carrefours-feux",
   "questions": [
    "cf06-1",
@@ -134,7 +134,7 @@
  },
  {
   "id": "serie-autoroute",
-  "titre": "Autoroute et voies rapides",
+  "titre": "L’autoroute",
   "cours": "autoroute",
   "questions": [
    "a10-1",
@@ -177,7 +177,7 @@
  },
  {
   "id": "serie-poids-lourds-2rm",
-  "titre": "Poids lourds, bus et motos",
+  "titre": "Camions, bus et motos",
   "cours": "poids-lourds-2rm",
   "questions": [
    "pl213-1",
@@ -226,7 +226,7 @@
  },
  {
   "id": "serie-montagne-tunnels-pn",
-  "titre": "Tunnels, passages à niveau, montagne",
+  "titre": "Tunnel, train, montagne",
   "cours": "montagne-tunnels-pn",
   "questions": [
    "mtp17-1",
@@ -274,7 +274,7 @@
  },
  {
   "id": "serie-poste-conduite",
-  "titre": "S’installer et quitter son véhicule",
+  "titre": "S’installer au volant",
   "cours": "poste-conduite",
   "questions": [
    "pc21-1",
@@ -285,7 +285,7 @@
  },
  {
   "id": "serie-securite-passagers",
-  "titre": "Ceinture, enfants et chargement",
+  "titre": "Ceinture et passagers",
   "cours": "securite-passagers",
   "questions": [
    "sp22-1",
@@ -319,7 +319,7 @@
  },
  {
   "id": "serie-premiers-secours",
-  "titre": "Protéger, alerter, secourir",
+  "titre": "Les premiers secours",
   "cours": "premiers-secours",
   "questions": [
    "ps25-1",
@@ -331,7 +331,7 @@
  },
  {
   "id": "serie-papiers-assurance",
-  "titre": "Papiers, assurance et constat",
+  "titre": "Assurance et constat",
   "cours": "papiers-assurance",
   "questions": [
    "pa26-1",
@@ -368,7 +368,7 @@
  },
  {
   "id": "serie-vehicules-propres",
-  "titre": "Électrique, Crit’Air et ZFE",
+  "titre": "Électrique et Crit’Air",
   "cours": "vehicules-propres",
   "questions": [
    "vp29-1",

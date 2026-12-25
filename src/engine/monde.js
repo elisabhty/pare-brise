@@ -27,7 +27,7 @@ export function buildMonde(K) {
   Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 4, far: 110 }); s.add(sun, sun.target);
 
   let monde = new THREE.Group(), grB = new THREE.Group(); s.add(monde, grB);
-  let etapes = [], N = 0, courbe = null, LONG = 1, aS = [], pos = 0, but = 0, ligne = null, lots = [], etiq = [];
+  let etapes = [], N = 0, courbe = null, LONG = 1, aS = [], pos = 0, but = 0, ligne = null, lots = [];
   const voiture = K3.cabrioMesh(0x0A66FF), plot = creerPlot({ ombrePortee: false }), chassis = new THREE.Group(); chassis.add(voiture); s.add(chassis);
   { const [x, y, z] = voiture.userData.siege; plot.g.scale.setScalar(1.24); plot.g.position.set(x, y - 0.56, z); plot.g.rotation.y = Math.PI; plot.conduit(true); chassis.add(plot.g); }
 
@@ -78,7 +78,7 @@ export function buildMonde(K) {
     /* la route : ruban, rives, tirets */
     monde.add(ruban(0, LONG, LARG + 0.7, 0.012, mat('mondeRive', () => std(0xEFE7D6, { roughness: 0.95 })))); monde.add(ruban(0, LONG, LARG, 0.03, mat('mondeRoute', () => K3.solM(K3.grainT(), 1.6, { color: 0x6E6C6A, roughness: 0.88 }, 0.7))));
     const tir = []; for (let d = 2; d < LONG; d += 3.4) { at(d); tan(d); tir.push([P0.x, P0.y + 0.045, P0.z, 1, 1, 1, Math.atan2(-T0.x, -T0.z)]); } semer('mTiret', () => new THREE.PlaneGeometry(0.17, 1.6).rotateX(-Math.PI / 2), mat('mTiretM', () => new THREE.MeshStandardMaterial({ color: 0xFAFAF5, roughness: 0.6 })), tir, false);
-    peupler(); bornes(); majLigne(true);
+    peupler(); planter(); portiques(); majLigne(true);
   }
   function ruban(d0, d1, w, dy, m) {
     const n = Math.max(2, Math.round((d1 - d0) / 1.1)), v = [], ix = [], nr = []; for (let i = 0; i <= n; i++) { const d = lerp(d0, d1, i / n); at(d); tan(d); const l = Math.hypot(T0.x, T0.z) || 1, nxx = -T0.z / l, nz = T0.x / l; for (const k of [-1, 1]) { v.push(P0.x + nxx * k * w / 2, P0.y + dy, P0.z + nz * k * w / 2); nr.push(0, 1, 0); } if (i < n) { const a = i * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
@@ -126,32 +126,62 @@ export function buildMonde(K) {
     const pics = []; for (let i = 0; i < N; i++) { const b = etapes[i].biome; if (b === 'montagne' || b === 'neige') for (const sd of [-1, 1]) { const H = 26 + r() * 22; pics.push([sd * (52 + r() * 22), H / 2 - 2, -i * PAS + (r() - 0.5) * 12, H * 0.7, H, H * 0.7, r() * 3]); } } semer('picfalse', () => K3.picG(false), K3.vc(), pics, false);
   }
 
-  /* ---------- les bornes kilométriques ---------- */
-  const GRP = { fait: 0x22A862, cours: 0x0A66FF, todo: 0xAEBACB };
-  let toucher = [], etatPlot = '', grande = -1;   // la borne qui vient de passer au vert garde sa taille
-  function bornes() {
-    lots = lots.filter(l => l[0].parent !== grB); grB.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.userData.propre) { o.geometry.dispose(); if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); grB.clear();
-    const corps = [], tete = { fait: [], cours: [], todo: [] }, coches = [], at6 = 6, cs = 160, tx = new THREE.CanvasTexture(canvas(at6 * cs, at6 * cs, (x, w) => { x.clearRect(0, 0, w, w); for (let i = 0; i < Math.min(36, N); i++) { const X = (i % at6) * cs, Y = Math.floor(i / at6) * cs; x.fillStyle = etapes[i].etat === 'todo' ? '#5C6980' : '#101B33'; x.font = '800 104px ui-rounded, "SF Pro Rounded", -apple-system, "Inter Variable", Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(i + 1), X + cs / 2, Y + cs / 2 + 6, cs - 22); } })); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
-    const pv = [], uv = [], ix = []; toucher = []; etiq = [];
-    for (let i = 0; i < N; i++) {
-      at(aS[i]); tan(aS[i]); const l = Math.hypot(T0.x, T0.z), nx = -T0.z / l, nz = T0.x / l, sd = -1, x = P0.x + nx * sd * 3.95, z = P0.z + nz * sd * 3.95, y = P0.y - 0.02, a = Math.atan2(0.3, 0.95), e = etapes[i].etat, k = e === 'cours' || i === grande ? 2 : 1.65;
-      const ang = a; corps.push([x, y, z, k, k, k, ang]); tete[e].push([x, y, z, k, k, k, ang]); if (e === 'fait') coches.push([x, y + 1.72 * k, z, k, k, k, ang]);
-      for (const face of [0, Math.PI]) { const c = Math.cos(ang + face), q = Math.sin(ang + face), b = pv.length / 3, U = (i % at6) / at6, W1 = 1 - Math.floor(i / at6) / at6; for (const [px, py] of [[-0.33, 0.3], [0.33, 0.3], [0.33, 0.94], [-0.33, 0.94]]) { pv.push(x + (px * c + 0.162 * q) * k, y + py * k, z + (-px * q + 0.162 * c) * k); uv.push(U + (px + 0.33) / 0.66 / at6, W1 - (0.94 - py) / 0.64 / at6); } ix.push(b, b + 1, b + 2, b, b + 2, b + 3); }
-      toucher.push({ i, p: V(x, y + 0.9 * k, z) }); etiq.push(V(x, y + (e === 'fait' ? 2.1 : 1.6) * k, z));
-    }
-    const forme = (h0, h1) => { const q = new THREE.Shape(), w = 0.42; if (h0 === 0) { q.moveTo(-w, 0); q.lineTo(w, 0); q.lineTo(w, h1); q.lineTo(-w, h1); } else { q.moveTo(-w, h0); q.lineTo(w, h0); q.lineTo(w, h0 + 0.06); q.absarc(0, h0 + 0.06, w, 0, Math.PI, false); q.lineTo(-w, h0); } return new THREE.ExtrudeGeometry(q, { depth: 0.24, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 3, curveSegments: 20 }).translate(0, 0, -0.12); };
-    semer('borneC', () => fusion([[forme(0, 0.96), 0xFBFAF6]]), K3.vcb(), corps, true, grB);
-    Object.entries(tete).forEach(([e, L]) => { semer('borneT', () => fusion([[forme(1.02, 0), 0xffffff]]), mat('borneTM' + e, () => new THREE.MeshStandardMaterial({ color: GRP[e], roughness: 0.32 })), L, true, grB); });
-    semer('borneV', () => fusion([[new THREE.CylinderGeometry(0.27, 0.27, 0.1, 30).rotateX(Math.PI / 2), 0x22A862], [new THREE.TorusGeometry(0.27, 0.035, 10, 36), 0xffffff], [new THREE.BoxGeometry(0.07, 0.17, 0.05), 0xffffff, [-0.075, -0.035, 0.05], [0, 0, 0.75]], [new THREE.BoxGeometry(0.07, 0.29, 0.05), 0xffffff, [0.05, 0.01, 0.05], [0, 0, -0.68]], [new THREE.BoxGeometry(0.07, 0.17, 0.05), 0xffffff, [0.075, -0.035, -0.05], [0, 0, -0.75]], [new THREE.BoxGeometry(0.07, 0.29, 0.05), 0xffffff, [-0.05, 0.01, -0.05], [0, 0, 0.68]]]), K3.vcb(), coches, true, grB);
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pv, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false })); m.userData.propre = true; grB.add(m);
+  /* ---------- les bornes kilométriques : une par arrêt (35 cours, et le bilan de chaque étape) ---------- */
+  /* trois signes, les mêmes que dans la liste et sur le tableau : bleue et cochée, c'est fait ; orange, c'est maintenant ; pâle, c'est pour
+     après. Moitié bleue : la vidéo est vue, la pratique attend. Ni vert ni rouge : ils ne disent que juste et faux. */
+  const TETE = { fait: [0x0A66FF, 0x0A66FF], moitie: [0x0A66FF, 0xDCE5F2], cours: [0xFF9A3D, 0xFF9A3D], todo: [0xC4D0E2, 0xC4D0E2] };
+  const forme = (h0, h1, cote = 0) => { const q = new THREE.Shape(), w = 0.42; if (h0 === 0) { q.moveTo(-w, 0); q.lineTo(w, 0); q.lineTo(w, h1); q.lineTo(-w, h1); } else if (!cote) { q.moveTo(-w, h0); q.lineTo(w, h0); q.lineTo(w, h0 + 0.06); q.absarc(0, h0 + 0.06, w, 0, Math.PI, false); q.lineTo(-w, h0); } else if (cote < 0) { q.moveTo(-w, h0); q.lineTo(0, h0); q.lineTo(0, h0 + 0.06 + w); q.absarc(0, h0 + 0.06, w, Math.PI / 2, Math.PI, false); q.lineTo(-w, h0); } else { q.moveTo(0, h0); q.lineTo(w, h0); q.lineTo(w, h0 + 0.06); q.absarc(0, h0 + 0.06, w, 0, Math.PI / 2, false); q.lineTo(0, h0); } return new THREE.ExtrudeGeometry(q, { depth: 0.24, bevelEnabled: true, bevelSize: cote ? 0.012 : 0.03, bevelThickness: 0.03, bevelSegments: 3, curveSegments: 20 }).translate(0, 0, -0.12); };
+  const corpsG = e => geo('borne:' + e, () => fusion([[forme(0, 0.96), 0xFBFAF6], ...(TETE[e][0] === TETE[e][1] ? [[forme(1.02, 0), TETE[e][0]]] : [[forme(1.02, 0, -1), TETE[e][0]], [forme(1.02, 0, 1), TETE[e][1]]]), [new THREE.CylinderGeometry(0.62, 0.7, 0.1, 28), 0xE9EEF6, [0, 0.03, 0]]]));
+  const cocheG = () => geo('borneCoche', () => fusion([[new THREE.CylinderGeometry(0.27, 0.27, 0.1, 30).rotateX(Math.PI / 2), 0x0A66FF], [new THREE.TorusGeometry(0.27, 0.04, 10, 36), 0xffffff], ...[0, 1].flatMap(k => { const z = k ? -0.05 : 0.05, m = k ? -1 : 1; return [[new THREE.BoxGeometry(0.075, 0.17, 0.05), 0xffffff, [-0.075 * m, -0.035, z], [0, 0, 0.75 * m]], [new THREE.BoxGeometry(0.075, 0.29, 0.05), 0xffffff, [0.05 * m, 0.01, z], [0, 0, -0.68 * m]]]; })]));
+  const bornM = () => mat('borneM', () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42 }));
+  let toucher = [], etatPlot = '', B = [], atlas = null;
+  const AT = 7;
+  function poserAtlas() {
+    if (atlas) atlas.dispose(); const cs = 160;
+    atlas = new THREE.CanvasTexture(canvas(AT * cs, AT * cs, (x, w) => { x.clearRect(0, 0, w, w); for (let i = 0; i < Math.min(AT * AT, N); i++) { const X = (i % AT) * cs, Y = Math.floor(i / AT) * cs, e = etapes[i]; if (e.bilan) { x.save(); x.translate(X + 30, Y + 22); const c = 23; x.fillStyle = '#101B33'; x.fillRect(0, 0, 9, 120); for (let a = 0; a < 4; a++) for (let b = 0; b < 3; b++) { x.fillStyle = (a + b) % 2 ? '#FFFFFF' : '#101B33'; x.fillRect(12 + a * c, 4 + b * c, c, c); } x.strokeStyle = '#101B33'; x.lineWidth = 4; x.strokeRect(12, 4, 4 * c, 3 * c); x.restore(); continue; } x.fillStyle = '#101B33'; x.font = '700 122px "Barlow", ui-rounded, -apple-system, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(e.num), X + cs / 2, Y + cs / 2 + 8, cs - 18); } }));
+    atlas.colorSpace = THREE.SRGBColorSpace; atlas.anisotropy = 8;
   }
+  const chiffreM = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false });
+  function planter() {
+    grB.traverse(o => { if (o.userData.propre) o.geometry.dispose(); }); grB.clear(); B = []; toucher = []; poserAtlas(); chiffreM.map = atlas; chiffreM.needsUpdate = true;
+    for (let i = 0; i < N; i++) {
+      at(aS[i]); tan(aS[i]); const l = Math.hypot(T0.x, T0.z), nx = -T0.z / l, nz = T0.x / l, x = P0.x - nx * 3.95, z = P0.z - nz * 3.95, y = P0.y - 0.02, g = new THREE.Group(), pv = [], uv = [], ix = [];
+      g.position.set(x, y, z); g.rotation.y = Math.atan2(0.3, 0.95);
+      for (const f of [1, -1]) { const b = pv.length / 3, U = (i % AT) / AT, W1 = 1 - Math.floor(i / AT) / AT; for (const [px, py] of [[-0.36, 0.2], [0.36, 0.2], [0.36, 0.92], [-0.36, 0.92]]) { pv.push(px * f, py, 0.162 * f); uv.push(U + (px + 0.36) / 0.72 / AT, W1 - (0.92 - py) / 0.72 / AT); } ix.push(b, b + 1, b + 2, b, b + 2, b + 3); }
+      const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(pv, 3)); q.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); q.setIndex(ix);
+      const corps = new THREE.Mesh(corpsG('todo'), bornM()), num = new THREE.Mesh(q, chiffreM), coche = new THREE.Mesh(cocheG(), bornM()); num.userData.propre = true; corps.castShadow = coche.castShadow = true; corps.receiveShadow = true; coche.position.y = 1.76; coche.visible = false; g.add(corps, num, coche); grB.add(g);
+      B.push({ g, corps, coche, e: '', k: 1, t: 9, neuf: 9 }); toucher.push({ i, p: V(x, y + 1, z) });
+    }
+    allumer(true);
+  }
+  /* chaque borne prend son état ; celle qui vient de changer saute, et sa coche tourne sur elle-même */
+  function allumer(net) { B.forEach((b, i) => { const e = etapes[i].etat; if (b.e === e) return; if (!net && b.e) { b.t = 0; if (e === 'fait') b.neuf = 0; } b.e = e; b.corps.geometry = corpsG(e); b.coche.visible = e === 'fait'; }); }
+  const ressort = t => (t >= 0.7 ? 1 : 1 + Math.sin(t * 13) * Math.exp(-t * 6) * 0.42);
+
+  /* ---------- les portiques : un panneau bleu au-dessus de la route, à l'entrée de chaque étape ---------- */
+  let P = [];
+  function portiques() {
+    P.forEach(p => { p.tx.dispose(); p.m.dispose(); p.acier.dispose(); p.geo.dispose(); s.remove(p.g); }); P = [];
+    etapes.forEach((e, i) => {
+      if (!e.portique) return; const d = Math.max(1.2, aS[i] - 9), g = new THREE.Group(); at(d); tan(d); g.position.copy(P0); g.rotation.y = Math.atan2(-T0.x, -T0.z);
+      const [h, t] = e.portique, W0 = 1024, H0 = 288, mes = canvas(8, 8, () => {}).getContext('2d'); mes.font = '700 128px "Barlow", -apple-system, Arial, sans-serif'; const lt = Math.min(1000, mes.measureText(t).width), larg = clamp((lt + 150) / 128, 5.4, 8.6), px = larg * 128;
+      const tx = new THREE.CanvasTexture(canvas(Math.round(px), H0, (x, w, hh) => { const r = 44; x.clearRect(0, 0, w, hh || H0); const arr = (a, c) => { x.beginPath(); x.roundRect(a, a, w - 2 * a, H0 - 2 * a, r - a * 0.7); x.fillStyle = c; x.fill(); }; arr(0, '#FFFFFF'); arr(12, '#0A4FD6'); x.fillStyle = '#FFFFFF'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '600 58px "Barlow", -apple-system, Arial, sans-serif'; x.globalAlpha = 0.86; x.fillText(h, w / 2, 76); x.globalAlpha = 1; x.font = '700 128px "Barlow", -apple-system, Arial, sans-serif'; x.fillText(t, w / 2, 178, w - 90); })); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; void W0;
+      const m = new THREE.MeshStandardMaterial({ map: tx, roughness: 0.5, transparent: true, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: 0.32 }), acier = new THREE.MeshStandardMaterial({ color: 0xDCE3EC, roughness: 0.45, metalness: 0.2, transparent: true });
+      const hp = larg * H0 / px, G = fusion([[new THREE.CylinderGeometry(0.13, 0.16, 6.1, 14), 0xffffff, [-3.55, 3.05, 0]], [new THREE.CylinderGeometry(0.13, 0.16, 6.1, 14), 0xffffff, [3.55, 3.05, 0]], [new THREE.BoxGeometry(7.4, 0.2, 0.2), 0xffffff, [0, 5.95, 0]], [new THREE.BoxGeometry(7.4, 0.14, 0.14), 0xffffff, [0, 4.9, 0]], ...[-2.6, -1.3, 0, 1.3, 2.6].map(x => [new THREE.BoxGeometry(0.09, 1.05, 0.09), 0xffffff, [x, 5.42, 0], [0, 0, x % 2.6 ? 0.5 : -0.5]])]);
+      const cadre = new THREE.Mesh(G, acier), pan = new THREE.Mesh(geo('portiquePan', () => new THREE.PlaneGeometry(1, 1)), m), dos = new THREE.Mesh(geo('portiquePan', () => new THREE.PlaneGeometry(1, 1)), acier); cadre.castShadow = true; pan.castShadow = true;
+      pan.scale.set(larg, hp, 1); dos.scale.copy(pan.scale); dos.position.z = -0.03; dos.rotation.y = Math.PI; const tete = new THREE.Group(); tete.position.set(0, 5.5, 0.4); tete.add(pan, dos); g.add(cadre, tete); s.add(g); P.push({ g, tx, m, acier, geo: G, tete, pan, d, z: g.position.z, i });
+    });
+  }
+  /* l'anneau orange au pied de la borne où il en est */
+  const anneauM = new THREE.MeshBasicMaterial({ color: 0xFF9A3D, transparent: true, opacity: 0.8, depthWrite: false }), anneau = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 48).rotateX(-Math.PI / 2), anneauM); s.add(anneau);
   /* la route parcourue s'allume, jusque sous les roues de Plot */
   const ligM = new THREE.MeshStandardMaterial({ color: 0x2F7DFF, emissive: 0x0A5BFF, emissiveIntensity: 0.55, roughness: 0.4 }); let ligD = -1;
   function majLigne(net) { if (!net && Math.abs(pos - ligD) < 0.5) return; ligD = pos; if (ligne) { monde.remove(ligne); ligne.geometry.dispose(); } if (pos < 4) { ligne = null; return; } ligne = ruban(0.5, Math.max(1.5, pos), 0.42, 0.052, ligM); monde.add(ligne); }
 
   /* ---------- la caméra ---------- */
-  let mode = 'face', glis = 0, vglis = 0, orb = 0, vorb = 0, tire = false, centre = -1, mel = 1, de = null, dv = 0, cap = null, halte = 4.4;
-  const cam = { p: V(0, 4, 8), t: V(0, 1, 0), f: 40 };
+  let moi = 0, suis = false, mode = 'face', glis = 0, vglis = 0, orb = 0, vorb = 0, tire = false, centre = -1, mel = 1, de = null, dv = 0, cap = null, halte = 4.4;
+  const cam = { p: V(0, 4, 8), t: V(0, 1, 0), f: 40 }, SURV = [14, 18.5, 12, 50];   // hauteur, recul, regard devant, ouverture
+  if (typeof window !== 'undefined' && window.__expose) window.__surv = SURV;
   /* fenêtre basse et large (petit iPhone, grand texte) : de l'autre côté de la voiture, la borne ne bouche pas l'image */
   const evase = () => !!K.fenetre && K.fenetre().asp > 0.85;
   const POSE = {
@@ -165,8 +195,8 @@ export function buildMonde(K) {
     // la fin d'une leçon : la voiture et la borne du cours, l'une à côté de l'autre
     borne() { const i = Math.max(0, aS.findIndex(s => Math.abs(s - halte - but) < 0.01)), B = (toucher[i] || { p: P0 }).p, O = at(but).clone(); tan(but); const l = Math.hypot(T0.x, T0.z), tx = T0.x / l, tz = T0.z / l, m = V((O.x + B.x) / 2 + tx * 1.2, O.y + 1.2, (O.z + B.z) / 2 + tz * 1.2), h = evase() ? 0.86 : 1; return { p: V(m.x + (tx * 10 + tz * 4.2) * h, O.y + 2.5, m.z + (tz * 10 - tx * 4.2) * h), t: m, f: 40 }; },
     // en survol : la route file vers l'horizon, borne après borne ; on glisse pour la parcourir
-    // vue de haut, plein écran : la route monte vers l'horizon comme sur une carte, et la borne au centre garde la même place
-    survol() { const d = clamp(pos + glis, 6, LONG - 12), B = at(d + 1.5).clone(), r = 1.03; const x = B.x * 0.86 - 0.9; return { p: V(x, B.y + 19.5 * r, B.z + 16.5 * r), t: V(x, B.y + 0.6, B.z - 5.4), f: 46 }; },
+    // la route file jusqu'au portique de l'étape d'après : on voit d'un coup d'œil ce qui est fait, où l'on est, et ce qui vient
+    survol() { const d = clamp(pos + glis, 6, LONG - 12), B = at(d + 1.5).clone(), C = at(Math.min(LONG, d + 17)).clone(), x = B.x * 0.72 + C.x * 0.28 - 0.5, [h, r, v] = SURV; return { p: V(x, B.y + h, B.z + r), t: V(x * 0.55 + C.x * 0.45, B.y + 0.4, B.z - v), f: SURV[3] }; },
     // au départ : la caméra passe derrière la voiture et regarde la route
     depart() { const A = at(pos - 7).clone(), B = at(pos + 8).clone(); return { p: V(A.x, A.y + 2.9, A.z), t: V(B.x, B.y + 1.35, B.z), f: 54 }; }
   };
@@ -174,17 +204,17 @@ export function buildMonde(K) {
     scene: s, bloom: 0.2, plot, get mode() { return mode; }, get vif() { return tire || mel < 1 || Math.abs(vglis) > 0.002 || dv > 0.01 || Math.abs(orb) > 0.02; }, auBord: null,
     /* list : [{ etat: 'fait' | 'cours' | 'todo', biome }] ; idx : où l'on en est ; depuis : d'où la voiture part (elle roulera jusqu'à idx) */
     charger(list, idx, depuis = idx) {
-      const paysage = list.length === etapes.length && list.every((e, i) => e.biome === etapes[i].biome), etats = paysage && list.every((e, i) => e.etat === etapes[i].etat);
-      if (!etats) { etapes = list.map(e => ({ ...e })); N = etapes.length; if (paysage) bornes(); else batir(); }
+      const paysage = list.length === etapes.length && list.every((e, i) => e.biome === etapes[i].biome && e.num === etapes[i].num && String(e.portique) === String(etapes[i].portique)), etats = paysage && list.every((e, i) => e.etat === etapes[i].etat);
+      if (!etats) { etapes = list.map(e => ({ ...e })); N = etapes.length; if (paysage) allumer(true); else batir(); } moi = clamp(idx, 0, N - 1);
       but = aS[clamp(idx, 0, N - 1)] - halte; pos = depuis === idx ? but : aS[clamp(depuis, 0, N - 1)] - halte; dv = 0; cap = null; majLigne(true); return W;
     },
     get pret() { return N > 0; }, get enRoute() { return Math.abs(but - pos) > 0.05; },
     enter() {},
     vue(n, ms = 1100) { if (n !== mode) { de = { p: cam.p.clone(), t: cam.t.clone(), f: cam.f }; mel = 0; mode = n; glis = 0; orb = 0; centre = -1; if (!ms) { mel = 1; return Promise.resolve(); } return K.tween(ms, e => { mel = e; }, K.ease.io); } return Promise.resolve(); },
     net(n) { mode = n; mel = 1; glis = 0; orb = 0; centre = -1; },
-    tire(on) { tire = on; }, glisse(px) { vglis = -px * 0.052; glis += vglis; }, tourne(px) { vorb = -px * 0.006; orb = clamp(orb + vorb, -1.5, 1.5); },
+    tire(on) { tire = on; if (on) suis = false; }, glisse(px) { vglis = -px * 0.052; glis += vglis; }, tourne(px) { vorb = -px * 0.006; orb = clamp(orb + vorb, -1.5, 1.5); },
     /* centrer une borne, et dire laquelle est au centre */
-    versBorne(i) { const g0 = glis, g1 = aS[clamp(i, 0, N - 1)] - 1.5 - pos; vglis = 0; return K.tween(clamp(Math.abs(g1 - g0) * 26, 260, 1100), e => { glis = lerp(g0, g1, e); }, K.ease.io); },
+    versBorne(i, ms = -1) { suis = false; if (!ms) { glis = aS[clamp(i, 0, N - 1)] - 1.5 - pos; vglis = 0; centre = -1; return Promise.resolve(); } const g0 = glis, g1 = aS[clamp(i, 0, N - 1)] - 1.5 - pos; vglis = 0; return K.tween(clamp(Math.abs(g1 - g0) * 26, 260, 1100), e => { glis = lerp(g0, g1, e); }, K.ease.io); },
     recentre() { return K.tween(500, (e, k) => { glis *= 1 - k; }, K.ease.out); },
     /* il arrive de loin, s'arrête devant nous et salue */
     arriver(d = 24) { pos = Math.max(0.6, but - d); dv = 6; cap = null; majLigne(true); W.net('salut'); plot.humeur('joie'); const f = () => (Math.abs(but - pos) < 0.05 ? (plot.joue('coucou'), plot.humeur('content')) : setTimeout(f, 60)); f(); },
@@ -194,12 +224,14 @@ export function buildMonde(K) {
       if (n === 'retour') { plot.humeur('dort'); return; } plot.humeur('neutre');
     },
     salue() { if (etatPlot === 'fait') return; if (etatPlot === 'retour') { plot.humeur('content'); plot.joue('surprise'); setTimeout(() => plot.joue('coucou'), 1150); return; } plot.joue('coucou'); },
+    /* il reste à cette borne, le temps qu'elle se coche */
+    attend(i) { moi = i; but = pos = aS[clamp(i, 0, N - 1)] - halte; dv = 0; cap = null; majLigne(true); },
     /* rouler jusqu'à une borne */
-    async rouler(idx) { but = aS[clamp(idx, 0, N - 1)] - halte; plot.joue('joie'); return new Promise(r => { const f = () => (Math.abs(but - pos) < 0.05 ? r() : setTimeout(f, 60)); f(); }); },
+    async rouler(idx) { moi = clamp(idx, 0, N - 1); but = aS[moi] - halte; if (but - pos > PAS * 2.2) { pos = but - PAS * 2.2; cap = null; majLigne(true); } suis = mode === 'survol'; plot.joue('joie'); return new Promise(r => { const f = () => (Math.abs(but - pos) < 0.05 ? r() : setTimeout(f, 60)); f(); }); },
     _va(i) { but = pos = aS[i] - halte; cap = null; majLigne(true); W.termine(i, true); },   // pour les contrôles
-    /* la fin d'une leçon : il roule jusqu'à la borne du cours, elle passe au vert, il lève les bras */
-    termine(i, net) {
-      const fin = () => { etapes[i].etat = 'fait'; grande = i; bornes(); grande = -1; plot.joue('joie'); setTimeout(() => plot.joue('pouce'), 2200); };
+    /* la fin d'une leçon : il roule jusqu'à la borne du cours, elle se remplit, il lève les bras */
+    termine(i, net, etat = 'fait') {
+      const fin = () => { etapes[i].etat = etat; allumer(false); plot.joue('joie'); setTimeout(() => plot.joue('pouce'), 2200); };
       W.net('borne'); W.humeur('faire'); plot.humeur('content'); if (net) { pos = but; fin(); return Promise.resolve(); }
       pos = Math.max(0.6, but - 9); dv = 6; cap = null; majLigne(true);
       return new Promise(r => { const f = () => (Math.abs(but - pos) < 0.05 ? setTimeout(() => { fin(); r(); }, 180) : setTimeout(f, 60)); f(); });
@@ -208,7 +240,9 @@ export function buildMonde(K) {
     pickables: () => [], anchors: () => [],
     /* quelle borne est sous le doigt ? */
     borneA(x, y, proj) { let b = -1, bd = 46; toucher.forEach(q => { const s2 = proj(q.p); if (!s2) return; const d = Math.hypot(s2.x - x, s2.y - y); if (d < bd) { bd = d; b = q.i; } }); return b; },
-    etiquette: i => etiq[i], position: () => pos,
+    position: () => pos, get stop() { return centre; }, bornes: () => B,
+    /* une borne change sous ses yeux : elle saute */
+    marque(i, etat) { if (!etapes[i] || etapes[i].etat === etat) return; etapes[i].etat = etat; allumer(false); },
     update(dt, t) {
       if (!N) return; vent.value = t; K3.defile.value = 0;
       const e = but - pos; if (Math.abs(e) > 0.02 && mode !== 'depart') { const vm = 11, a = 5, fr = Math.sqrt(2 * a * Math.abs(e)); dv = Math.min(dv + a * dt, vm, fr); pos += Math.sign(e) * Math.min(Math.abs(e), dv * dt); if (Math.abs(but - pos) <= 0.02) { pos = but; dv = 0; } } else if (mode !== 'depart') dv = 0;
@@ -218,12 +252,23 @@ export function buildMonde(K) {
       // il se tourne vers nous quand on le regarde de face
       plot.g.rotation.y = Math.PI + (mode === 'large' || (mode === 'face' && evase()) ? -0.5 * mel : mode === 'face' || mode === 'salut' ? 0.42 * mel : 0);
       if (!tire) { glis += vglis; vglis *= Math.pow(0.02, dt); if (Math.abs(vglis) < 0.002) vglis = 0; if (mode === 'face') { orb *= Math.pow(0.12, dt); } } 
-      if (mode === 'survol') { let n = 0, b = 1e9; for (let i = 0; i < N; i++) { const d = Math.abs(aS[i] - 1.5 - pos - glis); if (d < b) { b = d; n = i; } } if (!tire && Math.abs(vglis) < 0.04) { const c = aS[n] - 1.5 - pos; if (Math.abs(c - glis) > 0.01) glis += (c - glis) * (1 - Math.exp(-dt * 7)); vglis = 0; } if (W.auBord && n !== centre) { centre = n; W.auBord(n); } }
+      if (suis) { glis += (halte - 1.5 - glis) * (1 - Math.exp(-dt * 4)); vglis = 0; if (Math.abs(but - pos) < 0.05 && Math.abs(halte - 1.5 - glis) < 0.02) suis = false; }
+      if (mode === 'survol') { let n = 0, b = 1e9; for (let i = 0; i < N; i++) { const d = Math.abs(aS[i] - 1.5 - pos - glis); if (d < b) { b = d; n = i; } } if (!tire && !suis && Math.abs(vglis) < 0.04) { const c = aS[n] - 1.5 - pos; if (Math.abs(c - glis) > 0.01) glis += (c - glis) * (1 - Math.exp(-dt * 7)); vglis = 0; } if (W.auBord && n !== centre) { centre = n; W.auBord(n); } }
       glis = clamp(glis, aS[0] - 3 - pos, aS[N - 1] - pos);
       const q = POSE[mode](), C = K.camera(), sw = V(Math.sin(t * 0.31) * 0.1, Math.sin(t * 0.43) * 0.05, 0);
       if (mel < 1 && de) { cam.p.copy(de.p).lerp(q.p, mel); cam.t.copy(de.t).lerp(q.t, mel); cam.f = lerp(de.f, q.f, mel); } else { const k = mode === 'survol' && !tire ? 1 - Math.exp(-dt * 9) : 1; cam.p.lerp(q.p, k); cam.t.lerp(q.t, k); cam.f = q.f; }
       C.position.copy(cam.p).add(sw); C.lookAt(cam.t); K.setFov(cam.f);
       const ce = mode === 'survol' ? cam.t : o; sun.target.position.set(Math.round(ce.x), ce.y, Math.round(ce.z)); sun.position.copy(sun.target.position).add(SOLH);
+      // de loin, une borne grandit : on lit toujours son numéro ; celle qu'on regarde est la plus grande
+      const su = mode === 'survol' ? Math.min(1, mel) : 0, cz = C.position.z;
+      B.forEach((b, i) => {
+        const g = b.g, dz = Math.abs(g.position.z - cz); g.visible = dz < 150; b.t += dt; b.neuf += dt; if (!g.visible) return;
+        const D = C.position.distanceTo(g.position), v = lerp(i === moi ? 2 : 1.65, (i === centre ? 2.5 : 2) * clamp(Math.pow(D / 26, 0.72), 1, 2.3), su); b.k += (v - b.k) * (mel < 1 || b.k === 1 ? 1 : 1 - Math.exp(-dt * 9));
+        g.scale.setScalar(b.k * ressort(b.t)); if (b.coche.visible) b.coche.rotation.y = b.neuf < 0.9 ? (1 - lisse(0, 0.9, b.neuf)) * Math.PI * 4 : 0;
+      });
+      if (B[moi]) { const b = B[moi], u = W.calme ? 0.35 : (t % 1.9) / 1.9; anneau.visible = su > 0.02 && b.g.visible; anneau.position.copy(b.g.position); anneau.position.y += 0.07; anneau.scale.setScalar(b.k * (0.8 + u * 0.75)); anneauM.opacity = su * (W.calme ? 0.8 : 0.9 * (1 - u) * lisse(0, 0.12, u)); }
+      // un portique qui passerait devant la caméra s'efface ; de loin, son panneau se tourne vers nous
+      for (const p of P) { const dz = cz - p.z, o = mode === 'survol' ? lisse(15, 21, dz) : lisse(3, 6, Math.abs(dz)); p.g.visible = o > 0.01 && dz < 170 && dz > -60; if (!p.g.visible) continue; p.m.opacity = p.acier.opacity = o; p.g.children[0].castShadow = o > 0.6; const l = lerp(1, clamp(Math.pow(dz / 34, 0.55), 1, 1.75), su); p.tete.scale.setScalar(l); p.tete.position.y = 5.5 + (l - 1) * 1.1; p.tete.rotation.x = -0.24 * su; }
       const zc = -C.position.z; for (const l of lots) l[0].visible = l[2] > zc - 90 && l[1] < zc + 190;
       sky.position.set(C.position.x, 0, C.position.z);
     }

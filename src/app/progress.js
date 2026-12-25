@@ -27,6 +27,8 @@ const themeDe = cours => (COURSES.find(c => c.id === cours) || {}).theme || null
 const vraie = ([id, q]) => q.seen && question(id);
 /* les vraies erreurs : ratées, et pas encore refaites (« Mes erreurs » ne compte qu'elles) */
 export const erreurs = () => Object.entries(get().q).filter(e => vraie(e) && e[1].box === 0).sort((a, b) => (b[1].vu || 0) - (a[1].vu || 0)).map(([id]) => id);
+/* la boîte de révision d'une question (0 : ratée ; indéfinie : jamais vue) */
+export const boite = id => (get().q[id] || {}).box;
 export const erreursDe = cours => erreurs().filter(id => question(id).cours === cours);
 /* à revoir aujourd'hui : les erreurs des jours d'avant, et les réussites dont la date est arrivée */
 export function dues(t = Date.now()) {
@@ -51,8 +53,6 @@ export function saveExam(score, total) { const p = get(); p.examens.push({ t: Da
 export const exams = () => get().examens;
 
 export const nextCourse = () => COURSES.find(c => !courseState(c.id).done) || COURSES[0];
-/* le cours sur lequel on est vraiment : celui qu'on a commencé en dernier et pas fini, sinon le prochain */
-export const coursActuel = () => { const l = COURSES.filter(c => { const s = courseState(c.id); return s.scene > 0 && !s.done && s.t; }).sort((a, b) => courseState(b.id).t - courseState(a.id).t); return l[0] || nextCourse(); };
 export const doneCount = () => COURSES.filter(c => courseState(c.id).done).length;
 /* la part de la banque maîtrisée (les situations de pratique se revoient aussi, mais ne changent pas cette mesure) */
 const partBanque = p => (QUESTIONS.size ? Object.entries(p.q).reduce((a, [id, q]) => a + (QUESTIONS.has(id) ? Math.min(q.box, 3) / 3 : 0), 0) / QUESTIONS.size : 0);

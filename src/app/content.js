@@ -1,7 +1,7 @@
 /* Tout le contenu (thèmes, cours, questions, séries) arrive en JSON.
    Aujourd'hui il est intégré au build ; demain il peut venir d'une API (Supabase…) avec le même format. */
 
-let raw = { themes: [], cours: [], questions: [], series: [], exercices: [] };
+let raw = { themes: [], parcours: [], cours: [], questions: [], series: [], exercices: [] };
 try { raw = JSON.parse(document.getElementById('content').textContent); } catch (e) { console.error('Contenu illisible', e); }
 
 export const THEMES = raw.themes;
@@ -30,11 +30,12 @@ export const course = id => byId.get(id);
 export const theme = id => THEMES.find(t => t.id === id) || { id, nom: id };
 export const coursesOf = themeId => COURSES.filter(c => c.theme === themeId);
 export const courseNumber = c => COURSES.indexOf(c) + 1;
-/* le parcours dans l'ordre des cours (1, 2, 3…), découpé à chaque changement de thème */
-export const etapes = () => COURSES.reduce((l, c) => { const e = l[l.length - 1]; if (e && e.theme === c.theme) e.cours.push(c); else l.push({ theme: c.theme, cours: [c] }); return l; }, []);
+/* le parcours : huit étapes, dans l'ordre où on apprend (content/parcours.json) */
+export const ETAPES = (raw.parcours || []).map((e, i) => ({ id: e.id, num: i + 1, nom: e.nom, cours: e.cours.map(id => byId.get(id)).filter(Boolean) }));
+export const etapeDe = c => ETAPES.find(e => e.cours.includes(c)) || null;
 export const questionTheme = q => (byId.get(q.cours) || {}).theme;
 /* le même nom partout : le thème écrit au début d'un cours est celui de sa fiche, et une série porte le titre de son cours */
-COURSES.forEach(c => { const s = c.scenes && c.scenes[0]; if (s && s.type === 'titre') s.eyebrow = `Cours ${courseNumber(c)} · ${theme(c.theme).nom}`; });
+COURSES.forEach(c => { const s = c.scenes && c.scenes[0]; if (s && s.type === 'titre') s.eyebrow = `Cours ${courseNumber(c)} · ${(etapeDe(c) || theme(c.theme)).nom}`; const f = c.scenes && c.scenes[c.scenes.length - 1]; if (f && f.type === 'fin') f.eyebrow = `Fin du cours ${courseNumber(c)}`; });
 SERIES.forEach(s => { const c = course(s.cours); if (c) s.titre = c.titre; });
 export const seriesOfCourse = c => (c.series || []).map(id => SERIES.get(id)).filter(Boolean);
 export const allQuestionIds = () => [...QUESTIONS.keys()];

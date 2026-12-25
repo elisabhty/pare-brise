@@ -1,6 +1,6 @@
 {
  "id": "vehicules-prioritaires",
- "ordre": 14,
+ "ordre": 16,
  "theme": "usagers",
  "titre": "Véhicules prioritaires",
  "accroche": "leur ouvrir la route, calmement",
@@ -46,10 +46,10 @@
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 14 · Les autres usagers",
+   "eyebrow": "Cours 16 · Les autres usagers",
    "titre": "Véhicules prioritaires",
    "sous": "laisser passer l’urgence",
-   "dire": "Au loin, tu entends une sirène. Regarde : un véhicule prioritaire approche, et tu lui fais de la place. Cours numéro 14 : les véhicules prioritaires. En intervention, quelqu’un attend leur aide : chaque seconde compte.",
+   "dire": "Au loin, tu entends une sirène. Regarde : un véhicule prioritaire approche, et tu lui fais de la place. Cours numéro 16 : les véhicules prioritaires. En intervention, quelqu’un attend leur aide : chaque seconde compte.",
    "vitesse": 40,
    "decor": {
     "env": "ville",
@@ -1187,7 +1187,7 @@
   {
    "type": "fin",
    "ch": 1,
-   "eyebrow": "Fin du cours 14",
+   "eyebrow": "Fin du cours 16",
    "titre": "Ce qu’il faut retenir",
    "stats": [
     [

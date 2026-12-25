@@ -1,8 +1,8 @@
 {
  "id": "poids-lourds-2rm",
- "ordre": 13,
+ "ordre": 15,
  "theme": "usagers",
- "titre": "Poids lourds, bus et motos",
+ "titre": "Camions, bus et motos",
  "accroche": "les très grands et les très petits",
  "resume": "Les angles morts des camions, le bus qui quitte son arrêt, les motos et l’inter-files.",
  "affiche": [
@@ -42,10 +42,10 @@
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 13 · Les autres usagers",
-   "titre": "Poids lourds, bus et motos",
+   "eyebrow": "Cours 15 · Les autres usagers",
+   "titre": "Camions, bus et motos",
    "sous": "les très grands et les très petits",
-   "dire": "Regarde : un camion, un bus et une moto roulent autour de toi. Cours numéro 13 : les gros véhicules et les deux-roues motorisés, motos et scooters.",
+   "dire": "Regarde : un camion, un bus et une moto roulent autour de toi. Cours numéro 15 : les gros véhicules et les deux-roues motorisés, motos et scooters.",
    "vitesse": 60,
    "decor": {
     "env": "autoroute",
@@ -1222,7 +1222,7 @@
   {
    "type": "fin",
    "ch": 1,
-   "eyebrow": "Fin du cours 13",
+   "eyebrow": "Fin du cours 15",
    "titre": "Ce qu’il faut retenir",
    "stats": [
     [

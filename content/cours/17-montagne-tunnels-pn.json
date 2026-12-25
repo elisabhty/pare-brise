@@ -1,8 +1,8 @@
 {
  "id": "montagne-tunnels-pn",
- "ordre": 17,
+ "ordre": 20,
  "theme": "route",
- "titre": "Tunnels, passages à niveau, montagne",
+ "titre": "Tunnel, train, montagne",
  "accroche": "les lieux à part",
  "resume": "Passer un passage à niveau, réagir dans un tunnel, croiser et descendre en montagne.",
  "affiche": [
@@ -53,10 +53,10 @@
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 17 · La route",
-   "titre": "Tunnels, passages à niveau, montagne",
+   "eyebrow": "Cours 20 · La route",
+   "titre": "Tunnel, train, montagne",
    "sous": "les lieux à part",
-   "dire": "Devant toi, un passage à niveau : l’endroit où la route croise les rails du train. Plus loin, un tunnel, puis une route de montagne. Cours numéro 17 : trois endroits où les règles changent un peu.",
+   "dire": "Devant toi, un passage à niveau : l’endroit où la route croise les rails du train. Plus loin, un tunnel, puis une route de montagne. Cours numéro 20 : trois endroits où les règles changent un peu.",
    "vitesse": 50,
    "decor": {
     "env": "route",
@@ -1516,7 +1516,7 @@
   {
    "type": "fin",
    "ch": 2,
-   "eyebrow": "Fin du cours 17",
+   "eyebrow": "Fin du cours 20",
    "titre": "Ce qu’il faut retenir",
    "stats": [
     [

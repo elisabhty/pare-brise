@@ -1,9 +1,9 @@
-/* Le parcours en 3D, côté app : l'état des 35 étapes, l'accueil (Plot de face, dans son cabriolet) et le survol de l'onglet Cours
+/* Le parcours en 3D, côté app : l'état de chaque arrêt, l'accueil (Plot de face, dans son cabriolet) et le survol de l'onglet Cours
    (on glisse de borne en borne). Le moteur est dans engine/monde.js. */
 import { $, store, haptic, calme } from './util.js';
 import { has3D, Engine } from './world.js';
-import { COURSES } from './content.js';
-import { courseState, nextCourse, doneCount } from './progress.js';
+import { ETAPES } from './content.js';
+import { chemin } from './parcours.js';
 import { Sound } from './sound.js';
 
 export const MONDE = has3D ? Engine.get('monde') : null;
@@ -14,26 +14,29 @@ const BIOMES = {
   'poste-conduite': 'campagne', 'securite-passagers': 'village', entretien: 'foret', 'aides-conduite': 'campagne', 'premiers-secours': 'village', 'papiers-assurance': 'ville', infractions: 'ville', ecoconduite: 'foret', 'vehicules-propres': 'campagne', 'changer-direction-voie': 'ville',
   'placement-chaussee': 'ville', 'intersections-complexes': 'ville', 'anticiper-dangers': 'campagne', 'controles-vehicule': 'village', 'demarches-conducteur': 'ville'
 };
-export const rangActuel = () => (doneCount() >= COURSES.length ? COURSES.length - 1 : COURSES.indexOf(nextCourse()));
-const liste = () => { const i0 = rangActuel(); return COURSES.map((c, i) => ({ biome: BIOMES[c.id] || 'campagne', etat: courseState(c.id).done ? 'fait' : i === i0 ? 'cours' : 'todo' })); };
+/* les arrêts de la route, dans l'ordre : chaque cours, puis le bilan de son étape ; un portique annonce chaque étape */
+const liste = (C = chemin()) => C.L.map((l, k) => { const e = ETAPES.find(x => (l.bilan ? 'bilan:' + x.id === l.id : x.cours.some(c => c.id === l.id))), bio = l.bilan ? BIOMES[e.cours[e.cours.length - 1].id] : BIOMES[l.id]; return { id: l.id, num: l.num || 0, bilan: !!l.bilan, biome: bio || 'campagne', etat: k === C.i ? 'cours' : l.deux ? 'fait' : l.un ? 'moitie' : 'todo', portique: !l.bilan && e.cours[0].id === l.id ? [`Étape ${e.num}`, e.nom] : null }; });
+/* où il en est, en numéro d'arrêt (tout est fait : le dernier) */
+export const rangActuel = () => { const C = chemin(); return C.i >= 0 ? C.i : C.L.length - 1; };
 
-/* Met le monde à jour. Si l'élève a terminé un cours depuis la dernière fois, Plot roule jusqu'à la nouvelle borne sous ses yeux. */
-export function majMonde({ roule = false } = {}) {
+/* Met le monde à jour. Si l'élève a avancé depuis la dernière fois, Plot roule jusqu'à sa nouvelle borne sous ses yeux. */
+export function majMonde({ roule = false, de = -1 } = {}) {
   if (!MONDE) return 0;
   { const d = new Date(); MONDE.heure(!store.get('profil', null) ? 13 : typeof window !== 'undefined' && window.__heure !== undefined ? window.__heure : d.getHours() + d.getMinutes() / 60); }   // dehors, il est l'heure qu'il est
-  const i = rangActuel(), vu = store.get('mondeVu', null), avance = roule && vu !== null && vu < i;
-  MONDE.charger(liste(), i, avance ? vu : i);
+  MONDE.calme = calme(); const l = liste(), i = rangActuel(); if (de >= 0) { l[de].etat = 'cours'; l[i].etat = 'todo'; MONDE.charger(l, i, de); MONDE.attend(de); return i - de; } const vu = l.findIndex(x => x.id === store.get('mondeVu', null)), avance = roule && vu >= 0 && vu < i;
+  MONDE.charger(l, i, avance ? vu : i);
   if (!roule) return 0;
-  if (vu !== i) store.set('mondeVu', i);
+  if (vu !== i) store.set('mondeVu', l[i].id);
   if (!avance) return 0;
   setTimeout(() => { haptic('heavy'); Sound.ui('whoosh'); MONDE.rouler(i).then(() => { haptic('ok'); Sound.ui('ok'); MONDE.plot.joue('coucou'); }); }, calme() ? 0 : 850);
   return i - vu;
 }
 
-/* une leçon vient de finir : on quitte la route de la leçon pour celle des 35 cours, et la borne de ce cours devient verte */
+/* une leçon vient de finir : on quitte la route de la leçon pour celle du parcours, et la borne de ce cours se remplit (à moitié, tant que
+   la pratique attend) */
 export function borneFinie(cid) {
-  if (!MONDE) return Promise.resolve(); const i = COURSES.findIndex(c => c.id === cid), l = liste(); l[i].etat = 'cours'; MONDE.heure(typeof window !== 'undefined' && window.__heure !== undefined ? window.__heure : new Date().getHours());
-  MONDE.charger(l, i, i); return MONDE.termine(i, calme());
+  if (!MONDE) return Promise.resolve(); const l = liste(), i = l.findIndex(c => c.id === cid), C = chemin(), e = C.L[i].deux ? 'fait' : 'moitie'; l[i].etat = 'cours'; MONDE.heure(typeof window !== 'undefined' && window.__heure !== undefined ? window.__heure : new Date().getHours());
+  MONDE.calme = calme(); MONDE.charger(l, i, i); return MONDE.termine(i, calme(), e);
 }
 
 /* glisser sur la 3D sans bloquer le défilement de la page : à l'horizontale, on tourne (ou on avance) ; à la verticale, la page défile */
@@ -56,8 +59,8 @@ export function lierAccueil(surPlot) {
 /* l'onglet Cours : la route défile de haut en bas sous le doigt, une étape au centre ; toucher une borne y va, la toucher encore l'ouvre */
 export function lierSurvol({ choisir, ouvrir }) {
   const v = $('#v-parcours'); if (!v || !MONDE) return;
-  let i0 = -1;
-  MONDE.auBord = i => { if (i === i0) return; const premier = i0 < 0; i0 = i; if (!premier) { haptic(); Sound.ui('tick'); } choisir(i); };
-  geste(v, { debut: () => MONDE.tire(true), bouge: (dx, dy) => MONDE.glisse(-dy), fin: () => MONDE.tire(false), touche(x, y) { const i = MONDE.borneA(x, y, Engine.projette); if (i < 0) return; if (i === i0) { ouvrir(i); return; } haptic(); MONDE.versBorne(i); } });
-  return { oublie() { i0 = -1; } };
+  let i0 = -1, vol = -1;   // vol : on file vers un arrêt précis ; ceux qu'on dépasse ne changent pas le tableau
+  MONDE.auBord = i => { if (i === i0) return; if (vol >= 0) { if (i !== vol) return; vol = -1; i0 = i; return; } const premier = i0 < 0; i0 = i; if (!premier) { haptic(); Sound.ui('tick'); } choisir(i); };
+  geste(v, { debut: () => { vol = -1; MONDE.tire(true); }, bouge: (dx, dy) => MONDE.glisse(-dy), fin: () => MONDE.tire(false), touche(x, y) { const i = MONDE.borneA(x, y, Engine.projette); if (i < 0) return; if (i === i0) { ouvrir(i); return; } haptic(); Sound.ui('tick'); choisir(i); vol = i; MONDE.versBorne(i); } });
+  return { oublie() { i0 = -1; vol = -1; }, pose(i) { vol = i === i0 ? -1 : i; } };
 }

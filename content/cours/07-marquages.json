@@ -1,6 +1,6 @@
 {
  "id": "marquages",
- "ordre": 7,
+ "ordre": 2,
  "theme": "circulation",
  "titre": "Les marquages au sol",
  "accroche": "les lignes parlent",
@@ -61,10 +61,10 @@
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 7 · La circulation routière",
+   "eyebrow": "Cours 2 · La circulation routière",
    "titre": "Les marquages au sol",
    "sous": "les lignes parlent",
-   "dire": "Devant toi, des lignes peintes sur la route. Regarde cette ligne blanche : pas une décoration, une règle. Cours numéro 7 : les marquages au sol.",
+   "dire": "Devant toi, des lignes peintes sur la route. Regarde cette ligne blanche : pas une décoration, une règle. Cours numéro 2 : les marquages au sol.",
    "vitesse": 50,
    "decor": {
     "env": "route",
@@ -1038,7 +1038,7 @@
   {
    "type": "fin",
    "ch": 1,
-   "eyebrow": "Fin du cours 7",
+   "eyebrow": "Fin du cours 2",
    "titre": "Ce qu’il faut retenir",
    "stats": [
     [

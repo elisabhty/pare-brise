@@ -2,7 +2,7 @@
  "id": "securite-passagers",
  "ordre": 22,
  "theme": "securite",
- "titre": "Ceinture, enfants et chargement",
+ "titre": "Ceinture et passagers",
  "accroche": "protéger chaque passager",
  "resume": "La ceinture pour tous, les sièges enfants, l’airbag passager et le bon chargement du véhicule.",
  "affiche": [
@@ -50,8 +50,8 @@
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 22 · La sécurité du passager et du véhicule",
-   "titre": "Ceinture, enfants et chargement",
+   "eyebrow": "Cours 25 · La sécurité du passager et du véhicule",
+   "titre": "Ceinture et passagers",
    "sous": "protéger chaque passager",
    "dire": "Regarde : un enfant et un adulte vont monter dans ta voiture. Cours numéro 22 : la sécurité de tes passagers. Leur sécurité dépend de toi.",
    "vitesse": 40,

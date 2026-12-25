@@ -1,6 +1,6 @@
 {
  "id": "depassement",
- "ordre": 8,
+ "ordre": 10,
  "theme": "circulation",
  "titre": "Dépasser et croiser",
  "accroche": "Trois vérifications, puis tu doubles",
@@ -66,10 +66,10 @@
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 8 · La circulation routière",
+   "eyebrow": "Cours 9 · La circulation routière",
    "titre": "Dépasser et croiser",
    "sous": "seulement si tout est vert",
-   "dire": "Sur cette route à double sens, un véhicule lent roule devant toi. Cours numéro 8 : dépasser et croiser. Dépasser est la manœuvre la plus risquée : tu roules un moment dans la voie d’en face. Tu la commences seulement si toutes les vérifications sont bonnes.",
+   "dire": "Sur cette route à double sens, un véhicule lent roule devant toi. Cours numéro 10 : dépasser et croiser. Dépasser est la manœuvre la plus risquée : tu roules un moment dans la voie d’en face. Tu la commences seulement si toutes les vérifications sont bonnes.",
    "vitesse": 60,
    "decor": {
     "env": "route",
@@ -941,7 +941,7 @@
    "ch": 2,
    "eyebrow": "Dépasser un vélo",
    "titre": "Un cycliste devant toi",
-   "dire": "Devant toi, un cycliste roule au bord de la route. Dans une agglomération, c’est-à-dire la ville ou le village, laisse-lui au moins un mètre sur le côté. Hors agglomération, au moins un mètre cinquante, car tu roules plus vite. Rappel du cours 7 : une ligne continue, tu ne roules pas dessus. Exception : pour dépasser un vélo, une trottinette ou un cyclomobile léger, tes roues de gauche peuvent rouler sur la ligne. Seulement si tu vois loin et que personne n’arrive. Regarde le triangle au bord de la route, avec un vélo : des cyclistes peuvent arriver par le côté.",
+   "dire": "Devant toi, un cycliste roule au bord de la route. Dans une agglomération, c’est-à-dire la ville ou le village, laisse-lui au moins un mètre sur le côté. Hors agglomération, au moins un mètre cinquante, car tu roules plus vite. Rappel : une ligne continue, tu ne roules pas dessus. Exception : pour dépasser un vélo, une trottinette ou un cyclomobile léger, tes roues de gauche peuvent rouler sur la ligne. Seulement si tu vois loin et que personne n’arrive. Regarde le triangle au bord de la route, avec un vélo : des cyclistes peuvent arriver par le côté.",
    "env": "ville",
    "kmh": 18,
    "camera": "fixe",
@@ -1527,7 +1527,7 @@
   {
    "type": "fin",
    "ch": 2,
-   "eyebrow": "Fin du cours 8",
+   "eyebrow": "Fin du cours 10",
    "titre": "Ce qu’il faut retenir",
    "stats": [
     [

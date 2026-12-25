@@ -41,3 +41,5 @@ export function posePerles(el, oks, { ms = 90, deja = null, sonne = null } = {})
 }
 /* une commande du tableau de bord : un rond, son dessin, un mot ; un chiffre s'il y en a un à connaître */
 export const cmd = (nom, icone, { attr = '', n = '', fort = false, sous = '' } = {}) => `<button class="cmd${fort ? ' fort' : ''}" ${attr}><i aria-hidden="true">${icone}${n !== '' ? `<em class="num">${esc(n)}</em>` : ''}</i><span>${esc(nom)}</span>${sous ? `<small>${esc(sous)}</small>` : ''}</button>`;
+/* un titre tient sur une ligne : il se serre un peu s'il le faut */
+export function ajuste(t) { t.style.fontSize = ''; if (!t.offsetWidth || !t.classList.contains('une')) return; const p = parseFloat(getComputedStyle(t).fontSize), k = t.clientWidth / t.scrollWidth; if (k < 1) t.style.fontSize = `${Math.max(p * 0.7, p * k - 0.4).toFixed(1)}px`; }

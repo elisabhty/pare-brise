@@ -176,10 +176,11 @@ export const LECONS = [
   { id: 'epi', nom: 'En épi, en arrière', but: 'Te garer en marche arrière, dans une place en biais.', groupe: 'garer', exam: true, fait: epiArriere },
   { id: 'bataille', nom: 'En bataille', but: 'Te garer en marche arrière, entre deux voitures.', groupe: 'garer', exam: true, fait: bataille },
   { id: 'creneau', nom: 'Le créneau', but: 'Te garer le long du trottoir, entre deux voitures.', groupe: 'garer', exam: true, fait: creneau },
-  { id: 'courbe', nom: 'Reculer en tournant', but: 'Reculer dans une rue à droite.', groupe: 'garer', exam: true, fait: courbe },
-  { id: 'demi-tour', nom: 'Le demi-tour', but: 'Repartir dans l’autre sens, en trois fois.', groupe: 'garer', exam: true, fait: demiTour }
+  { id: 'courbe', nom: 'Reculer en tournant', but: 'Reculer dans une rue à droite.', groupe: 'manoeuvrer', exam: true, fait: courbe },
+  { id: 'demi-tour', nom: 'Le demi-tour', but: 'Repartir dans l’autre sens, en trois fois.', groupe: 'manoeuvrer', exam: true, fait: demiTour }
 ];
-export const GROUPES = { bases: 'Les bases', garer: 'Se garer, manœuvrer' };
+/* les trois étapes, dans l'ordre où on apprend : ce qui bouge la voiture, puis la garer, puis la retourner */
+export const ETAPES_C = [{ id: 'bases', nom: 'Les bases' }, { id: 'garer', nom: 'Se garer' }, { id: 'manoeuvrer', nom: 'Manœuvrer' }];
 export const BOITES = { auto: 'Boîte auto', manuelle: 'Boîte manuelle' };
 const dit = (t, m) => (t && typeof t === 'object' ? t[m] : t);
 /* ce qu'on touche avec chaque boîte : la première s'appelle D, le point mort sert de P */

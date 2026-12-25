@@ -1,8 +1,8 @@
 {
  "id": "controles-vehicule",
- "ordre": 34,
+ "ordre": 28,
  "theme": "mecanique",
- "titre": "Les contrôles du véhicule",
+ "titre": "Les vérifications",
  "accroche": "les vérifications qui évitent les mauvaises surprises",
  "resume": "Pneus, feux, vitres, niveaux et voyants : ce que tu vérifies, et quand.",
  "chapitres": [
@@ -50,8 +50,8 @@
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 34 · La mécanique et les équipements",
-   "titre": "Les contrôles du véhicule",
+   "eyebrow": "Cours 28 · La mécanique et les équipements",
+   "titre": "Les vérifications",
    "sous": "les vérifications qui évitent les mauvaises surprises",
    "vitesse": 30,
    "dire": "Ta voiture est garée, et tu t’apprêtes à partir. Avant de démarrer, quelques vérifications simples peuvent éviter une panne ou un danger. Fais le tour de la voiture, en commençant par ses pneus.",
@@ -688,7 +688,7 @@
   },
   {
    "type": "fin",
-   "eyebrow": "Fin du cours 34",
+   "eyebrow": "Fin du cours 28",
    "titre": "Ce qu’il faut retenir",
    "stats": [
     [

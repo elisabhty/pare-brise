@@ -6,7 +6,8 @@ import { Sound } from './sound.js';
 import { plot } from './mascot.js';
 import { sign } from './signs.js';
 import { COURSES, courseNumber } from './content.js';
-import { courseState, doneCount, erreurs, seance, coursActuel } from './progress.js';
+import { courseState, doneCount, erreurs, seance } from './progress.js';
+import { coursIci } from './parcours.js';
 import { streak, best as record, activeToday, lastActive, jourPrevu, prochaine } from './streak.js';
 import { todayInfo, openAdapt } from './planning.js';
 import { lastDay } from './planning-core.js';
@@ -25,7 +26,7 @@ let cfg = { minutes: () => 5 };
 
 /* ---------- l'état de l'élève, tel que Plot le voit ---------- */
 export function etat() {
-  const t = today(), p = getProfil() || {}, e = getJJ(), n = niveauActuel(), c = coursActuel(), st = courseState(c.id);
+  const t = today(), p = getProfil() || {}, e = getJJ(), n = niveauActuel(), c = coursIci(), st = courseState(c.id);
   const i = todayInfo(), fin = i && lastDay(i.plan);
   const blancs = store.get('blancs', []) || [], der = blancs.length ? blancs[blancs.length - 1] : null;
   const vus = COURSES.filter(x => courseState(x.id).done);
@@ -59,7 +60,7 @@ export function etat() {
 /* ---------- toucher Plot : un rappel tiré des fiches mémo des cours déjà vus ---------- */
 let rang = null;
 function rappels() {
-  const vus = COURSES.filter(c => courseState(c.id).done), base = vus.length ? vus : [coursActuel()];
+  const vus = COURSES.filter(c => courseState(c.id).done), base = vus.length ? vus : [coursIci()];
   return base.flatMap(c => (c.memo || []).map(m => ({ c, m })));
 }
 /* l'accueil : Plot se tait. Il ne parle que si quelque chose presse, en une phrase courte ; toucher la bulle y mène. */

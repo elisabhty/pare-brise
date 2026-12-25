@@ -19,6 +19,8 @@ import { plot, react, line } from './mascot.js';
 import { sceneImg, imgSrc } from './images.js';
 import { cmd, poseJauge, trace, surBord } from './nu.js';
 import { borneFinie } from './parcours3d.js';
+import { chemin } from './parcours.js';
+import { deuxTemps } from './chemin.js';
 import { ICO } from './icones.js';
 
 let onSerie = () => {}, onHome = () => {};
@@ -325,14 +327,14 @@ export const Player = {
     saveCourse(c.id, { done: true, scene: 0 });
     $$('#chapters li').forEach(li => li.classList.add('seen'));
     R.drive(70); ov.clear(); Labels.clear();
-    const nxt = COURSES[COURSES.indexOf(c) + 1];
-    const pr = EXOS.find(x => x.id === 'p-' + c.id);
+    const pr = EXOS.find(x => x.id === 'p-' + c.id), l = chemin().L.find(x => x.id === c.id);
     const e = $('#endcard'); e.hidden = false; this.fete(true);
-    e.innerHTML = discret() ? `<p class="sur">Cours ${courseNumber(c)} terminé ✓</p><h1 class="titre">${esc(c.titre)}</h1>` : `<p class="sur">Cours ${courseNumber(c)} terminé ✓</p><h1 class="titre">Bravo !</h1>`;
-    e.innerHTML += `
-      ${pr ? '<button class="btn" id="endSerie">Faire la pratique</button>' : ''}<div class="cmds">${nxt ? cmd('Cours suivant', ICO.film, { attr: 'id="endNext"' }) : ''}${cmd('À retenir', ICO.memo, { attr: 'id="endHome"' })}</div>`; poseJauge(e, 1, { de: 1 }); e.classList.add('pleine');   // le cours est fini : la jauge reste pleine
+    // la vidéo est faite, la pratique attend : les deux temps le montrent, et le bouton y va
+    e.innerHTML = `<p class="sur">Cours ${courseNumber(c)} · ${esc(c.titre)}</p><h1 class="titre">Vidéo terminée</h1>${pr ? deuxTemps(['Vidéo', 'Pratique'], l, ['', l.deux ? '' : `${pr.situations.length} questions`]) : ''}
+      ${pr ? `<button class="btn" id="endSerie">${l.deux || l.refaire ? 'Refaire la pratique' : 'Faire la pratique'}</button>` : ''}<div class="cmds">${cmd('Revoir', ICO.refaire, { attr: 'id="endNext"' })}${cmd('À retenir', ICO.memo, { attr: 'id="endHome"' })}${cmd('Mon parcours', ICO.liste, { attr: 'data-go="parcours"' })}</div>`; poseJauge(e, 1, { de: 1 }); e.classList.add('pleine');   // la vidéo est finie : la jauge reste pleine
     if (pr) $('#endSerie').addEventListener('click', () => onSerie(pr.id));
-    if (nxt) $('#endNext').addEventListener('click', () => { Voice.unlock(); this.load(nxt.id); this.play(); });
+    $$('[data-temps]', e).forEach(b => b.addEventListener('click', () => { if (b.dataset.temps === '2') onSerie(pr.id); else { Voice.unlock(); this.load(c.id); this.play(); } }));
+    $('#endNext').addEventListener('click', () => { Voice.unlock(); this.load(c.id); this.play(); });
     $('#endHome').addEventListener('click', () => onHome(c.id));
     e.scrollTop = 0; $('#caption').hidden = true; if (!has3D) Sound.ui('ok');
   },

@@ -1,8 +1,8 @@
 {
  "id": "vehicules-propres",
- "ordre": 29,
+ "ordre": 31,
  "theme": "environnement",
- "titre": "Électrique, Crit’Air et ZFE",
+ "titre": "Électrique et Crit’Air",
  "accroche": "les nouvelles règles de la ville",
  "resume": "Les vignettes Crit’Air, les zones à faibles émissions et les particularités d’une voiture électrique.",
  "affiche": [
@@ -38,10 +38,10 @@
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 29 · L’environnement",
-   "titre": "Électrique, Crit’Air et ZFE",
+   "eyebrow": "Cours 31 · L’environnement",
+   "titre": "Électrique et Crit’Air",
    "sous": "les nouvelles règles de la ville",
-   "dire": "En voiture électrique, tu traverses la ville : regarde, une borne de recharge. Cours numéro 29 : la vignette Crit’Air, les zones à faibles émissions et la voiture électrique.",
+   "dire": "En voiture électrique, tu traverses la ville : regarde, une borne de recharge. Cours numéro 31 : la vignette Crit’Air, les zones à faibles émissions et la voiture électrique.",
    "vitesse": 40,
    "decor": {
     "env": "ville",
@@ -529,7 +529,7 @@
   {
    "type": "fin",
    "ch": 1,
-   "eyebrow": "Fin du cours 29",
+   "eyebrow": "Fin du cours 31",
    "titre": "Ce qu’il faut retenir",
    "stats": [
     [

@@ -1,6 +1,6 @@
 {
  "id": "entretien",
- "ordre": 23,
+ "ordre": 27,
  "theme": "mecanique",
  "titre": "Entretien et voyants",
  "accroche": "une voiture en bon état",
@@ -41,10 +41,10 @@
   {
    "type": "titre",
    "ch": 0,
-   "eyebrow": "Cours 23 · La mécanique et les équipements",
+   "eyebrow": "Cours 27 · La mécanique et les équipements",
    "titre": "Entretien et voyants",
    "sous": "une voiture en bon état",
-   "dire": "Avant de partir, tu fais le tour de ta voiture. Cours numéro 23 : l’entretien. Regarde ce pneu : tes pneus sont le seul contact entre ta voiture et la route.",
+   "dire": "Avant de partir, tu fais le tour de ta voiture. Cours numéro 27 : l’entretien. Regarde ce pneu : tes pneus sont le seul contact entre ta voiture et la route.",
    "vitesse": 40,
    "decor": {
     "env": "ville",
@@ -868,7 +868,7 @@
   {
    "type": "fin",
    "ch": 1,
-   "eyebrow": "Fin du cours 23",
+   "eyebrow": "Fin du cours 27",
    "titre": "Ce qu’il faut retenir",
    "stats": [
     [
