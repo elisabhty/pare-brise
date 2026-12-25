@@ -19,8 +19,8 @@ import { ICO } from './icones.js';
 import { commandes } from './commandes.js';
 import { installe } from './installer.js';
 import { leconsDe, lecon, position, bilan, chemin, horsAire, ETAPES_C, BOITES } from './lecons.js';
-import { ici, etapes, apres, temps } from './chemin-core.js';
-import { poseFrise, deuxTemps, ensuite, ouvreChemin } from './chemin.js';
+import { ici, etapes, apres, temps, compte } from './chemin-core.js';
+import { poseFrise, deuxTemps, ensuite, ouvreChemin, compteHTML } from './chemin.js';
 import { mecanique, plotFreine, prise, roule, coins, ecart, surTrottoir, norme, deg, AUTO } from '../engine/conduite-core.js';
 
 /* ============================== la boîte ============================== */
@@ -67,14 +67,19 @@ function rendre() {
   if (neuf) pied.innerHTML = '<p class="sur deux" id="cdK"></p><h1 class="titre une" id="cdT"></h1><p class="note pi-but-l" id="cdBut"></p><div id="cdPas"></div><button class="btn" id="piGo"></button><div id="cdSuite"></div>';
   pied.dataset.l = l.id; const va = id => { choisie = id; rendre(); };
   poseFrise(pied, { etape: e, la: C.la, vu: l.id, choisir: va });
-  $('#cdK').innerHTML = `<span>Étape ${e.num} · ${esc(e.nom)}</span><span class="num">${l.num ? `${l.num} sur ${C.L.length - 1}` : ''}</span>`; $('#cdBut').innerHTML = fr(but);
+  $('#cdK').innerHTML = `<span>Étape ${e.num} · ${esc(e.nom)}</span>${compteHTML(compte(C.L), 'leçons')}`; $('#cdBut').innerHTML = fr(but);
   const h = $('#cdT'); h.textContent = l.titre; if (change) { h.classList.remove('neuf'); void h.offsetWidth; h.classList.add('neuf'); } ajuste(h);
   const lance = phase => { haptic(); Sound.init(); Sound.ui('tap'); Voice.unlock(); if (l.bilan) lancePermis(); else ouvrir(l.id, phase, true); };
   $('#cdPas').innerHTML = l.bilan ? '' : deuxTemps(NOMS, l); $$('#cdPas [data-temps]').forEach(b => b.addEventListener('click', () => lance(b.dataset.temps === '2' ? 'seul' : debut(L0))));
   const go = $('#piGo'); go.textContent = l.bilan ? (l.deux || l.refaire ? 'Repasser' : 'Commencer') : t === 1 ? 'Commencer' : l.deux ? 'Refaire sans aide' : l.refaire ? 'Refaire sans aide' : 'Conduire sans aide'; go.onclick = () => lance(t === 1 && L0 ? debut(L0) : 'seul'); if (neuf) touche(go);
-  $('#cdSuite').innerHTML = ensuite(apres(C.L, C.L.indexOf(l))); $$('#cdSuite [data-apres]').forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tap'); va(b.dataset.apres); })); $('#cdSuite [data-tout]').addEventListener('click', () => { haptic(); Sound.ui('tap'); ouvreChemin({ titre: 'Mes leçons', etapes: C.E, la: C.la, noms: NOMS, choisir: va }); });
+  $('#cdSuite').innerHTML = ensuite(apres(C.L, C.L.indexOf(l), C.i)); $$('#cdSuite [data-apres]').forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tap'); va(b.dataset.apres); })); $('#cdSuite [data-tout]').addEventListener('click', () => { haptic(); Sound.ui('tap'); ouvreLecons(m); });
   $('#cdBoite').innerHTML = `${LEVIER[m]}${m === 'auto' ? 'Auto' : 'Manuelle'}`; $('#cdBoite').setAttribute('aria-label', `${BOITES[m]}. Changer`); $('#cdIci').hidden = C.i < 0 || l.id === C.la;
   vitrine(lecon(L0 ? l.id : 'creneau', m));
+}
+/* toutes les leçons de conduite, en une feuille ; au bout, le permis blanc, comme l'examen blanc au bout du code */
+function ouvreLecons(m = boite()) {
+  const C = cheminC(m), va = id => { choisie = id; if (currentScreen() === 'conduire') rendre(); else show('conduire'); };
+  ouvreChemin({ titre: 'Toutes les leçons', mot: 'leçons', etapes: C.E, la: C.la, noms: NOMS, choisir: va, pied: { t: 'Permis blanc', s: '4 exercices, sans aide', fait: () => { haptic(); Sound.init(); Voice.unlock(); lancePermis(); } } });
 }
 /* derrière le titre, la voiture fait la manœuvre, en boucle et sans un mot */
 function vitrine(L) {
@@ -504,14 +509,16 @@ function fin(S, B = null) {
   if (S.phase === 'regarde') { h = `<p class="sur">${esc(L.nom)}</p><h1 class="titre">À toi. Plot te guide</h1><button class="btn">Essayer</button>`; go = va('avec'); C = [['Revoir', ICO.film, va('regarde')]]; }
   else if (S.phase === 'avec') { h = `<p class="sur">${esc(L.nom)}</p><h1 class="titre">Maintenant, sans aide</h1><button class="btn">C’est parti</button>`; go = va('seul'); C = [['Refaire guidé', ICO.refaire, va('avec')]]; if (!L.route && !L.installe) C.push(['Revoir', ICO.film, va('regarde')], ['Vraies pédales', LEVIER[m], va('seul', L.id, true)]); }
   else {
-    const C2 = cheminC(m), sv = apres(C2.L, C2.L.findIndex(x => x.id === L.id)) || C2.L[C2.i] || null, mot = B.ok ? (B.etoiles === 3 ? (L.decor.place ? 'Garé. Parfait' : 'Parfait') : L.decor.place ? 'Garé' : L.installe ? 'Bien installé' : 'C’est fait') : 'Presque';
-    h = `<p class="sur">${esc(L.nom)} ${etoiles(B.ok ? B.etoiles : 0)}</p><h1 class="titre">${mot}</h1><ul class="pi-bil">${lignesFin(B, m, S.J)}</ul><button class="btn">${B.ok ? (!sv ? 'Terminer' : sv.bilan ? 'Le permis blanc' : 'Leçon suivante') : 'Réessayer'}</button>`;
-    go = B.ok ? (!sv || sv.bilan ? () => { choisie = sv ? sv.id : null; show('conduire'); } : va(sv.un ? 'seul' : debut(leconsDe(m).find(x => x.id === sv.id)), sv.id)) : va('seul', L.id, !S.simple && !L.route && !L.installe); C = B.ok ? [['Refaire', ICO.refaire, va('seul', L.id, !S.simple && !L.route && !L.installe)]] : [['Refaire guidé', ICO.volant, va('avec')]]; if (!L.route && !L.installe && !B.ok) C.push(['Revoir', ICO.film, va('regarde')]); if (!L.route && !L.installe && B.ok && S.simple && B.etoiles >= 2) C.push(['Vraies pédales', ICO.boite || LEVIER[m], va('seul', L.id, true)]);
+    // une étoile : la leçon n'est pas encore faite, et on le dit ici, pas seulement dans la liste ; la suite est celle du chemin, leçons sautées comprises
+    const C2 = cheminC(m), li = C2.L.find(x => x.id === L.id), court = B.ok && !(li && li.deux), sv = C2.i >= 0 && C2.L[C2.i].id !== L.id ? C2.L[C2.i] : apres(C2.L, C2.L.indexOf(li), C2.i), saut = sv && !sv.bilan && li && sv.num !== li.num + 1, mot = court ? 'Presque' : B.ok ? (B.etoiles === 3 ? (L.decor.place ? 'Garé. Parfait' : 'Parfait') : L.decor.place ? 'Garé' : L.installe ? 'Bien installé' : 'C’est fait') : 'Presque';
+    h = `<p class="sur">${esc(L.nom)} ${etoiles(B.ok ? B.etoiles : 0)}${court ? '<span class="vo">Il en faut deux.</span>' : ''}</p><h1 class="titre">${mot}</h1><ul class="pi-bil">${lignesFin(B, m, S.J)}</ul><button class="btn">${court ? 'Refaire' : B.ok ? (!sv ? 'Terminer' : sv.bilan ? 'Le permis blanc' : saut ? `Leçon ${sv.num}` : 'Leçon suivante') : 'Réessayer'}</button>`;
+    const encore = va('seul', L.id, !S.simple && !L.route && !L.installe), plusLoin = !sv || sv.bilan ? () => { choisie = sv ? sv.id : null; show('conduire'); } : va(sv.un ? 'seul' : debut(leconsDe(m).find(x => x.id === sv.id)), sv.id);
+    go = B.ok && !court ? plusLoin : encore; C = court ? [['Refaire guidé', ICO.main, va('avec')], ...(sv ? [[sv.bilan ? 'Permis blanc' : `Leçon ${sv.num}`, ICO.fini, plusLoin]] : [])] : B.ok ? [['Refaire', ICO.refaire, va('seul', L.id, !S.simple && !L.route && !L.installe)]] : [['Refaire guidé', ICO.volant, va('avec')]]; if (!L.route && !L.installe && !B.ok) C.push(['Revoir', ICO.film, va('regarde')]); if (!L.route && !L.installe && B.ok && S.simple && B.etoiles >= 2) C.push(['Vraies pédales', ICO.boite || LEVIER[m], va('seul', L.id, true)]);
     if (B.ok) { Sound.ui('ok'); haptic('ok'); const P = Engine.passager && Engine.passager(); if (P) { P.arrive(); setTimeout(() => { if (vif(S)) P.content(B.etoiles === 3 ? 'joie' : 'pouce'); }, 560); /* puis il s'écarte : on voit la voiture, garée */ setTimeout(() => { if (vif(S)) P.sort(); }, 2700); } }
   }
   if (S.phase === 'seul') h = h.replace(/<h1 class="titre">(.*?)<\/h1>/, `<div class="pi-tt"><h1 class="titre">$1</h1><button type="button" class="pi-re" id="piRe2" aria-label="Réécouter">${HP}</button></div>`);
   const frise = S.phase === 'seul' && B.ok ? cheminC(m) : null, pp = $('#piPied'); poseJauge(pp, null);
-  if (frise) { const l = frise.L.find(x => x.id === L.id), e = frise.E.find(x => x.lecons.includes(l)); poseFrise(pp, { etape: e, la: frise.la, vu: L.id, choisir: id => { choisie = id; show('conduire'); } }); if (C.length < 3) C.push(['Mes leçons', ICO.liste, () => { choisie = null; show('conduire'); }]); }
+  if (frise) { const l = frise.L.find(x => x.id === L.id), e = frise.E.find(x => x.lecons.includes(l)); poseFrise(pp, { etape: e, la: frise.la, vu: L.id, choisir: id => { choisie = id; show('conduire'); } }); if (C.length < 3) C.push(['Tout voir', ICO.liste, () => { choisie = null; show('conduire'); setTimeout(() => ouvreLecons(m), 460); }]); }
   f.innerHTML = `${h}<div class="cmds">${C.map(([t, i], k) => cmd(t, i, { attr: `data-k="${k}"` })).join('')}</div>`; $('.btn', f).addEventListener('click', go); touche($('.btn', f)); $$('[data-k]', f).forEach(b => b.addEventListener('click', C[+b.dataset.k][2])); glideRegion(420);
   { const net = e => e.textContent.replace(/[\u2060]/g, '').trim(), pt = t => (/[.!?…]$/.test(t) ? t : t + '.'), dit = [net($('.titre', f)), ...$$('.pi-bil .ko>span', f).slice(0, 1).map(e => { const p = $('small', e); return p ? `${pt(net(e).slice(0, net(e).length - net(p).length))} ${net(p)}` : net(e); })].map(pt).join(' '), va2 = force => lire(parle(dit), force); if ($('#piRe2', f)) appui($('#piRe2', f), () => { haptic(); Sound.init(); va2(true); }); wait(500).then(() => { if (vif(S) && !f.hidden) va2(false); }); }
 }

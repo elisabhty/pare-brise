@@ -22,7 +22,7 @@
     "bonnes": [
      2
     ],
-    "explication": "Le triangle bordé de rouge annonce le plus souvent un danger.",
+    "explication": "Le triangle bordé de rouge, pointe en haut, annonce un danger.",
     "bien": "Bien vu !",
     "immersif": "ex-01-01",
     "contexte": "Un panneau en triangle, au bord de la route.",
@@ -3122,7 +3122,7 @@
     "choix": [
      "des feux tricolores",
      "un passage à niveau",
-     "un travail en cours"
+     "des travaux"
     ],
     "bonnes": [
      0

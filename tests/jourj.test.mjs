@@ -25,7 +25,7 @@ test('S’entraîner : la prochaine pratique et son bouton, les pratiques, l’e
   assert.ok(!src.includes("register('exos'") && !src.includes("register('examen'"));
   const ent = html.match(/id="s-entrainer"[\s\S]*?<\/section>/)[0]; assert.equal((ent.match(/class="btn"/g) || []).length, 1, 'un seul bouton plein');
   // rien n'est perdu : examen blanc, examen rapide, erreurs, thèmes, défis, défi à un ami, aide-mémoire (pièges, lexique, nouveautés, décodeur)
-  ['data-exo="x-exam-blanc"', 'data-erreurs', 'data-e="pratiques"', 'data-e="defis"', 'data-e="plus"', "['erreurs', ", "['defi', ", "['rapide', ", "['themes', ", "['duel', ", "['aide', "].forEach(k => assert.ok(src.includes(k), k));
+  ['data-exo="x-exam-blanc"', 'data-erreurs', 'data-e="pratiques"', 'data-e="defis"', 'data-e="plus"', 'data-e="erreurs"', "['defi', ", "['rapide', ", "['themes', ", "['duel', ", "['aide', "].forEach(k => assert.ok(src.includes(k), k));
   ["['pieges', ", "['lexique', ", "['nouveautes', ", "['decodeur', "].forEach(k => assert.ok(src.includes(k), k));
 });
 test('les anciens chemins mènent au bon volet (retour d’une série, d’un exercice, vieux liens)', () => {

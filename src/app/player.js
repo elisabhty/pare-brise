@@ -17,7 +17,7 @@ import { actorInfo, signInfo } from './infos.js';
 import { currentScreen, settled, toast as annonce } from './nav.js';
 import { plot, react, line } from './mascot.js';
 import { sceneImg, imgSrc } from './images.js';
-import { cmd, poseJauge, trace, surBord } from './nu.js';
+import { cmd, poseJauge, trace, surBord, COCHE } from './nu.js';
 import { borneFinie } from './parcours3d.js';
 import { chemin } from './parcours.js';
 import { deuxTemps } from './chemin.js';
@@ -100,7 +100,7 @@ export const Player = {
     $('#cChap').textContent = `Cours ${courseNumber(this.c)} · chapitre ${(sc.ch || 0) + 1} sur ${chs.length}`;
     // le titre du cours tient toujours en entier dans la barre : il rétrécit un peu plutôt que de finir par « … »
     this.titleFit = false; this.fitTitle();
-    $$('#chapters li').forEach((li, k) => { li.classList.toggle('cur', k === (sc.ch || 0)); if (k < (sc.ch || 0)) li.classList.add('seen'); });
+    $$('#chapters li').forEach((li, k) => { li.classList.toggle('cur', k === (sc.ch || 0)); }); this.peintVus();
     this.caption(sc, -1);
     $('#quiz').hidden = true;
     this.answered = -1;
@@ -286,7 +286,11 @@ export const Player = {
     await this.repos(apres(sc, n - 1, allureVoix()), live);
     if (live()) this.next();
   },
-  next() { if (this.i >= this.scenes.length - 1) return this.finish(); this.i++; this.play(); },
+  next() { this.voit(this.i); if (this.i >= this.scenes.length - 1) return this.finish(); this.i++; this.play(); },
+  /* les scènes regardées jusqu'au bout : les chapitres se cochent, et la fin dit ce qu'on a sauté */
+  voit(i) { const v = new Set(courseState(this.c.id).vus || []); if (v.has(i)) return; v.add(i); saveCourse(this.c.id, { vus: [...v] }); this.peintVus(); },
+  chapitresVus() { const v = new Set(courseState(this.c.id).vus || []); return (this.c.chapitres || ['Cours']).map((_, k) => { const S = this.scenes.map((s, i) => [s, i]).filter(([s]) => (s.ch || 0) === k), n = S.filter(([, i]) => v.has(i)).length; return S.length ? n / S.length : 1; }); },
+  peintVus() { const V = this.chapitresVus(); $$('#chapters li').forEach((li, k) => { const ok = V[k] >= 0.99; li.classList.toggle('seen', ok); const n = $('.rg-n', li); if (n) n.innerHTML = ok ? `${COCHE}<span class="vo">Vu</span>` : String(k + 1); }); },
   showQuiz(sc) {
     const q = $('#quiz'); q.hidden = false;
     // choix mélangés à l'affichage, ordre figé pour ce cours : lettre = position, data-k = index du contenu (sc.bonne inchangé)
@@ -325,16 +329,16 @@ export const Player = {
     this.tok++; this.closeInfo(false); if (this.mode === 'explore') this.explore(false, false); this.mode = null; this.frozen = false; this.entered = -1; this.setPlaying(false); $('#playOver').hidden = true;
     const c = this.c;
     saveCourse(c.id, { done: true, scene: 0 });
-    $$('#chapters li').forEach(li => li.classList.add('seen'));
+    this.peintVus(); const V = this.chapitresVus(), saute = V.map((x, k) => (x < 0.5 ? k : -1)).filter(k => k >= 0);   // ce qu'il a passé : on le lui propose, sans bloquer
     R.drive(70); ov.clear(); Labels.clear();
     const pr = EXOS.find(x => x.id === 'p-' + c.id), l = chemin().L.find(x => x.id === c.id);
     const e = $('#endcard'); e.hidden = false; this.fete(true);
     // la vidéo est faite, la pratique attend : les deux temps le montrent, et le bouton y va
     e.innerHTML = `<p class="sur">Cours ${courseNumber(c)} · ${esc(c.titre)}</p><h1 class="titre">Vidéo terminée</h1>${pr ? deuxTemps(['Vidéo', 'Pratique'], l, ['', l.deux ? '' : `${pr.situations.length} questions`]) : ''}
-      ${pr ? `<button class="btn" id="endSerie">${l.deux || l.refaire ? 'Refaire la pratique' : 'Faire la pratique'}</button>` : ''}<div class="cmds">${cmd('Revoir', ICO.refaire, { attr: 'id="endNext"' })}${cmd('À retenir', ICO.memo, { attr: 'id="endHome"' })}${cmd('Mon parcours', ICO.liste, { attr: 'data-go="parcours"' })}</div>`; poseJauge(e, 1, { de: 1 }); e.classList.add('pleine');   // la vidéo est finie : la jauge reste pleine
+      ${pr ? `<button class="btn" id="endSerie">${l.deux || l.refaire ? 'Refaire la pratique' : 'Faire la pratique'}</button>` : ''}<div class="cmds">${saute.length && saute.length < V.length ? cmd(saute.length > 1 ? 'Chapitres sautés' : 'Chapitre sauté', ICO.liste, { attr: 'id="endNext"', n: saute.length }) : cmd('Revoir', ICO.refaire, { attr: 'id="endNext"' })}${cmd('À retenir', ICO.memo, { attr: 'id="endHome"' })}${cmd('Plus tard', ICO.test, { attr: 'data-go="parcours"' })}</div>`; poseJauge(e, 1, { de: 1 }); e.classList.add('pleine');   // la vidéo est finie : la jauge reste pleine
     if (pr) $('#endSerie').addEventListener('click', () => onSerie(pr.id));
     $$('[data-temps]', e).forEach(b => b.addEventListener('click', () => { if (b.dataset.temps === '2') onSerie(pr.id); else { Voice.unlock(); this.load(c.id); this.play(); } }));
-    $('#endNext').addEventListener('click', () => { Voice.unlock(); this.load(c.id); this.play(); });
+    $('#endNext').addEventListener('click', () => { Voice.unlock(); if (saute.length && saute.length < V.length) this.go(this.scenes.findIndex(s => (s.ch || 0) === saute[0]), true); else { this.load(c.id); this.play(); } });
     $('#endHome').addEventListener('click', () => onHome(c.id));
     e.scrollTop = 0; $('#caption').hidden = true; if (!has3D) Sound.ui('ok');
   },
@@ -490,8 +494,8 @@ export const Player = {
     const total = this.total(), sc = this.scenes[this.i]; let cur = this.cum();
     if (sc) cur += this.passe(sc);
     if (!$('#endcard').hidden) cur = total;
-    { const d = $('#s-cours .dock'), t = Math.round(cur / total * 1000) / 1000; if (d._t !== t) { if (d._t === undefined) poseJauge(d, 0); d._t = t; trace(d, t); } }
-    $('#tCur').textContent = fmt(cur); $('#tTot').textContent = fmt(total);
+    { const d = $('#s-cours .dock'), t = Math.round(cur / total * 1000) / 1000; if (d._t !== t) { if (d._t === undefined) poseJauge(d, 0); d.classList.remove('vide'); d._t = t; trace(d, t); } }   // le bord se remplit, comme dans une pratique (Lina et Mireille, 25 décembre : « je ne sais jamais où j'en suis »)
+    const m = `reste ${Math.max(1, Math.ceil((total - cur) / 60000))} min`; $('#tCur').textContent = fmt(cur); if ($('#tTot').textContent !== m) $('#tTot').textContent = m;
   },
   bindUI() {
     // la barre : on glisse, un aperçu montre la scène visée, on lâche pour y aller
@@ -501,7 +505,9 @@ export const Player = {
     let scrubbing = false;
     tr.addEventListener('pointerdown', e => { scrubbing = true; tr.setPointerCapture(e.pointerId); showTip(e.clientX); tr.classList.add('scrub'); });
     tr.addEventListener('pointermove', e => { if (scrubbing) showTip(e.clientX); });
-    const endScrub = e => { if (!scrubbing) return; scrubbing = false; tr.classList.remove('scrub'); tip.hidden = true; const { idx } = aim(e.clientX); Voice.unlock(); haptic(); this.go(idx, true); };
+    const endScrub = e => { if (!scrubbing) return; scrubbing = false; tr.classList.remove('scrub'); tip.hidden = true; const { idx, a } = aim(e.clientX), i0 = this.i, k0 = this.k, ch0 = (this.scenes[i0] || {}).ch || 0, loin = Math.abs(a - this.cum()) > 15000; Voice.unlock(); haptic(); this.go(idx, true);
+      // un doigt posé sur le bord saute loin : on dit où il est arrivé, et comment revenir
+      const ch = (this.scenes[idx] || {}).ch || 0; if (loin) { $('#app').style.setProperty('--planche', $('#s-cours .dock').offsetHeight + 'px'); annonce(ch !== ch0 ? `Chapitre ${ch + 1} · ${(this.c.chapitres || [])[ch] || ''}` : idx < i0 ? 'Retour en arrière' : 'Plus loin', 5200, { bas: true, bouton: 'Revenir', fn: () => { Voice.unlock(); this.goTo(i0, Math.max(0, k0)); } }); } };
     tr.addEventListener('pointerup', endScrub); tr.addEventListener('pointercancel', () => { scrubbing = false; tip.hidden = true; tr.classList.remove('scrub'); });
     this.togglePlay = () => { Sound.ui('tap'); if (this.playing || this.mode === 'ralenti') { this.pause(); if (this.mode === 'ralenti') { this.mode = null; $('#s-cours').classList.remove('ralenti'); this.entered = -1; this.setPlaying(false); this.paintRail(); } } else { Voice.unlock(); if (isQuestion(this.scenes[this.i]) && this.answered === this.i) this.i = Math.min(this.i + 1, this.scenes.length - 1); this.play(); } };
     $('#cPlay').addEventListener('click', () => this.togglePlay());
@@ -510,9 +516,9 @@ export const Player = {
     $('#cNext').addEventListener('click', () => { Voice.unlock(); haptic(); Sound.ui('tap'); this.decale(5000); });
     // on quitte l'appli, on verrouille le téléphone : la leçon s'arrête net, et repart du même mot, sur la même image
     const dehors = () => { if (document.hidden && this.playing && currentScreen() === 'cours') this.pause(); }; document.addEventListener('visibilitychange', dehors); addEventListener('pagehide', () => { if (this.playing) this.pause(); });
-    const rates = [1, 0.75, 1.25, 1.5];
+    const rates = [1, 1.25, 1.5, 0.75];   // qui touche « Vitesse » veut d'abord aller plus vite
     const vitesse = v => { Voice.rate = v; $('#cRateN').textContent = String(v).replace('.', ',') + '×'; $('#cRate').setAttribute('aria-label', `Vitesse de lecture : ${String(v).replace('.', ',')}`); };
-    $('#cRate').addEventListener('click', () => { const v = rates[(rates.indexOf(Voice.rate) + 1) % rates.length]; haptic(); vitesse(v); if (v === 1) annonce('Vitesse normale', 1900); else annonce(v > 1 ? `Plus rapide : ${String(v).replace('.', ',')}×` : 'Plus lent : 0,75×', 4500, { bouton: 'Remettre', fn: () => vitesse(1) }); });
+    $('#cRate').addEventListener('click', () => { const v = rates[(rates.indexOf(Voice.rate) + 1) % rates.length]; haptic(); vitesse(v); const b = $('#cRateN'); b.classList.remove('neuf'); void b.offsetWidth; b.classList.add('neuf'); });   // la vitesse s'écrit dans le bouton : pas de bandeau sur le titre
     const paintVoice = () => { $('#cVoice').innerHTML = Voice.on ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9 h4 l5-4 v14 l-5-4 H4 Z"/><path d="M16.5 8.5 a5 5 0 0 1 0 7 M19 6 a8.5 8.5 0 0 1 0 12"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9 h4 l5-4 v14 l-5-4 H4 Z"/><path d="M17 9 l5 6 M22 9 l-5 6"/></svg>'; $('#cVoice').setAttribute('aria-label', Voice.on ? 'Couper la voix' : 'Activer la voix'); };
     paintVoice();
     $('#cVoice').addEventListener('click', () => { const p = this.playing; if (p) this.pause(); Voice.setOn(!Voice.on); if (p) this.play(); });

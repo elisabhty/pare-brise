@@ -219,7 +219,8 @@ export function buildSim(K) {
     cfg = { env: spec.env || 'route', meteo: spec.meteo || 'jour', ...spec };
     garees = []; envLen = spec.longueur || 1600; stopAtEnd = spec.stopFin !== false;
     lightsCfg.clignotant = null; lightsCfg.voyant = null; graineP = spec.graine || 7;
-    P.s = spec.depart || 0; P.v = (spec.kmh || 0) / 3.6; P.target = P.v; P.mode = 'auto'; P.gas = P.brake = 0; P.x = spec.voie ?? LANE; P.arc = null;
+    P.s = spec.depart || 0; root.position.z = P.s; root.updateMatrixWorld();   // tout de suite : une image figée vise le panneau là où il est, pas là où la scène d'avant l'avait laissé (Karim : un stop, et une façade)
+    P.v = (spec.kmh || 0) / 3.6; P.target = P.v; P.mode = 'auto'; P.gas = P.brake = 0; P.x = spec.voie ?? LANE; P.arc = null;
     corps.cap = corps.tang = corps.roul = 0; corps.px = P.x;
     const env = cfg.env;
     const large = spec.chaussee || roadWidth[env];      // « chaussee » : une route plus étroite (montagne, petite route de campagne)
@@ -233,9 +234,22 @@ export function buildSim(K) {
     const free = S => !zones.some(z => S > z.de && S < z.a);
     buildDecor(env, free, spec);
     buildCenterLine(env, spec.ligne, free);
+    if (cfg.meteo === 'neige') neigeSurRoute(env, large);
     lights(lightsCfg);
     pose(spec.camera || 'cockpit', 0); poste = false; montrePoste(true);
     return W;
+  }
+
+  /* ---------- route enneigée : une couche blanche, et les traces des roues dans chaque voie (Karim : « enneigée », et pas de neige) ---------- */
+  function neigeSurRoute(env, large) {
+    const L = envLen + 260, voies = env === 'autoroute' ? [LANE, LANE - 3.5] : [LANE, -LANE], u = x => (x - roadX[env]) / large + 0.5;
+    const m = new THREE.Mesh(geo('neigeR', () => new THREE.PlaneGeometry(1, 1, 2, 300).rotateX(-Math.PI / 2)), mat(`neigeRM${env}${large}`, () => {
+      const t = new THREE.CanvasTexture(K3.canvas(512, 512, (x, w) => {
+        const r = rng(9); x.fillStyle = 'rgba(241,246,251,.95)'; x.fillRect(0, 0, w, w); x.globalCompositeOperation = 'destination-out';
+        voies.forEach(v => [-0.76, 0.76].forEach(d => { const c = u(v + d) * w, e = 0.34 / large * w; for (let y = -8; y < w; y += 8) { const c2 = c + Math.sin(y / w * 6.2832) * 0.03 / large * w, g = x.createLinearGradient(c2 - e, 0, c2 + e, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.3, `rgba(0,0,0,${0.5 + r() * 0.12})`); g.addColorStop(0.7, `rgba(0,0,0,${0.5 + r() * 0.12})`); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(c2 - e, y, e * 2, 8.5); } }));
+        for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(0,0,0,${0.04 + r() * 0.08})`; x.beginPath(); x.arc(r() * w, r() * w, 2 + r() * 9, 0, 7); x.fill(); }
+      })); t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 1, metalness: 0, envMapIntensity: 0.4, depthWrite: false }); }));
+    m.material.map.repeat.set(1, L / 11); m.scale.set(large, 1, L); m.position.set(roadX[env], 0.018, local(L / 2 - 200)); m.receiveShadow = true; m.renderOrder = 1; run.add(m);
   }
 
   /* ---------- marquage axial ---------- */
@@ -567,6 +581,8 @@ export function buildSim(K) {
       const c = neige ? 0xEAF0F6 : 0x6FB65C, z0 = cz;
       inst('houppier0', () => K3.houppier(0), K3.feuillageM(), [[0, 4.5, z0, 2.1, 2.0, 2.1, 0.4, c]], true); inst('trunk', K3.tronc, K3.troncM(), [[0, 2.0, z0, 1.6, 3.4, 1.6]], true);
       const mas = []; for (let i = 0; i < 14; i++) { const a = i / 14 * 6.2832; mas.push([Math.cos(a) * 4.4, 0.72, z0 + Math.sin(a) * 4.4, 0.62, 0.42, 0.62, a, neige ? 0xF2F6FA : [0xE8657F, 0xF4C64B, 0x9C7BE8, 0xF08A4B][i % 4]]); } inst('buisson', K3.buissonG, K3.feuillageM(), mas, true);
+      // deux voies : la ligne pointillée qui les sépare
+      if (o.voies === 2) { const n = 26, im = new THREE.InstancedMesh(geo('dash', () => new THREE.PlaneGeometry(0.15, 3).rotateX(-Math.PI / 2)), mat('paintW', () => new THREE.MeshStandardMaterial({ color: 0xF6F6F1, roughness: 0.62 })), n), q = new THREE.Object3D(); for (let i = 0; i < n; i++) { const a = i / n * 6.2832; q.position.set(Math.cos(a) * 10.5, 0.02, cz + Math.sin(a) * 10.5); q.rotation.set(0, -a, 0); q.scale.set(1, 1, 0.42); q.updateMatrix(); im.setMatrixAt(i, q.matrix); } im.receiveShadow = true; run.add(im); }
       API.ligneStop(S - 0.4, 'cedez');
       return { cz, R: (R0 + R1) / 2, S };
     },

@@ -31,9 +31,9 @@ import { streak, activeToday, joursActifs, lastActive, prochaine, FLAME } from '
 import { currentScreen } from './nav.js';
 import { setupCoach, renderCoachAccueil, rappelAccueil } from './coach.js';
 import { MONDE, majMonde, lierAccueil, lierSurvol, rangActuel, versBorne } from './parcours3d.js';
-import { chemin, coursIci, suivant, idsBilan, cleBilan, BILAN, posePriorite } from './parcours.js';
-import { temps, N_BILAN, BILAN_OK } from './chemin-core.js';
-import { poseFrise, deuxTemps, ensuite, ouvreChemin } from './chemin.js';
+import { chemin, coursIci, suivant, faits, idsBilan, cleBilan, BILAN, posePriorite } from './parcours.js';
+import { temps, compte, N_BILAN, BILAN_OK } from './chemin-core.js';
+import { poseFrise, deuxTemps, ensuite, ouvreChemin, compteHTML } from './chemin.js';
 import { ouvrirSerie, semaine } from './fete.js';
 import { memoLi } from './memo.js';
 import { CHEV, ligne, cmd, tete, poseJauge, ajuste } from './nu.js';
@@ -41,7 +41,8 @@ import { ICO } from './icones.js';
 import { ouEnEst } from './auvolant.js';
 
 /* ---------- utilitaires d'affichage ---------- */
-export const courseMinutes = c => Math.max(1, Math.round(c.scenes.reduce((a, s) => a + dureeScene(Object.assign({}, s, { sents: splitSentences(s.dire || '') }), Voice.pose), 0) / 60000));
+/* les minutes d'un cours ; de : à partir de cette scène (ce qu'il reste) */
+export const courseMinutes = (c, de = 0) => Math.max(1, Math.round(c.scenes.slice(de).reduce((a, s) => a + dureeScene(Object.assign({}, s, { sents: splitSentences(s.dire || '') }), Voice.pose), 0) / 60000));
 export function drawPoster(c = nextCourse()) {
   if (!has3D || !c) return;
   const ids = signsOfCourse(c).slice(0, 6), fond = (ctx, w, h) => {
@@ -58,18 +59,20 @@ export function drawPoster(c = nextCourse()) {
 /* un cours se fait en deux temps : la vidéo (ou la route, quand il se conduit), puis la pratique */
 const NOMS = ['Vidéo', 'Pratique'], nomsDe = c => (has3D && trajetDe(c.id) ? ['Au volant', 'Pratique'] : NOMS);
 const etatCours = c => chemin().L.find(l => l.id === c.id);
+/* ce qui est commencé dit ce qu'il en reste : « reste 2 min », « reste 11 questions » */
+const entamee = c => { const st = courseState(c.id); return !st.done && st.scene > 0; }, resteV = c => `reste ${courseMinutes(c, courseState(c.id).scene)} min`, resteQ = r => { const k = Math.max(1, r.n - r.rep.length); return `reste ${k} question${k > 1 ? 's' : ''}`; };
 /* { sur, titre, mot, fait(), part } ; quel : 1, le premier temps ; 2, le second ; sinon celui qui est à faire */
 function gesteDe(c, quel = 0, l = etatCours(c)) {
-  const n = courseNumber(c), px = practiceOf(c.id), enR = px && reprise(px.id), vv = has3D && trajetDe(c.id), rv = vv && reprise(vv.id), t = quel || temps(l) || (px ? 2 : 1), min = vv ? vv.minutes : courseMinutes(c), st = courseState(c.id);
-  if (t === 2 && px) return { t, sur: `Cours ${n} · Pratique, ${enR ? `${Math.min(enR.rep.length + 1, enR.n)} sur ${enR.n}` : `${px.situations.length} questions`}`, titre: c.titre, mot: enR ? 'Reprendre la pratique' : l.deux || l.refaire ? 'Refaire la pratique' : 'Faire la pratique', part: enR ? enR.rep.length / enR.n : undefined,
+  const n = courseNumber(c), px = practiceOf(c.id), enR = px && reprise(px.id), vv = has3D && trajetDe(c.id), rv = vv && reprise(vv.id), t = quel || temps(l) || (px ? 2 : 1), st = courseState(c.id), min = vv ? vv.minutes : courseMinutes(c);
+  if (t === 2 && px) return { t, sur: `Cours ${n} · Pratique, ${enR ? resteQ(enR) : `${px.situations.length} questions`}`, titre: c.titre, mot: enR ? 'Reprendre la pratique' : l.deux || l.refaire ? 'Refaire la pratique' : 'Faire la pratique', part: enR ? enR.rep.length / enR.n : undefined,
     // avant la vidéo, la pratique sert de test : réussie, elle valide le cours
     fait: () => Exos.run(px.id, currentScreen(), { test: !l.un && !enR }) };
   // un cours qui se conduit : pas de film, un trajet (la vidéo reste sur la fiche)
   if (vv) return { t: 1, sur: rv ? `Cours ${n} · ${Math.round(rv.rep.length / rv.n * 100)} % de la route` : `Cours ${n} · Au volant, ${min} min`, titre: c.titre, mot: rv ? 'Reprendre le volant' : l.un ? 'Reconduire' : 'Prendre le volant', fait: () => lancer(c.id), cours: true, part: rv ? rv.rep.length / rv.n : undefined };
-  return { t: 1, sur: `Cours ${n} · Vidéo, ${min} min`, titre: c.titre, mot: st.scene > 0 && !st.done ? 'Reprendre la vidéo' : st.done ? 'Revoir la vidéo' : 'Voir la vidéo', fait: () => lancer(c.id), cours: true };
+  return { t: 1, sur: `Cours ${n} · Vidéo, ${entamee(c) ? resteV(c) : `${min} min`}`, titre: c.titre, part: entamee(c) ? l.part : undefined, mot: st.scene > 0 && !st.done ? 'Reprendre la vidéo' : st.done ? 'Revoir la vidéo' : 'Voir la vidéo', fait: () => lancer(c.id), cours: true };
 }
 /* sous le titre : les deux temps, leur durée tant qu'ils sont à faire */
-const pasDe = (c, l) => { const px = practiceOf(c.id), vv = has3D && trajetDe(c.id), r = px && reprise(px.id); return deuxTemps(nomsDe(c), l, [l.un ? '' : `${vv ? vv.minutes : courseMinutes(c)} min`, r ? `${Math.min(r.rep.length + 1, r.n)} sur ${r.n}` : l.deux || !px ? '' : `${px.situations.length} questions`]); };
+const pasDe = (c, l) => { const px = practiceOf(c.id), vv = has3D && trajetDe(c.id), r = px && reprise(px.id); return deuxTemps(nomsDe(c), l, [l.un ? '' : vv ? `${vv.minutes} min` : entamee(c) ? resteV(c) : `${courseMinutes(c)} min`, r ? resteQ(r) : l.deux || !px ? '' : `${px.situations.length} questions`]); };
 const lierPas = (host, c) => $$('[data-temps]', host).forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tap'); gesteDe(c, +b.dataset.temps).fait(); }));
 /* le bilan d'une étape : dix questions de ses cours, huit justes et elle est validée */
 function lanceBilan(e, retour = currentScreen()) { ouvreListe3D({ titre: 'Bilan', genre: 'bilan', cle: cleBilan(e.id), etape: e.nom, ids: idsBilan(e) }, retour); }
@@ -80,13 +83,14 @@ const enSalle = o => ouvreListe3D(o, 'salle');
 /* le cours dont la pratique a été ratée un autre jour, et qui garde des erreurs */
 function aReprendre(du) { const c = COURSES.find(x => { const b = practiceOf(x.id) && exoBest(practiceOf(x.id).id); return b && b.score < NIVEAU && du.some(d => d.cours === x.id && d.box === 0); }); return c ? { c, ids: erreursDe(c.id).slice(0, 10) } : null; }
 export function etatSuite() {
-  const jj = getJJ(), er = pratiqueEnRoute(), cEr = er && COURSES.find(x => practiceOf(x.id) && practiceOf(x.id).id === er.id), C = chemin(), la = C.i >= 0 ? C.L[C.i] : null, bl = la && BILAN(la.id), ca = coursIci(), st = courseState(ca.id), i = todayInfo(), fait = seance(), du = dues(), rp = aReprendre(du), n = niveauActuel();
+  const C = chemin(), jj = getJJ(), er = pratiqueEnRoute(), cEr = er && COURSES.find(x => practiceOf(x.id) && practiceOf(x.id).id === er.id && !(C.L.find(l => l.id === x.id) || {}).deux),   // une pratique déjà réussie, refaite puis quittée, ne passe pas devant la suite
+    la = C.i >= 0 ? C.L[C.i] : null, bl = la && BILAN(la.id), ca = coursIci(), st = courseState(ca.id), i = todayInfo(), fait = seance(), du = dues(), rp = aReprendre(du), n = niveauActuel();
   const pr = la && !la.bilan && la.un ? course(la.id) : null, l = lastActive(), actif = activeToday();
   let plan = null; if (i && i.s && i.reste.length) { const nx = nextItem(), c = nx[0] === 'c' && course(refDe(nx)); plan = { sur: `Aujourd’hui · ${i.items.length - i.reste.length + 1} sur ${i.items.length}`, titre: metaDe(nx).titre.replace(/^(Pratique|Questions)\s*:\s*/, ''), nx, c, e: nx[0] === 'e' ? BILAN('bilan:' + refDe(nx)) : null }; }
   return { but: but(), pointFait: !!points().length, pointEnCours: !!pointEnCours(), jj: { etape: etapeJJ(jj, today(), n.pret), j: joursAvant(jj, today()), heure: jj.resa ? heureFr(jj.resa.h) : '', neph: jj.neph, resa: !!jj.resa },
     enRoute: cEr || null, coursEnCours: st.scene > 0 && !st.done, actif, absence: !actif && l ? diffD(fromIso(l), today()) : 0, rdv: prochaine(),
     finie: actif && (i ? (i.s ? !i.reste.length : true) : !!(fait.pratique || fait.blanc || fait.bilan)), sues: sues(5).length, dues: du.length, rappelFait: !!(fait.rappel || fait.retour), repriseFaite: !!fait.reprise, erreursFaites: !!(fait.erreurs || fait.reprise),
-    reprise: rp ? { num: courseNumber(rp.c), titre: rp.c.titre, n: rp.ids.length, ids: rp.ids } : null, plan, pratique: pr || null, bilan: bl ? { num: bl.num, nom: bl.nom, refaire: la.refaire } : null, fini: C.i < 0, coursVus: doneCount(), coursTotal: COURSES.length,
+    reprise: rp ? { num: courseNumber(rp.c), titre: rp.c.titre, n: rp.ids.length, ids: rp.ids } : null, plan, pratique: pr || null, bilan: bl ? { num: bl.num, nom: bl.nom, refaire: la.refaire } : null, fini: C.i < 0, coursVus: faits(), coursTotal: COURSES.length,
     erreurs: erreurs().length, blancFait: !!fait.blanc, dernier: n.dernier, reussis: n.reussis, pret: n.pret, prochain: { titre: bl ? `Bilan · ${bl.nom}` : (pr || ca).titre }, conduite: has3D && but() === 'conduire' ? ouEnEst() : null };
 }
 function laSuite(encore = false) {
@@ -102,7 +106,7 @@ function laSuite(encore = false) {
   return Object.assign(s, { fait: s.k ? F[s.k] : null, lienFait: s.lien ? F[s.lien[1]] : null, c: s.k === 'plan' ? e.plan.c : null });
 }
 /* la route parcourue : combien de cours sont faits, sur 35 */
-const faits35 = () => doneCount() / COURSES.length;
+const faits35 = () => faits() / COURSES.length;
 
 /* ---------- ACCUEIL ---------- */
 function renderHello() {
@@ -119,7 +123,7 @@ function renderHome(encore = false) {
   const s = suiteA = laSuite(encore === true), i = todayInfo(), px = s.c && s.cours && practiceOf(s.c.id), st = s.c && courseState(s.c.id), g = $('#takeSeat'), t = $('#ncTest'), nt = $('#ncNote');
   $('#ncK').textContent = s.sur || ''; $('#ncK').hidden = !s.sur; { const t = $('#ncTitle'); t.textContent = s.titre; t.classList.toggle('une', s.titre.length < 27); ajuste(t); } $('#ncTitle').classList.toggle('geant', !!s.geant); $('#ncTitle').classList.toggle('num', !!s.geant); nt.textContent = s.note || ''; nt.hidden = !s.note;
   g.hidden = !s.mot; g.textContent = s.mot || ''; if (s.c) g.setAttribute('aria-label', `${s.mot}, ${s.titre}`); else g.removeAttribute('aria-label');
-  poseJauge($('#ncCarte'), s.part || (s.c ? (courseNumber(s.c) - 1) / COURSES.length : faits35()), { barre: s.barre || null });
+  poseJauge($('#ncCarte'), s.barre ? s.part : s.k === 'conduire' ? s.part : faits35(), { barre: s.barre || null });   // le bord de l'accueil n'a qu'un sens : le chemin parcouru
   // le lien, sous le bouton : ce que la suite propose d'autre ; sinon, pour qui connaît déjà le code, se tester avant le cours
   delete t.dataset.exo; delete t.dataset.test; lienA = null;
   if (s.lien) { t.hidden = false; t.textContent = s.lien[0]; lienA = s.lienFait; }
@@ -154,19 +158,19 @@ async function seatAndPlay(id) {
 
 /* ---------- COURS : la route, un arrêt à la fois ; la frise de l'étape sur le bord du tableau ; et tout le parcours, en une feuille ---------- */
 let vu = null;   // l'arrêt affiché
-function poseArret(i, C = chemin()) {
+function poseArret(i, C = chemin(), fini = false) {   // fini : la coche vient de sauter ; pendant une seconde, ni bouton ni « Ensuite » (Karim a cru que rien n'était validé)
   const l = C.L[i]; if (!l) return; const e = C.E.find(x => x.lecons.includes(l)), c = course(l.id), change = vu && vu !== l.id, g = c ? gesteDe(c, 0, l) : null, suit = suivant(C, l.id); vu = l.id;
   poseFrise($('#pvCarte'), { etape: e, la: C.la, vu: l.id, choisir: va });
-  $('#pvK').innerHTML = `<span>Étape ${e.num} · ${esc(e.nom)}</span><span class="num">${c ? `${l.num} sur ${COURSES.length}` : ''}</span>`;
+  $('#pvK').innerHTML = `<span>Étape ${e.num} · ${esc(e.nom)}</span>${compteHTML(compte(C.L))}`;
   const t = $('#pvT'); t.textContent = c ? c.titre : 'Le bilan'; if (change) { t.classList.remove('neuf'); void t.offsetWidth; t.classList.add('neuf'); } ajuste(t);
-  $('#pvPas').innerHTML = c ? pasDe(c, l) : `<p class="note">${fr(`${N_BILAN} questions sur toute l’étape. Il en faut ${BILAN_OK}.`)}</p>`; if (c) lierPas($('#pvPas'), c);
+  $('#pvPas').innerHTML = c ? pasDe(c, l) : `<p class="note">${fini ? 'Étape validée&nbsp;!' : fr(`${N_BILAN} questions sur toute l’étape. Il en faut ${BILAN_OK}.`)}</p>`; if (c) lierPas($('#pvPas'), c); $('#pvCarte').classList.toggle('fete', fini);
   $('#pvGo').textContent = g ? g.mot : l.deux || l.refaire ? 'Refaire le bilan' : 'Commencer';
   $('#pvSuite').innerHTML = ensuite(suit || { id: 'blanc', titre: 'Examen blanc' }); $$('#pvSuite [data-apres]').forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tap'); if (b.dataset.apres === 'blanc') Exos.run('x-exam-blanc', 'parcours'); else va(b.dataset.apres); })); $('#pvSuite [data-tout]').addEventListener('click', () => { haptic(); Sound.ui('tap'); ouvreParcours(); });
   $('#pvIci').hidden = C.i < 0 || l.id === C.la; $('#pvFiche').hidden = !c;
 }
 /* aller à un arrêt : la route défile jusqu'à lui */
 function va(id) { const C = chemin(), i = C.L.findIndex(l => l.id === id); if (i < 0) return; poseArret(i, C); if (MONDE) { surv.pose(i); versBorne(i); } }
-const ouvreParcours = (choisir = va) => { const C = chemin(); ouvreChemin({ titre: 'Mon parcours', etapes: C.E, la: C.la, noms: NOMS, choisir, pied: { t: 'Examen blanc', s: '40 questions, comme le jour J', fait: () => Exos.run('x-exam-blanc', 'parcours') } }); };
+const ouvreParcours = (choisir = va) => { const C = chemin(); ouvreChemin({ titre: 'Tous les cours', etapes: C.E, la: C.la, noms: NOMS, choisir, pied: { t: 'Examen blanc', s: '40 questions, comme le jour J', fait: () => Exos.run('x-exam-blanc', 'parcours') } }); };
 let surv = { pose() {}, oublie() {} };
 
 /* ---------- FICHE D'UN COURS ---------- */
@@ -175,8 +179,8 @@ const etoilesTxt = b => { const n = stars(b.score); return '★'.repeat(n) + '�
 function renderFiche(id) {
   const c = course(id) || nextCourse(), n = courseNumber(c), l = etatCours(c); ficheId = c.id; drawPoster(c);
   const g = ficheG = gesteDe(c, 0, l), sr = seriesOfCourse(c.id)[0], sb = sr && seriesBest(sr.id), e = etapeDe(c);
-  $('#fK').textContent = `Cours ${n} · ${e ? e.nom : theme(c.theme).nom}`; $('#fTitle').textContent = c.titre; ajuste($('#fTitle')); $('#fPas').innerHTML = pasDe(c, l); lierPas($('#fPas'), c);
-  $('#fPlay').textContent = g.mot; poseJauge($('#s-fiche .pied'), g.part || n / COURSES.length);
+  $('#fK').innerHTML = `<span>${e ? `Étape ${e.num} · ${esc(e.nom)}` : esc(theme(c.theme).nom)}</span><span class="num">Cours ${n}</span>`; $('#fTitle').textContent = c.titre; ajuste($('#fTitle')); $('#fPas').innerHTML = pasDe(c, l); lierPas($('#fPas'), c);
+  $('#fPlay').textContent = g.mot; poseJauge($('#s-fiche .pied'), g.part || 0);
   const ns = notes().filter(x => x.c === c.id && x.i < c.scenes.length).sort((a, b) => a.i - b.i);
   const memo = (c.memo || []).length ? `<ul class="memo">${c.memo.map(memoLi).join('')}</ul>${c.piege ? `<div class="faux"><p><i aria-hidden="true">✕</i><span><span class="vo">Faux : </span>${fr(c.piege[0])}</span></p><p><i class="ok" aria-hidden="true">✓</i><span>${fr(c.piege[1])}</span></p></div>` : ''}` : '';
   // le cours ouvre une feuille pour ce qui se lit ; ce qui se fait part tout de suite
@@ -216,10 +220,12 @@ function aTravaillerIci() {
   const ids = anciennes(10); return { c: course(question(ids[0]).cours), sur: `${ids.length} questions · ${minutes(ids.length)} min`, titre: 'Pour ne pas oublier', mot: 'Commencer', liste: { titre: 'Pour ne pas oublier', genre: 'rappel', ids } };
 }
 function renderEntrainer() {
-  const v = aTravaillerIci(), c = v.c, px = practiceOf(c.id), enR = !v.liste && reprise(px.id), gd = duelEnCours(), dr = defiRecu();
-  entrG = px.id; entrL = v.liste || null; $('#eK').textContent = v.sur || `Pratique · ${enR ? `${enR.rep.length + 1} sur ${enR.n}` : `Cours ${courseNumber(c)}`}`; $('#eT').textContent = v.titre || c.titre; $('#eGo').textContent = v.mot || (enR ? 'Reprendre la pratique' : exoBest(px.id) ? 'Refaire la pratique' : 'Faire la pratique'); poseJauge($('#s-entrainer .pied'), enR ? enR.rep.length / enR.n : null);   // une jauge seulement là où son chiffre est écrit
+  const v = aTravaillerIci(), c = v.c, px = practiceOf(c.id), enR = !v.liste && reprise(px.id), gd = duelEnCours(), dr = defiRecu(), nE = erreurs().length;
+  entrG = px.id; entrL = v.liste || null; $('#eK').textContent = v.sur || `Pratique · ${enR ? resteQ(enR) : `Cours ${courseNumber(c)}`}`; $('#eT').textContent = v.titre || c.titre; $('#eGo').textContent = v.mot || (enR ? 'Reprendre la pratique' : exoBest(px.id) ? 'Refaire la pratique' : 'Faire la pratique'); poseJauge($('#s-entrainer .pied'), enR ? enR.rep.length / enR.n : null);   // une jauge seulement là où son chiffre est écrit
   $('#eCmds').innerHTML = [
-    cmd('Pratiques', ICO.volant, { attr: 'data-e="pratiques" aria-label="Toutes les pratiques"' }),
+    cmd('Pratiques', ICO.questions, { attr: 'data-e="pratiques" aria-label="Toutes les pratiques"' }),
+    // ses erreurs : la première chose que cherche qui a déjà raté le code (Karim)
+    ...(nE ? [cmd('Mes erreurs', ICO.erreurs, { attr: `data-e="erreurs" aria-label="Mes erreurs, ${nE}"`, n: nE > 99 ? '99+' : nE })] : []),
     cmd('Examen blanc', ICO.examen, { attr: 'data-exo="x-exam-blanc"' }),
     cmd('Défis 3D', ICO.defis, { attr: 'data-e="defis"' }),
     cmd('Plus', ICO.themes, { attr: `data-e="plus" aria-label="Plus d’exercices"`, n: dr ? 1 : '', fort: !!dr, sous: gd ? 'Défi en cours' : '' })
@@ -227,12 +233,18 @@ function renderEntrainer() {
   if (has3D) vitrine(px);
 }
 /* toutes les pratiques : le même parcours, dans le même ordre */
-function ouvrePratiques() { const C = chemin(); ouvreChemin({ titre: 'Les pratiques', etapes: C.E, la: C.la, noms: NOMS, choisir: id => { const c = course(id); if (c) gesteDe(c, 2).fait(); else lanceBilan(BILAN(id)); } }); }
+function ouvrePratiques() { const C = chemin(); ouvreChemin({ titre: 'Les pratiques', mot: 'pratiques', etapes: C.E, la: C.la, noms: NOMS, choisir: id => { const c = course(id); if (c) gesteDe(c, 2).fait(); else lanceBilan(BILAN(id)); } }); }
 const feuilleRangs = (titre, corps, note = '') => openSheet(`<div class="bs-head"><h2>${titre}</h2>${note ? `<p>${note}</p>` : ''}</div>${corps}`, sh => $$('[data-th]', sh).forEach(b => b.addEventListener('click', () => { const ids = b.dataset.th.split(','); haptic(); Sound.ui('tap'); Serie.start({ titre: b.dataset.nom, ids: shuffle(aTravailler(ids, 10)), mode: 'entrainement', retour: 'examen' }); })));
 /* le reste, rangé derrière « Plus ». Les défis 3D n'y sont plus : deux élèves simulés sur trois les cherchaient (25 décembre 2026) */
 function ouvrePlus() {
-  const gd = duelEnCours(), dr = defiRecu(), nE = erreurs().length, l = [...(nE ? [['erreurs', 'Toutes mes erreurs', nE > 99 ? '99+' : nE]] : []), ['defi', '5 questions au hasard', ''], ['rapide', 'Examen rapide', ''], ['themes', 'Par thème', ''], ['duel', gd ? 'Reprendre le défi' : dr ? `${dr.de ? `@${esc(dr.de)}` : 'Un ami'} te défie` : 'Défier un ami', dr && !gd ? 'Nouveau' : ''], ['aide', 'Aide-mémoire', '']];
-  openSheet(`<div class="bs-head"><h2>S’entraîner</h2></div><ul class="rangs">${l.map(([k, t, d]) => `<li><button class="rang" data-e="${k}"${['duel', 'erreurs', 'defi'].includes(k) ? ' data-close' : ''}><b>${t}</b><span>${d}</span>${CHEV}</button></li>`).join('')}</ul>`, sh => $$('[data-e]', sh).forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tap'); faire(b.dataset.e); })));
+  const gd = duelEnCours(), dr = defiRecu(), l = [['defi', '5 questions au hasard', ''], ['rapide', 'Examen rapide', ''], ['themes', 'Par thème', ''], ['duel', gd ? 'Reprendre le défi' : dr ? `${dr.de ? `@${esc(dr.de)}` : 'Un ami'} te défie` : 'Défier un ami', dr && !gd ? 'Nouveau' : ''], ['aide', 'Aide-mémoire', '']];
+  openSheet(`<div class="bs-head"><h2>S’entraîner</h2></div><ul class="rangs">${l.map(([k, t, d]) => `<li><button class="rang" data-e="${k}"${['duel', 'defi'].includes(k) ? ' data-close' : ''}><b>${t}</b><span>${d}</span>${CHEV}</button></li>`).join('')}</ul>`, sh => $$('[data-e]', sh).forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tap'); faire(b.dataset.e); })));
+}
+/* mes erreurs : toutes, ou celles d'un seul cours ; un seul cours en cause, et ça part tout de suite */
+function ouvreErreurs() {
+  const E = erreurs(), par = COURSES.map(c => ({ c, ids: erreursDe(c.id) })).filter(x => x.ids.length).sort((a, b) => b.ids.length - a.ids.length), joue = (t, ids) => ouvreListe3D({ titre: t, genre: 'erreurs', ids: ids.slice(0, 10) }, 'entrainer');
+  if (par.length < 2) { joue('Mes erreurs', E); return; }
+  openSheet(`<div class="bs-head"><h2>Mes erreurs</h2></div><ul class="rangs"><li><button class="rang" data-er="" data-close><b>Toutes</b><span class="num">${E.length > 10 ? `10 sur ${E.length}` : E.length}</span>${CHEV}</button></li>${par.map(x => `<li><button class="rang" data-er="${x.c.id}" data-close><b>${esc(x.c.titre)}</b><span class="num">${x.ids.length}</span>${CHEV}</button></li>`).join('')}</ul>`, sh => $$('[data-er]', sh).forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tap'); const x = par.find(y => y.c.id === b.dataset.er); joue(x ? x.c.titre : 'Mes erreurs', x ? x.ids : E); })));
 }
 function ouvreThemes() {
   const qs = [...QUESTIONS.values()], th = THEMES.map(t => { const ids = qs.filter(q => questionTheme(q) === t.id).map(q => q.id); return { t, ids, m: maitrise(ids), vus: vuesSur(ids) }; }).filter(x => x.ids.length).sort((a, b) => (b.vus >= 3) - (a.vus >= 3) || (a.vus >= 3 ? a.m - b.m : 0));
@@ -264,11 +276,11 @@ function defiIds() {
 }
 /* on revient sur la route : ce qui vient d'être fait se coche sous ses yeux, puis Plot roule jusqu'à la suite */
 function entreParcours(prev, o = {}) {
-  const C = chemin(), i = rangActuel(), av = C.L.findIndex(l => l.id === store.get('mondeVu', null)), avance = !!MONDE && !o.arg && av >= 0 && av < i && C.L[av].deux && !calme(), vers = o.arg || (prev === 'fiche' ? ficheId : null);   // de la fiche, on revient à la leçon qu'on regardait
+  const C = chemin(), i = rangActuel(), av = C.L.findIndex(l => l.id === store.get('mondeVu', null)), avance = !!MONDE && !o.arg && av >= 0 && av < i && C.L[av].deux && !calme(), vers = o.arg || (prev === 'fiche' ? ficheId : prev === 'cours' && Player.c ? Player.c.id : null);   // de la fiche ou de la vidéo, on revient à la leçon qu'on regardait
   if (!avance) { store.set('mondeVu', C.L[i].id); const j = vers ? C.L.findIndex(l => l.id === vers) : i; poseArret(j < 0 ? i : j, C); majMonde(); if (MONDE) { surv.oublie(); if (prev === 'salle' && Engine.xfade) Engine.xfade(420); MONDE.net('survol'); if (j >= 0 && j !== i) { surv.pose(j); MONDE.versBorne(j, 0); } } return; }
   const L = C.L.map((l, k) => (k === av ? { ...l, deux: false, un: !l.bilan } : l)), av0 = { L, i: av, la: L[av].id, E: C.E.map(e => ({ ...e, etat: e.lecons.some(l => l.id === L[av].id) ? 'ici' : e.etat, lecons: e.lecons.map(l => L.find(x => x.id === l.id)) })) };
-  store.set('mondeVu', C.L[i].id); poseArret(av, av0); majMonde({ de: av }); surv.oublie(); surv.pose(av); if (Engine.xfade) Engine.xfade(420); MONDE.net('survol'); const ok = () => currentScreen() === 'parcours';
-  setTimeout(() => { if (!ok()) return; MONDE.marque(av, 'fait'); haptic('ok'); Sound.ui('ok'); poseArret(av, C); $('#pvIci').hidden = true; }, 620);
+  store.set('mondeVu', C.L[i].id); poseArret(av, av0, true); majMonde({ de: av }); surv.oublie(); surv.pose(av); if (Engine.xfade) Engine.xfade(420); MONDE.net('survol'); const ok = () => currentScreen() === 'parcours';
+  setTimeout(() => { if (!ok()) return; MONDE.marque(av, 'fait'); haptic('ok'); Sound.ui('ok'); poseArret(av, C, true); $('#pvIci').hidden = true; }, 620);
   setTimeout(() => { if (!ok() || vu !== C.L[av].id) return; surv.pose(i); MONDE.marque(i, 'cours'); haptic('heavy'); Sound.ui('whoosh'); poseArret(i, C); MONDE.rouler(i).then(() => { if (ok() && vu === C.L[i].id) haptic('ok'); }); }, 1450);
 }
 /* ---------- Enregistrement des écrans ---------- */
@@ -328,7 +340,7 @@ export function setupScreens() {
   $('#fPlay').addEventListener('click', () => { haptic(); if (ficheG) ficheG.fait(); });
   document.addEventListener('pb:sans3d', e => { const s = e.detail && seriesOfCourse(e.detail)[0]; if (s) startSerie(s.id, { retour: 'fiche', retourArg: e.detail }); else Serie.start({ titre: 'Questions', ids: drawExam(20), mode: 'entrainement', retour: 'examen' }); });
   document.addEventListener('pb:point', () => { const g = pointEnCours(); Serie.start({ titre: 'Faire le point', ids: g ? g.ids : drawExam(20), garde: g, mode: 'entrainement', retour: 'jourj', point: true }); });
-  faire = k => ({ pratiques: ouvrePratiques, erreurs: () => ouvreListe3D({ titre: 'Mes erreurs', genre: 'erreurs', ids: erreurs().slice(0, 10) }, 'entrainer'), defi: () => Serie.start({ titre: '5 questions du jour', ids: defiIds(), mode: 'entrainement', retour: 'examen', defi: true }), plus: ouvrePlus, rapide: ouvreRapide, themes: ouvreThemes, defis: ouvreDefis, duel: () => duel(defiRecu()), aide: ouvreAide })[k]();
+  faire = k => ({ pratiques: ouvrePratiques, erreurs: ouvreErreurs, defi: () => Serie.start({ titre: '5 questions du jour', ids: defiIds(), mode: 'entrainement', retour: 'examen', defi: true }), plus: ouvrePlus, rapide: ouvreRapide, themes: ouvreThemes, defis: ouvreDefis, duel: () => duel(defiRecu()), aide: ouvreAide })[k]();
   // défi à un ami : on joue d'abord, on envoie ensuite
   const duel = d => { const g = duelEnCours(); Serie.start({ titre: 'Défi', ids: g ? g.ids : d ? d.ids : drawExam(N_DEFI), garde: g, mode: 'entrainement', retour: 'examen', duel: g ? g.duel || {} : d ? { n: d.n, de: d.de } : {} }); };
   document.addEventListener('pb:ecran', e => { if (e.detail === 'salle') setTimeout(() => { if (currentScreen() === 'salle') proposeDefi(d => { store.set('duelEnCours', null); duel(d); }); }, 900); });

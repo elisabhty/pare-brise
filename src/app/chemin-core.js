@@ -19,8 +19,14 @@ export function ici(L) {
   const i = L.findIndex((l, k) => !l.deux && !l.refaire && !(l.bilan && k < loin)); if (i >= 0) return i;
   const r = L.findIndex(l => !l.deux && !l.bilan); return r >= 0 ? r : L.findIndex(l => !l.deux);
 }
-/* celle d'après, dans l'ordre, qui reste à faire ; null au bout du chemin */
-export const apres = (L, i) => L.slice(i + 1).find(l => !l.deux) || null;
+/* ce qui viendra après celle-ci ; null au bout du chemin. Depuis la leçon où il en est : ce qui lui sera vraiment proposé quand elle sera faite, donc
+   aussi une leçon sautée. Depuis une autre, qu'il est allé regarder : la suivante, dans l'ordre. */
+export function apres(L, i, la = ici(L)) {
+  if (i !== la) return L.slice(i + 1).find(l => !l.deux) || null;
+  const M = L.map((l, k) => (k === i ? { ...l, un: true, deux: true, refaire: false, encours: false } : l)), j = ici(M); return j >= 0 ? L[j] : null;
+}
+/* le compte, le même partout : combien de leçons sont faites (les deux temps), sur combien ; les bilans n'en sont pas */
+export const compte = L => { const V = L.filter(l => !l.bilan); return { n: V.filter(l => l.deux).length, sur: V.length }; };
 
 /* les étapes : { id, num, nom, lecons, faites, total, etat } ; les bilans sont dans l'étape, mais ne comptent pas comme une leçon */
 export function etapes(E, L, i = ici(L)) {

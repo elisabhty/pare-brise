@@ -59,7 +59,7 @@ test('la leçon des vitesses montre les tours en chiffres, orange quand c’est 
 test('« J’apprends à conduire » : on arrive sur les leçons, et l’accueil les propose', () => {
   assert.match(lis('src/app/profil.js'), /id: 'conduire', t: 'J’apprends à conduire'/); assert.match(lis('src/app/main.js'), /but\(\) === 'conduire' \? 'conduire' : 'salle'/);
   const base = { but: 'conduire', jj: {}, coursTotal: 35, coursVus: 0, conduite: { rang: 2, total: 12, titre: 'Passer les vitesses', part: 1 / 12, fini: false, commence: true } }, s = suite(base);
-  assert.equal(s.k, 'conduire'); assert.equal(s.titre, 'Passer les vitesses'); assert.match(s.sur, /2 sur 12/); assert.equal(s.mot, 'Continuer'); assert.deepEqual(s.lien, ['Apprendre le code', 'code']);
+  assert.equal(s.k, 'conduire'); assert.equal(s.titre, 'Passer les vitesses'); assert.equal(s.sur, 'Conduire · leçon 2'); assert.equal(s.mot, 'Continuer'); assert.deepEqual(s.lien, ['Apprendre le code', 'code']);
   assert.equal(suite({ ...base, conduite: { ...base.conduite, total: 0, titre: 'Apprendre à conduire', commence: false } }).mot, 'Choisir ma boîte'); assert.equal(suite({ ...base, conduite: { ...base.conduite, fini: true } }).k, 'cours'); assert.notEqual(suite({ ...base, but: 'code' }).k, 'conduire');
 });
 test('qui conduit déjà va droit au but : « Sans aide » dès l’onglet, et les vraies pédales après la leçon guidée', () => { assert.match(app, /lance\(b\.dataset\.temps === '2' \? 'seul' : debut\(L0\)\)/); assert.match(app, /\['Vraies pédales', LEVIER\[m\], va\('seul', L\.id, true\)\]/); assert.ok(leconsDe('manuelle').length === 13); });

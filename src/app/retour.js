@@ -6,7 +6,7 @@ import { $, haptic } from './util.js';
 import { currentScreen, show } from './nav.js';
 
 const la = e => (e && !e.hidden && e.getClientRects().length ? e : null);
-const RETOURS = { fiche: '.fback', cours: '[aria-label="Quitter la séance"]', serie: '#sQuit', exo: '#xQuit' };
+const RETOURS = { fiche: '.fback', cours: '.topbar .rond', serie: '#sQuit', exo: '#xQuit' };
 const RACINES = ['parcours', 'entrainer', 'jourj'];
 /* ce qu'on touche pour revenir : la feuille ouverte d'abord, puis le bouton Retour de l'écran ; null sur l'accueil et à l'arrivée */
 export function bouton() {

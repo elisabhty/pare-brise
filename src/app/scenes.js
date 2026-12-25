@@ -167,7 +167,7 @@ function build(sc) {
   cars.forEach(c => SIM.carrefour(c.S, { ligne: c.ligne, forme: c.forme, largeur: c.largeur }));
   if (sc.sas) SIM.sas(sc.sas);
   if (sc.jaune) SIM.bordJaune(sc.jaune[0], sc.jaune[1], !!sc.jaune[2]);
-  if (sc.giratoire) SIM.giratoire(sc.giratoire);
+  if (sc.giratoire) SIM.giratoire(sc.giratoire, { voies: sc.voies });
   if (sc.passage) SIM.passage(sc.passage);
   if (sc.rails) SIM.rails(sc.rails);
   if (sc.tunnel) SIM.tunnel(sc.tunnel, 900);

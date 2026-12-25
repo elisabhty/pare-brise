@@ -417,16 +417,18 @@ async function playScene(X, sc, h, c, monte) {
   X.loupe(null); Labels.clear();
   const st = ouvre(X, () => {
     const o = stageScene(W, sc, OBS); W.slow(1, 0);
-    dash(false, true); X.wet(sc.meteo === 'pluie'); X.speedo(!!sc.compteur, sc.limite || null); poseReperes(X, sc, o); return o;
+    dash(false, true); X.wet(sc.meteo === 'pluie'); compteur(X, sc); poseReperes(X, sc, o); return o;
   }, h, c && c.classList.contains('regarde') ? () => descend(c) : null);
   // la vidéo : quelques secondes, un peu au ralenti, le temps de comprendre la situation ; la planche est en bas, on regarde la route
   const { v, d } = rollOf(sc);
+  // qui a compris (ou qui refait) touche la route : elle file en accéléré jusqu'à la question
+  let vite = false; const zone = $('#v-exo'), presse = e => { if (vite || e.target.closest('button')) return; vite = true; haptic(); taire(); W.slow(4, 160); }; zone.addEventListener('pointerdown', presse);
   vers(0.7); const lu = lire(sc.contexte);
-  if (v > 0) await X.tick(() => W.player.s >= d - v * 0.3); else await X.sleep((OBS - 0.3) * 1000);
+  try { if (v > 0) await X.tick(() => W.player.s >= d - v * 0.3); else { const t0 = performance.now(); await X.tick(() => vite || performance.now() - t0 >= (OBS - 0.3) * 1000); } } finally { zone.removeEventListener('pointerdown', presse); }
   // elle ralentit jusqu'à l'arrêt, sans à-coup ; le regard se pose en même temps : quand la question arrive, plus rien ne bouge
   cadre(X, sc, st, 900, 0.45); const arret = W.slow(0, 900);
   // la question attend que la situation soit dite jusqu'au bout ; elle remonte pendant que la voiture s'arrête, et tout se pose ensemble
-  { let fini = !sc.contexte; Promise.resolve(lu).then(() => { fini = true; }); await X.sleep(calme() ? 900 : 420); await X.tick(() => fini); if (monte) monte(); }
+  { let fini = !sc.contexte; Promise.resolve(lu).then(() => { fini = true; }); await X.sleep(calme() ? 900 : 420); await X.tick(() => fini || vite); if (monte) monte(); }
   await arret; vers(1);
   st.cadrer = () => reperes(X, sc);
   return st;
@@ -438,12 +440,15 @@ async function showStill(X, sc, h) {
   X.loupe(null); Labels.clear();
   const st = ouvre(X, () => {
     const o = stageScene(W, Object.assign({}, sc, sc.puis ? { camera: sc.puis } : {}), 0); W.slow(0, 0);
-    X.wet(sc.meteo === 'pluie'); X.speedo(!!sc.compteur, sc.limite || null); poseReperes(X, sc, o);
+    X.wet(sc.meteo === 'pluie'); compteur(X, sc); poseReperes(X, sc, o);
     cadre(X, Object.assign({}, sc, { puis: undefined, camera: sc.puis || sc.camera }), o, 0); return o;   // cadrée d'emblée, sous le fondu
   }, h);
   st.cadrer = () => reperes(X, sc);
   return st;
 }
+/* la vitesse au compteur, sauf si elle est l'une des réponses (Karim : « 110 » en haut, et la question demande 110) */
+const vendu = sc => (sc.choix || []).some(c => new RegExp(`(^|\\D)${Math.round(sc.kmh ?? 30)}\\s?(km/h|$)`).test(String(c)));
+const compteur = (X, sc) => X.speedo(!!sc.compteur && !vendu(sc), vendu(sc) ? null : sc.limite || null);
 /* La scène d'une question, en image fixe, hors de la pratique : séries, questions à revoir, examen rapide. Faux : rien à montrer. */
 let nImage = 0;
 export function imageDe(sc) {
@@ -620,7 +625,7 @@ export function sansRedite(t, bonnes = []) {
   const dit = new Set(bonnes.flatMap(motsDe)), tete = motsDe(m[1]); if (!tete.length || tete.filter(x => dit.has(x)).length / tete.length < 0.6) return t;
   return m[2][0].toUpperCase() + m[2].slice(1);
 }
-export const explique = (t, bonnes) => { const [a, b] = decoupe(sansRedite(t, bonnes)); return `<p>${fr(a)}</p>${b ? `<p hidden>${fr(b)}</p><button type="button" class="xe-plus">Pourquoi ?</button>` : ''}`; };
+export const explique = (t, bonnes, tout = false) => { const [a, b] = decoupe(sansRedite(t, bonnes), !tout); return `<p>${fr(a)}</p>${b ? `<p hidden>${fr(b)}</p><button type="button" class="xe-plus">Pourquoi ?</button>` : ''}`; };
 const ligneDe = (sc, ok, choisis) => { const pc = sc.panneauxChoix, t = k => (pc ? { id: pc[k] } : { t: sc.choix[k] }); return { nom: sc.q, ctx: sc.contexte || '', ok, score: ok ? 100 : 0, cours: sc._cours || null, donne: choisis.map(t), attendu: sc.bonnes.map(t), exp: sc.explication }; };
 /* la planche d'une question : où on en est, la situation, la question, les réponses ; en bas, sous le pouce, toujours les mêmes boutons */
 const L = 'ABCD', FLECHE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>';
@@ -674,7 +679,7 @@ MECA.examen = async (ex, X) => {
       // lettre = position à l'écran, data-k = index du contenu, donc chosen/bonnes restent en index d'origine
       const ordre = ordreChoix((pc || sc.choix).length), html = carteQ(sc, ordre, `${i + 1} sur ${n}`, { muet, blanc }), cls = 'xask' + (qcm ? ' xqcm' : '');
       // la planche d'abord, à sa hauteur définitive ; pendant la vidéo, elle porte la phrase et le volant, et la question prend leur place
-      const dit = explique(sc.explication, pc ? [] : sc.bonnes.map(k => sc.choix[k])), h = X.haut = mesure(html, cls, muet ? '' : verdict(false, '', dit)), c = X.card(html, cls, h); if (video && sc.bonnes.length < 2 && (sc.kmh ?? 30) > 0) $('.sur', c).insertAdjacentText('beforeend', ` · ${sc.kmh ?? 30} km/h`);   // la vitesse compte pour décider : elle reste écrite
+      const dit = explique(sc.explication, pc ? [] : sc.bonnes.map(k => sc.choix[k])), h = X.haut = mesure(html, cls, muet ? '' : verdict(false, '', dit)), c = X.card(html, cls, h); if (video && sc.bonnes.length < 2 && (sc.kmh ?? 30) > 0 && !vendu(sc)) $('.sur', c).insertAdjacentText('beforeend', ` · ${sc.kmh ?? 30} km/h`);   // la vitesse compte pour décider : elle reste écrite
       if (video) abaisse(c, h); poseJauge(c, i / n, { de: i ? (i - 1) / n : 0 });
       const monte = () => remonte(c, X.haut);
       let st = qcm ? await showSheet(X, h, tenue()) : video ? await playScene(X, sc, h, c, monte) : await showStill(X, sc, h);
@@ -732,7 +737,8 @@ MECA.examen = async (ex, X) => {
       if (qcm && Engine.plateau) { const P = Engine.plateau; P.ton(ok ? 'juste' : 'faux'); P.plot.regarde(0, 0); P.plot.joue(ok ? (suite >= 3 ? 'joie' : 'pouce') : 'pense'); P.plot.humeur(ok ? 'content' : 'neutre'); }
       // les réponses ne bougent pas : l'explication prend la place de la question
       c.classList.add('fini'); poseJauge(c, (i + 1) / n, { de: i / n });
-      $('.xq', c).innerHTML = verdict(ok, attendu, dit);
+      // faux : la règle entière se lit tout de suite (Karim : « elle ne dit pas que ça, c'est le stop » : c'était derrière « Pourquoi ? »)
+      $('.xq', c).innerHTML = verdict(ok, attendu, ok || sc.explication.length > 260 ? dit : explique(sc.explication, pc ? [] : sc.bonnes.map(k => sc.choix[k]), true));
       // une question sans route : le dessin du cours vient juste après l'explication, lue en premier (Suzanne)
       if (qcm && sc.planche && PLANCHES[sc.planche]) $('.xans', c).insertAdjacentHTML('beforebegin', `<figure class="xpl"><svg viewBox="0 0 340 208" role="img" aria-label="Le dessin du cours">${PLANCHES[sc.planche]()}</svg></figure>`);
       { const p = $('.xe-plus', c); if (p) p.addEventListener('click', () => { haptic(); const a = c.offsetHeight; c.style.height = ''; $('.xexp p[hidden]', c).hidden = false; p.remove(); if (c.offsetHeight < a) c.style.height = a + 'px'; else hauteur(c, a); }, { once: true }); }
@@ -743,7 +749,7 @@ MECA.examen = async (ex, X) => {
       // la règle se dessine sur l'image arrêtée, qu'on ait juste ou faux ; le geste complet se joue si on le demande
       const bouge = st && sc.apres && !['aucune', 'attendre'].includes(sc.apres.action), rejoue = st && sc.apres && sc.apres.action !== 'aucune'; let enGeste = false;
       const f = st && !ok && !calme() && has3D ? siFaux(sc, [...chosen]) : null;
-      if (f) { enGeste = true; doubleCommande(X, sc, st, f, () => { const l = $('.sur', c); if (l && l.isConnected) l.textContent = f.g === 'serre' ? 'Plot a redressé' : 'Plot a freiné'; }, () => { enGeste = false; }); }
+      if (f) { enGeste = true; doubleCommande(X, sc, st, f, () => { const l = $('.sur', c); if (l && l.isConnected) l.textContent = `${i + 1} sur ${n} · ${f.g === 'serre' ? 'Ton moniteur a redressé' : 'Ton moniteur a freiné'}`; }, () => { enGeste = false; }); }
       else if (st && sc.fin) regle(X, sc, st); else if (rejoue && !ok) demonstre(X, sc, st);
       // la flèche ronde, au même endroit qu'avant la réponse, joue maintenant le bon geste
       rejouer((sc.fin ? bouge : rejoue) ? () => { if (enGeste) return; enGeste = true; haptic(); Sound.ui('tap'); const la = () => { enGeste = false; }; if (sc.fin) geste(X, sc, st, la); else demonstre(X, sc, st, la); } : null); rej.setAttribute('aria-label', 'Voir le bon geste');
@@ -1137,6 +1143,7 @@ function sitDe(id) {
 export async function runListe({ ids, titre: t, genre, cle = null, etape = '' }, retour = 'salle') {
   const situations = ids.map(sitDe).filter(Boolean); if (!SIM || !situations.length) return false;
   retourX = retour; const ex = { id: 'x-' + genre, meca: 'examen', famille: t, titre: t, situations, env: situations[0].env || 'ville', extrait: true, genre, cle, etape };
+  if (genre === 'bilan' && retour !== 'parcours') { ex.titre = `Bilan : ${etape}`; ex.consigne = `${situations.length} questions sur toute l’étape. Il en faut ${Math.min(BILAN_OK, situations.length)}.`; curEx = ex; await show('exo', { force: true }); intro(ex); return true; }
   curEx = ex; await show('exo', { force: true }); stopRun(); titre(ex); start(ex); return true;
 }
 async function runExo(id, retour, { test = false, direct = false } = {}) {
@@ -1238,8 +1245,9 @@ export const scoreHTML = (n, sur, mot, { id = '', etoiles: et = '' } = {}) => `<
 const relues = (L, cours) => { const v = r => r.map(x => (x.id ? `<span class="corr-sg">${sign(x.id)}<em>${esc(meta(x.id).n)}</em></span>` : fr(x.t))).join(r.some(x => x.id) ? ' + ' : ' et ');
   return L.map(l => ({ q: fr(l.nom), ctx: l.ctx ? fr(l.ctx) : '', ok: l.ok, donne: l.attendu ? (l.donne && l.donne.length ? v(l.donne) : 'Pas de réponse') : l.txt && !l.ok ? esc(l.txt) : '', attendu: l.attendu ? v(l.attendu) : '', exp: l.exp ? fr(l.exp) : '', cours: l.cours && l.cours !== cours ? l.cours : '' })); };
 /* le mot sous le score : ce que l'élève sait, puis ce qui reste ; jamais « il en fallait 13 » */
-function motDe(ex, { juste, sur, reste, reussi, valide, questions, manque }) {
+function motDe(ex, { juste, sur, reste, reussi, valide, questions, manque, corrige }) {
   if (valide) return 'Cours validé !';
+  if (ex.trame && ex.genre !== 'bilan' && corrige) return reste ? `Encore ${reste} à reprendre.` : corrige > 1 ? 'Erreurs corrigées !' : 'Erreur corrigée !';
   if (ex.genre === 'bilan') return reussi ? 'Étape validée !' : `Il en faut ${BILAN_OK}.`;
   if (ex.genre === 'sues') return reste ? 'Repose-toi maintenant.' : 'Tu les sais. Repose-toi.';
   if (ex.genre && !ex.trame) return !reste ? (ex.genre === 'retour' ? 'C’est reparti !' : 'Tout est là.') : ex.genre === 'erreurs' || ex.genre === 'reprise' ? `Encore ${reste} à reprendre.` : `${reste} à revoir demain.`;
@@ -1253,10 +1261,12 @@ function results(ex, out) {
   SIM.auto(0, 2);
   const cr = ex.cours && course(ex.cours), blanc = ex.mode === 'blanc', test = ex.mode === 'test', questions = ex.meca === 'examen', se = $('#s-exo'), deja = se.classList.contains('qcm');
   // une reprise compte dans la pratique entière : l'élève bouche les trous
-  const tr = questions ? trameDe(ex, out.lignes) : null, oks = tr ? tr.ok : out.lignes.map(l => !!l.ok), juste = oks.filter(Boolean).length, sur = oks.length, reste = sur - juste, avant = ex.trame ? ex.trame.ok.filter(Boolean).length : 0;
+  const tr = questions ? trameDe(ex, out.lignes) : null, oks = tr ? tr.ok : out.lignes.map(l => !!l.ok), juste = oks.filter(Boolean).length, sur = oks.length, reste = sur - juste;
   const bilan = ex.genre === 'bilan', vise = bilan ? Math.min(BILAN_OK, sur) : Math.ceil(sur * NIVEAU / 100), bien = juste / sur >= 0.7, reussi = questions ? juste >= vise : bien, manque = vise - juste, err = mesErreurs(ex, out.lignes), n = stars(Math.round(juste / sur * 100));
   if (!ex.extrait && questions) noteSeance('rate', !reussi);
-  if (bilan && ex.cle) saveBest(ex.cle, Math.round(juste / sur * 100));   // ses erreurs refaites comptent : l'étape se valide aussi comme ça
+  // ses erreurs refaites comptent : l'étape se valide aussi comme ça. Mais le score reste le vrai : corriger ne fait pas « 10 sur 10 » (Karim)
+  const tour = out.lignes.filter(l => l.ok).length, enTour = !!ex.trame;
+  if (bilan && ex.cle) saveBest(ex.cle, enTour ? Math.min(Math.round(juste / sur * 100), BILAN_OK * 10) : Math.round(juste / sur * 100));
   // réussi : on repart sur la route, où le cours se coche, et où la voiture roule jusqu'au suivant
   const route = bilan ? reussi : ex.id.startsWith('p-') && cr && ((questions ? reussi : bien) || out.valide);
   // Plot accueille le résultat sur son plateau. S'il y est déjà, pas de fondu : on verrait deux Plot l'un sur l'autre.
@@ -1266,16 +1276,16 @@ function results(ex, out) {
   const sobre = discret(), vite = sobre || calme(), suspense = blanc && !vite, pas = Math.max(45, Math.min(90, 1300 / sur)), msR = vite ? 0 : suspense ? 2600 : questions ? Math.round(pas * sur) : 950, t0R = suspense ? msR - 500 : Math.max(300, msR - 250), fete = reussi && (!reste || !ex.extrait || bilan);
   if (Engine.plateau) { const P = Engine.plateau; Engine.hidden(true); Engine.scenePlot(true); P.ton('calme'); P.cadre(1); P.plot.regarde(0, 0); P.plot.humeur('neutre');
     // raté : ni pouce levé, ni confettis ; il réfléchit, puis montre le bouton
-    if (!sobre) { setTimeout(() => { if (!se.classList.contains('fin')) return; if (fete) { P.ton('fete'); P.plot.humeur('content'); if (!calme()) P.confettis(); } P.plot.joue(fete ? 'joie' : 'pense'); }, t0R); setTimeout(() => { if (!se.classList.contains('fin')) return; if (fete) P.plot.joue('pouce'); else { P.plot.regarde(0, -1); P.plot.humeur('content'); } }, t0R + (fete ? 2800 : 3300)); } }
+    if (!sobre) { setTimeout(() => { if (!se.classList.contains('fin')) return; if (fete) { P.ton('fete'); P.plot.humeur('content'); if (!calme()) P.confettis(); } P.plot.joue(fete ? 'joie' : 'pense'); }, t0R); setTimeout(() => { if (!se.classList.contains('fin')) return; if (fete) P.plot.joue('pouce'); else { P.plot.regarde(0, -1); P.plot.humeur('neutre'); } }, t0R + (fete ? 2800 : 3300)); } }
   const c = $('#xCard'); c.className = 'xcard xresult'; clearTimeout(tCarteX); c.hidden = false; c.style.height = '';
   const cout = blanc && !reussi ? coute(out.lignes, l => (course(l.cours) || {}).theme) : null, est = blanc ? estimation() : null;
-  const mot = cout ? phraseCout(theme(cout.th).nom, cout.n) : blanc && !reussi ? `Il en fallait ${vise}.` : motDe(ex, { juste, sur, reste, reussi, valide: out.valide, questions, manque });
-  const plotF = out.freins, note = est ? `Si c’était aujourd’hui : ${phrase(est)}.` : plotF ? `Plot t’a rattrapé ${plotF} fois.` : out.freinable && !ex.extrait ? 'Plot n’a rien eu à faire.' : '';
+  const mot = cout ? phraseCout(theme(cout.th).nom, cout.n) : blanc && !reussi ? `Il en fallait ${vise}.` : motDe(ex, { juste, sur, reste, reussi, valide: out.valide, questions, manque, corrige: enTour ? tour : 0 });
+  const plotF = out.freins, note = bilan ? (enTour && tour ? `${tour} erreur${tour > 1 ? 's' : ''} corrigée${tour > 1 ? 's' : ''}.${reussi ? '' : ` Encore ${manque}.`}` : reussi ? '' : 'Corrige tes erreurs, et l’étape est validée.') : est ? `Si c’était aujourd’hui : ${phrase(est)}.` : plotF ? `Ton moniteur a freiné ${plotF} fois.` : out.freinable && !ex.extrait ? 'Ton moniteur n’a rien eu à faire.' : '';
   // un seul bouton plein, un seul chemin : reprendre ce qui est faux (cinq au plus), sinon la suite. Un rappel du jour ne se refait pas : ça revient demain.
   const nE = err && err.situations ? err.situations.length : reste, doux = ['rappel', 'retour', 'sues'].includes(ex.genre) && !ex.trame;
   const plein = test && !out.valide && cr ? ['xVoir', 'Voir le cours'] : bilan && reussi ? ['xSuiv', 'Continuer'] : err && !test && !doux ? ['xAgain', nE < reste ? `Reprendre ${nE} questions` : reste > 1 ? `Refaire mes ${reste} erreurs` : 'Refaire mon erreur'] : route ? ['xSuiv', 'Continuer'] : !questions && !bien ? ['xTout', 'Recommencer'] : ['xDone', 'Continuer'];
   const L2 = relues(out.lignes, ex.cours), ko = L2.filter(l => !l.ok), jus = L2.filter(l => l.ok), voirC = cr && plein[0] !== 'xVoir' && !reussi;
-  c.innerHTML = corps(`${scoreHTML(juste, sur, mot, { id: 'xrN', etoiles: blanc || questions || !n ? '' : `<div class="xr-et" id="xrE">${starsHtml(out.score)}</div>` })}${note ? `<p class="note">${note}</p>` : ''}
+  c.innerHTML = corps(`${scoreHTML(enTour ? tour : juste, enTour ? out.lignes.length : sur, mot, { id: 'xrN', etoiles: blanc || questions || !n ? '' : `<div class="xr-et" id="xrE">${starsHtml(out.score)}</div>` })}${note ? `<p class="note">${note}</p>` : ''}
     <button class="btn" id="${plein[0]}">${plein[1]}</button>
     <div class="cmds">${cmd('Relire', ICO.liste, { attr: 'data-lis="tout" aria-label="Relire mes réponses"' })}${voirC ? cmd('Le cours', ICO.film, { attr: 'id="xVoir"' }) : ''}${blanc || test || ex.extrait || (questions && !reussi) || (plein[0] === 'xAgain' && !questions) || plein[0] === 'xTout' ? '' : cmd('Tout refaire', ICO.refaire, { attr: 'id="xTout"' })}</div>`);
   if (questions && !blanc) posePerles(c, oks, { ms: vite ? 0 : pas, deja: ex.trame ? ex.trame.ok : null, sonne: (ok, k) => { if (ok) Sound.gamme(k); } });
@@ -1283,7 +1293,7 @@ function results(ex, out) {
   lierLecture(c, { ko, ok: jus });
   if ($('#xVoir')) $('#xVoir').addEventListener('click', () => show('fiche', { arg: cr.id }), { once: true });
   if ($('#xSuiv')) $('#xSuiv').addEventListener('click', () => { haptic(); show('parcours'); }, { once: true });
-  requestAnimationFrame(() => { c.classList.add('on'); auDessus(c); compte($('#xrN'), juste, vite ? 0 : msR, avant); if ($('#xrE')) etoiles($('#xrE'), n); });
+  requestAnimationFrame(() => { c.classList.add('on'); auDessus(c); compte($('#xrN'), enTour ? tour : juste, vite ? 0 : msR, 0); if ($('#xrE')) etoiles($('#xrE'), n); });
   const entier = ex.extrait ? EXOS.find(e => e.id === ex.id) || ex : ex;
   if ($('#xAgain')) $('#xAgain').addEventListener('click', () => { haptic(); if (Engine.xfade) Engine.xfade(480); curEx = err; start(err); }, { once: true });
   if ($('#xTout')) $('#xTout').addEventListener('click', () => { haptic(); if (Engine.xfade) Engine.xfade(480); start(entier); }, { once: true });

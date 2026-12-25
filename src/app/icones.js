@@ -21,6 +21,20 @@ export const ICO = {
   auto: t('<path d="M3.6 16.4v-3.2c0-1 .6-1.8 1.6-2l1.2-.3 1.5-3.4c.4-.9 1.2-1.5 2.2-1.5h4c1 0 1.9.6 2.3 1.5l1.4 3.3 1 .3c1 .2 1.7 1 1.7 2.1v3.2Z"/><path d="M6.4 10.9h11.2"/><circle cx="7.6" cy="16.6" r="1.9" fill="currentColor"/><circle cx="16.4" cy="16.6" r="1.9" fill="currentColor"/>'),
   monde: t('<circle cx="12" cy="12" r="8.8"/><path d="M3.4 12h17.2M12 3.2c-5 5.2-5 12.4 0 17.6M12 3.2c5 5.2 5 12.4 0 17.6"/>'),
   fini: t('<path d="M5.6 21V4M5.6 5h11.8l-2 3.6 2 3.6H5.6"/>'),
+  signe: t('<path d="M12 4 3.4 19h17.2Z"/><path d="M12 10v4M12 16.6h.01"/>'),
+  carrefour: t('<path d="M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6"/>'),
+  route: t('<path d="M9.4 4 4.6 20M14.6 4l4.8 16M12 4.6v2.2M12 10.4v3M12 17v3"/>'),
+  marche: t('<circle cx="13.2" cy="4.4" r="1.7"/><path d="M13 8 9.6 10.2l-.6 3.6M13 8l-.4 5.4-3 7.2M12.6 13.4l3.4 2.8 1 4.4M13.2 9l3.8 2.6"/>'),
+  nuit: t('<path d="M19.6 14.2A8 8 0 0 1 9.8 4.4a8 8 0 1 0 9.8 9.8Z"/>'),
+  ceinture: t('<circle cx="12" cy="6" r="2.9"/><path d="M5.4 20.4c0-5.2 2.4-8.2 6.6-8.2s6.6 3 6.6 8.2M8.8 13l6.6 7.4"/>'),
+  cle: t('<circle cx="7.8" cy="15.6" r="4"/><path d="m10.8 12.8 8.8-8.8M15.8 7.8l2.8 2.8M12.8 10.8l2 2"/>'),
+  parking: t('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M10 16.6V8h2.8a2.7 2.7 0 0 1 0 5.4H10"/>'),
+  demitour: t('<path d="M6.6 20V10.4a5 5 0 0 1 10 0v4"/><path d="m13 11.4 3.6 3.6 3.6-3.6"/>'),
+  lire: t('<path d="M9 6.6v10.8l8.4-5.4Z" fill="currentColor"/>'),
+  point: t('<path d="M8.6 8.9a3.4 3.4 0 1 1 5 3c-1.1.6-1.6 1.2-1.6 2.5M12 18h.01" stroke-width="2.4"/>'),
+  main: t('<path d="M9 11.6V5.4a1.6 1.6 0 0 1 3.2 0V11M12.2 10.4a1.6 1.6 0 0 1 3.2 0v1M15.4 11.2a1.5 1.5 0 0 1 3 .4v3c0 3.6-2.2 6-5.4 6-2.6 0-4-1.1-5.3-3.4l-2.2-3.8a1.5 1.5 0 0 1 2.5-1.6L9 13.4"/>'),
   ok: t('<circle cx="12" cy="12" r="8.8"/><path d="m8 12.4 2.8 2.8 5.4-6"/>'),
   ko: t('<circle cx="12" cy="12" r="8.8"/><path d="m9 9 6 6M15 9l-6 6"/>')
 };
+/* une étape se reconnaît à son dessin : les chiffres, eux, ne servent qu'aux leçons */
+export const ICO_ETAPE = { lire: ICO.signe, carrefours: ICO.carrefour, rouler: ICO.route, partager: ICO.marche, difficile: ICO.nuit, conducteur: ICO.ceinture, voiture: ICO.auto, papiers: ICO.permis, bases: ICO.cle, garer: ICO.parking, manoeuvrer: ICO.demitour };

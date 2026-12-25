@@ -41,6 +41,8 @@ const IC = {
   cours: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4V5.5Z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H14a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6V5.5Z"/>',
   serie: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/>',
   exo: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2"/><path d="M12 14.2v6.3M9.9 11.4 4 9.6M14.1 11.4 20 9.6"/>',
+  // une pratique du code, ce sont des questions, pas du volant (Mireille : « le volant, c'est pour conduire ? »)
+  pratique: '<path d="M8.4 8.7a3.6 3.6 0 1 1 5.2 3.3c-1.1.6-1.6 1.3-1.6 2.6"/><path d="M12 18.6h.01" stroke-width="2.6"/>',
   bilan: '<path d="M7 21V4M7 5h10l-2.4 3.5L17 12H7"/>',
   blanc: '<path d="M9 4.5h6M9 4.5A1.5 1.5 0 0 0 7.5 6H6a1.5 1.5 0 0 0-1.5 1.5v11A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-11A1.5 1.5 0 0 0 18 6h-1.5A1.5 1.5 0 0 0 15 4.5"/><path d="m8.5 13 2.3 2.3L15.5 10.5"/>'
 };
@@ -174,7 +176,7 @@ const ratee = id => { const b = id[0] === 'x' && exoBest(refDe(id)); return !!b 
 function rowHTML(id, muet = false) {
   const m = meta(id), ok = isDone(id), rate = ratee(id), pt = id[0] === 'c' ? partieDe(id) : 0;
   const nom = m.titre.replace(/^(Pratique|Bilan) : /, ''), mot = m.kind === 'cours' ? (pt === 2 ? 'La suite' : 'Vidéo') : m.kind === 'bilan' ? 'Bilan' : /^Pratique/.test(m.titre) ? 'Pratique' : `${m.min} min`;   // à droite, le même mot que sur la route : la vidéo, puis la pratique, puis le bilan
-  return `<li><button class="rang ${rate ? 'refaire' : ok ? 'ok' : ''}" data-item="${id}"><i class="rg-i" aria-hidden="true">${ico(m.kind)}</i><b>${esc(nom)}</b>${rate ? (muet === true ? '' : '<span class="fort">À refaire</span>') : ok ? `<span class="rg-ok" aria-label="Fait">${COCHE}</span>` : `<span>${mot}</span>`}${CHEV}</button></li>`;
+  return `<li><button class="rang ${rate ? 'refaire' : ok ? 'ok' : ''}" data-item="${id}"><i class="rg-i" aria-hidden="true">${ico(m.kind === 'exo' && /^Pratique/.test(m.titre) ? 'pratique' : m.kind)}</i><b>${esc(nom)}</b>${rate ? (muet === true ? '' : '<span class="fort">À refaire</span>') : ok ? `<span class="rg-ok" aria-label="Fait">${COCHE}</span>` : `<span>${mot}</span>`}${CHEV}</button></li>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-item]'); if (b) launch(b.dataset.item); });
 

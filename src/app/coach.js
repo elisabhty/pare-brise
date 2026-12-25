@@ -6,8 +6,8 @@ import { Sound } from './sound.js';
 import { plot } from './mascot.js';
 import { sign } from './signs.js';
 import { COURSES, courseNumber } from './content.js';
-import { courseState, doneCount, erreurs, seance } from './progress.js';
-import { coursIci } from './parcours.js';
+import { courseState, erreurs, seance } from './progress.js';
+import { coursIci, faits } from './parcours.js';
 import { streak, best as record, activeToday, lastActive, jourPrevu, prochaine } from './streak.js';
 import { todayInfo, openAdapt } from './planning.js';
 import { lastDay } from './planning-core.js';
@@ -46,7 +46,7 @@ export function etat() {
     jour: Math.floor(t.getTime() / 86400000),
     serie: streak(), record: record(), actifAuj: actif,
     absence: actif ? 0 : der0 ? diffD(fromIso(der0), t) : null,
-    coursVus: doneCount(), coursTotal: COURSES.length,
+    coursVus: faits(), coursTotal: COURSES.length,
     prochain: { id: c.id, num: courseNumber(c), titre: c.titre, min: cfg.minutes(c), enCours, chapitre: enCours ? ((c.scenes[Math.min(st.scene, nSc - 1)] || {}).ch || 0) + 1 : 1, nCh: (c.chapitres || []).length || 1 },
     revoir: erreurs().length,
     pratique: pr ? { id: pr.id, num: courseNumber(COURSES.find(x => practiceOf(x.id) === pr)) } : null,

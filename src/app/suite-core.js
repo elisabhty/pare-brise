@@ -47,7 +47,7 @@ function quoi(s) {
 
   // il vient pour conduire : sa prochaine leçon au volant, et le code juste à côté
   const cd = s.conduite;
-  if (s.but === 'conduire' && cd && !cd.fini) return { k: 'conduire', sur: cd.permis ? 'Toutes les leçons sont faites' : cd.total ? `Leçon de conduite · ${cd.rang} sur ${cd.total}` : 'Leçons de conduite', titre: cd.titre, mot: !cd.total ? 'Choisir ma boîte' : cd.commence ? 'Continuer' : 'Commencer', lien: ['Apprendre le code', 'code'], part: cd.part || 0 };
+  if (s.but === 'conduire' && cd && !cd.fini) return { k: 'conduire', sur: cd.permis ? 'Toutes les leçons sont faites' : cd.total ? `Conduire · leçon ${cd.rang}` : 'Leçons de conduite', titre: cd.titre, mot: !cd.total ? 'Choisir ma boîte' : cd.commence ? 'Continuer' : 'Commencer', lien: ['Apprendre le code', 'code'], part: cd.part || 0 };
 
   // 6. ce qu'il oublie : la pratique ratée la veille (une fois par jour, elle ne bloque jamais la suite), ou les questions dues
   if (s.reprise && !s.repriseFaite) return { k: 'reprise', sur: `Cours ${s.reprise.num} · ${pl(s.reprise.n, 'erreur')}`, titre: s.reprise.titre, mot: s.reprise.n > 1 ? 'Refaire mes erreurs' : 'Refaire mon erreur' };

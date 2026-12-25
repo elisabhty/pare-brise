@@ -12,7 +12,8 @@ import { CHEV, COCHE, HP, ligne, pli, rang, tete, poseJauge } from './nu.js';
 import { lire as dire } from './voice.js';
 import { respirer } from './respire.js';
 import { pointEnCours } from './serie.js';
-import { doneCount, exams, erreurs, parts, courseState, estimation } from './progress.js';
+import { exams, erreurs, parts, courseState, estimation } from './progress.js';
+import { faits } from './parcours.js';
 import { phrase } from './niveau-core.js';
 import { getPlan, adaptPlan, openSheet } from './planning.js';
 import { plot } from './mascot.js';
@@ -36,7 +37,7 @@ const dejaPermis = () => but() === 'niveau';
 const examens = () => (store.get('blancs', []) || []).map(b => ({ t: b.t, score: b.score, total: 100, blanc: true }))
   .concat(exams().map(x => ({ t: x.t, score: x.score, total: x.total }))).sort((a, b) => a.t - b.t);
 /* après un passage raté, seuls les examens blancs faits depuis comptent pour « prêt » */
-const niv = () => { const t0 = depuisEchec(getJJ()); return niveau({ examens: examens().filter(x => x.t >= t0), coursVus: doneCount(), coursTotal: COURSES.length }); };
+const niv = () => { const t0 = depuisEchec(getJJ()); return niveau({ examens: examens().filter(x => x.t >= t0), coursVus: faits(), coursTotal: COURSES.length }); };
 export const niveauActuel = niv;
 /* le pourcentage « prêt » ne touche 100 % que quand le repère est atteint (sinon il plafonne à 95 %) */
 /* la part des examens blancs : 0 à 25 sur 40, 100 % à 37 (moyenne des 3 derniers) */
@@ -76,13 +77,13 @@ function etatHTML(e, et, n) {
     const a = e.neph === 'attente' ? attenteNeph(e.nephLe, today()) : null, recu = 'data-neph="oui"';
     if (a && a.etat === 'tard') return { sur: `Plus de ${NEPH_SEMAINES[1]} semaines`, titre: 'Ton numéro tarde', btn: lien(ANTS, 'Voir ma demande'), lien: l(recu, 'Je l’ai reçu'), humeur: 'pense' };
     if (a) return { sur: `Entre le ${esc(court(a.tot))} et le ${esc(court(a.tard))}`, titre: 'Ton numéro arrive', part: a.part, btn: `<button class="btn" ${recu}>Je l’ai reçu</button>`, lien: l('data-jx="neph"', 'Ma demande'), humeur: 'content' };
-    if (!e.annule && !parti && doneCount() < 5) return { sur: `${doneCount() ? `Encore ${COURSES.length - doneCount()} cours` : `${COURSES.length} cours, puis l’examen`}`, titre: doneCount() ? 'Tu avances' : 'Tu commences', btn: '<button class="btn" data-go="parcours">Voir mes cours</button>', humeur: 'content' };
+    if (!e.annule && !parti && faits() < 5) return { sur: `${faits() ? `Encore ${COURSES.length - faits()} cours` : `${COURSES.length} cours, puis l’examen`}`, titre: faits() ? 'Tu avances' : 'Tu commences', btn: '<button class="btn" data-go="parcours">Voir mes cours</button>', humeur: 'content' };
     if (!e.annule && !parti) return { sur: `${NEPH_SEMAINES[0]} à ${NEPH_SEMAINES[1]} semaines d’attente`, titre: 'As-tu ton numéro ?', btn: b('data-jx="neph"', 'Non, le demander'), lien: l(recu, 'Oui, je l’ai'), humeur: 'content' };
     return { sur: `Gratuit · ants.gouv.fr · ${NEPH_SEMAINES[0]} à ${NEPH_SEMAINES[1]} semaines`, titre: e.annule ? 'Refais une demande de permis' : 'Demande ton numéro de candidat', btn: b('data-jx="neph"', 'Demander mon numéro'), humeur: 'content' };
   }
   if (et === 'reserver') return { sur: `${PRIX} €, en ligne`, titre: 'Réserve ta place', btn: b('data-jx="reserver"', 'Réserver ma place'), humeur: 'joie', ton: 'fete' };
-  const pct = pctPret(), reste = COURSES.length - doneCount(), est = reste > 0 ? null : estimation(depuisEchec(e));
-  return { sur: est ? 'Si c’était aujourd’hui, sur 40' : reste > 0 ? `Encore ${reste} cours` : `${n.reussis} examen${n.reussis > 1 ? 's' : ''} blanc${n.reussis > 1 ? 's' : ''} sur 3 à 37`, titre: est ? cap(phrase(est)) : reste > 0 ? (doneCount() ? 'Tu avances' : 'Tu commences') : 'Être au niveau', part: est ? est.score / 40 : pct / 100, est, btn: reste > 0 ? '<button class="btn" data-go="parcours">Continuer mes cours</button>' : '<button class="btn" data-exo="x-exam-blanc">Faire un examen blanc</button>', lien: l('data-jx="niveau"', 'Voir le détail'), humeur: 'content' };
+  const pct = pctPret(), reste = COURSES.length - faits(), est = reste > 0 ? null : estimation(depuisEchec(e));
+  return { sur: est ? 'Si c’était aujourd’hui, sur 40' : reste > 0 ? `Encore ${reste} cours` : `${n.reussis} examen${n.reussis > 1 ? 's' : ''} blanc${n.reussis > 1 ? 's' : ''} sur 3 à 37`, titre: est ? cap(phrase(est)) : reste > 0 ? (faits() ? 'Tu avances' : 'Tu commences') : 'Être au niveau', part: est ? est.score / 40 : pct / 100, est, btn: reste > 0 ? '<button class="btn" data-go="parcours">Continuer mes cours</button>' : '<button class="btn" data-exo="x-exam-blanc">Faire un examen blanc</button>', lien: l('data-jx="niveau"', 'Voir le détail'), humeur: 'content' };
 }
 /* le bas de l'écran, le même patron que partout : une ligne, un titre, un bouton */
 const patron = v => `${v.sur ? `<p class="sur">${v.sur}</p>` : ''}<h1 class="titre${v.grand ? ' num geant' : ''}">${v.titre}</h1>${v.note ? `<p class="note">${v.note}</p>` : ''}${v.btn || ''}${v.lien || ''}`;
@@ -149,7 +150,7 @@ function niveauHTML(n) {
   const l = (t, d) => `<li class="rang"><b>${t}</b><span>${d}</span></li>`;
   const est = estimation(depuisEchec(getJJ()));
   return tete('Être au niveau', 'À l’examen, il faut 35 sur 40. Avant de réserver, vise 37, trois fois de suite.')
-    + `${est ? `<p class="note">Si c’était aujourd’hui : <b>${phrase(est)}</b>. Calculé sur nos questions, pas sur celles de l’examen.</p>` : ''}${jaugeHTML()}<ul class="rangs fixe">${l('Examens blancs à 37', `${n.reussis} sur 3`)}${l('Cours terminés', `${doneCount()} sur ${COURSES.length}`)}</ul>
+    + `${est ? `<p class="note">Si c’était aujourd’hui : <b>${phrase(est)}</b>. Calculé sur nos questions, pas sur celles de l’examen.</p>` : ''}${jaugeHTML()}<ul class="rangs fixe">${l('Examens blancs à 37', `${n.reussis} sur 3`)}${l('Cours terminés', `${faits()} sur ${COURSES.length}`)}</ul>
     ${pli('Comment c’est compté ?', '<p>La barre avance pour moitié avec tes examens blancs, un quart avec les cours, un quart avec les questions que tu réussis plusieurs fois.</p>')}
     ${n.pret ? '<button class="btn" data-jx="reserver">Réserver</button>' : '<button class="btn" data-exo="x-exam-blanc" data-close>Faire un examen blanc</button>'}`;
 }
@@ -257,7 +258,7 @@ function scene(v) {
   Engine.scenePlot(true); const P = Engine.plateau; P.ton(v.ton || 'calme'); P.cadre(1); P.plot.regarde(0, 0); P.plot.humeur(v.humeur === 'joie' ? 'joie' : v.humeur || 'neutre');
   requestAnimationFrame(syncRegion);
 }
-export const entreJourJ = () => { if (doneCount() >= 5) store.set('jjVu', true); renderJourJ(); refreshJJBadge(); if (has3D && Engine.plateau) setTimeout(() => { if (currentScreen() === 'jourj') Engine.plateau.plot.joue('coucou'); }, 420); };
+export const entreJourJ = () => { if (faits() >= 5) store.set('jjVu', true); renderJourJ(); refreshJJBadge(); if (has3D && Engine.plateau) setTimeout(() => { if (currentScreen() === 'jourj') Engine.plateau.plot.joue('coucou'); }, 420); };
 export const quitteJourJ = () => { if (has3D && Engine.scenePlot) Engine.scenePlot(false); };
 
 const CORPS = { avant: e => avantHTML(e), etranger: () => etrangerHTML(), rattrapage: e => rattrapageHTML(e), neph: e => nephHTML(e), niveau: () => niveauHTML(niv()), reserver: e => reserverHTML(e), jourj: e => jourjHTML(e, etape(e, today(), niv().pret)) };
@@ -322,7 +323,7 @@ export function refreshJJBadge() {
   const el = $('#jjTab'); if (!el) return;
   const t = badge(getJJ(), today());
   const nom = dejaPermis() ? 'Mon niveau' : 'Mon examen'; el.textContent = t || nom; el.classList.toggle('num', !!t);
-  { const p = $('#jjPoint'), e = getJJ(); if (p) p.hidden = dejaPermis() || !!t || store.get('jjVu', false) || doneCount() < 5 || e.resultat === 'ok' || !['avant', 'echange', 'neph'].includes(etape(e, today(), false)) || e.neph === 'attente'; }   // un point, pas un chiffre : après 5 cours, une démarche longue attend ; il part dès qu'on a ouvert la page
+  { const p = $('#jjPoint'), e = getJJ(); if (p) p.hidden = dejaPermis() || !!t || store.get('jjVu', false) || faits() < 5 || e.resultat === 'ok' || !['avant', 'echange', 'neph'].includes(etape(e, today(), false)) || e.neph === 'attente'; }   // un point, pas un chiffre : après 5 cours, une démarche longue attend ; il part dès qu'on a ouvert la page
   el.parentElement.classList.toggle('compte', !!t);
   el.parentElement.setAttribute('aria-label', t ? `Mon examen, ${t === 'Jour J' ? 'c’est aujourd’hui' : `dans ${t.slice(2)} jour${t === 'J-1' ? '' : 's'}`}` : nom + ($('#jjPoint') && !$('#jjPoint').hidden ? ', une démarche à faire' : ''));
 }

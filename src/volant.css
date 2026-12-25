@@ -221,7 +221,7 @@ html,body{background:var(--bleu)}
 .xq .xver,.xcard .xq .xver,.xver{margin:0;font-family:var(--fd);font-size:28px;font-weight:700;line-height:1;color:#fff;text-align:left}
 .xexp{margin-top:6px}
 /* les minutes ne se lisent qu'en pause : pendant la leçon, la jauge suffit */
-#s-cours:not(.enpause) .dock .scrub .tm{opacity:0}.dock .scrub .tm{transition:opacity .2s}
+#s-cours:not(.enpause) .dock .scrub #tCur{opacity:0}.dock .scrub .tm{transition:opacity .2s}
 #s-cours #endcard{border:0;box-shadow:none;animation:endUp .42s cubic-bezier(.32,.72,0,1) both}
 /* les objectifs : un trait blanc dans un rond, jamais rouge ni vert (ces couleurs disent juste et faux) */
 .but-i{background:var(--bleu);color:#fff}.ob-card .but-i{color:#fff}.but-i svg{width:26px;height:26px}
@@ -648,3 +648,14 @@ html.grand .pi-dit{font-size:22px;line-height:27px;min-height:81px}html.grand .p
 .endcard .pas2 s.fait{transform-origin:left;animation:p2Trace .7s cubic-bezier(.3,.7,.3,1) .35s both}.endcard .pas2 .ici i{animation:chSaute .55s cubic-bezier(.3,1.5,.5,1) .95s both}@keyframes p2Trace{from{transform:scaleX(0)}}@media(prefers-reduced-motion:reduce){.endcard .pas2 s.fait,.endcard .pas2 .ici i{animation:none}}
 #plBtn .tbadge{background:var(--orange);color:var(--encre-b)}
 @media(max-width:340px){html.lf .tabbar button{font-size:11.5px!important}}
+/* le compte des cours faits : la coche et « 7 sur 35 », partout pareil */
+.ch-n{flex:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.ch-n svg{width:17px;height:17px;stroke-width:3.2}.ch-h .ch-n svg{color:var(--bleu)}
+.ch-d.refaire svg{width:19px;height:19px}.frise .ch-d.refaire:not(.ici) svg{width:17px;height:17px}
+.pas2 .ici i svg,.pas2 .apres i svg{width:18px;height:18px}
+#cRateN.neuf{animation:chSaute .4s cubic-bezier(.3,1.5,.5,1)}
+#chapters .rg-n svg{width:15px;height:15px}#chapters li.seen .rg-n{background:var(--bleu);color:#fff}
+#s-cours.active~.gtoast.bas{bottom:calc(var(--planche,280px) + 30px)}
+@media(prefers-reduced-motion:reduce){#cRateN.neuf{animation:none}}
+#pvCarte.fete :is(#pvGo,#pvSuite){visibility:hidden}
+.tracktip b:empty{display:none}
+#eCmds:has(.cmd:nth-child(5)) .cmd{min-width:0}
