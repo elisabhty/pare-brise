@@ -127,7 +127,7 @@ const demarrer = m => ({
     ped('frein', 'Relâche le frein. Tu ne bouges pas encore.', V => V.frein < 0.06, { frein: 0 }),
     ped('emb', 'Remonte l’embrayage jusqu’à la zone orange, puis attends.', V => V.v > 1 && V.emb > 0.2, { emb: 0.46, ms: 2600 }, { aide: 'Doucement : c’est là que la voiture se met à avancer.' }),
     ped('emb', 'Elle roule ! Relâche l’embrayage jusqu’en haut.', V => V.emb < 0.07 && V.v > 1.3, { emb: 0, ms: 1100 }),
-    laisse(12.2, 'Laisse-la rouler jusqu’à la zone bleue.'), ped('emb', 'Pour t’arrêter : embrayage à fond.', V => V.emb > 0.94, { emb: 1, ms: 350 }), ped('frein', 'Et maintenant, le frein.', V => V.v < 0.05 && V.frein > 0.2, { frein: 0.5, ms: 700 }), rap('N', 'Arrêté ! Mets le point mort : N.')
+    laisse(12.2, 'Laisse-la rouler jusque dans la zone bleue.'), ped('emb', 'Pour t’arrêter : embrayage à fond.', V => V.emb > 0.94, { emb: 1, ms: 350 }), ped('frein', 'Et maintenant, le frein.', V => V.v < 0.05 && V.frein > 0.2, { frein: 0.5, ms: 700 }), rap('N', 'Arrêté ! Mets le point mort : N.')
   ],
   seul: m === 'auto' ? 'Démarre, puis arrête-toi dans la zone bleue.' : 'Démarre en première, puis arrête-toi dans la zone bleue.'
 });
@@ -162,7 +162,7 @@ const cote = m => ({
     ped('emb', 'Le frein à main te retient. Embrayage à fond.', V => V.emb > 0.94, { emb: 1 }), rap('1', 'Passe la première.'),
     ped('emb', 'Remonte l’embrayage jusqu’à la zone orange : l’avant se lève.', V => V.emb < 0.56 && V.emb > 0.32 && !V.cale, { emb: 0.44, ms: 2200 }, { tient: 0.4, borne: [0.34, 0.53], aide: 'Ne bouge plus : la voiture tire, prête à partir.' }), ped('fam', 'Desserre le frein à main.', V => !V.fam, { fam: false }),
     ped('gaz', 'Accélère un peu : elle monte.', V => V.v > 1.2, { gaz: 0.35 }), ped('emb', 'Relâche le reste de l’embrayage.', V => V.emb < 0.08, { emb: 0, ms: 1200 }),
-    laisse(9.2, 'Elle monte toute seule, jusqu’à la zone bleue.'), ped('emb', 'Pour t’arrêter : embrayage à fond.', V => V.emb > 0.9, { gaz: 0, emb: 1, ms: 300 }), ped('frein', 'Et le frein.', V => V.v < 0.05 && V.frein > 0.3, { frein: 0.7, ms: 300 }), ped('fam', 'Serre le frein à main.', V => V.fam, { fam: true }), rap('N', 'Bien tenu ! Mets le point mort : N.')
+    laisse(9.2, 'Elle monte toute seule, jusque dans la zone bleue.'), ped('emb', 'Pour t’arrêter : embrayage à fond.', V => V.emb > 0.9, { gaz: 0, emb: 1, ms: 300 }), ped('frein', 'Et le frein.', V => V.v < 0.05 && V.frein > 0.3, { frein: 0.7, ms: 300 }), ped('fam', 'Serre le frein à main.', V => V.fam, { fam: true }), rap('N', 'Bien tenu ! Mets le point mort : N.')
   ],
   seul: 'Repars sans reculer, puis arrête-toi dans la zone bleue.'
 });
@@ -229,7 +229,7 @@ export function bilan(L, p, J) {
   if (L.sens === 'R' || L.id === 'demi-tour') l.push(['Regardé avant de reculer', !!J.regarde]);
   if (L.id === 'vitesses') l.push(['Troisième passée', J.rapMax >= 3], ['Au bon régime', !J.regime]);
   if (L.id === 'cote') l.push(['Sans reculer', J.recul < 0.35]);
-  if (L.route && m) l.push(['Sans caler', !J.cale]);
+  if (L.route && m) l.push(['Sans caler', !J.cale]);   // une fois, ça arrive ; deux fois, la leçon est à refaire (Tom, calé deux fois : « et on me dit C'est fait »)
   if (L.route && L.id !== 'cote') l.push(['En douceur', !J.sec]);
-  const rate = l.filter(x => !x[1]).length; return { lignes: l, etoiles: rate === 0 ? 3 : rate === 1 ? 2 : 1, ok: l[0] ? l[0][1] && !(J.touche && rate > 1) : true };
+  const rate = l.filter(x => !x[1]).length; return { lignes: l, etoiles: rate === 0 ? 3 : rate === 1 && !(J.nCale > 1) ? 2 : 1, ok: l[0] ? l[0][1] && !(J.touche && rate > 1) : true };
 }

@@ -8,6 +8,10 @@ export const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i 
    L'écran affiche choix[ordre[position]] avec la lettre de la position, mais garde l'index d'origine (data-k) :
    bonnes réponses, correction et historique continuent de parler les index du contenu, jamais ceux de l'écran. */
 export const ordreChoix = (n, rnd = Math.random) => { const o = Array.from({ length: n }, (_, k) => k); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; };
+/* ce qu'il reste d'une vidéo : en minutes, puis en secondes, de dix en dix (Lina : « reste 1 min, et elle finit trois secondes après »).
+   La carte du cours et la vidéo écrivent le même chiffre (Mireille lisait 4 dans l'une, 5 sur l'autre) */
+export const arrondi = ms => (ms >= 55000 ? Math.max(1, Math.round(ms / 60000)) * 60000 : Math.max(10, Math.ceil(ms / 10000) * 10) * 1000);
+export const resteTxt = q => `reste ${q >= 60000 ? `${Math.round(q / 60000)} min` : `${Math.round(q / 1000)} s`}`;
 export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 /* typographie française : espace insécable avant ? ! : ; et après « (le « ? » ne part plus seul à la ligne) ;
    un nombre reste collé à ses milliers et à son unité (« 2 000 », « 50 m » ne se coupent plus en fin de ligne) ;

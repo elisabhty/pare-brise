@@ -3,8 +3,8 @@
 export const REGLAGES = [
   { k: 'siege', nom: 'Siège', dit: 'Avance ton siège : glisse le doigt vers le haut.', aide: 'Tes poignets touchent le haut du volant.', vrai: 'la manette, sous le siège' },
   { k: 'm', nom: 'Milieu', dit: 'Tourne le rétro du milieu, pour voir toute la vitre arrière.', aide: 'Glisse le doigt : l’image suit.', vrai: 'à la main, sur le rétro' },
-  { k: 'g', nom: 'Gauche', dit: 'Rétro gauche : l’horizon au milieu, et un petit bout de ta voiture.', aide: 'Le bout de la route, sur le pointillé.', vrai: 'souvent un bouton, sur ta portière' },
-  { k: 'd', nom: 'Droite', dit: 'Rétro droit : pareil.', aide: 'Le bout de la route, sur le pointillé.', vrai: 'le même bouton, côté droit' },
+  { k: 'g', nom: 'Gauche', dit: 'Rétro gauche : le bout de la route au milieu, et un petit bout de ta voiture.', aide: 'Glisse l’image jusqu’aux pointillés.', vrai: 'souvent un bouton, sur ta portière' },
+  { k: 'd', nom: 'Droite', dit: 'Rétro droit : pareil.', aide: 'Glisse l’image jusqu’aux pointillés.', vrai: 'le même bouton, côté droit' },
   { k: 'c', nom: 'Ceinture', dit: 'Ta ceinture : tire-la jusqu’à la boucle.', aide: 'Elle passe sur l’épaule, pas sur le cou.' }
 ];
 /* de combien on peut se tromper : le siège en mètres, les rétros en radians (en travers, en hauteur) */
@@ -16,12 +16,19 @@ export const ecart = (k, v) => (k === 'siege' ? Math.abs(v) / JUSTE.siege : Math
 /* ce qui reste à faire, dit dans le sens du doigt : l'image suit le doigt, donc une image trop à droite se ramène à gauche */
 export function conseil(k, v) {
   if (k === 'siege') return v > 0 ? 'trop loin' : 'trop près';
-  const x = v[0] / GAIN[k][0], y = v[1] / GAIN[k][1];
-  return Math.abs(v[0]) / JUSTE[k][0] >= Math.abs(v[1]) / JUSTE[k][1] ? `glisse à ${x > 0 ? 'gauche' : 'droite'}` : `glisse vers le ${y > 0 ? 'haut' : 'bas'}`;
+  const x = v[0] / GAIN[k][0], y = v[1] / GAIN[k][1], a = Math.abs(v[0]) / JUSTE[k][0], b = Math.abs(v[1]) / JUSTE[k][1], cote = x > 0 ? 'à gauche' : 'à droite', haut = y > 0 ? 'vers le haut' : 'vers le bas';
+  return a > 1 && b > 1 ? `glisse ${cote} et ${haut}` : `glisse ${a >= b ? cote : haut}`;   // les deux d'un coup : Awa corrigeait un sens, et découvrait l'autre à l'essai d'après
 }
+/* le même conseil, pour les yeux : où va le doigt, [à droite, vers le bas], chacun -1, 0 ou 1 */
+export function sens(k, v) {
+  if (k === 'siege') return [0, -Math.sign(v)]; const x = v[0] / GAIN[k][0], y = v[1] / GAIN[k][1], a = Math.abs(v[0]) / JUSTE[k][0], b = Math.abs(v[1]) / JUSTE[k][1], deux = a > 1 && b > 1;
+  return [deux || a >= b ? -Math.sign(x) : 0, deux || a < b ? -Math.sign(y) : 0];
+}
+/* pendant qu'on la guide : ce qui reste à faire, en une phrase */
+export const encore = (k, v) => (k === 'siege' ? (v > 0 ? 'Encore : glisse vers le haut.' : 'Trop près : redescends un peu.') : conseil(k, v).replace(/^g/, 'Encore : g') + '.');
 /* ce qui est bien réglé : une ligne par chose, et pour chaque erreur, le sens où corriger. ordre : les réglages, dans l'ordre où il les a touchés */
 export function bilanInstalle(v, ordre) {
-  const ligne = (k, nom) => { const ok = ecart(k, v[k]) <= 1; return ok ? [nom, true] : [nom, false, conseil(k, v[k])]; };
+  const ligne = (k, nom) => { const ok = ecart(k, v[k]) <= 1; return ok ? [nom, true] : [nom, false, conseil(k, v[k]), sens(k, v[k])]; };
   const l = [ligne('siege', 'Siège'), ligne('m', 'Rétro du milieu'), ligne('g', 'Rétro gauche'), ligne('d', 'Rétro droit'), v.c ? ['Ceinture', true] : ['Ceinture', false, 'pas attachée']];
   const iS = ordre.lastIndexOf('siege'), iR = ordre.findIndex(k => ['m', 'g', 'd'].includes(k)); if (iS >= 0 && iR >= 0 && iS > iR) l.push(['Dans l’ordre', false, 'le siège avant les rétros']);
   const rate = l.filter(x => !x[1]).length - (!l[2][1] && !l[3][1] ? 1 : 0);   // les deux rétros de côté, c'est un seul geste

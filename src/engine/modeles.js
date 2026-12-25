@@ -219,8 +219,10 @@ export function carMesh(color = 0x3A6DF0, o = {}) {
     const t = mat('ecoleT', () => { const tx = new THREE.CanvasTexture(canvas(512, 128, peintToit)); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; toitT = tx; return new THREE.MeshStandardMaterial({ map: tx, roughness: 0.35, emissiveMap: tx, emissive: 0xffffff, emissiveIntensity: 0 }); });
     s.add(mesh(geo('ecole', () => RB(1.06, 0.26, 0.34, 0.07, 3)), mat('ecoleM', () => std(0xF6F9FF, { roughness: 0.35 }))));   // blanc, le mot en bleu sur le dessus : une barre bleue vue d'en haut faisait voiture de police
     for (const r of [0, Math.PI]) { const p = mesh(geo('ecoleF', () => new THREE.PlaneGeometry(0.92, 0.2)), t); p.rotation.y = r; p.position.z = r ? -0.172 : 0.172; s.add(p); }
-    const d = mat('ecoleD', () => { const tx = new THREE.CanvasTexture(canvas(512, 144, peintDessus)); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; toitD = tx; return new THREE.MeshStandardMaterial({ map: tx, roughness: 0.4 }); });
-    { const p = mesh(geo('ecoleH', () => new THREE.PlaneGeometry(0.96, 0.27).rotateX(-Math.PI / 2)), d); p.position.y = 0.132; s.add(p); }
+    const d = mat('ecoleD', () => { const tx = new THREE.CanvasTexture(canvas(512, 144, peintDessus)); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; toitD = tx; return new THREE.MeshStandardMaterial({ map: tx, roughness: 0.4, transparent: true }); });
+    { const p = mesh(geo('ecoleH', () => new THREE.PlaneGeometry(0.96, 0.27).rotateX(-Math.PI / 2)), d); p.position.y = 0.132; s.add(p);
+      // le mot du dessus ne sert que vu d'en haut ; de derrière, on le lisait deux fois, dont une coupée (Lina)
+      const A = new THREE.Vector3(), B = new THREE.Vector3(); p.onBeforeRender = (r, sc, cam) => { A.setFromMatrixPosition(p.matrixWorld); B.setFromMatrixPosition(cam.matrixWorld).sub(A).normalize(); A.setFromMatrixColumn(p.matrixWorld, 1).normalize(); const k = Math.max(0, Math.min(1, (A.dot(B) - 0.6) / 0.12)); d.opacity = k * k * (3 - 2 * k); }; }
   }
   if (o.gyro) {
     const bar = new THREE.Group(); bar.position.set(0, C.S.toit + 0.075, 0.25); const orange = o.gyro === 'orange';

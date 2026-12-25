@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import * as K3 from './modeles.js';
 import { V, lerp, clamp, rng, geo, mat, std, canvas, fusion, ciel, CIELS, vent } from './modeles.js';
-import { AUTO, BRAQUE, roule, prise } from './conduite-core.js';
+import { AUTO, ZONE, BRAQUE, roule, prise } from './conduite-core.js';
 import { corps, tire } from './ressenti.js';
 import { habitacle, OEIL } from './habitacle.js';
 
@@ -120,7 +120,7 @@ export function buildPiste(K) {
       semer('fleurP', () => new THREE.SphereGeometry(1, 7, 5), mat('fleurM', () => std(0xffffff, { roughness: 0.8 })), fl, false); semer('balise0', () => fusion([[new THREE.CylinderGeometry(0.07, 0.08, 1, 12), 0xF8F8F5], [new THREE.CylinderGeometry(0.078, 0.078, 0.14, 12), 0x23272F, [0, 0.3, 0]], [new THREE.CylinderGeometry(0.081, 0.081, 0.05, 12), 0xE33B2E, [0, 0.3, 0]]]), K3.vc(), ba); semer('ombreG', K3.ombreGeo, K3.ombreMat(), ta, false); maisons(M);
       collines.visible = !d.pente;
       if (d.poteau) { const g = new THREE.Group(); g.position.set(4.35, 0, -d.poteau); g.add(new THREE.Mesh(geo('piPoteau', () => fusion([[new THREE.CylinderGeometry(0.075, 0.09, 2.5, 16), 0xF4F5F2, [0, 1.25, 0]], ...[0.5, 1.15, 1.8].map(y => [new THREE.CylinderGeometry(0.094, 0.098, 0.3, 16), 0xE4572E, [0, y, 0]]), [new THREE.SphereGeometry(0.12, 16, 12), 0xE4572E, [0, 2.54, 0]]])), K3.vcb())); K3.shadowAll(g); decor.add(g); bouee = goutte(); bouee.position.set(0, 3.5, 0); g.add(bouee); }   // une goutte orange au-dessus : on le trouve de loin
-      if (d.zone) { const z = d.zone, m = new THREE.Mesh(new THREE.PlaneGeometry(3.1, z[1] - z[0]).rotateX(-Math.PI / 2), plat(0x2F7BFF, 0.62)); m.position.set(1.7, 0.016, -(z[0] + z[1]) / 2); m.renderOrder = 3; decor.add(m); placeM = m; bouee = goutte(); bouee.position.set(1.7, 2.7, -(z[0] + z[1]) / 2); decor.add(bouee); }
+      if (d.zone) { const z = [d.zone[0] - ZONE.avant, d.zone[1] + ZONE.apres], m = new THREE.Mesh(new THREE.PlaneGeometry(3.1, z[1] - z[0]).rotateX(-Math.PI / 2), plat(0x2F7BFF, 0.62)); m.position.set(1.7, 0.016, -(z[0] + z[1]) / 2); m.renderOrder = 3; decor.add(m); placeM = m; bouee = goutte(); bouee.position.set(1.7, 2.7, -(z[0] + z[1]) / 2); decor.add(bouee); }
     }
   };
   const collines = new THREE.Group(); collines.visible = false; s.add(collines); { const hm = new THREE.MeshStandardMaterial({ color: 0xA6C4B4, roughness: 1, vertexColors: true, fog: false }); for (let i = 0; i < 20; i++) { const h = new THREE.Mesh(K3.collineG(), hm), a = -1.7 + i * 0.18; h.position.set(Math.sin(a) * 250, -3, -Math.cos(a) * 250); h.scale.set(62 + (i * 37) % 56, 8 + (i * 13) % 15, 38); h.rotation.y = -a; collines.add(h); } }

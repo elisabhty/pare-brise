@@ -63,11 +63,16 @@ export function lierAccueil(surPlot) {
     haptic(); Sound.ui('tick'); MONDE.plot.joue(['joie', 'pouce', 'surprise', 'coucou'][Math.floor(Math.random() * 4)]); surPlot && surPlot();
   } });
 }
-/* l'onglet Cours : la route défile sous le doigt, de haut en bas, ou de côté comme des pages (Lina balayait vers la gauche pour voir la suite), une étape au centre ; toucher une borne y va, la toucher encore l'ouvre */
+/* l'onglet Cours : de haut en bas, la route défile sous le doigt ; de côté, ce sont des pages : un balayage, un cours, même quand on balaie fort
+   (Lina : « j'ai vu le 2, puis c'est parti tout seul au 3 »). Toucher une borne y va, la toucher encore l'ouvre */
+const PAGE = 230, TOURNE = 0.17;   // le doigt : une page entière ; à partir d'où elle se tourne
 export function lierSurvol({ choisir, ouvrir }) {
   const v = $('#v-parcours'); if (!v || !MONDE) return;
-  let i0 = -1, vol = -1, sx = 0, sy = 0;   // sx, sy : le sens du geste, choisi au départ ; vol : on file vers un arrêt précis ; ceux qu'on dépasse ne changent pas le tableau
+  let i0 = -1, vol = -1, sx = 0, sy = 0, dx = 0, cote = null, de = -1;   // cote : le sens du geste, choisi au départ ; de : l'arrêt d'où il part ; vol : on file vers un arrêt précis ; ceux qu'on dépasse ne changent pas le tableau
   MONDE.auBord = i => { if (i === i0) return; if (vol >= 0) { if (i !== vol) return; vol = -1; i0 = i; return; } const premier = i0 < 0; i0 = i; if (!premier) { haptic(); Sound.ui('tick'); } choisir(i); };
-  geste(v, { debut: () => { vol = -1; sx = sy = 0; MONDE.tire(true); }, bouge: (dx, dy) => { sx += Math.abs(dx); sy += Math.abs(dy); MONDE.glisse(sx > sy * 1.2 ? dx : -dy); }, fin: () => MONDE.tire(false), touche(x, y) { const i = MONDE.borneA(x, y, Engine.projette); if (i < 0) return; if (i === i0) { ouvrir(i); return; } haptic(); Sound.ui('tick'); choisir(i); vol = i; versBorne(i); } });
+  const file = i => { if (i !== i0) { haptic(); Sound.ui('tick'); choisir(i); } vol = i === i0 ? -1 : i; versBorne(i); };
+  geste(v, { debut: () => { de = vol >= 0 ? vol : i0; vol = -1; sx = sy = dx = 0; cote = null; MONDE.tire(true); },
+    bouge: (x, y) => { sx += Math.abs(x); sy += Math.abs(y); dx += x; if (cote === null) cote = sx > sy * 1.2; if (!cote) MONDE.glisse(-y); else if (de >= 0) MONDE.page(de, Math.max(-1, Math.min(1, -dx / PAGE))); },
+    fin: () => { MONDE.tire(false); if (cote && de >= 0) { const k = -dx / PAGE; file(Math.max(0, Math.min(chemin().L.length - 1, de + (Math.abs(k) > TOURNE ? Math.sign(k) : 0)))); } }, touche(x, y) { const i = MONDE.borneA(x, y, Engine.projette); if (i < 0) return; if (i === i0) { ouvrir(i); return; } haptic(); Sound.ui('tick'); choisir(i); vol = i; versBorne(i); } });
   return { oublie() { i0 = -1; vol = -1; }, pose(i) { vol = i === i0 ? -1 : i; } };
 }

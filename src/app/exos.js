@@ -58,7 +58,7 @@ export const best = id => (store.get('exoBest', {}) || {})[id] || null;
 export const practiceOf = cid => EXOS.find(e => e.id === 'p-' + cid) || null;
 export const defisOf = cid => EXOS.filter(e => e.cours === cid && e.meca !== 'examen');
 const saveBest = (id, score) => {
-  const all = store.get('exoBest', {}) || {}; if (!all[id] || score > all[id].score) all[id] = { score, at: Date.now() }; store.set('exoBest', all);
+  const all = store.get('exoBest', {}) || {}; if (!all[id] || score > all[id].score) all[id] = { score, at: Date.now() }; all[id].vu = Date.now(); store.set('exoBest', all);
   const runs = store.get('exoRuns', {}) || {}; runs[id] = (runs[id] || 0) + 1; store.set('exoRuns', runs);   // compte les examens blancs du planning
   // chaque examen blanc garde sa note : l'onglet « Réserver » dit « prêt » quand les deux derniers passent la barre du jour J
   if (id === 'x-exam-blanc') store.set('blancs', (store.get('blancs', []) || []).concat({ t: Date.now(), score }).slice(-20));
@@ -69,6 +69,8 @@ const garder = (id, p) => { const a = store.get('pratiques', {}) || {}; if (p) a
 /* le test d'avant cours garde sa place à part (« p-vitesses~test ») */
 export const cleTest = id => id + '~test';
 export const reprise = id => { const p = (store.get('pratiques', {}) || {})[id], e = exoDe(id.split('~')[0]); return p && e && p.n === (e.situations || e.etapes || []).length && p.rep && p.rep.length > 0 && p.rep.length <= p.n ? p : null; };
+/* un bilan quitté en route : ses questions et ses réponses (Karim : « la croix ferme sans rien dire, et le bouton redit Commencer ») */
+export const bilanEnRoute = cle => { const p = (store.get('pratiques', {}) || {})[cle]; return p && p.ids && p.rep && p.rep.length && p.rep.length < p.ids.length && p.ids.every(sitDe) ? p : null; };
 export function pratiqueEnRoute(jours = 10) {
   const a = store.get('pratiques', {}) || {}, t = Date.now() - jours * 86400000;
   const l = Object.entries(a).filter(([id, p]) => p && p.t > t && !id.includes('~') && !id.startsWith('t-') && reprise(id)).sort((x, y) => y[1].t - x[1].t)[0];
@@ -422,15 +424,16 @@ async function playScene(X, sc, h, c, monte) {
   // la vidéo : quelques secondes, un peu au ralenti, le temps de comprendre la situation ; la planche est en bas, on regarde la route
   const { v, d } = rollOf(sc);
   // qui a compris (ou qui refait) touche la route : elle file en accéléré jusqu'à la question
-  let vite = false; const zone = $('#v-exo'), presse = e => { if (vite || e.target.closest('button')) return; vite = true; haptic(); taire(); W.slow(4, 160); }; zone.addEventListener('pointerdown', presse);
+  let vite = false; const zone = $('#v-exo'), presse = e => { if (vite || (e.target.closest('button') && !e.target.closest('.q-r'))) return; vite = true; haptic(); taire(); W.slow(4, 160); if (rep) rep.remove(); }; zone.addEventListener('pointerdown', presse);
+  let rep = null; if (c && c.classList.contains('regarde')) { $('.sur', c).insertAdjacentHTML('beforeend', `<button type="button" class="q-r">Répondre${CHEV}</button>`); rep = $('.q-r', c); rep.addEventListener('click', presse); }
   vers(0.7); const lu = lire(sc.contexte);
-  try { if (v > 0) await X.tick(() => W.player.s >= d - v * 0.3); else { const t0 = performance.now(); await X.tick(() => vite || performance.now() - t0 >= (OBS - 0.3) * 1000); } } finally { zone.removeEventListener('pointerdown', presse); }
+  try { if (v > 0) await X.tick(() => W.player.s >= d - v * 0.3); else { const t0 = performance.now(); await X.tick(() => vite || performance.now() - t0 >= (OBS - 0.3) * 1000); } } finally { zone.removeEventListener('pointerdown', presse); if (rep) rep.remove(); }
   // elle ralentit jusqu'à l'arrêt, sans à-coup ; le regard se pose en même temps : quand la question arrive, plus rien ne bouge
   cadre(X, sc, st, 900, 0.45); const arret = W.slow(0, 900);
   // la question attend que la situation soit dite jusqu'au bout ; elle remonte pendant que la voiture s'arrête, et tout se pose ensemble
   { let fini = !sc.contexte; Promise.resolve(lu).then(() => { fini = true; }); await X.sleep(calme() ? 900 : 420); await X.tick(() => fini || vite); if (monte) monte(); }
-  await arret; vers(1);
-  st.cadrer = () => reperes(X, sc);
+  // les réponses se touchent dès qu'elles se voient : l'image finit de se poser dessous
+  st.pose = arret.then(() => vers(1)); st.cadrer = () => reperes(X, sc); if (!monte) await st.pose;
   return st;
 }
 /* Image figée : la scène est posée directement au moment de décider, cadrée sur ce qu'il faut lire. Pas de vidéo. */
@@ -627,6 +630,9 @@ export function sansRedite(t, bonnes = []) {
 }
 export const explique = (t, bonnes, tout = false) => { const [a, b] = decoupe(sansRedite(t, bonnes), !tout); return `<p>${fr(a)}</p>${b ? `<p hidden>${fr(b)}</p><button type="button" class="xe-plus">Pourquoi ?</button>` : ''}`; };
 const ligneDe = (sc, ok, choisis) => { const pc = sc.panneauxChoix, t = k => (pc ? { id: pc[k] } : { t: sc.choix[k] }); return { nom: sc.q, ctx: sc.contexte || '', ok, score: ok ? 100 : 0, cours: sc._cours || null, donne: choisis.map(t), attendu: sc.bonnes.map(t), exp: sc.explication }; };
+/* la même question revient avec ses réponses à d'autres places : « A », retapé de mémoire, ne veut plus rien dire (Karim) */
+const dernierOrdre = new Map();
+function autreOrdre(cle, n) { const av = dernierOrdre.get(cle); let o = ordreChoix(n); for (let k = 0; av && k < 12 && o.indexOf(av[0]) === 0; k++) o = ordreChoix(n); dernierOrdre.set(cle, o); return o; }
 /* la planche d'une question : où on en est, la situation, la question, les réponses ; en bas, sous le pouce, toujours les mêmes boutons */
 const L = 'ABCD', FLECHE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>';
 /* le chrono de l'examen, le même partout : un cercle qui se vide et les secondes ; orange sous 5 secondes */
@@ -635,11 +641,12 @@ function carteQ(sc, ordre, ou, { muet = false, blanc = false } = {}) {
   const pc = sc.panneauxChoix, answers = pc
     ? `<div class="xans xsigns n${pc.length}">${ordre.map((k, pos) => `<button class="xan xsg" data-k="${k}" aria-pressed="false" aria-label="Panneau ${L[pos]}"><span class="xsg-s">${sign(pc[k])}</span><i>${L[pos]}</i></button>`).join('')}</div>`
     : `<div class="xans">${ordre.map((k, pos) => `<button class="xan" data-k="${k}" aria-pressed="false"><i>${L[pos]}</i><span>${fr(sc.choix[k])}</span></button>`).join('')}</div>`;
-  return `${blanc ? CHRONO : ''}<p class="sur num"><span class="vo">Question </span>${ou}${sc.bonnes.length > 1 ? ' · Plusieurs réponses' : muet ? ' · 1 réponse' : ''}</p>
+  return `${blanc ? CHRONO : ''}<p class="sur num"><span class="q-n">${ou}${sc.bonnes.length > 1 ? ' · Plusieurs réponses' : muet ? ' · 1 réponse' : ''}</span></p>
     <div class="xq">${sc.contexte ? `<p class="xq-ctx">${fr(sc.contexte)}</p>` : ''}<b>${fr(sc.q)}</b></div>
     ${answers}
     <div class="xbtns">${blanc ? '' : redire()}<button class="cmdi" id="xRej" aria-label="Revoir la scène" hidden>${FLECHE}<small aria-hidden="true">Revoir</small></button><button class="btn" id="xOk" disabled>Valider</button></div>`;
 }
+const CADRAN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 18.4a9 9 0 1 1 13.6 0"/><path d="m12 13.4 3.8-4.2"/></svg>';
 /* « Réécouter » : la question, puis l'explication une fois la réponse donnée. Partout où la voix parle, on peut la faire répéter (Elisa,
    25 décembre 2026). Pour la couper tout à fait : le haut-parleur du bandeau. */
 const redire = () => `<button class="cmdi" id="xLire">${HP}<small></small></button>`;
@@ -648,11 +655,13 @@ function ecoute(c, texte) {
   const peint = () => { const t = Voice.on ? 'Réécouter' : 'Écouter'; $('small', b).textContent = t; b.setAttribute('aria-label', t); }, suit = () => { if (b.isConnected) peint(); else document.removeEventListener('pb:voix', suit); }; peint(); document.addEventListener('pb:voix', suit);
   b.addEventListener('click', () => { haptic(); b.classList.add('on'); lire(texte(), true).then(() => b.classList.remove('on')); });
 }
-/* pendant la vidéo : la planche s'abaisse, il n'en reste que la situation en une phrase et la vitesse ; la route prend presque tout l'écran.
+/* pendant la vidéo : la planche s'abaisse, il n'en reste que la situation et la question ; la route prend presque tout l'écran. La question se lit
+   dès le début : on sait ce qu'on regarde (Lina : « 5 secondes sans rien à toucher, c'est là que je décroche » ; Mireille : « j'ai cru devoir
+   freiner »). « Répondre » passe la fin de la vidéo ; toucher la route aussi.
    Quand la question remonte, l'image glisse avec elle, à la même allure : ni la caméra ni l'échelle ne bougent. */
 const MONTE = 480;
 function abaisse(c, h) {
-  const v = $('.xq-ctx', c) || $('.sur', c), r = v.getBoundingClientRect(), t = c.getBoundingClientRect().top; c._bande = Math.round(r.bottom - t) + 26; c.style.setProperty('--file', Math.max(0, (h || c.offsetHeight) - c._bande) + 'px'); c.classList.add('regarde');
+  const v = $('.xq b', c) || $('.sur', c), r = v.getBoundingClientRect(), t = c.getBoundingClientRect().top; c._bande = Math.round(r.bottom - t) + 26; c.style.setProperty('--file', Math.max(0, (h || c.offsetHeight) - c._bande) + 'px'); c.classList.add('regarde');
 }
 /* la fenêtre 3D suit la planche ; l'échelle reste celle de la question */
 const descend = c => { $('#v-exo').style.bottom = Math.round(c._bande + ARC * 0.5) + 'px'; syncRegion(); };
@@ -662,12 +671,12 @@ export const verdict = (ok, attendu, exp) => { const b = '<button type="button" 
 MECA.examen = async (ex, X) => {
   const W = X.W, blanc = ex.mode === 'blanc', test = ex.mode === 'test', muet = blanc || test, n = ex.situations.length, v3 = $('#v-exo');
   // rep : ce que l'élève a répondu, [juste, [réponses cochées]] ; une pratique quittée en route repart de là
-  const garde = !blanc && !ex.extrait, cle = test ? cleTest(ex.id) : ex.id, deja = garde && X.reprise ? X.reprise : null, rep = deja ? deja.rep.slice() : [];
+  const bil = ex.genre === 'bilan' && ex.cle && !ex.trame, garde = !blanc && (!ex.extrait || bil), cle = bil ? ex.cle : test ? cleTest(ex.id) : ex.id, sesIds = bil ? { ids: ex.situations.map(s => s.id) } : {}, deja = garde && X.reprise ? X.reprise : null, rep = deja ? deja.rep.slice() : [];
   let suite = deja ? deja.suite : 0, maxi = deja ? deja.maxi : 0;
   if (rep.length) { X.step(Math.min(rep.length + 1, n), n); rep.forEach((r, k) => X.mark(k, muet ? 'vu' : r[0] ? 'ok' : 'ko')); }
   $('#s-exo').classList.add('enq'); $('#s-exo').classList.toggle('examen', blanc);
   // Plot garde la même taille d'une question de cours à l'autre : celle qui va avec la plus haute des planches
-  let hP = 0; const tenue = () => { if (!hP) { const H = $('#app').offsetHeight, m = Math.max(...ex.situations.filter(q => modeOf(q) === 'qcm').map(q => mesure(carteQ(q, (q.panneauxChoix || q.choix).map((_, k) => k), '1 sur 1', { muet, blanc }), 'xask xqcm'))); hP = Math.max(H * 0.3, H - m - 60); } return hP; };
+  let hP = 0; const tenue = () => { if (!hP) { const H = $('#app').offsetHeight, m = Math.max(...ex.situations.filter(q => modeOf(q) === 'qcm').map(q => mesure(carteQ(q, (q.panneauxChoix || q.choix).map((_, k) => k), 'Question 1 sur 1', { muet, blanc }), 'xask xqcm'))); hP = Math.max(H * 0.3, H - m - 60); } return hP; };
   // une étiquette ne passe jamais sur la carte de la question (elle grandit avec l'explication)
   const offL = W.onTick(() => { const c = document.querySelector('#s-exo .xcard.on:not([hidden]):not(.xqcm)'); Labels.frame(c || undefined); });
   try {
@@ -677,19 +686,19 @@ MECA.examen = async (ex, X) => {
       const chosen = new Set(), pc = sc.panneauxChoix;
       // choix mélangés une fois, pour cette question (la carte, même rejouée, ne se re-mélange pas) :
       // lettre = position à l'écran, data-k = index du contenu, donc chosen/bonnes restent en index d'origine
-      const ordre = ordreChoix((pc || sc.choix).length), html = carteQ(sc, ordre, `${i + 1} sur ${n}`, { muet, blanc }), cls = 'xask' + (qcm ? ' xqcm' : '');
+      const ordre = autreOrdre(sc.id || sc.q, (pc || sc.choix).length), html = carteQ(sc, ordre, `Question ${i + 1} sur ${n}`, { muet, blanc }), cls = 'xask' + (qcm ? ' xqcm' : '');
       // la planche d'abord, à sa hauteur définitive ; pendant la vidéo, elle porte la phrase et le volant, et la question prend leur place
-      const dit = explique(sc.explication, pc ? [] : sc.bonnes.map(k => sc.choix[k])), h = X.haut = mesure(html, cls, muet ? '' : verdict(false, '', dit)), c = X.card(html, cls, h); if (video && sc.bonnes.length < 2 && (sc.kmh ?? 30) > 0 && !vendu(sc)) $('.sur', c).insertAdjacentText('beforeend', ` · ${sc.kmh ?? 30} km/h`);   // la vitesse compte pour décider : elle reste écrite
+      const dit = explique(sc.explication, pc ? [] : sc.bonnes.map(k => sc.choix[k])), h = X.haut = mesure(html, cls, muet ? '' : verdict(false, '', dit)), c = X.card(html, cls, h); if (video && sc.bonnes.length < 2 && (sc.kmh ?? 30) > 0 && !sc.compteur && !vendu(sc)) $('.q-n', c).insertAdjacentHTML('beforeend', `<span class="q-v"><span class="vo">, tu roules à </span>${CADRAN}${sc.kmh ?? 30} km/h</span>`);   // la vitesse compte pour décider : elle reste écrite, avec son cadran ; déjà en haut, on ne la répète pas
       if (video) abaisse(c, h); poseJauge(c, i / n, { de: i ? (i - 1) / n : 0 });
       const monte = () => remonte(c, X.haut);
       let st = qcm ? await showSheet(X, h, tenue()) : video ? await playScene(X, sc, h, c, monte) : await showStill(X, sc, h);
-      const pose = ms => { if (st && st.cadrer) st.cadrer(ms); };
-      if (video) { monte(); pose(0); } else if (st) setTimeout(() => { if (X.live() && X.faits === i && c.isConnected) pose(0); }, 420);
+      const pose = ms => { if (st && st.cadrer) st.cadrer(ms); }, posee = () => { const s = st; Promise.resolve(s && s.pose).then(() => { if (X.live() && s === st && X.faits === i && c.isConnected && !c.classList.contains('regarde')) pose(0); }); };
+      if (video) { monte(); posee(); } else if (st) setTimeout(() => { if (X.live() && X.faits === i && c.isConnected) pose(0); }, 420);
       if (!muet) $$('.xq b, .xq-ctx', c).forEach(souligne);
       // lue à voix haute, comme au casque le jour J ; à l'examen blanc, les 20 secondes ne partent qu'une fois la question lue
       const aLire = questionLue(sc.q, pc ? [] : ordre.map(k => sc.choix[k]), video ? '' : sc.contexte); let lue = false;
       const parole = lire(aLire).then(ok => { if (ok) lue = true; });
-      ecoute(c, () => (c.classList.contains('fini') ? sc.explication : questionLue(sc.q, pc ? [] : ordre.map(k => sc.choix[k]), sc.contexte)));
+      ecoute(c, () => (c.classList.contains('fini') ? sansRedite(sc.explication) : questionLue(sc.q, pc ? [] : ordre.map(k => sc.choix[k]), sc.contexte)));
       void parole;
       const tCarte = performance.now(), seule = sc.bonnes.length === 1;
       $$('.xan', c).forEach(b => b.addEventListener('click', () => {
@@ -705,7 +714,7 @@ MECA.examen = async (ex, X) => {
         if (busy) return; busy = true; haptic(); Sound.ui('tap'); taire(); X.loupe(null); Labels.clear();
         abaisse(c, X.haut);
         try { st = await playScene(X, sc, X.haut, c, monte); } catch (e) { busy = false; return; }
-        busy = false; monte(); pose(0);
+        busy = false; monte(); posee();
       };
       const rej = $('#xRej', c), rejouer = f => { rej.hidden = !f; rej.onclick = f; }; rejouer(!blanc && video ? replay : null);
       // le chrono : 20 secondes, comptées une fois la question lue ; il s'arrête quand on quitte l'app, et il s'en va avec sa question
@@ -723,7 +732,7 @@ MECA.examen = async (ex, X) => {
       if (sc.id) { answer(sc.id, ok, { blanc }); }
       const attendu = [...good].map(k => ordre.indexOf(k)).sort().map(pos => L[pos]).join(', ').replace(/, ([^,]*)$/, ' et $1');   // les lettres vues à l'écran
       if (muet) {
-        X.mark(i, 'vu'); X.faits = i + 1; if (garde) garder(cle, { rep, suite: 0, maxi: 0, n, t: Date.now() });
+        X.mark(i, 'vu'); X.faits = i + 1; if (garde) garder(cle, { rep, suite: 0, maxi: 0, n, t: Date.now(), ...sesIds });
         X.loupe(null); Labels.clear();   // la planche reste ; la scène suivante arrive en fondu, déjà cadrée
         continue;
       }
@@ -731,8 +740,8 @@ MECA.examen = async (ex, X) => {
       $$('.xan', c).forEach(b => { const k = +b.dataset.k; b.classList.add(good.has(k) ? 'good' : chosen.has(k) ? 'bad' : 'dim'); b.disabled = true; b.insertAdjacentHTML('beforeend', marque(good.has(k), chosen.has(k), good.size > 1)); });
       $('#xOk', c).remove();
       suite = ok ? suite + 1 : 0; maxi = Math.max(maxi, suite); X.faits = i + 1;
-      if (garde) garder(cle, { rep, suite, maxi, n, t: Date.now() });
-      if (Voice.on) lire(ok ? 'Bonne réponse.' : sc.explication);
+      if (garde) garder(cle, { rep, suite, maxi, n, t: Date.now(), ...sesIds });
+      if (Voice.on) lire(ok ? 'Bonne réponse.' : sansRedite(sc.explication));
       if (ok) { if (suite < 3) Sound.ui('ok'); haptic('ok'); X.combo(suite); } else { Sound.ui('ko'); haptic('ko'); }
       if (qcm && Engine.plateau) { const P = Engine.plateau; P.ton(ok ? 'juste' : 'faux'); P.plot.regarde(0, 0); P.plot.joue(ok ? (suite >= 3 ? 'joie' : 'pouce') : 'pense'); P.plot.humeur(ok ? 'content' : 'neutre'); }
       // les réponses ne bougent pas : l'explication prend la place de la question
@@ -750,7 +759,7 @@ MECA.examen = async (ex, X) => {
       // la règle se dessine sur l'image arrêtée, qu'on ait juste ou faux ; le geste complet se joue si on le demande
       const bouge = st && sc.apres && !['aucune', 'attendre'].includes(sc.apres.action), rejoue = st && sc.apres && sc.apres.action !== 'aucune'; let enGeste = false;
       const f = st && !ok && !calme() && has3D ? siFaux(sc, [...chosen]) : null;
-      if (f) { enGeste = true; doubleCommande(X, sc, st, f, () => { const l = $('.sur', c); if (l && l.isConnected) l.textContent = `${i + 1} sur ${n} · ${f.g === 'serre' ? 'Ton moniteur a redressé' : 'Ton moniteur a freiné'}`; }, () => { enGeste = false; }); }
+      if (f) { enGeste = true; doubleCommande(X, sc, st, f, () => { const l = $('.sur', c); if (l && l.isConnected) l.textContent = `Question ${i + 1} sur ${n} · ${f.g === 'serre' ? 'Ton moniteur a redressé' : 'Ton moniteur a freiné'}`; }, () => { enGeste = false; }); }
       else if (st && sc.fin) regle(X, sc, st); else if (rejoue && !ok) demonstre(X, sc, st);
       // la flèche ronde, au même endroit qu'avant la réponse, joue maintenant le bon geste
       rejouer((sc.fin ? bouge : rejoue) ? () => { if (enGeste) return; enGeste = true; haptic(); Sound.ui('tap'); const la = () => { enGeste = false; }; if (sc.fin) geste(X, sc, st, la); else demonstre(X, sc, st, la); } : null); rej.setAttribute('aria-label', 'Voir le bon geste');
@@ -1142,10 +1151,10 @@ function sitDe(id) {
 /* une petite séance : « Tu t'en souviens ? », mes erreurs, le retour… Le même lecteur que la pratique, avec la correction en 3D.
    Renvoie faux s'il n'y a rien à jouer ici (pas de 3D, ou des questions à relier) : l'appelant ouvre alors la série. */
 export async function runListe({ ids, titre: t, genre, cle = null, etape = '' }, retour = 'salle') {
-  const situations = ids.map(sitDe).filter(Boolean); if (!SIM || !situations.length) return false;
+  const rp = genre === 'bilan' && cle ? bilanEnRoute(cle) : null, situations = (rp ? rp.ids : ids).map(sitDe).filter(Boolean); if (!SIM || !situations.length) return false;
   retourX = retour; const ex = { id: 'x-' + genre, meca: 'examen', famille: t, titre: t, situations, env: situations[0].env || 'ville', extrait: true, genre, cle, etape };
-  if (genre === 'bilan' && retour !== 'parcours') { ex.titre = `Bilan : ${etape}`; ex.consigne = `${situations.length} questions sur toute l’étape. Il en faut ${Math.min(BILAN_OK, situations.length)}.`; curEx = ex; await show('exo', { force: true }); intro(ex); return true; }
-  curEx = ex; await show('exo', { force: true }); stopRun(); titre(ex); start(ex); return true;
+  if (genre === 'bilan' && retour !== 'parcours' && !rp) { ex.titre = `Bilan : ${etape}`; ex.consigne = `${situations.length} questions sur toute l’étape. Il en faut ${Math.min(BILAN_OK, situations.length)}.`; curEx = ex; await show('exo', { force: true }); intro(ex); return true; }
+  curEx = ex; await show('exo', { force: true }); stopRun(); titre(ex); start(ex, rp); return true;
 }
 async function runExo(id, retour, { test = false, direct = false } = {}) {
   const e0 = id === 'x-exam-blanc' ? examBlanc() : exoDe(id); if (!e0) return;

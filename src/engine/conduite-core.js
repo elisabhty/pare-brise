@@ -5,6 +5,8 @@
    Repère : x vers la droite, y vers l'avant. Une pose est { x, y, a } : le milieu de l'essieu ARRIÈRE et le cap (a, en radians, positif
    vers la gauche). vol : le volant, de -1 (à fond à gauche) à 1 (à fond à droite). */
 export const AUTO = { emp: 2.75, av: 3.5, ar: 0.7, dl: 0.92, epaule: 1.25, retro: 2.05 };   // empattement ; de l'essieu arrière aux pare-chocs ; demi-largeur ; l'épaule du conducteur ; ses rétroviseurs
+/* la zone bleue peinte au sol est plus longue que celle où doit s'arrêter le pare-chocs : quand c'est bon, toute la voiture est dedans (Tom, arrêté juste, voyait son arrière dehors) */
+export const ZONE = { avant: AUTO.av + AUTO.ar + 0.3, apres: 0.3 };
 export const RAYON = 3.75, BRAQUE = Math.atan(AUTO.emp / RAYON);
 const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 export const norme = a => Math.atan2(Math.sin(a), Math.cos(a));

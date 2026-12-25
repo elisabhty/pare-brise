@@ -3,7 +3,7 @@
 
    L'état reçu : { jj: { etape, j, heure, neph, resa }, but, pointFait, enRoute, coursEnCours, finie, rdv, absence, actif, sues, dues, rappelFait,
      reprise: { num, titre, n } | null, repriseFaite, plan (l'activité du jour, déjà mise en mots) | null, pratique, coursVus, coursTotal,
-     bilan: { num, nom, refaire } | null (le bilan de l'étape qu'il vient de finir), erreurs, erreursFaites, blancFait, dernier (sur 40) | null, reussis, pret, prochain,
+     bilan: { num, nom, refaire, reste (questions, s'il l'a quitté en route) } | null (le bilan de l'étape qu'il vient de finir), erreurs, erreursFaites, blancFait, dernier (sur 40) | null, reussis, pret, prochain,
      conduite: { rang, total, titre, part, fini, commence } | null (ses leçons de conduite) }
    Ce qu'il renvoie : { k (quoi lancer), sur, titre, mot, note, lien: [mot, k], part, barre, geant, sobre (ni semaine, ni flamme) } */
 import { N_BILAN } from './chemin-core.js';
@@ -18,6 +18,7 @@ export function suite(s = {}) {
   const r = quoi(s), d = s.dernier; if (r.part === undefined && d != null && s.coursTotal > 0 && s.coursVus >= s.coursTotal) Object.assign(r, { part: d / 40, barre: BARRE });   // tous les cours vus : l'arc va de 0 à 40
   return r;
 }
+const bilan = b => ({ k: 'bilan', sur: `Étape ${b.num} · ${b.reste ? `reste ${pl(b.reste, 'question')}` : `${N_BILAN} questions`}`, titre: `Bilan : ${b.nom}`, mot: b.reste ? 'Reprendre le bilan' : b.refaire ? 'Refaire le bilan' : 'Commencer' });
 function quoi(s) {
   const jj = s.jj || {}, err = s.erreurs || 0;
   // 1. l'examen, tout près : de moins en moins à faire
@@ -30,12 +31,13 @@ function quoi(s) {
   if (s.enRoute) return { k: 'pratique' };
   if (s.but === 'niveau' && !s.pointFait) return { k: 'point', sur: '20 questions', titre: 'Faire le point', mot: s.pointEnCours ? 'Reprendre' : 'Commencer' };
   if (s.coursEnCours) return { k: 'cours' };
+  if (s.bilan && s.bilan.reste) return bilan(s.bilan);
 
   // 3. c'est fait pour aujourd'hui : plus de bouton plein, et la suite est dite
   if (s.finie && !s.encore) { const n = suite(Object.assign({}, s, { encore: true })), d = s.rdv || 'demain', t = n.k === 'cours' || n.k === 'pratique' ? (s.prochain || {}).titre : n.titre; return { k: null, sur: 'C’est fait ✓', titre: `À ${d.replace(/ \d.*$/, '')} !`, note: t ? `${cap(d.replace(/ \d.*$/, ''))} : ${t}` : '', lien: ['Continuer', 'encore'], fini: true }; }
 
   // 4. le retour : trois questions qu'il sait, avant tout le reste
-  if (s.absence >= 3 && !s.actif && s.sues >= N_RETOUR) return { k: 'retour', sur: `${N_RETOUR} questions · ${minutes(N_RETOUR)} min`, titre: 'On repart d’ici', mot: 'Commencer', sobre: true, retour: true };
+  if (s.absence >= 3 && !s.actif && s.sues >= N_RETOUR) return { k: 'retour', sur: `${N_RETOUR} questions que tu savais`, titre: 'On repart d’ici', mot: 'Commencer', sobre: true, retour: true };
 
   // 5. les trois derniers jours, et l'examen raté
   const tout = s.coursTotal > 0 && s.coursVus >= s.coursTotal;
@@ -57,7 +59,7 @@ function quoi(s) {
   // 7. du neuf : le planning, la pratique d'un cours vu, puis le prochain cours
   if (s.plan) return Object.assign({ k: 'plan', mot: 'Commencer' }, s.plan);
   if (s.pratique) return { k: 'pratique' };
-  if (s.bilan) return { k: 'bilan', sur: `Étape ${s.bilan.num} · ${N_BILAN} questions`, titre: `Bilan : ${s.bilan.nom}`, mot: s.bilan.refaire ? 'Refaire le bilan' : 'Commencer' };
+  if (s.bilan) return bilan(s.bilan);
   if (!tout) return { k: 'cours' };
 
   // 8. tous les cours sont vus

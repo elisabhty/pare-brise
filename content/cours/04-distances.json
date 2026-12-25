@@ -44,7 +44,7 @@
    "titre": "Distances et freinage",
    "sous": "voir les mètres sur la route",
    "vitesse": 90,
-   "dire": "Tu roules à 50 kilomètres heure, toujours à la même vitesse. Un obstacle apparaît au loin : il te faut de la place pour t’arrêter. Cours numéro 9 : les distances d’arrêt. Combien de mètres ? Ça dépend de ta vitesse : on les mesure sur la route, devant toi.",
+   "dire": "Tu roules à 50 kilomètres heure, toujours à la même vitesse. Un obstacle apparaît au loin : il te faut de la place pour t’arrêter. Cours numéro 9 : les distances et le freinage. Combien de mètres ? Ça dépend de ta vitesse : on les mesure sur la route, devant toi.",
    "decor": {
     "env": "route",
     "kmh": 50,

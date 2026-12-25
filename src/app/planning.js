@@ -1,7 +1,7 @@
 /* Planning : le parcours (cours, pratiques, examens blancs) réparti sur les jours choisis, jusqu'au jour J.
    L'écran : les jours en une bande qu'on fait glisser, les activités du jour choisi, un bouton. « Mon rythme » se règle dans une feuille.
    La bulle de l'onglet compte les activités qui restent aujourd'hui. */
-import { $, $$, esc, store, haptic, but } from './util.js';
+import { $, $$, esc, store, haptic, but, resteTxt } from './util.js';
 import { COURSES, EXOS, SERIES, ETAPES, course, courseNumber, etapeDe } from './content.js';
 import { N_BILAN } from './chemin-core.js';
 import { reste as resteDuChemin } from './parcours.js';
@@ -180,12 +180,16 @@ export function openAdapt(after) {
   });
 }
 
+/* ce qui est commencé le dit, avec ce qu'il en reste (Mireille : « Commencer, 33 min : ma minute est perdue ? ») */
+const commence = id => { const r = refDe(id), P = (store.get('pratiques', {}) || {})[id[0] === 'e' ? 'e-' + r : r]; if (isDone(id)) return null;
+  if (id[0] === 'c') { const st = courseState(r), pt = partieDe(id), k = pt ? coupe(course(r)) : 0; return st.done || !(pt === 2 ? st.scene > k : st.scene > 0) ? null : pt || !st.reste ? { mot: 'Commencé', min: 0 } : { mot: resteTxt(st.reste), min: st.reste / 60000 }; }
+  return P && P.rep && P.rep.length ? { mot: `reste ${P.n - P.rep.length}`, min: 0 } : null; };
 /* une pratique faite sous le niveau : elle est à refaire */
 const ratee = id => { const b = id[0] === 'x' && exoBest(refDe(id)); return !!b && b.score < NIVEAU; };
 /* ---------- une activité : son dessin, son nom, et une seule chose à droite ---------- */
 function rowHTML(id, muet = false) {
   const m = meta(id), ok = isDone(id), rate = ratee(id), pt = id[0] === 'c' ? partieDe(id) : 0;
-  const nom = m.titre.replace(/^(Pratique|Bilan) : /, ''), mot = m.kind === 'cours' ? (pt === 2 ? 'La suite' : 'Vidéo') : m.kind === 'bilan' ? 'Bilan' : /^Pratique/.test(m.titre) ? 'Pratique' : `${m.min} min`;   // à droite, le même mot que sur la route : la vidéo, puis la pratique, puis le bilan
+  const nom = m.titre.replace(/^(Pratique|Bilan) : /, ''), deja = commence(id), mot = deja ? deja.mot : m.kind === 'cours' ? (pt === 2 ? 'La suite' : 'Vidéo') : m.kind === 'bilan' ? 'Bilan' : /^Pratique/.test(m.titre) ? 'Pratique' : `${m.min} min`;   // à droite, le même mot que sur la route : la vidéo, puis la pratique, puis le bilan
   return `<li><button class="rang ${rate ? 'refaire' : ok ? 'ok' : ''}" data-item="${id}"><i class="rg-i" aria-hidden="true">${ico(m.kind === 'exo' && /^Pratique/.test(m.titre) ? 'pratique' : m.kind)}</i><b>${esc(nom)}</b>${rate ? (muet === true ? '' : '<span class="fort">À refaire</span>') : ok ? `<span class="rg-ok" aria-label="Fait">${COCHE}</span>` : `<span>${mot}</span>`}${CHEV}</button></li>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-item]'); if (b) launch(b.dataset.item); });
@@ -193,7 +197,8 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-item
 /* ---------- écran Planning ---------- */
 let daySel = null, glisse = null;
 const REGLE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.4"/><circle cx="8" cy="17" r="2.4"/></svg>';
-export function renderPlanning() {
+export function renderPlanning(neuf = false) {
+  if (neuf === true) daySel = null;   // on l'ouvre : c'est aujourd'hui, pas le dernier jour qu'on avait lu (Mireille a lancé le cours 10 en croyant commencer sa journée)
   const host = $('#plBody'), outil = $('#plRegle'); if (!host) return;
   const p = getPlan(); outil.hidden = !p; outil.innerHTML = REGLE; $('#s-planning').classList.toggle('neuf', !p);
   if (!p) {
@@ -210,14 +215,14 @@ export function renderPlanning() {
   const n = Math.min(120, Math.max(7, diffD(fromIso(j0), fin && fin > t ? fin : t) + 1)), jours = Array.from({ length: n }, (_, k) => addD(fromIso(j0), k));
   if (!daySel || !jours.some(d => iso(d) === daySel)) daySel = tIso;
   const etatJ = d => { const s = sessionOf(p, d); return !s ? '' : s.items.every(id => isDone(id) && !ratee(id)) ? 'fait' : iso(d) < tIso && !s.items.every(isDone) ? 'tard' : 'prevu'; };
-  const sel = fromIso(daySel), ss = sessionOf(p, sel), reste = ss ? ss.items.filter(id => !isDone(id)) : [], mins = reste.reduce((a, id) => a + minOf(id), 0), auj = daySel === tIso, rates = ss ? ss.items.filter(ratee) : [];
+  const sel = fromIso(daySel), ss = sessionOf(p, sel), reste = ss ? ss.items.filter(id => !isDone(id)) : [], mins = Math.round(reste.reduce((a, id) => a + ((commence(id) || {}).min || minOf(id)), 0)), auj = daySel === tIso, rates = ss ? ss.items.filter(ratee) : [];
   const DIT = { fait: 'fait', tard: 'en retard', prevu: 'prévu', '': 'repos' };
   const tout = ss && ss.items.length && ss.items.every(ratee);   // tout est à refaire : c'est le titre qui le dit, une fois
   host.innerHTML = `${fin ? `<p class="sur"><span class="vo">Mon planning. </span>Planning · fini le ${jourMois(fin)}${exD && diffD(t, exD) >= 0 ? ` · examen le ${jourMois(exD)}` : ''}</p>` : ''}
     <div class="bande" id="plBande" role="group" aria-label="Mes jours">${jours.map(d => { const k = iso(d), e = etatJ(d); return `<button class="wk-day ${e}${k === daySel ? ' sel' : ''}" data-day="${k}" aria-pressed="${k === daySel}" aria-label="${relJour(d)}, ${DIT[e]}"><span>${JL[wd(d)]}</span><b class="num">${d.getDate()}</b><i>${e === 'fait' ? COCHE : e === 'tard' ? '!' : ''}</i></button>`; }).join('')}</div>
     <div class="pl-jour"><h1 class="titre">${tout ? (auj ? 'À refaire aujourd’hui' : `${relJour(sel)}, à refaire`) : relJour(sel)}</h1>${mins ? `<span class="num">${mins} min</span>` : ''}</div>
     ${ss ? `<ul class="rangs">${ss.items.map(x => rowHTML(x, tout)).join('')}</ul>` : '<p class="note">Repos.</p>'}
-    ${reste.length ? (auj ? `<button class="btn" data-seance>${reste.length < ss.items.length ? 'Continuer' : 'Commencer'}</button>` : daySel > tIso ? `<button class="btn" data-avance="${daySel}">Prendre de l’avance</button>` : '') : auj && rates.length ? `<button class="btn" data-refaire>Refaire la pratique</button>` : ''}
+    ${reste.length ? (auj ? `<button class="btn" data-seance>${reste.length < ss.items.length || commence(reste[0]) ? 'Continuer' : 'Commencer'}</button>` : daySel > tIso ? `<button class="btn" data-avance="${daySel}">Prendre de l’avance</button>` : '') : auj && rates.length ? `<button class="btn" data-refaire>Refaire la pratique</button>` : ''}
     ${i.late.length ? `<button class="${reste.length && daySel >= tIso ? 'lien' : 'btn'}" data-replacer>Replacer ${i.late.length > 1 ? `mes ${i.late.length} activités` : 'mon activité'} en retard</button>` : ''}
     ${exD && fin && fin > exD ? '<button class="lien rouge" data-adapt>Tu finis après ton examen : changer</button>' : ''}`;
   const bande = $('#plBande'), s = $('.sel', bande); if (glisse === null) bande.scrollLeft = s ? Math.max(0, s.offsetLeft - 20) : 0; else bande.scrollLeft = glisse; glisse = null;

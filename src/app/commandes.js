@@ -36,19 +36,23 @@ export function commandes(el, conf, sur) {
      orange et attendait : rien ne se passait). glisse[k] : { v : où elle va, r : à quelle allure, par seconde } */
   const glisse = {}, tenues = new Set();   // tenues : les pédales sous un doigt, une ou deux à la fois
   $$('.pi-ped', el).forEach(d => {
-    const k = d.dataset.p, rail = $('.pi-rail', d); let doigt = null, y0 = 0, bouge = 0, t0 = 0, ecart = 0, pris = false; P[k] = d;
+    const k = d.dataset.p, rail = $('.pi-rail', d); let doigt = null, y0 = 0, bouge = 0, t0 = 0, ecart = 0, pris = false, attend = null; P[k] = d;   // attend : un doigt posé trop tôt, sur une pédale qui dort encore
     const pose = v => { C[k] = Math.max(0, Math.min(1, v)); if (k === 'frein' && C.frein > 0.06) C.gaz = 0; if (k === 'gaz' && C.gaz > 0.04) C.frein = 0; C.maj(); };   // un seul pied droit : sur le frein, il quitte l'accélérateur
     d._pose = pose; const valeur = y => { const r = rail.getBoundingClientRect(); return (y - r.top - 25) / Math.max(40, r.height - 50); };
     ecoute(d, 'pointerdown', e => {
-      e.preventDefault(); if (!C.libre) { sur.touche && sur.touche(k); return; } if (ferme(k)) return; try { d.setPointerCapture(e.pointerId); } catch (x) {}
-      doigt = e.pointerId; y0 = e.clientY; bouge = 0; t0 = performance.now(); const u = valeur(y0), H = Math.max(40, rail.offsetHeight - 50); pris = Math.abs(u - C[k]) * H < 27; ecart = pris ? C[k] - u : 0; tenues.add(k); C.tient = k; d.classList.add('la');
+      e.preventDefault(); try { d.setPointerCapture(e.pointerId); } catch (x) {} if (!C.libre) { sur.touche && sur.touche(k); return; } if (ferme(k)) { attend = { id: e.pointerId, y: e.clientY }; return; } prend(e.pointerId, e.clientY);
+    });
+    const prend = (id, y) => {
+      attend = null; doigt = id; y0 = y; bouge = 0; t0 = performance.now(); const u = valeur(y0), H = Math.max(40, rail.offsetHeight - 50); pris = Math.abs(u - C[k]) * H < 27; ecart = pris ? C[k] - u : 0; tenues.add(k); C.tient = k; d.classList.add('la');
       if (k === 'gaz') { if (pris) { ecart = 0.35 - u; pose(0.35); } else glisse.gaz = { v: Math.max(0.2, u), r: 3 }; }
       else if (!pris) glisse[k] = { v: u, r: k === 'emb' ? 2.4 : 3.4 }; else if (C[k] < 0.08) glisse[k] = { v: 1, r: 1.5, des: t0 + 260 };
       haptic(); sur.touche && sur.touche(k);
-    });
-    ecoute(d, 'pointermove', e => { if (e.pointerId !== doigt) return; bouge = Math.max(bouge, Math.abs(e.clientY - y0)); if (bouge <= 3) return; const v = Math.max(0, Math.min(1, valeur(e.clientY) + ecart)); if (pris) { delete glisse[k]; pose(v); } else if (glisse[k]) glisse[k].v = v; else pose(v); });
+    };
+    /* elle se réveille sous un doigt déjà là : elle le suit, sans qu'il ait à se lever (Awa freinait une seconde trop tôt : rien ne freinait, et rien ne le disait) */
+    d._reveille = () => { if (attend) prend(attend.id, attend.y); };
+    ecoute(d, 'pointermove', e => { if (attend && e.pointerId === attend.id) attend.y = e.clientY; if (e.pointerId !== doigt) return; bouge = Math.max(bouge, Math.abs(e.clientY - y0)); if (bouge <= 3) return; const v = Math.max(0, Math.min(1, valeur(e.clientY) + ecart)); if (pris) { delete glisse[k]; pose(v); } else if (glisse[k]) glisse[k].v = v; else pose(v); });
     const fin = e => {
-      if (e.pointerId !== doigt) return; doigt = null; tenues.delete(k); C.tient = [...tenues].pop() || null; d.classList.remove('la'); const bref = bouge <= 6 && performance.now() - t0 < 350;
+      if (attend && e.pointerId === attend.id) attend = null; if (e.pointerId !== doigt) return; doigt = null; tenues.delete(k); C.tient = [...tenues].pop() || null; d.classList.remove('la'); const bref = bouge <= 6 && performance.now() - t0 < 350;
       if (k === 'gaz') { delete glisse.gaz; pose(0); } else if (bref && pris) { delete glisse[k]; pose(k === 'frein' && C.frein > 0.5 ? 0 : 1); haptic('heavy'); } else if (!bref && pris) delete glisse[k];
       sur.pose && sur.pose(k);
     };
@@ -97,7 +101,7 @@ export function commandes(el, conf, sur) {
   C.tourne = v => { C.vol = v; C.maj(); };
   /* ce qui peut servir maintenant : le reste s'endort. null : tout est réveillé */
   const TOUT = () => [...Object.entries(P), ['vol', vol], ['fam', fam], ['va', va], ['lev', $('.pi-lev', el) || $('.pi-gr', el)]].filter(q => q[1]);
-  C.actifs = L => { C.seuls = L; TOUT().forEach(([k, e]) => e.classList.toggle('dort', !!L && !L.includes(k))); };
+  C.actifs = L => { C.seuls = L; TOUT().forEach(([k, e]) => { const dort = !!L && !L.includes(k); e.classList.toggle('dort', dort); if (!dort && C.libre && e._reveille) e._reveille(); }); };
   /* le doigt fantôme : { k, a } une pédale à mener jusqu'à a ; { k: '=R' } un rapport ; { k: 'vol', v } le volant ; { k: 'va' } tenir ; { el } autre chose à toucher */
   const ecran = el.closest('.screen') || el, dg = document.createElement('i'); dg.className = 'pi-doigt'; dg.setAttribute('aria-hidden', 'true'); dg.innerHTML = '<b></b>'; dg.hidden = true; ecran.append(dg); let an = null;
   C.doigt = o => {

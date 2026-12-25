@@ -17,7 +17,7 @@ test('un bouton répond aussi au deuxième doigt', () => { assert.match(lis('src
 
 /* ---------- dire ce qui s'est vraiment passé ---------- */
 test('calé : la vraie raison, pas toujours « relâché trop vite »', () => {
-  const c = app.slice(app.indexOf('const causeCale'), app.indexOf('/* attendre qu')); for (const k of ['arret', 'frein', 'main', 'rapport', 'lache']) assert.match(c, new RegExp(`\\b${k}: \\[`), k); assert.match(c, /pour t’arrêter, embrayage à fond aussi/);
+  const c = app.slice(app.indexOf('const causeCale'), app.indexOf('/* attendre qu')); for (const k of ['arret', 'frein', 'main', 'rapport', 'lache']) assert.match(c, new RegExp(`\\b${k}: \\[`), k); assert.match(c, /arrêtée sans l’embrayage/); assert.ok(!/Elle a calé : (lâche|pour|on )/.test(c), 'la raison en grand, l’ordre dessous : jamais deux ordres');
   // la mécanique le confirme : en deuxième, freiner jusqu'à l'arrêt sans débrayer fait bien caler
   const V = C.mecanique('manuelle'); Object.assign(V, { rap: '2', emb: 0, frein: 0, v: 6, w: 200 }); for (let i = 0; i < 240; i++) { V.frein = 0.5; V.pas(1 / 60); } assert.ok(V.cale);
 });

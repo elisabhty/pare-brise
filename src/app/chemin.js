@@ -31,15 +31,17 @@ export function poseFrise(el, o) {
 }
 
 /* les deux temps d'une leçon : ce qui est fait, ce qu'on fait maintenant ; toucher l'un des deux le lance.
-   noms : ['Vidéo', 'Pratique'] ; sous : ['5 min', '14 questions'], facultatif. Un dessin, pas un chiffre : les chiffres sont ceux des leçons. */
+   noms : ['Vidéo', 'Pratique'] ; sous : ['5 min', '14 questions'], facultatif ; la : c'est la leçon où il en est (l'orange ne se pose que là :
+   Lina voyait deux ronds orange). Un dessin, pas un chiffre : les chiffres sont ceux des leçons. */
 const DESSIN = { 'Vidéo': ICO.lire, Pratique: ICO.point, 'Au volant': ICO.volant, 'Guidé': ICO.main, 'Sans aide': ICO.volant };
-export function deuxTemps(noms, l, sous = []) {
-  const t = temps(l), e = k => (k === 1 ? (l.un || l.deux ? 'fait' : 'ici') : l.deux ? 'fait' : t === 2 ? 'ici' : 'apres'), mot = { fait: 'fait', ici: 'à faire maintenant', apres: 'ensuite' };
+export function deuxTemps(noms, l, sous = [], la = true) {
+  const t = temps(l), ici = la ? 'ici' : 'apres', e = k => (k === 1 ? (l.un || l.deux ? 'fait' : ici) : l.deux ? 'fait' : t === 2 ? ici : 'apres'), mot = { fait: 'fait', ici: 'à faire maintenant', apres: la ? 'ensuite' : 'à faire' };
   return `<div class="pas2" role="group" aria-label="Cette leçon se fait en deux temps">${[1, 2].map(k => `${k === 2 ? `<s${l.un || l.deux ? ' class="fait"' : ''} aria-hidden="true"></s>` : ''}<button type="button" class="${e(k)}" data-temps="${k}" aria-label="${k}, ${noms[k - 1]}, ${mot[e(k)]}"><i aria-hidden="true">${e(k) === 'fait' ? COCHE : DESSIN[noms[k - 1]] || k}</i><span>${noms[k - 1]}${sous[k - 1] ? `<small>${sous[k - 1]}</small>` : ''}</span></button>`).join('')}</div>`;
 }
 /* ce qui vient après (on y va d'un toucher), et la porte vers tout le reste */
-/* « second » : le nom du deuxième temps, dit quand la leçon d'après est déjà à moitié faite (Tom : « ensuite, S'installer ? je l'ai déjà faite ») */
-export const ensuite = (l, mot = 'Tout voir', second = '') => `<div class="ensuite">${l ? `<button type="button" class="en-l" data-apres="${l.id}"><small>Ensuite${second && !l.bilan && etat(l) === 'moitie' ? `, ${second}` : ''}</small><b>${esc(l.titre === 'Bilan' ? 'Le bilan de l’étape' : l.titre)}</b></button>` : '<span></span>'}<button type="button" class="en-t" data-tout>${mot}${CHEV}</button></div>`;
+/* « second » : le nom du deuxième temps, dit quand la leçon d'après est déjà à moitié faite (Tom : « ensuite, S'installer ? je l'ai déjà faite »).
+   « la » : il regarde une autre leçon que la sienne ; la ligne dit alors où il en est, et l'y ramène (Tom : « ensuite, Le créneau ? j'en suis aux vitesses ») */
+export const ensuite = (l, second = '', la = null) => { const q = la || l; return `<div class="ensuite">${q ? `<button type="button" class="en-l${la ? ' la' : ''}" data-apres="${q.id}"><small>${la ? 'Tu en es là' : 'Ensuite'}${second && !q.bilan && etat(q) === 'moitie' ? `, ${second}` : ''}</small><b>${esc(q.titre === 'Bilan' ? 'Le bilan de l’étape' : q.titre)}</b></button>` : '<span></span>'}<button type="button" class="en-t" data-tout>Tout voir${CHEV}</button></div>`; };
 
 /* « Tout voir » : toutes les étapes, dans l'ordre ; celle où l'on est, ouverte, avec sa route et ses leçons.
    o : { titre, etapes, la, noms, choisir(id), pied : { t, fait() } } */

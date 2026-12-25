@@ -263,6 +263,8 @@ export function buildMonde(K) {
     vue(n, ms = 1100) { if (n !== mode) { de = { p: cam.p.clone(), t: cam.t.clone(), f: cam.f }; mel = 0; mode = n; glis = 0; orb = 0; centre = -1; if (!ms) { mel = 1; return Promise.resolve(); } return K.tween(ms, e => { mel = e; }, K.ease.io); } return Promise.resolve(); },
     net(n) { mode = n; mel = 1; glis = 0; orb = 0; centre = -1; frais = 2; },
     tire(on) { tire = on; if (on) suis = false; }, glisse(px) { vglis = -px * 0.052; glis += vglis; }, tourne(px) { vorb = -px * 0.006; orb = clamp(orb + vorb, -1.5, 1.5); },
+    /* de côté, comme des pages : k va de -1 (la borne d'avant) à 1 (celle d'après) ; au bout de la route, ça résiste */
+    page(i, k) { const a = aS[clamp(i, 0, N - 1)], j = i + Math.sign(k), b = j >= 0 && j < N ? aS[j] : a + Math.sign(k) * 1.6; glis = a - 1.5 - pos + (b - a) * Math.min(1, Math.abs(k)); vglis = 0; suis = false; },
     /* centrer une borne, et dire laquelle est au centre */
     versBorne(i, ms = -1) { suis = false; if (!ms) { glis = aS[clamp(i, 0, N - 1)] - 1.5 - pos; vglis = 0; centre = -1; return Promise.resolve(); } const g0 = glis, g1 = aS[clamp(i, 0, N - 1)] - 1.5 - pos; vglis = 0; return K.tween(clamp(Math.abs(g1 - g0) * 26, 260, 1100), e => { glis = lerp(g0, g1, e); }, K.ease.io); },
     recentre() { return K.tween(500, (e, k) => { glis *= 1 - k; }, K.ease.out); },
@@ -324,7 +326,7 @@ export function buildMonde(K) {
       if (mer) { mer.tx.offset.set(t * 0.012, t * 0.02); mer.ecume.position.x = Math.sin(t * 0.7) * 0.35; }
       for (const v of vies) { v.o.visible = Math.abs(v.o.position.z - cz) < 175 && (v.k !== 'ballon' || mode === 'survol' || mode === 'face'); if (!v.o.visible || W.calme) continue; if (v.k === 'ballon') { v.o.position.y = v.y + Math.sin(t * 0.42 + v.p) * 0.7; v.o.position.x = v.x + Math.sin(t * 0.19 + v.p) * 1.4; v.o.rotation.y = v.p + t * 0.05; } else { v.o.rotation.z = Math.sin(t * 0.9 + v.p) * 0.05; v.o.position.x = v.x + Math.sin(t * 0.1 + v.p) * 4; } }
       // un portique qui passerait devant la caméra s'efface ; de loin, son panneau se tourne vers nous
-      vuP += ((mode === 'face' || mode === 'large' || mode === 'salut' ? 0 : 1) - vuP) * (1 - Math.exp(-dt * 9));   // de face, pas de poteau derrière la tête de Plot
+      vuP += ((mode === 'face' || mode === 'large' || mode === 'salut' || mode === 'borne' ? 0 : 1) - vuP) * (1 - Math.exp(-dt * 9));   // de face, pas de poteau derrière la tête de Plot, ni le dos gris d'un panneau (Lina, à la fin de sa vidéo)
       for (const p of P) { const dz = cz - p.z, o = (mode === 'survol' ? lisse(15, 21, dz) : lisse(3, 6, Math.abs(dz))) * vuP; p.g.visible = o > 0.01 && dz < 170 && dz > -60; if (!p.g.visible) continue; p.m.opacity = p.acier.opacity = o; p.g.children[0].castShadow = o > 0.6; const l = lerp(1, clamp(Math.pow(Math.max(0, dz) / 34, 0.55), 1, 1.75), su); p.tete.scale.setScalar(l); p.tete.position.y = 5.5 + (l - 1) * 1.1; p.tete.rotation.x = -0.24 * su; }
       // on ne dessine que ce qu'on regarde : devant nous sur la carte, derrière la voiture quand on la voit de face
       const zc = -C.position.z, av = mode === 'survol' && mel >= 1 ? [6, 138] : mode === 'depart' || mel < 1 ? [90, 160] : [128, 22]; for (const l of lots) l[0].visible = l[2] > zc - av[0] && l[1] < zc + av[1];

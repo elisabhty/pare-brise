@@ -5249,7 +5249,7 @@
     "bonnes": [
      0
     ],
-    "explication": "Oui, tes roues de gauche, si tu vois loin et que personne n’arrive en face. C’est l’exception de la ligne continue, pour un vélo ou une trottinette.",
+    "explication": "Seulement tes roues de gauche, si tu vois loin et que personne n’arrive en face. C’est l’exception de la ligne continue, pour un vélo ou une trottinette.",
     "qid": "d08-3",
     "env": "route",
     "kmh": 25,
@@ -5953,7 +5953,7 @@
     "bonnes": [
      0
     ],
-    "explication": "Oui, le temps de vraiment décharger, même avec ta voiture, sauf si une règle de ta ville dit autre chose. T’y garer pour autre chose, c’est gênant : 35 €.",
+    "explication": "Tu peux t’y arrêter le temps de vraiment décharger, même avec ta voiture, sauf si une règle de ta ville dit autre chose. T’y garer pour autre chose, c’est gênant : 35 €.",
     "qid": "as09-5",
     "mode": "image",
     "env": "ville",
@@ -12794,7 +12794,7 @@
     "bonnes": [
      0
     ],
-    "explication": "Oui, en permanence : avec n’importe quelle aide, mains sur le volant, yeux sur la route. Elle t’aide, mais c’est toi qui conduis.",
+    "explication": "Toujours : avec n’importe quelle aide, mains sur le volant, yeux sur la route. Elle t’aide, mais c’est toi qui conduis.",
     "bien": "Bien vu !",
     "immersif": "ex-24-01",
     "contexte": "Le régulateur adaptatif est activé.",

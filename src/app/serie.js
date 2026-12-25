@@ -5,7 +5,7 @@ import { iso, today } from './dates.js';
 import { R, Engine, SIM, has3D } from './world.js';
 import { sign, meta } from './signs.js';
 import { QUESTIONS, question, sceneDe, questionTheme } from './content.js';
-import { imageDe, marque, explique, verdict, montreBonne, lierLecture, scoreHTML } from './exos.js';
+import { imageDe, marque, explique, sansRedite, verdict, montreBonne, lierLecture, scoreHTML } from './exos.js';
 import { openSheet } from './planning.js';
 import { answer as leitner, saveSeries, saveExam, vues } from './progress.js';
 
@@ -106,7 +106,7 @@ export const Serie = {
   /* « Écouter » : la question une fois de plus (le chrono attend), ou l'explication une fois la réponse donnée */
   ecouter() {
     const q = this.q, ordre = this.ordres[this.i], court = this.cfg.mode === 'examen' && this.timer && !$('#sTimer').classList.contains('lit'), reste = this.deadline - performance.now(), i = this.i;
-    if (this.locked) return lire(q.explication || '', true);
+    if (this.locked) return lire(sansRedite(q.explication || ''), true);
     if (court) { clearInterval(this.timer); $('#sTimer').classList.add('lit'); }
     lire(questionLue(q.q, q.type === 'qcm' && ordre && !q.panneauxChoix ? ordre.map(k => q.choix[k]) : []), true).then(ok => {
       if (!ok || !court || this.i !== i || this.locked || $('#sRun').hidden) return;
@@ -195,7 +195,7 @@ export const Serie = {
     { const p = $('.xe-plus', fb); if (p) p.addEventListener('click', () => { haptic(); $('.xexp p[hidden]', fb).hidden = false; p.remove(); }, { once: true }); }
     $$('#sOpts .ex-opt').forEach(b => { if (!b.classList.contains('good') && !b.classList.contains('bad')) b.classList.add('dim'); });
     if (this.plot3 && Engine.plateau) { const P = Engine.plateau; P.ton(ok ? 'juste' : 'faux'); P.plot.regarde(0, 0); P.plot.joue(ok ? 'pouce' : 'pense'); P.plot.humeur(ok ? 'content' : 'neutre'); }
-    if (Voice.on) lire(ok ? 'Bonne réponse.' : (q.explication || 'Raté.'));
+    if (Voice.on) lire(ok ? 'Bonne réponse.' : sansRedite(q.explication || 'Raté.'));
     const btn = $('#sOk'); btn.disabled = false; btn.textContent = this.i < this.cfg.ids.length - 1 ? 'Suivant' : 'Résultat'; btn.onclick = () => this.advance();
     if ($('#sRun').offsetHeight < h0) $('#sRun').style.height = h0 + 'px';
     $('#sCorps').scrollTop = 0; montreBonne($('#sCorps'));

@@ -1,5 +1,5 @@
 /* Lecteur de cours générique : lit n'importe quel cours JSON, scène par scène. */
-import { $, $$, esc, fr, wait, fmt, haptic, store, ordreChoix, discret, fantome } from './util.js';
+import { $, $$, esc, fr, wait, fmt, haptic, store, ordreChoix, discret, fantome, arrondi, resteTxt } from './util.js';
 import { has3D, Engine, R, SIM } from './world.js';
 import { sign } from './signs.js';
 import { course, courseNumber, COURSES, EXOS } from './content.js';
@@ -56,6 +56,7 @@ export const Player = {
     this.tok++; this.sceneTok++; Voice.stop();
     this.c = c; this.scenes = c.scenes.map(s => Object.assign({}, s, { sents: splitSentences(s.dire || '') }));
     this.i = Math.max(0, Math.min(this.scenes.length - 1, startAt)); this.started = false; this.answered = -1; this.ordresQuiz = {};
+    { const st = courseState(c.id); this.q0 = this.i ? (st.scene === this.i && st.reste) || null : arrondi(this.scenes.reduce((a, s) => a + dureeScene(s, Voice.pose), 0)); }
     this.clearImg();
     this.entered = -1; this.frozen = false; this.mode = null; $('#s-cours').classList.remove('explore', 'ralenti');
     $('#cTitle').textContent = c.titre; $('#cTitle').style.fontSize = '';
@@ -116,7 +117,7 @@ export const Player = {
     // en pause, l'écran montre tout (la liste entière, les étiquettes, l'illustration) ; en lecture, il se construit avec la voix
     if (!this.playing) setTimeout(() => { if (tok === this.sceneTok && !this.playing) try { sceneBeat(sc, 999, ctx, 0); } catch (e) {} }, 0);
     const dejaVu = courseState(this.c.id), kp = coupe(this.c);
-    if (kp && i === kp && this.playing && !dejaVu.done && (dejaVu.scene || 0) < kp) annonce('Première partie finie. Tu peux t’arrêter là : ta place est gardée.', 6000, { bas: true });
+    if (kp && i === kp && this.playing && !dejaVu.done && (dejaVu.vus || []).filter(x => x < kp).length >= kp * 0.8 && (dejaVu.scene || 0) < kp) annonce('Première partie finie. Tu peux t’arrêter là : ta place est gardée.', 6000, { bas: true });
     saveCourse(this.c.id, { scene: i });
     this.paintRail(); this.paintText();
   },
@@ -225,7 +226,7 @@ export const Player = {
   },
   /* aller à un instant précis (texte du cours, 5 secondes plus tôt) : la scène est rejouée en un éclair jusque-là, l'image dit donc la même chose que la voix */
   async goTo(i, k = 0, gate, car = 0, joue = true) {
-    this.tok++; Voice.stop(); Sound.duck(false); $('#endcard').hidden = true; this.fete(false); this.started = true; this.closeInfo(false);
+    this.q0 = null; this.tok++; Voice.stop(); Sound.duck(false); $('#endcard').hidden = true; this.fete(false); this.started = true; this.closeInfo(false);
     if (this.mode === 'explore') this.explore(false, false);
     this.mode = null; $('#s-cours').classList.remove('ralenti'); this.frozen = false; this.sil = null; regle(allureVoix());
     this.i = Math.max(0, Math.min(this.scenes.length - 1, i)); const tok = ++this.tok, sc = this.scenes[this.i], kk = Math.max(0, Math.min(k, sc.sents.length - 1)), c0 = Math.max(0, Math.min(car, this.long(kk) - 1));
@@ -245,7 +246,7 @@ export const Player = {
   /* « ms » de leçon jouées d'un coup, sans les dessiner */
   async eclair(ms) { for (let t = 0; t < ms; t += 50) { const p = Math.min(50, ms - t); saute(p); if (has3D && Engine.avance) Engine.avance(p / 1000); for (let j = 0; j < 8; j++) await null; } },
   go(i, autoplay = this.playing) {
-    this.tok++; Voice.stop(); this.frozen = false; this.sil = null;
+    this.q0 = null; this.tok++; Voice.stop(); this.frozen = false; this.sil = null;
     this.i = Math.max(0, Math.min(this.scenes.length - 1, i));
     $('#endcard').hidden = true; this.fete(false);
     if (autoplay) this.play(); else { this.enterScene(this.i); this.setPlaying(false); }
@@ -336,10 +337,10 @@ export const Player = {
     // la vidéo est faite, la pratique attend : les deux temps le montrent, et le bouton y va
     e.innerHTML = `<p class="sur">Cours ${courseNumber(c)} · ${esc(c.titre)}</p><h1 class="titre">Vidéo terminée</h1>${pr ? deuxTemps(['Vidéo', 'Pratique'], l, ['', l.deux ? '' : `${pr.situations.length} questions`]) : ''}
       ${pr ? `<button class="btn" id="endSerie">${l.deux || l.refaire ? 'Refaire la pratique' : 'Faire la pratique'}</button>` : ''}<div class="cmds">${saute.length && saute.length < V.length ? cmd(saute.length > 1 ? 'Chapitres sautés' : 'Chapitre sauté', ICO.liste, { attr: 'id="endNext"', n: saute.length }) : cmd('Revoir', ICO.refaire, { attr: 'id="endNext"' })}${cmd('À retenir', ICO.memo, { attr: 'id="endHome"' })}${cmd('Plus tard', ICO.test, { attr: 'data-go="parcours"' })}</div>`; poseJauge(e, 1, { de: 1 }); e.classList.add('pleine');   // la vidéo est finie : la jauge reste pleine
-    if (pr) $('#endSerie').addEventListener('click', () => onSerie(pr.id));
-    $$('[data-temps]', e).forEach(b => b.addEventListener('click', () => { if (b.dataset.temps === '2') onSerie(pr.id); else { Voice.unlock(); this.load(c.id); this.play(); } }));
+    if (pr) $('#endSerie').addEventListener('click', () => onSerie(pr.id, this.retour));
+    $$('[data-temps]', e).forEach(b => b.addEventListener('click', () => { if (b.dataset.temps === '2') onSerie(pr.id, this.retour); else { Voice.unlock(); this.load(c.id); this.play(); } }));
     $('#endNext').addEventListener('click', () => { Voice.unlock(); if (saute.length && saute.length < V.length) this.go(this.scenes.findIndex(s => (s.ch || 0) === saute[0]), true); else { this.load(c.id); this.play(); } });
-    $('#endHome').addEventListener('click', () => onHome(c.id));
+    $('#endHome').addEventListener('click', () => onHome(c.id, this.retour));
     e.scrollTop = 0; $('#caption').hidden = true; if (!has3D) Sound.ui('ok');
   },
   /* la fin d'une leçon : la voiture arrive à la borne de ce cours, sur la route des 35, et la borne devient verte */
@@ -494,21 +495,24 @@ export const Player = {
     const total = this.total(), sc = this.scenes[this.i]; let cur = this.cum();
     if (sc) cur += this.passe(sc);
     if (!$('#endcard').hidden) cur = total;
-    { const d = $('#s-cours .dock'), t = Math.round(cur / total * 1000) / 1000; if (d._t !== t) { if (d._t === undefined) poseJauge(d, 0); d.classList.remove('vide'); d._t = t; trace(d, t); } }   // le bord se remplit, comme dans une pratique (Lina et Mireille, 25 décembre : « je ne sais jamais où j'en suis »)
-    const m = `reste ${Math.max(1, Math.ceil((total - cur) / 60000))} min`; $('#tCur').textContent = fmt(cur); if ($('#tTot').textContent !== m) $('#tTot').textContent = m;
+    { const d = $('#s-cours .dock'), t = Math.round((this.vise ?? cur / total) * 1000) / 1000; if (d._t !== t) { if (d._t === undefined) poseJauge(d, 0); d.classList.remove('vide'); d._t = t; trace(d, t); } }   // le bord se remplit, comme dans une pratique (Lina et Mireille, 25 décembre : « je ne sais jamais où j'en suis »)
+    // le temps qui reste ne remonte pas tant qu'on avance (la voix se mesure en route : Lina a lu 10, 11, puis 10)
+    let q = arrondi(total - cur); if (this.q0 && q > this.q0) q = this.q0;
+    if (q !== this.q0 || q !== this.dit0) { this.q0 = this.dit0 = q; $('#tTot').textContent = resteTxt(q); if (this.started && !courseState(this.c.id).done) saveCourse(this.c.id, { reste: q }); }
+    $('#tCur').textContent = fmt(cur);
   },
   bindUI() {
     // la barre : on glisse, un aperçu montre la scène visée, on lâche pour y aller
     const tr = $('#track'), tip = $('#trackTip');
     const aim = x => { const r = tr.getBoundingClientRect(), f = Math.max(0, Math.min(1, (x - r.left) / r.width)), target = f * this.total(); let a = 0, idx = 0; for (let k = 0; k < this.scenes.length; k++) { idx = k; if (a + est(this.scenes[k]) > target) break; a += est(this.scenes[k]); } return { idx, f, a }; };
-    const showTip = x => { const { idx, f, a } = aim(x), sc = this.scenes[idx], ch = (this.c.chapitres || [])[sc.ch || 0]; tip.innerHTML = `<span>${esc(ch ? `Chapitre ${(sc.ch || 0) + 1} · ${ch}` : '')}</span><b>${esc(sc.titre || sc.eyebrow || '')}</b><em class="num">${fmt(a)}</em>`; tip.hidden = false; const w = tip.offsetWidth, r = tr.getBoundingClientRect(); tip.style.left = Math.max(4, Math.min(r.width - w - 4, f * r.width - w / 2)) + 'px'; return idx; };
+    const showTip = x => { const { idx, f, a } = aim(x); this.vise = f; const sc = this.scenes[idx], ch = (this.c.chapitres || [])[sc.ch || 0]; tip.innerHTML = `<span>${esc(ch ? `Chapitre ${(sc.ch || 0) + 1} · ${ch}` : '')}</span><b>${esc(sc.titre || sc.eyebrow || '')}</b><em class="num">${fmt(a)}</em>`; tip.hidden = false; const w = tip.offsetWidth, r = tr.getBoundingClientRect(); tip.style.left = Math.max(4, Math.min(r.width - w - 4, f * r.width - w / 2)) + 'px'; return idx; };
     let scrubbing = false;
     tr.addEventListener('pointerdown', e => { scrubbing = true; tr.setPointerCapture(e.pointerId); showTip(e.clientX); tr.classList.add('scrub'); });
     tr.addEventListener('pointermove', e => { if (scrubbing) showTip(e.clientX); });
-    const endScrub = e => { if (!scrubbing) return; scrubbing = false; tr.classList.remove('scrub'); tip.hidden = true; const { idx, a } = aim(e.clientX), i0 = this.i, k0 = this.k, ch0 = (this.scenes[i0] || {}).ch || 0, loin = Math.abs(a - this.cum()) > 15000; Voice.unlock(); haptic(); this.go(idx, true);
+    const endScrub = e => { if (!scrubbing) return; scrubbing = false; this.vise = null; tr.classList.remove('scrub'); tip.hidden = true; const { idx, a } = aim(e.clientX), i0 = this.i, k0 = this.k, ch0 = (this.scenes[i0] || {}).ch || 0, loin = Math.abs(a - this.cum()) > 15000; Voice.unlock(); haptic(); this.go(idx, true);
       // un doigt posé sur le bord saute loin : on dit où il est arrivé, et comment revenir
       const ch = (this.scenes[idx] || {}).ch || 0; if (loin) { $('#app').style.setProperty('--planche', $('#s-cours .dock').offsetHeight + 'px'); annonce(ch !== ch0 ? `Chapitre ${ch + 1} · ${(this.c.chapitres || [])[ch] || ''}` : idx < i0 ? 'Retour en arrière' : 'Plus loin', 5200, { bas: true, bouton: 'Revenir', fn: () => { Voice.unlock(); this.goTo(i0, Math.max(0, k0)); } }); } };
-    tr.addEventListener('pointerup', endScrub); tr.addEventListener('pointercancel', () => { scrubbing = false; tip.hidden = true; tr.classList.remove('scrub'); });
+    tr.addEventListener('pointerup', endScrub); tr.addEventListener('pointercancel', () => { scrubbing = false; this.vise = null; tip.hidden = true; tr.classList.remove('scrub'); });
     this.togglePlay = () => { Sound.ui('tap'); if (this.playing || this.mode === 'ralenti') { this.pause(); if (this.mode === 'ralenti') { this.mode = null; $('#s-cours').classList.remove('ralenti'); this.entered = -1; this.setPlaying(false); this.paintRail(); } } else { Voice.unlock(); if (isQuestion(this.scenes[this.i]) && this.answered === this.i) this.i = Math.min(this.i + 1, this.scenes.length - 1); this.play(); } };
     $('#cPlay').addEventListener('click', () => this.togglePlay());
     $('#playOver').addEventListener('click', () => { Voice.unlock(); Sound.ui('tap'); this.play(); });

@@ -19,7 +19,8 @@ import { getPlan, adaptPlan, openSheet } from './planning.js';
 import { plot } from './mascot.js';
 import { lire, PRIX, OPERATEURS, operateur, ANTS, AGES, DOCS, ageOk, docsDe, NEPH_SEMAINES, attenteNeph, REGLES, cpOk, lienLaPoste, heureOk, dateOk, heureFr, joursAvant, dernierJourPourReserver, etape, niveau, badge, depuisEchec, AVANT, avantOk } from './jourj-core.js';
 
-export const getJJ = () => lire(store.get('jourj', null));
+/* permis annulé, permis étranger : ce qu'il a dit à l'arrivée ou dans son profil fait foi, même si la fiche de l'examen est plus ancienne */
+export const getJJ = () => { const e = lire(store.get('jourj', null)), b = but(); if (b === 'annule') e.annule = true; else if (b === 'etranger') e.etranger = true; return e; };
 const put = patch => { const e = Object.assign(getJJ(), patch); store.set('jourj', e); refreshJJBadge(); try { document.dispatchEvent(new CustomEvent('pb:jj')); } catch (x) {} return e; };
 
 /* pour quoi l'élève est là (arrivée, profil) : ce qui est déjà fait est coché d'avance, et n'est pas fêté comme une nouveauté */
@@ -55,7 +56,7 @@ const quand = r => `${longJour(fromIso(r.d))}${heureOk(r.h) ? ` à\u00a0${heureF
 /* ---------- l'écran : Plot, l'étape où l'on en est, un bouton ; les autres étapes en dessous, une ligne chacune ----------
    Le détail de chaque étape s'ouvre dans une feuille. */
 const ETAPES = [['neph', 'Mon numéro de candidat'], ['niveau', 'Être au niveau'], ['reserver', 'Réserver ma place'], ['jourj', 'Le jour de l’examen']];
-const COURT = { avant: 'Avant', etranger: 'Échange', neph: 'Numéro', niveau: 'Niveau', reserver: 'Place', jourj: 'Jour J' };
+const COURT = { avant: 'Avant', etranger: 'Échange', neph: 'Inscription', niveau: 'Niveau', reserver: 'Place', jourj: 'Jour J' };
 const etapesDe = e => (e.annule ? [['avant', 'Avant de m’inscrire']] : e.etranger ? [['etranger', 'Échange, ou examen ?']] : []).concat(ETAPES);
 const courante = et => ({ avant: 'avant', echange: 'etranger', neph: 'neph', niveau: 'niveau', reserver: 'reserver', attente: 'jourj', jourj: 'jourj', resultat: 'jourj', reussi: null, rate: 'reserver' }[et]);
 const SAC = [
@@ -71,7 +72,7 @@ function etatHTML(e, et, n) {
   if (et === 'resultat') return { sur: `Examen du ${esc(court(fromIso(r.d)))}`, titre: 'Alors, ce code ?', btn: b('data-jj="ok"', 'Je l’ai !'), lien: l('data-jj="ko"', 'Pas cette fois'), note: 'Le résultat arrive par e-mail, en général 24 à 72 heures après, hors week-end et jours fériés.', humeur: 'pense' };
   if (et === 'reussi') return { titre: 'Code en poche !', note: 'Garde ton numéro de candidat : il te suit jusqu’à la conduite.', lien: l('data-jj="raz"', 'Effacer cet examen'), humeur: 'joie', ton: 'fete' };
   if (et === 'rate') return { sur: e.fautes ? `${e.fautes >= 11 ? '11 fautes ou plus' : `${e.fautes} fautes`}, il en faut 5 au plus` : '', titre: 'Pas cette fois', btn: b('data-jx="rattrapage"', 'Mon plan en 7 jours'), humeur: 'content' };
-  if (et === 'avant') { const f = Object.keys(AVANT).filter(x => e.avant[x]).length; return { sur: `${f} sur 3`, titre: 'Avant de t’inscrire', part: f / 3, btn: b('data-jx="avant"', f ? 'Continuer' : 'Commencer'), humeur: 'content' }; }
+  if (et === 'avant') { const f = Object.keys(AVANT).filter(x => e.avant[x]).length; return { sur: f ? `${f} faite${f > 1 ? 's' : ''} sur 3` : '3 choses à faire', titre: 'Avant de t’inscrire', part: f / 3, btn: b('data-jx="avant"', f ? 'Continuer' : 'Commencer'), humeur: 'content' }; }
   if (et === 'echange') return { sur: 'Permis étranger', titre: 'Échange, ou examen ?', btn: b('data-jx="etranger"', 'Voir ma situation'), humeur: 'pense' };
   if (et === 'neph') {
     const a = e.neph === 'attente' ? attenteNeph(e.nephLe, today()) : null, recu = 'data-neph="oui"';
@@ -91,7 +92,7 @@ const patron = v => `${v.sur ? `<p class="sur">${v.sur}</p>` : ''}<h1 class="tit
 function etapesHTML(e, et, n) {
   const tient = !!e.resa && et !== 'rate', cur = courante(et);
   const faite = { avant: e.neph === 'oui' || avantOk(e), etranger: e.examen || e.neph !== 'non', neph: e.neph === 'oui', niveau: n.pret, reserver: tient, jourj: et === 'reussi' };
-  const droite = { neph: e.neph === 'attente' ? 'En attente' : '', niveau: n.pret ? '' : `${n.reussis} sur 3`, reserver: tient ? court(fromIso(e.resa.d)) : `${PRIX} €` };
+  const droite = { neph: e.neph === 'attente' ? 'En attente' : '', niveau: n.pret ? '' : `${n.reussis} sur 3 blancs`, reserver: tient ? court(fromIso(e.resa.d)) : `${PRIX} €` };
   // les bornes de la route : un numéro, un mot, et où on en est
   return `<div class="cmds bornes">${etapesDe(e).map(([id, t], k) => `<button class="cmd${faite[id] ? ' fait' : id === cur ? ' ici' : ''}" data-jx="${id}" aria-label="${esc(t)}${faite[id] ? ', fait' : id === cur ? ', à faire maintenant' : ''}"><i class="num" aria-hidden="true">${faite[id] ? COCHE : k + 1}</i><span>${COURT[id]}</span><small>${esc(faite[id] && id !== 'reserver' ? 'Fait' : droite[id] || (id === cur ? 'À faire' : ''))}</small></button>`).join('')}</div>`;
 }
