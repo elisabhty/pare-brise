@@ -153,11 +153,12 @@ export function buildPiste(K) {
   };
 
   /* l'œil du conducteur : il est assis dans la caisse, elle l'emporte ; sa tête part vers l'avant quand on freine */
+  const Rg = { tilt: 0, fov: 0, grand: false, g: [0, 0], d: [0, 0] };   // s'installer : la tête qui se baisse, les rétros de côté qu'on tourne, et qu'on voit en grand
   const qT = new THREE.Quaternion(), eT = new THREE.Euler(0, 0, 0, 'YXZ'), doux = (v, a, b) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   function siege(C) {
     const yaw = oeilY === null ? 0 : oeilY, c = Math.cos(yaw), av = doux(c, 0.2, 1), ar = doux(-c, -0.1, 0.8), k = calme() ? 0 : 1;
-    C.position.set(OEIL.x + 0.3 * ar + (B.cote * 0.8) * k, OEIL.y + 0.04 * ar + 0.03 * av, OEIL.z + 0.15 * av + 0.12 * ar + B.tete * k); moi.updateMatrixWorld(true); cabine.updateWorldMatrix(true, false); C.position.applyMatrix4(cabine.matrixWorld);
-    eT.set(-(0.115 * av + 0.02 * ar + 0.05 * (1 - av - ar)) - 0.35 * B.tete * k, yaw, -0.25 * B.ro * k); C.quaternion.setFromRotationMatrix(cabine.matrixWorld).multiply(qT.setFromEuler(eT)); return 60 + 3 * B.allure * k * av - 10 * ar;
+    C.position.set(OEIL.x + 0.3 * ar + (B.cote * 0.8) * k, OEIL.y + 0.04 * ar + 0.03 * av, OEIL.z + 0.15 * av + 0.12 * ar + B.tete * k + H.regle.siege); moi.updateMatrixWorld(true); cabine.updateWorldMatrix(true, false); C.position.applyMatrix4(cabine.matrixWorld);
+    eT.set(-(0.115 * av + 0.02 * ar + 0.05 * (1 - av - ar)) - 0.35 * B.tete * k + Rg.tilt, yaw, -0.25 * B.ro * k); C.quaternion.setFromRotationMatrix(cabine.matrixWorld).multiply(qT.setFromEuler(eT)); return 60 + 3 * B.allure * k * av - 10 * ar + Rg.fov;
   }
 
   /* ---------- le rétroviseur : une vraie image, retournée comme dans un miroir ---------- */
@@ -167,17 +168,24 @@ export function buildPiste(K) {
   const retro = new THREE.Group(), verreDe = sg => { const g = new THREE.ShapeGeometry(forme(1.4, 1, 0.26), 12), p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, 0.5 - sg * p.getX(i) / 1.4, 0.5 + p.getY(i)); return g; }, VERRES = { d: verreDe(1), g: verreDe(-1) };   // le rétro gauche est le droit, retourné : son image, elle, reste celle d'un miroir
   const coque = new THREE.Mesh(new THREE.ShapeGeometry(forme(1.56, 1.16, 0.33), 12), new THREE.MeshBasicMaterial({ color: 0x1A2130, toneMapped: false })), glace = new THREE.Mesh(VERRES.d, new THREE.MeshBasicMaterial({ map: rt.texture, toneMapped: true })); coque.position.z = -0.1; retro.add(coque, glace); rs.add(retro);
   const nomRetro = c => { const t = new THREE.CanvasTexture(canvas(256, 64, x => { x.fillStyle = '#1A2130'; x.beginPath(); if (x.roundRect) x.roundRect(0, 0, 256, 64, 32); else x.rect(0, 0, 256, 64); x.fill(); x.fillStyle = '#fff'; x.font = '700 34px Barlow, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(c === 'd' ? 'Rétro droit' : 'Rétro gauche', 128, 34); })); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false }); }, NOMS = {}, nomR = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.25), new THREE.MeshBasicMaterial()); nomR.position.z = 0.1; rs.add(nomR);
+  /* le rétro du milieu, en grand ; et ses repères : l'horizon, et le bord de sa voiture */
+  const large = (w, h, r) => { const q = new THREE.Shape(), x = w / 2, y = h / 2; q.moveTo(-x + r, -y); q.lineTo(x - r, -y); q.quadraticCurveTo(x, -y, x, -y + r); q.lineTo(x, y - r); q.quadraticCurveTo(x, y, x - r, y); q.lineTo(-x + r, y); q.quadraticCurveTo(-x, y, -x, y - r); q.lineTo(-x, -y + r); q.quadraticCurveTo(-x, -y, -x + r, -y); return q; };
+  VERRES.m = (() => { const g = new THREE.ShapeGeometry(large(2.6, 0.78, 0.18), 12), p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, 0.5 - p.getX(i) / 2.6, 0.5 + p.getY(i) / 0.78); return g; })();
+  const COQUES = { c: coque.geometry, m: new THREE.ShapeGeometry(large(2.76, 0.94, 0.25), 12) }, RP = new THREE.Group(), repM = new THREE.MeshBasicMaterial({ color: 0xFF9A3D, transparent: true, depthTest: false, toneMapped: false }), tirets = (n, l) => { const g = new THREE.Group(); for (let i = 0; i < n; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(l / n * 0.6, 0.018), repM); m.position.x = (i + 0.5) / n * l - l / 2; g.add(m); } return g; };
+  const RH = tirets(11, 1.3), RV = tirets(8, 0.9), RC = [-1, 1].map(() => tirets(5, 0.6)); RV.rotation.z = Math.PI / 2; RC.forEach(q => { q.rotation.z = Math.PI / 2; }); RP.add(RH, RV, ...RC); RP.position.z = 0.2; RP.visible = false; retro.add(RP); let repOk = 0;
+  function reperes(mil, sg) { RP.visible = Rg.reperes !== false; RH.visible = RV.visible = !mil; RC.forEach((q, i) => { q.visible = mil; q.position.x = (i ? 1 : -1) * 1.08; }); RV.position.x = -0.38; repOk += ((Rg.ok ? 1 : 0) - repOk) * 0.25; repM.color.setHex(0xFF9A3D).lerp(new THREE.Color(0xffffff), repOk); }
   let rCote = null, rK = 0, rVu = 'd', nI = 0, neuf = true;
+  const MIL = H.image;   // l'image du rétro du milieu (plus bas, H est la hauteur de l'écran)
   function peintRetro(r, W, H, region, dt) {
     const but = rCote ? 1 : 0; rK += (but - rK) * (1 - Math.exp(-dt * 9)); if (Math.abs(but - rK) < 0.004) rK = but; if (rK <= 0) return; if (rCote) rVu = rCote; const sg = rVu === 'd' ? 1 : -1;
-    if (nI++ % 2 === 0 || rK < 1 || neuf) {
+    if (rVu !== 'm' && (nI++ % 2 === 0 || rK < 1 || neuf)) {
       neuf = false;
       const m = caisse.visible, c = cabine.visible, a = aides.visible, au = r.shadowMap.autoUpdate, tm = r.toneMapping, ci = r.getRenderTarget(); caisse.visible = true; cabine.visible = false; aides.visible = false; repAuto.visible = false; r.shadowMap.autoUpdate = false; r.toneMapping = THREE.NoToneMapping;
       // légèrement ouvert vers l'extérieur et vers le bas : on voit son propre flanc, le sol, et ce qui arrive
-      const o = local(sg * 1.06, 0.98, -2.05), y = P.a + Math.PI + sg * 0.21; arr.position.copy(o); arr.lookAt(o.x - Math.sin(y) * 6, 0.98 - 0.75, o.z - Math.cos(y) * 6); T.updateMatrixWorld(); if (T.rotation.x) arr.position.applyAxisAngle(V(1, 0, 0), T.rotation.x); arr.updateMatrixWorld(); r.setRenderTarget(rt); r.clear(); r.render(s, arr); r.setRenderTarget(ci); r.shadowMap.autoUpdate = au; r.toneMapping = tm;
+      const o = local(sg * 1.06, 0.98, -2.05), rg = Rg[rVu], y = P.a + Math.PI + sg * 0.21 + rg[0]; arr.position.copy(o); arr.lookAt(o.x - Math.sin(y) * 6, 0.98 - 0.75 + (Rg.grand ? 0.45 : 0) + Math.tan(rg[1]) * 6, o.z - Math.cos(y) * 6); T.updateMatrixWorld(); if (T.rotation.x) arr.position.applyAxisAngle(V(1, 0, 0), T.rotation.x); arr.updateMatrixWorld(); r.setRenderTarget(rt); r.clear(); r.render(s, arr); r.setRenderTarget(ci); r.shadowMap.autoUpdate = au; r.toneMapping = tm;
       caisse.visible = m; cabine.visible = c; aides.visible = a; repAuto.visible = !!repAuto.userData.on;
     }
-    const e = rK * rK * (3 - 2 * rK), l = Math.min(150, W * 0.35), k = l / 1.56, y = D && D.retroHaut ? H - region.top * H - 84 - k * 0.58 : H - (region.top + region.height) * H + 34 + k * 0.58; glace.geometry = VERRES[rVu]; const cote = D && (D.place || D.genre === 'rue') && !D.retroHaut ? -1 : sg; if (!NOMS[rVu]) NOMS[rVu] = nomRetro(rVu); nomR.material = NOMS[rVu]; rc.left = 0; rc.right = W; rc.top = H; rc.bottom = 0; rc.updateProjectionMatrix(); retro.position.set(cote > 0 ? W - 14 - l / 2 + (1 - e) * (l + 30) : 14 + l / 2 - (1 - e) * (l + 30), y, 0); nomR.position.set(retro.position.x, y - k * 0.58 + 3, 0.1); nomR.scale.set(92, 92, 1); retro.scale.set(k * sg, k, 1); glace.material.side = coque.material.side = THREE.DoubleSide; const ac = r.autoClear; r.autoClear = false; r.clearDepth(); r.render(rs, rc); r.autoClear = ac;
+    const e = rK * rK * (3 - 2 * rK), l = Math.min(150, W * 0.35), k = l / 1.56, y = D && D.retroHaut ? H - region.top * H - 84 - k * 0.58 : H - (region.top + region.height) * H + 34 + k * 0.58; const mil = rVu === 'm'; glace.geometry = VERRES[rVu]; coque.geometry = mil ? COQUES.m : COQUES.c; glace.material.map = mil ? MIL : rt.texture; const cote = D && (D.place || D.genre === 'rue') && !D.retroHaut ? -1 : sg; if (!NOMS[rVu]) NOMS[rVu] = nomRetro(rVu); if (Rg.grand) { const l2 = mil ? Math.min(330, W * 0.84) : Math.min(230, W * 0.56), k2 = l2 / (mil ? 2.76 : 1.56), y2 = H - (region.top + region.height) * H + 40 + k2 * (mil ? 0.45 : 0.58); rc.left = 0; rc.right = W; rc.top = H; rc.bottom = 0; rc.updateProjectionMatrix(); retro.position.set(W / 2, y2 - (1 - e) * 60, 0); retro.scale.set(k2 * (mil ? 1 : sg), k2, 1); nomR.visible = false; reperes(mil, sg); glace.material.side = coque.material.side = THREE.DoubleSide; glace.material.transparent = coque.material.transparent = e < 1; glace.material.opacity = coque.material.opacity = e; const ac = r.autoClear; r.autoClear = false; r.clearDepth(); r.render(rs, rc); r.autoClear = ac; return; } nomR.visible = true; RP.visible = false; glace.material.opacity = coque.material.opacity = 1; nomR.material = NOMS[rVu]; rc.left = 0; rc.right = W; rc.top = H; rc.bottom = 0; rc.updateProjectionMatrix(); retro.position.set(cote > 0 ? W - 14 - l / 2 + (1 - e) * (l + 30) : 14 + l / 2 - (1 - e) * (l + 30), y, 0); nomR.position.set(retro.position.x, y - k * 0.58 + 3, 0.1); nomR.scale.set(92, 92, 1); retro.scale.set(k * sg, k, 1); glace.material.side = coque.material.side = THREE.DoubleSide; const ac = r.autoClear; r.autoClear = false; r.clearDepth(); r.render(rs, rc); r.autoClear = ac;
   }
 
   /* ---------- quelqu'un passe derrière ---------- */
@@ -189,7 +197,7 @@ export function buildPiste(K) {
     charger(L) {
       vide(); D = L.decor; collines.visible = false; cle = ''; T.rotation.x = D.pente ? Math.atan(D.pente) : 0; DECORS[D.genre](D); if (D.place) place(D.place); traits(); L.trottoirs = D.trottoirs || [];
       (D.autos || []).forEach(o => { const g = K3.carMesh(o.couleur, { type: o.type }); g.position.set(o.x, 0, -o.y); g.rotation.y = o.a; decor.add(g); }); semer('piPlot', plotG, K3.vcb(), (D.plots || []).map(([x, y]) => [x, 0, -y, 1, 1, 1])); if (D.plots) { const [x, y] = D.plots[0]; bouee = goutte(); bouee.position.set(x, 1.25, -y); decor.add(bouee); }   // « jusqu'au plot » : la goutte orange le montre de loin
-      W2.net(L.depart); W2.aide(null); W2.retro(null); mode = Array.isArray(D.vue) || D.vue === 'suit' ? 'haut' : D.vue; oeilY = null; net = true; if (passant) { T.remove(passant.g); passant = null; } return W2;
+      W2.net(L.depart); W2.aide(null); W2.retro(null); rK = 0; Object.assign(Rg, { tilt: 0, fov: 0, grand: false, ok: false, g: [0, 0], d: [0, 0] }); Object.assign(H.regle, { siege: 0, x: 0, y: 0, vrai: false }); H.bras(false); mode = Array.isArray(D.vue) || D.vue === 'suit' ? 'haut' : D.vue; oeilY = null; net = true; if (passant) { T.remove(passant.g); passant = null; } return W2;
     },
     net(p) { W2.loin = 0; P = { ...p }; vit = 0; volVu = vol; mot = null; B.net(); met(moi, P); },
     pose2(p, v, w) { P = p; vit = v; vol = w; },
@@ -201,6 +209,8 @@ export function buildPiste(K) {
     temps: 1,   // 0 : le monde attend l'élève ; 1 : il coule (auvolant.js)
     goutte(v) { if (bouee) bouee.visible = v; },
     vue(n) { mode = n; net = true; }, get base() { return !D ? 'haut' : Array.isArray(D.vue) || D.vue === 'suit' ? 'haut' : D.vue; },
+    /* s'installer : ce qu'on règle à la main */
+    get reglage() { return Object.assign(Rg, { siege: H.regle }); }, bras(on) { H.bras(on); },
     /* la tête : null devant ; un angle, positif vers la gauche */
     tete(a) { oeilY = a; }, get teteA() { return oeilY; },
     retro(c) { if (c !== rCote) neuf = true; rCote = c; },
@@ -217,7 +227,7 @@ export function buildPiste(K) {
     onTick(f) { ticks.add(f); return () => ticks.delete(f); },
     enter() { net = true; }, pickables: () => [], anchors: () => [],
     apres(dt, r, w, h, region) {
-      if (W2.devant) H.miroir(r, s, () => { cabine.visible = false; aides.visible = false; }, () => { cabine.visible = true; aides.visible = true; });
+      if (W2.devant || rCote === 'm') H.miroir(r, s, () => { cabine.visible = false; aides.visible = false; }, () => { cabine.visible = true; aides.visible = true; });
       peintRetro(r, w, h, region, dt);
     },
     fond(x, y) { return V(x, 0.02, -y).applyAxisAngle(V(1, 0, 0), T.rotation.x); },

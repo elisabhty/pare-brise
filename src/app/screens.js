@@ -159,7 +159,7 @@ function poseArret(i, C = chemin()) {
   const t = $('#pvT'); t.textContent = c ? c.titre : 'Le bilan'; if (change) { t.classList.remove('neuf'); void t.offsetWidth; t.classList.add('neuf'); } ajuste(t);
   $('#pvPas').innerHTML = c ? pasDe(c, l) : `<p class="note">${fr(`${N_BILAN} questions sur toute l’étape. Il en faut ${BILAN_OK}.`)}</p>`; if (c) lierPas($('#pvPas'), c);
   $('#pvGo').textContent = g ? g.mot : l.deux || l.refaire ? 'Refaire le bilan' : 'Commencer';
-  $('#pvSuite').innerHTML = ensuite(suit); $$('#pvSuite [data-apres]').forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tap'); va(b.dataset.apres); })); $('#pvSuite [data-tout]').addEventListener('click', () => { haptic(); Sound.ui('tap'); ouvreParcours(); });
+  $('#pvSuite').innerHTML = ensuite(suit || { id: 'blanc', titre: 'Examen blanc' }); $$('#pvSuite [data-apres]').forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tap'); if (b.dataset.apres === 'blanc') Exos.run('x-exam-blanc', 'parcours'); else va(b.dataset.apres); })); $('#pvSuite [data-tout]').addEventListener('click', () => { haptic(); Sound.ui('tap'); ouvreParcours(); });
   $('#pvIci').hidden = C.i < 0 || l.id === C.la; $('#pvFiche').hidden = !c;
 }
 /* aller à un arrêt : la route défile jusqu'à lui */

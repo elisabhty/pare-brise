@@ -5,13 +5,13 @@ import { $$, esc, haptic } from './util.js';
 import { Sound } from './sound.js';
 import { openSheet } from './planning.js';
 import { etat, part, temps, reste } from './chemin-core.js';
-import { COCHE, CHEV, surBord, poseJauge } from './nu.js';
+import { COCHE, CROIX, CHEV, surBord, poseJauge } from './nu.js';
 
 export const DRAPEAU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21V4M7 5h10l-2.4 3.5L17 12H7"/></svg>';
-const dit = (l, la) => `${l.bilan ? 'Bilan' : `${l.num}, ${l.titre}`}, ${la ? 'tu en es là' : { fait: 'fait', moitie: 'à moitié fait', entame: 'commencé', todo: 'à faire' }[etat(l)]}`;
+const dit = (l, la) => `${l.bilan ? l.titre : `${l.num}, ${l.titre}`}, ${la ? 'tu en es là' : { fait: 'fait', moitie: 'à moitié fait', entame: 'commencé', todo: 'à faire' }[etat(l)]}`;
 
 /* le numéro d'une leçon, et l'anneau de ce qui est fait */
-export const disque = (l, la) => `<i class="ch-d ${etat(l)}${la ? ' ici' : ''}" style="--p:${part(l)}" aria-hidden="true">${etat(l) === 'fait' ? COCHE : l.bilan ? DRAPEAU : `<b class="num">${l.num}</b>`}</i>`;
+export const disque = (l, la) => `<i class="ch-d ${l.rate ? 'rate' : etat(l)}${la ? ' ici' : ''}" style="--p:${part(l)}" aria-hidden="true">${l.rate ? CROIX : etat(l) === 'fait' ? COCHE : l.bilan ? DRAPEAU : `<b class="num">${l.num}</b>`}</i>`;
 
 /* la frise : les leçons de l'étape posées sur le bord bombé, reliées par la route ; elle est blanche jusqu'où il en est.
    o : { etape, la (l'id d'où il en est), vu (l'id affiché), choisir(id) } */
@@ -34,7 +34,7 @@ export function deuxTemps(noms, l, sous = []) {
   return `<div class="pas2" role="group" aria-label="Cette leçon se fait en deux temps">${[1, 2].map(k => `${k === 2 ? `<s${l.un || l.deux ? ' class="fait"' : ''} aria-hidden="true"></s>` : ''}<button type="button" class="${e(k)}" data-temps="${k}" aria-label="${k}, ${noms[k - 1]}, ${mot[e(k)]}"><i aria-hidden="true">${e(k) === 'fait' ? COCHE : k}</i><span>${noms[k - 1]}${sous[k - 1] ? `<small>${sous[k - 1]}</small>` : ''}</span></button>`).join('')}</div>`;
 }
 /* ce qui vient après (on y va d'un toucher), et la porte vers tout le reste */
-export const ensuite = (l, mot = 'Tout voir') => `<div class="ensuite">${l ? `<button type="button" class="en-l" data-apres="${l.id}"><small>Ensuite</small><b>${esc(l.bilan ? 'Le bilan de l’étape' : l.titre)}</b></button>` : '<span></span>'}<button type="button" class="en-t" data-tout>${mot}${CHEV}</button></div>`;
+export const ensuite = (l, mot = 'Tout voir') => `<div class="ensuite">${l ? `<button type="button" class="en-l" data-apres="${l.id}"><small>Ensuite</small><b>${esc(l.titre === 'Bilan' ? 'Le bilan de l’étape' : l.titre)}</b></button>` : '<span></span>'}<button type="button" class="en-t" data-tout>${mot}${CHEV}</button></div>`;
 
 /* « Mon parcours » : toutes les étapes, dans l'ordre ; celle où l'on est, ouverte, avec sa route et ses leçons.
    o : { titre, etapes, la, noms, choisir(id), pied : { t, fait() } } */

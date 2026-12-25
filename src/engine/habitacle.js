@@ -65,9 +65,28 @@ export function habitacle() {
   const mir = new THREE.Group(); mir.position.set(-0.185, 1.424, -0.56); mir.rotation.set(0.1, 0.12, 0); avant.add(mir);
   mir.add(new THREE.Mesh(fusion([[RB(0.232, 0.08, 0.024, 0.012), 0x1A212C, [0, 0, -0.013]], [new THREE.CylinderGeometry(0.008, 0.008, 0.1, 12), 0x1A212C, [0.02, 0.06, -0.02]]]), lisse));
   { const s = new THREE.Shape(), a = 0.108, b = 0.0325, r = 0.012; s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.quadraticCurveTo(a, -b, a, -b + r); s.lineTo(a, b - r); s.quadraticCurveTo(a, b, a - r, b); s.lineTo(-a + r, b); s.quadraticCurveTo(-a, b, -a, b - r); s.lineTo(-a, -b + r); s.quadraticCurveTo(-a, -b, -a + r, -b); const g = new THREE.ShapeGeometry(s, 8), P = g.attributes.position, U = g.attributes.uv; for (let i = 0; i < P.count; i++) U.setXY(i, 0.5 - P.getX(i) / (2 * a), 0.5 + P.getY(i) / (2 * b)); mir.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: rt.texture }))); }
+  /* ---------- s'installer : le siège qui avance, les bras du conducteur, le rétro qu'on tourne ---------- */
+  const regle = { siege: 0, x: 0, y: 0, vrai: false };   // siège : en mètres, vers l'arrière ; x, y : le rétro, en radians ; vrai : l'image part du miroir lui-même
+  const bras = new THREE.Group(); bras.visible = false; cabine.add(bras); let membres = null;
+  const EPAULE = 0.19, L1 = 0.36, L2 = 0.342, HAUT = V(OEIL.x, 0.715 + 0.196 * Math.cos(25 * DEG), -0.42 - 0.196 * Math.sin(25 * DEG)), _a = V(0, 0, 0), _b = V(0, 0, 0), _c = V(0, 0, 0), _d = V(0, 0, 0), HB = V(0, 1, 0);
+  function membresDe() {
+    const manche = mat('piManche', () => new THREE.MeshStandardMaterial({ color: 0xFF9A3D, roughness: 0.85 })), gant = mat('piGant', () => new THREE.MeshStandardMaterial({ color: 0xF7F8FB, roughness: 0.6 }));
+    const main = () => new THREE.Mesh(geo('piMain', () => fusion([[RB(0.088, 0.034, 0.092, 0.016), 0xffffff, [0, 0, -0.052]], ...[-0.031, -0.0105, 0.0105, 0.031].map((x, i) => [new THREE.CapsuleGeometry(0.0108, 0.052, 6, 10).rotateX(Math.PI / 2), 0xffffff, [x, -0.012, -0.122 - (i === 1 || i === 2 ? 0.008 : 0)], [-0.5, 0, 0]])])), gant);
+    return [-1, 1].map(k => { const g = new THREE.Group(), c = (r0, r1) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, 1, 18).translate(0, 0.5, 0), manche); g.add(m); return m; }, h = c(0.052, 0.046), v = c(0.045, 0.035), coude = new THREE.Mesh(new THREE.SphereGeometry(0.047, 16, 12), manche), poignet = new THREE.Mesh(new THREE.CylinderGeometry(0.037, 0.037, 0.03, 18), gant), m = main(), pouce = new THREE.Mesh(new THREE.CapsuleGeometry(0.0125, 0.04, 6, 10), gant); pouce.position.set(-k * 0.05, -0.004, -0.045); pouce.rotation.set(-1.1, 0, k * 0.5); m.add(pouce); g.add(coude, poignet, m); bras.add(g); return { k, h, v, coude, poignet, m }; });
+  }
+  /* deux bras tendus vers le haut du volant : trop loin, les mains restent en l'air ; trop près, les coudes se plient */
+  function poseBras() {
+    if (!membres) membres = membresDe();
+    for (const q of membres) {
+      const E = _a.set(OEIL.x + q.k * EPAULE, 0.955, 0.18 + regle.siege), M = _b.copy(HAUT); M.x += q.k * 0.062; const d = _c.copy(M).sub(E), D = d.length(), l = Math.min(D, L1 + L2 - 0.004); d.normalize(); const Pq = _d.copy(E).addScaledVector(d, l);
+      const a = (L1 * L1 - L2 * L2 + l * l) / (2 * l), h = Math.sqrt(Math.max(0, L1 * L1 - a * a)), C = V(E.x + d.x * a + q.k * h * 0.72, E.y + d.y * a - h * 0.69, E.z + d.z * a);
+      const tend = (m, u, v2) => { const t = v2.clone().sub(u); m.position.copy(u); m.scale.set(1, t.length(), 1); m.quaternion.setFromUnitVectors(HB, t.normalize()); }; tend(q.h, E, C); tend(q.v, C, Pq); q.coude.position.copy(C); q.poignet.position.copy(Pq); q.poignet.quaternion.copy(q.v.quaternion); q.m.position.copy(Pq); q.m.rotation.set(D - l > 0.01 ? 0.12 : -0.42, 0, 0);
+    }
+  }
   let n = 0;
   return {
-    cabine, avant,
+    cabine, avant, regle, image: rt.texture,
+    bras(on) { bras.visible = on; if (on) poseBras(); },
     volant(a, tremble = 0) { roue.rotation.z = -a * 270 * DEG + tremble; },
     /* e : { kmh, tours, rap, fam, cale } ; les aiguilles suivent sans sauter */
     cadrans(e, dt) {
@@ -76,8 +95,8 @@ export function habitacle() {
     },
     /* l'image du rétroviseur, une image sur deux : ce qu'il y a derrière la voiture */
     miroir(r, s, avantDe, apresDe) {
-      if (n++ % 2) return; const au = r.shadowMap.autoUpdate, tm = r.toneMapping, ci = r.getRenderTarget(); avantDe(); r.shadowMap.autoUpdate = false; r.toneMapping = THREE.NoToneMapping;
-      cabine.updateWorldMatrix(true, false); arriere.position.set(-0.05, 1.2, 1.9).applyMatrix4(cabine.matrixWorld); arriere.quaternion.setFromRotationMatrix(cabine.matrixWorld).multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), Math.PI)); arriere.rotateX(-0.03); arriere.updateMatrixWorld(); r.setRenderTarget(rt); r.clear(); r.render(s, arriere); r.setRenderTarget(ci); r.shadowMap.autoUpdate = au; r.toneMapping = tm; apresDe();
+      mir.rotation.set(0.1 + regle.y * 0.6, 0.12 - regle.x * 0.6, 0); if (n++ % 2) return; const brasOn = bras.visible; const au = r.shadowMap.autoUpdate, tm = r.toneMapping, ci = r.getRenderTarget(); avantDe(); r.shadowMap.autoUpdate = false; r.toneMapping = THREE.NoToneMapping;
+      cabine.updateWorldMatrix(true, false); if (regle.vrai) { arriere.fov = 11.5; arriere.near = 0.12; cabine.visible = true; bras.visible = false; } else { arriere.fov = 15; arriere.near = 0.3; } arriere.updateProjectionMatrix(); arriere.position.set(regle.vrai ? -0.185 : -0.05, regle.vrai ? 1.374 : 1.2, regle.vrai ? -0.5 : 1.9).applyMatrix4(cabine.matrixWorld); arriere.quaternion.setFromRotationMatrix(cabine.matrixWorld).multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), Math.PI)); if (regle.vrai) { arriere.rotateY(0.088 - regle.x); arriere.rotateX(-0.082 + regle.y); } else arriere.rotateX(-0.03); arriere.updateMatrixWorld(); r.setRenderTarget(rt); r.clear(); r.render(s, arriere); r.setRenderTarget(ci); r.shadowMap.autoUpdate = au; r.toneMapping = tm; apresDe(); bras.visible = brasOn;
     }
   };
 }

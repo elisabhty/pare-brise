@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import * as K3 from './modeles.js';
 import { V, lerp, clamp, rng, geo, mat, std, canvas, fusion, ciel, CIELS, vent } from './modeles.js';
 import { creerPlot } from './plot3d.js';
+import { mergeGeometries as joint } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const PAS = 14, LARG = 5.4, VOIE = 1.32, MER = -1.3;   // écart entre deux bornes (m), largeur de la route, milieu de la voie de droite, niveau de la mer
 const lisse = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -59,7 +60,7 @@ export function buildMonde(K) {
 
   /* ---------- le paysage ---------- */
   function semer(cle, fg, m, L, ombre = true, ou = monde) {
-    if (!L.length) return; const T = 70, gr = new Map(); L.forEach(q => { const k = Math.floor(-q[2] / T); if (!gr.has(k)) gr.set(k, []); gr.get(k).push(q); });
+    if (!L.length) return; const T = 42, gr = new Map(); L.forEach(q => { const k = Math.floor(-q[2] / T); if (!gr.has(k)) gr.set(k, []); gr.get(k).push(q); });
     const o = new THREE.Object3D(), c = new THREE.Color();
     gr.forEach((l, k) => { const im = new THREE.InstancedMesh(geo(cle, fg), m, l.length); l.forEach((q, i) => { o.position.set(q[0], q[1], q[2]); o.rotation.set(0, q[6] || 0, 0); o.scale.set(q[3], q[4], q[5]); o.updateMatrix(); im.setMatrixAt(i, o.matrix); if (q[7] !== undefined) im.setColorAt(i, c.set(q[7])); }); im.castShadow = ombre; im.receiveShadow = true; im.computeBoundingSphere(); ou.add(im); lots.push([im, k * T, (k + 1) * T]); });
   }
@@ -163,19 +164,21 @@ export function buildMonde(K) {
   }
   /* les voitures d'en face : elles arrivent, on se croise, chacun dans sa voie */
   const trafic = new THREE.Group(); s.add(trafic);
-  [0xF4F6FA, 0xE5533D, 0xFFC83D].forEach((c, i) => { const g = K3.carMesh(c); g.userData.d = 30 + i * 37; trafic.add(g); });
+  // des voitures légères : on les voit de loin
+  const auto = c => { const g = new THREE.Group(), C = K3.caisseDe('citadine', 4.2, false), m = (q, x) => { const o = new THREE.Mesh(q, x); o.castShadow = true; g.add(o); return o; }; m(C.paint, K3.peinture(c)); m(C.glass, K3.verre()).castShadow = false; m(C.trim, K3.vcb()).castShadow = false; m(geo('rouesLeg', () => { const r = K3.roueGeo(false), L = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => { const q = r.clone(); q.translate(a * C.wx, 0.35, b * C.wz); return q; }); return joint(L); }), K3.vcb()).castShadow = false; m(C.phare, K3.glow(0xF6F9FF)).castShadow = false; g.add(K3.ombre(2.5, 4.95)); return g; };
+  [0xFFC83D, 0xE5533D].forEach((c, i) => { const g = auto(c); g.userData.d = 30 + i * 37; trafic.add(g); });
   function rouleTrafic(dt, su, d0) {
     trafic.visible = su > 0.4 && !W.calme; if (!trafic.visible) return;
-    for (const g of trafic.children) { const u = g.userData; if (!u.pres || u.d > d0 + 130 || u.d < d0 - 16) { u.pres = true; u.d = d0 + 62 + u.d % 41 + 24 * trafic.children.indexOf(g); } u.d -= dt * 5.2; g.visible = u.d > 2 && u.d < LONG - 2; if (!g.visible) continue; cote1(u.d, -VOIE, g.position); g.position.y += 0.03; g.rotation.set(0, Math.atan2(T0.x, T0.z), 0); if (g.userData.wheels) g.userData.wheels.forEach(w => { w.rotation.x -= dt * 5.2 / 0.35; }); }
+    for (const g of trafic.children) { const u = g.userData; if (!u.pres || u.d > d0 + 130 || u.d < d0 - 16) { u.pres = true; u.d = d0 + 62 + u.d % 41 + 24 * trafic.children.indexOf(g); } u.d -= dt * 5.2; g.visible = u.d > 2 && u.d < LONG - 2; if (!g.visible) continue; cote1(u.d, -VOIE, g.position); g.position.y += 0.03; g.rotation.set(0, Math.atan2(T0.x, T0.z), 0); }
   }
 
   /* ---------- les bornes kilométriques : une par arrêt (35 cours, et le bilan de chaque étape) ---------- */
   /* trois signes, les mêmes que dans la liste et sur le tableau : bleue et cochée, c'est fait ; orange, c'est maintenant ; pâle, c'est pour
      après. Moitié bleue : la vidéo est vue, la pratique attend. Ni vert ni rouge : ils ne disent que juste et faux. */
   const TETE = { fait: [0x0A66FF, 0x0A66FF], moitie: [0x0A66FF, 0xDCE5F2], cours: [0xFF9A3D, 0xFF9A3D], todo: [0xC4D0E2, 0xC4D0E2] };
-  const forme = (h0, h1, cote = 0) => { const q = new THREE.Shape(), w = 0.42; if (h0 === 0) { q.moveTo(-w, 0); q.lineTo(w, 0); q.lineTo(w, h1); q.lineTo(-w, h1); } else if (!cote) { q.moveTo(-w, h0); q.lineTo(w, h0); q.lineTo(w, h0 + 0.06); q.absarc(0, h0 + 0.06, w, 0, Math.PI, false); q.lineTo(-w, h0); } else if (cote < 0) { q.moveTo(-w, h0); q.lineTo(0, h0); q.lineTo(0, h0 + 0.06 + w); q.absarc(0, h0 + 0.06, w, Math.PI / 2, Math.PI, false); q.lineTo(-w, h0); } else { q.moveTo(0, h0); q.lineTo(w, h0); q.lineTo(w, h0 + 0.06); q.absarc(0, h0 + 0.06, w, 0, Math.PI / 2, false); q.lineTo(0, h0); } return new THREE.ExtrudeGeometry(q, { depth: 0.24, bevelEnabled: true, bevelSize: cote ? 0.012 : 0.03, bevelThickness: 0.03, bevelSegments: 3, curveSegments: 20 }).translate(0, 0, -0.12); };
-  const corpsG = e => geo('borne:' + e, () => fusion([[forme(0, 0.96), 0xFBFAF6], ...(TETE[e][0] === TETE[e][1] ? [[forme(1.02, 0), TETE[e][0]]] : [[forme(1.02, 0, -1), TETE[e][0]], [forme(1.02, 0, 1), TETE[e][1]]]), [new THREE.CylinderGeometry(0.62, 0.7, 0.1, 28), 0xE9EEF6, [0, 0.03, 0]]]));
-  const cocheG = () => geo('borneCoche', () => fusion([[new THREE.CylinderGeometry(0.27, 0.27, 0.1, 30).rotateX(Math.PI / 2), 0x0A66FF], [new THREE.TorusGeometry(0.27, 0.04, 10, 36), 0xffffff], ...[0, 1].flatMap(k => { const z = k ? -0.05 : 0.05, m = k ? -1 : 1; return [[new THREE.BoxGeometry(0.075, 0.17, 0.05), 0xffffff, [-0.075 * m, -0.035, z], [0, 0, 0.75 * m]], [new THREE.BoxGeometry(0.075, 0.29, 0.05), 0xffffff, [0.05 * m, 0.01, z], [0, 0, -0.68 * m]]]; })]));
+  const forme = (h0, h1, cote = 0) => { const q = new THREE.Shape(), w = 0.42; if (h0 === 0) { q.moveTo(-w, 0); q.lineTo(w, 0); q.lineTo(w, h1); q.lineTo(-w, h1); } else if (!cote) { q.moveTo(-w, h0); q.lineTo(w, h0); q.lineTo(w, h0 + 0.06); q.absarc(0, h0 + 0.06, w, 0, Math.PI, false); q.lineTo(-w, h0); } else if (cote < 0) { q.moveTo(-w, h0); q.lineTo(0, h0); q.lineTo(0, h0 + 0.06 + w); q.absarc(0, h0 + 0.06, w, Math.PI / 2, Math.PI, false); q.lineTo(-w, h0); } else { q.moveTo(0, h0); q.lineTo(w, h0); q.lineTo(w, h0 + 0.06); q.absarc(0, h0 + 0.06, w, 0, Math.PI / 2, false); q.lineTo(0, h0); } return new THREE.ExtrudeGeometry(q, { depth: 0.24, bevelEnabled: true, bevelSize: cote ? 0.012 : 0.03, bevelThickness: 0.03, bevelSegments: 2, curveSegments: 14 }).translate(0, 0, -0.12); };
+  const corpsG = e => geo('borne:' + e, () => fusion([[forme(0, 0.96), 0xFBFAF6], ...(TETE[e][0] === TETE[e][1] ? [[forme(1.02, 0), TETE[e][0]]] : [[forme(1.02, 0, -1), TETE[e][0]], [forme(1.02, 0, 1), TETE[e][1]]]), [new THREE.CylinderGeometry(0.62, 0.7, 0.1, 24, 1), 0xE9EEF6, [0, 0.03, 0]]]));
+  const cocheG = () => geo('borneCoche', () => fusion([[new THREE.CylinderGeometry(0.27, 0.27, 0.1, 24).rotateX(Math.PI / 2), 0x0A66FF], [new THREE.TorusGeometry(0.27, 0.04, 6, 26), 0xffffff], ...[0, 1].flatMap(k => { const z = k ? -0.05 : 0.05, m = k ? -1 : 1; return [[new THREE.BoxGeometry(0.075, 0.17, 0.05), 0xffffff, [-0.075 * m, -0.035, z], [0, 0, 0.75 * m]], [new THREE.BoxGeometry(0.075, 0.29, 0.05), 0xffffff, [0.05 * m, 0.01, z], [0, 0, -0.68 * m]]]; })]));
   const bornM = () => mat('borneM', () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42 }));
   let toucher = [], etatPlot = '', B = [], atlas = null;
   const AT = 7;
@@ -305,7 +308,7 @@ export function buildMonde(K) {
       // de loin, une borne grandit : on lit toujours son numéro ; celle qu'on regarde est la plus grande
       const su = mode === 'survol' ? Math.min(1, mel) : 0, cz = C.position.z;
       B.forEach((b, i) => {
-        const g = b.g, dz = Math.abs(g.position.z - cz); g.visible = dz < 150; b.t += dt; b.neuf += dt; if (!g.visible) return;
+        const g = b.g, dz = Math.abs(g.position.z - cz); g.visible = su ? cz - g.position.z > -2 && dz < 125 : dz < 95; b.t += dt; b.neuf += dt; if (!g.visible) return;
         const D = C.position.distanceTo(g.position), v = lerp(i === moi ? 2 : 1.65, (i === centre ? 2.5 : 2) * clamp(Math.pow(D / 26, 0.72), 1, 2.3), su); b.k += (v - b.k) * (mel < 1 || b.k === 1 ? 1 : 1 - Math.exp(-dt * 9));
         g.scale.setScalar(b.k * ressort(b.t)); if (b.coche.visible) b.coche.rotation.y = b.neuf < 0.9 ? (1 - lisse(0, 0.9, b.neuf)) * Math.PI * 4 : 0;
       });
@@ -315,7 +318,8 @@ export function buildMonde(K) {
       for (const v of vies) { v.o.visible = Math.abs(v.o.position.z - cz) < 175 && (v.k !== 'ballon' || mode === 'survol' || mode === 'face'); if (!v.o.visible || W.calme) continue; if (v.k === 'ballon') { v.o.position.y = v.y + Math.sin(t * 0.42 + v.p) * 0.7; v.o.position.x = v.x + Math.sin(t * 0.19 + v.p) * 1.4; v.o.rotation.y = v.p + t * 0.05; } else { v.o.rotation.z = Math.sin(t * 0.9 + v.p) * 0.05; v.o.position.x = v.x + Math.sin(t * 0.1 + v.p) * 4; } }
       // un portique qui passerait devant la caméra s'efface ; de loin, son panneau se tourne vers nous
       for (const p of P) { const dz = cz - p.z, o = mode === 'survol' ? lisse(15, 21, dz) : lisse(3, 6, Math.abs(dz)); p.g.visible = o > 0.01 && dz < 170 && dz > -60; if (!p.g.visible) continue; p.m.opacity = p.acier.opacity = o; p.g.children[0].castShadow = o > 0.6; const l = lerp(1, clamp(Math.pow(dz / 34, 0.55), 1, 1.75), su); p.tete.scale.setScalar(l); p.tete.position.y = 5.5 + (l - 1) * 1.1; p.tete.rotation.x = -0.24 * su; }
-      const zc = -C.position.z; for (const l of lots) l[0].visible = l[2] > zc - 90 && l[1] < zc + 190;
+      // on ne dessine que ce qu'on regarde : devant nous sur la carte, derrière la voiture quand on la voit de face
+      const zc = -C.position.z, av = mode === 'survol' && mel >= 1 ? [6, 138] : mode === 'depart' || mel < 1 ? [90, 160] : [128, 22]; for (const l of lots) l[0].visible = l[2] > zc - av[0] && l[1] < zc + av[1];
       sky.position.set(C.position.x, 0, C.position.z);
     }
   };

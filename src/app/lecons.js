@@ -111,6 +111,10 @@ function tourner() {
       va(xC - R2 - (X + R1), 'Avance jusqu’au croisement.'), vol(v2, 'Tourne le volant à gauche, jusqu’au point orange.', 'À gauche, on tourne plus large qu’à droite.'), va(metres(v2, rad(90)), 'Avance. Passe au milieu du croisement.'), vol(0, 'Remets le volant au milieu.'), va(5, 'Avance, bien au milieu de ta voie.'), fin('Bien tourné !')]
   };
 }
+/* avant de rouler : la voiture est à l'arrêt, au bord d'une rue ; il y a de quoi voir dans chaque rétro */
+function installer() {
+  const T = 3; return { decor: { genre: 'rue', autos: [auto(T - 1, -9.6, 0, 1), auto(T - 1.02, -15.2, 0, 5), auto(-T + 1, -7.4, Math.PI, 2), auto(-T + 1.02, -13.6, Math.PI, 6), auto(T - 1, 11.5, 0, 3)], trottoirs: [[[T, -40], [T, 40]]], axe: 0, vue: 'bord' }, depart: { x: T - AUTO.dl - 0.35, y: 0, a: 0 }, sens: 'D', retro: null, gestes: [] };
+}
 const ROUTE = { genre: 'route', autos: [], vue: 'route' };
 const demarrer = m => ({
   decor: { ...ROUTE, zone: m === 'auto' ? [30, 35] : [16, 21] }, depart: { x: 1.75, y: 0, a: 0 }, etat: m === 'auto' ? { rap: 'P', frein: 0 } : { rap: 'N', emb: 0, frein: 1 }, sens: 'D', route: true,
@@ -166,6 +170,7 @@ const cote = m => ({
 /* ============================================================ la liste ============================================================ */
 /* exam : une des manœuvres en marche arrière que l'inspecteur peut demander (créneau, épi, bataille, ligne droite, courbe, demi-tour), ou l'arrêt de précision */
 export const LECONS = [
+  { id: 'installer', nom: 'S’installer', but: 'Régler ton siège et tes rétros, puis t’attacher.', groupe: 'bases', installe: true, fait: installer },
   { id: 'demarrer', nom: { auto: 'Démarrer et s’arrêter', manuelle: 'Démarrer sans caler' }, but: { auto: 'Faire avancer la voiture, puis t’arrêter.', manuelle: 'Faire avancer la voiture sans caler.' }, groupe: 'bases', siege: true, fait: demarrer },
   { id: 'vitesses', nom: 'Passer les vitesses', but: 'Passer la deuxième, puis la troisième, au bon moment.', groupe: 'bases', seulement: 'manuelle', siege: true, fait: vitesses },
   { id: 'tourner', nom: 'Tourner à droite, à gauche', but: 'Tourner sans quitter ta voie.', groupe: 'bases', fait: tourner },
@@ -190,7 +195,7 @@ export const leconsDe = m => LECONS.filter(l => !l.seulement || l.seulement === 
 export function lecon(id, mode) {
   const l = leconsDe(mode).find(x => x.id === id); if (!l) return null; const d = l.fait(mode); let p = { ...d.depart }, v = 0;
   const gestes = d.gestes.map(g => { const q = { ...g, dit: dit(g.dit, mode), de: { ...p }, volDe: v }; if (q.r) q.r = RAPPORT[mode](q.r); if (q.k === 'vol') v = q.v; if (q.k === 'va') { p = deroule(p, [{ vol: v, m: q.m }]).pop(); q.vol = v; } q.a = { x: p.x, y: p.y, a: p.a }; return q; });
-  return { ...l, mode, ...d, gestes, obstacles: (d.decor.autos || []).map(o => coins(garee(o.x, o.y, o.a))), trottoirs: d.decor.trottoirs || [], etat: { rap: RAPPORT[mode](d.gestes[0].k === 'va' && d.gestes[0].m > 0 ? 'D' : 'P'), emb: mode === 'auto' ? 0 : 1, frein: 1, ...(d.etat || {}) } };
+  return { ...l, mode, ...d, gestes, obstacles: (d.decor.autos || []).map(o => coins(garee(o.x, o.y, o.a))), trottoirs: d.decor.trottoirs || [], etat: { rap: RAPPORT[mode](d.gestes[0] && d.gestes[0].k === 'va' && d.gestes[0].m > 0 ? 'D' : 'P'), emb: mode === 'auto' ? 0 : 1, frein: 1, ...(d.etat || {}) } };
 }
 /* tout le chemin idéal, point par point */
 export const chemin = L => deroule(L.depart, L.gestes.filter(g => g.k === 'va').map(g => ({ vol: g.vol, m: g.m })));
