@@ -798,12 +798,12 @@ MECA.feu = async (ex, X) => {
     onPress = null; phase = 'fini';
     const stopped = W.player.v < 0.15, front = W.player.s + FRONT, freine = !!tPress && v - W.player.v > 1.5;   // il a vraiment freiné : on ne lui dit plus « bonne décision » s'il fallait passer
     let ok, title, body;
-    if (stopped && front <= line + 0.3) { ok = true; title = should ? 'Arrêt correct' : 'Arrêté, de justesse'; body = should ? `Orange à ${m0(D)} : il t’en fallait ${m0(need)} pour t’arrêter. L’arrêt s’imposait.` : `Orange à ${m0(D)} seulement. Un freinage aussi brusque peut surprendre celui qui te suit.`; }
-    else if (!should && freine) { ok = false; title = 'Il fallait continuer'; body = `Orange à ${m0(D)}, et il en faut ${m0(need)} pour t’arrêter. Trop près : freiner te laisse au milieu du carrefour.`; }
+    if (stopped && front <= line + 0.3) { ok = true; title = should ? 'Arrêt correct' : 'Arrêté, de justesse'; body = should ? `Orange à ${m0(D)} : il te fallait ${m0(need)} pour t’arrêter. L’arrêt s’imposait.` : `Orange à ${m0(D)} seulement. Un freinage aussi brusque peut surprendre celui qui te suit.`; }
+    else if (!should && freine) { ok = false; title = 'Il fallait continuer'; body = `Orange à ${m0(D)}, et il faut ${m0(need)} pour t’arrêter. Trop près : freiner te laisse au milieu du carrefour.`; }
     else if (stopped) { ok = false; title = 'Arrêté dans le carrefour'; body = `Tu as freiné trop tard. À ${m0(D)} de la ligne, il fallait freiner tout de suite.`; }
     else if (crossState === 'rouge') { ok = false; title = 'Feu rouge franchi'; body = `À ${m0(D)}, tu avais la place pour t’arrêter : ${m0(need)} suffisaient.`; Sound.ui('horn'); }
     else if (should) { ok = false; title = 'Tu pouvais t’arrêter'; body = `Orange à ${m0(D)} : ${m0(need)} suffisaient. À l’orange, on s’arrête si c’est possible sans danger.`; }
-    else { ok = true; title = 'Bonne décision'; body = `Orange à ${m0(D)} : trop près pour t’arrêter, il en faut ${m0(need)}. Tu as bien fait de continuer.`; }
+    else { ok = true; title = 'Bonne décision'; body = `Orange à ${m0(D)} : trop près, il faut ${m0(need)} pour t’arrêter. Tu as bien fait de continuer.`; }
     await W.slow(0, 420); if (ok) { Sound.ui('ok'); haptic('ok'); } else { Sound.ui('ko'); haptic('ko'); }
     res.push({ nom: `Feu ${i + 1} · orange à ${m0(D)}`, ok, score: ok ? 100 : 0, txt: title, exp: body });
     X.dis(esc(title), body, ok ? 'ok' : 'ko'); lire(ok ? `${title}.` : `${title}. ${body}`);

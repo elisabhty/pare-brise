@@ -208,6 +208,7 @@ function renderEntrainer() {
   $('#eCmds').innerHTML = [
     cmd('Pratiques', ICO.volant, { attr: 'data-e="pratiques" aria-label="Toutes les pratiques"' }),
     cmd('Examen blanc', ICO.examen, { attr: 'data-exo="x-exam-blanc"' }),
+    cmd('Défis 3D', ICO.defis, { attr: 'data-e="defis"' }),
     cmd('Plus', ICO.themes, { attr: `data-e="plus" aria-label="Plus d’exercices"`, n: dr ? 1 : '', fort: !!dr, sous: gd ? 'Défi en cours' : '' })
   ].join('');
   if (has3D) vitrine(px);
@@ -217,9 +218,9 @@ function ouvrePratiques() {
   feuilleRangs('Pratiques', `<ul class="rangs">${COURSES.filter(c => practiceOf(c.id)).map(c => { const p = practiceOf(c.id), b = exoBest(p.id); return `<li><button class="rang" data-exo="${p.id}" data-close><i class="rg-n num">${courseNumber(c)}</i><b>${esc(c.titre)}</b><span>${b ? etoilesTxt(b) : ''}</span>${CHEV}</button></li>`; }).join('')}</ul>`);
 }
 const feuilleRangs = (titre, corps, note = '') => openSheet(`<div class="bs-head"><h2>${titre}</h2>${note ? `<p>${note}</p>` : ''}</div>${corps}`, sh => $$('[data-th]', sh).forEach(b => b.addEventListener('click', () => { const ids = b.dataset.th.split(','); haptic(); Sound.ui('tap'); Serie.start({ titre: b.dataset.nom, ids: shuffle(aTravailler(ids, 10)), mode: 'entrainement', retour: 'examen' }); })));
-/* le reste, rangé derrière « Plus » : quatre choix à l'écran, pas huit */
+/* le reste, rangé derrière « Plus ». Les défis 3D n'y sont plus : deux élèves simulés sur trois les cherchaient (25 décembre 2026) */
 function ouvrePlus() {
-  const gd = duelEnCours(), dr = defiRecu(), nE = erreurs().length, l = [...(nE ? [['erreurs', 'Toutes mes erreurs', nE > 99 ? '99+' : nE]] : []), ['defi', '5 questions au hasard', ''], ['rapide', 'Examen rapide', ''], ['themes', 'Par thème', ''], ['defis', 'Défis 3D', ''], ['duel', gd ? 'Reprendre le défi' : dr ? `${dr.de ? `@${esc(dr.de)}` : 'Un ami'} te défie` : 'Défier un ami', dr && !gd ? 'Nouveau' : ''], ['aide', 'Aide-mémoire', '']];
+  const gd = duelEnCours(), dr = defiRecu(), nE = erreurs().length, l = [...(nE ? [['erreurs', 'Toutes mes erreurs', nE > 99 ? '99+' : nE]] : []), ['defi', '5 questions au hasard', ''], ['rapide', 'Examen rapide', ''], ['themes', 'Par thème', ''], ['duel', gd ? 'Reprendre le défi' : dr ? `${dr.de ? `@${esc(dr.de)}` : 'Un ami'} te défie` : 'Défier un ami', dr && !gd ? 'Nouveau' : ''], ['aide', 'Aide-mémoire', '']];
   openSheet(`<div class="bs-head"><h2>S’entraîner</h2></div><ul class="rangs">${l.map(([k, t, d]) => `<li><button class="rang" data-e="${k}"${['duel', 'erreurs', 'defi'].includes(k) ? ' data-close' : ''}><b>${t}</b><span>${d}</span>${CHEV}</button></li>`).join('')}</ul>`, sh => $$('[data-e]', sh).forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tap'); faire(b.dataset.e); })));
 }
 function ouvreThemes() {

@@ -20,12 +20,12 @@ test('cinq onglets : Accueil, Cours, S’entraîner, Conduire, Mon examen', () =
   // le compteur d'activités du jour est sur le calendrier
   assert.ok(/id="plBtn"[\s\S]*?id="plBadge"[\s\S]*?<\/button>/.test(html));
 });
-test('S’entraîner : la prochaine pratique et son bouton, trois façons de s’entraîner, et le reste derrière « Plus »', () => {
+test('S’entraîner : la prochaine pratique et son bouton, les pratiques, l’examen blanc, les défis 3D, et le reste derrière « Plus »', () => {
   assert.ok(!html.includes('id="s-exos"') && !html.includes('id="s-examen"'));
   assert.ok(!src.includes("register('exos'") && !src.includes("register('examen'"));
   const ent = html.match(/id="s-entrainer"[\s\S]*?<\/section>/)[0]; assert.equal((ent.match(/class="btn"/g) || []).length, 1, 'un seul bouton plein');
   // rien n'est perdu : examen blanc, examen rapide, erreurs, thèmes, défis, défi à un ami, aide-mémoire (pièges, lexique, nouveautés, décodeur)
-  ['data-exo="x-exam-blanc"', 'data-erreurs', 'data-e="pratiques"', 'data-e="plus"', "['erreurs', ", "['defi', ", "['rapide', ", "['themes', ", "['defis', ", "['duel', ", "['aide', "].forEach(k => assert.ok(src.includes(k), k));
+  ['data-exo="x-exam-blanc"', 'data-erreurs', 'data-e="pratiques"', 'data-e="defis"', 'data-e="plus"', "['erreurs', ", "['defi', ", "['rapide', ", "['themes', ", "['duel', ", "['aide', "].forEach(k => assert.ok(src.includes(k), k));
   ["['pieges', ", "['lexique', ", "['nouveautes', ", "['decodeur', "].forEach(k => assert.ok(src.includes(k), k));
 });
 test('les anciens chemins mènent au bon volet (retour d’une série, d’un exercice, vieux liens)', () => {

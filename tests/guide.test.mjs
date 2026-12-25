@@ -26,7 +26,7 @@ test('trop tôt, trop tard : en mètres', () => {
   const l = bilan(L, { x: 1.75, y: y - C.AUTO.av - 3, a: 0 }, {}).lignes[0]; assert.equal(l[1], false); assert.ok(Math.abs(l[2] - 3) < 1e-9); assert.match(app, /'Arrêté trop tôt', `Il manquait \$\{enM\(d\)\}/); assert.match(app, /'Arrêté trop tard'/);
 });
 test('une manœuvre mal partie : la cause, puis une seule issue, « Reprendre » ; on ne répète plus « c’est bloqué »', () => {
-  const p = app.slice(app.indexOf('function pourquoi(S)'), app.indexOf('/* un coup de pouce')); for (const t of ['Volant tourné du mauvais côté', 'Volant pas assez tourné', 'Volant trop tourné', 'Volant tourné trop tôt', 'Volant redressé trop tard', 'Volant pas remis au milieu', 'trop loin', 'sans tourner le volant']) assert.ok(p.includes(t), t);
+  const p = app.slice(app.indexOf('function pourquoi(S)'), app.indexOf('/* un coup de pouce')); for (const t of ['Volant tourné du mauvais côté', 'Volant pas assez tourné', 'Volant trop tourné', 'Volant tourné trop tôt', 'Volant remis au milieu trop tard', 'Volant pas remis au milieu', 'au-delà du milieu', 'trop loin', 'sans tourner le volant']) assert.ok(p.includes(t), t);
   assert.match(app, /const perdue = \(S, t\) => erreur\(S, t, 'Touche « Reprendre »\.'/); assert.ok(!app.includes('Par là, c’est bloqué')); assert.ok(!app.includes('Mal parti, ça arrive'));
 });
 test('une seule erreur à la fois, qui reste jusqu’à ce qu’on agisse', () => {

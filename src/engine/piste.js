@@ -199,6 +199,7 @@ export function buildPiste(K) {
     volant(v) { vol = v; }, freine(on) { aFrein.v = on ? 1 : 0; },
     camT: () => K.camera(),
     temps: 1,   // 0 : le monde attend l'élève ; 1 : il coule (auvolant.js)
+    goutte(v) { if (bouee) bouee.visible = v; },
     vue(n) { mode = n; net = true; }, get base() { return !D ? 'haut' : Array.isArray(D.vue) || D.vue === 'suit' ? 'haut' : D.vue; },
     /* la tête : null devant ; un angle, positif vers la gauche */
     tete(a) { oeilY = a; }, get teteA() { return oeilY; },
