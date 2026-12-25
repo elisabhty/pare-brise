@@ -977,7 +977,7 @@ async function decision(ex, X, stage, play, labels, keys) {
     const c = await choisi;
     const choice = keys[c], ok = choice === sc.bonne;
     W.slow(1, 300); X.speedo(!passage, sc.limite || null);
-    const Y = X.fork(), joue = play(st, sc, choice, Y).catch(e => { if (!(e instanceof Abort)) throw e; }), incident = ok && !passage ? false : await joue; X.check();
+    const Y = X.fork(), joue = play(st, sc, choice, Y).catch(e => { if (!(e instanceof Abort)) throw e; }), incident = !passage && (ok || choice !== 'doubler' || !st.opp) ? false : await joue; X.check();   // rien ne peut arriver : on sait tout de suite, et la scène continue derrière
     if (ok) { Sound.ui('ok'); haptic('ok'); } else { Sound.ui('ko'); haptic('ko'); }
     res.push({ nom: sc.titre, ctx: sc.contexte || '', ok, score: ok ? 100 : 0, donne: [{ t: labels[c] }], attendu: [{ t: labels[keys.indexOf(sc.bonne)] }], exp: sc.explication });
     const v = X.verdict(ok, ok ? 'Bonne décision' : incident ? 'Accident évité de justesse' : 'Mauvaise décision', fr(sc.explication || '')); lire(ok ? 'Bonne décision.' : sc.explication);

@@ -426,6 +426,11 @@ Chaque exercice est décrit dans `content/exercices.json` et joué par une **mé
 
 L’examen blanc en situation (onglet S’entraîner, volet Questions) tire 40 situations au hasard parmi toutes les situations d’examen : 20 secondes chacune, correction à la fin, réussite à 35 sur 40.
 
+**Les défis tiennent sur une seule planche** (25 décembre 2026) : la question, le geste et le verdict y sont, rien ne s'écrit plus sur la route, il n'y a plus de compte
+à rebours, et la planche garde sa hauteur du début à la fin. Au feu orange, un feu à la fois : le premier passe au ralenti, l'image s'arrête, et le verdict dit ce
+qui vient de se passer (« Il fallait continuer » si l'on a freiné trop près). Aux croisements, on roule trois à cinq secondes, puis on décide. Quitter un défi
+arrête la voix et la scène, et ramène à la liste « Défis 3D ».
+
 Chaque exercice compte 10 situations (10 feux, 10 scénarios, 10 scènes…). Les exercices de pilotage (freiner à temps,
 conduire aux pédales, garder ses distances, réflexe panneaux) ont été retirés : ils ne préparent pas aux questions du code.
 
@@ -531,7 +536,19 @@ Une rue à sens unique à deux voies : `env: "ville"`, le panneau `C12`, et notr
 
 Un onglet à part, sans une seule question. La boîte se choisit à l'arrivée (« Auto ou manuelle ? »), se change dans l'onglet et dans le profil ; elle est rangée dans `conduite.boite`. Elle change les leçons (12 en manuelle, 11 en auto), les pédales, le levier et les phrases.
 
-Chaque leçon se fait en trois fois : **on regarde Plot**, **on le fait avec lui** (un geste à la fois, il freine au repère), puis **tout seul** (bilan de trois à cinq lignes, de une à trois étoiles). Seul, il faut avoir regardé derrière soi, un piéton peut passer, et Plot freine avant qu'on touche quoi que ce soit.
+Chaque leçon se fait en trois fois : **on regarde Plot** (les manœuvres seulement), **on le fait avec lui**, puis **sans aide** (bilan de trois à cinq lignes, de une à trois étoiles). Qui conduit déjà va droit à « Sans aide » depuis l'onglet.
+
+**On comprend quoi faire, et rien ne va trop vite** (Elisa, 25 décembre 2026 : « on comprend pas trop ce qu'on doit faire, ça va trop vite » ; dix élèves simulés ont essayé, leurs remarques sont dans `tests/guide.test.mjs`) :
+
+- **avec Plot** : un geste à la fois. Une seule commande répond, un doigt orange la montre, les autres s'endorment, et le temps s'arrête tant que le geste n'est pas commencé ;
+- **pour se garer**, une seule grande pédale : on la tient, la voiture roule au pas ; on la lâche, elle s'arrête. Les vraies pédales viennent après, si on veut ;
+- **sans aide**, des lignes bleues montrent où ira la voiture ; elles s'effacent quand la leçon est réussie. « Aide-moi » donne le geste du moment ;
+- **une seule erreur à la fois** (`erreur`) : la cause exacte (`pourquoi`, `causeCale` : « Volant tourné trop tôt », « Tu as reculé 2 m trop loin »), ce qu'il faut faire, et rien d'autre tant qu'on n'a pas agi. Une manœuvre mal partie n'a qu'une issue, « Reprendre » (`reprend`) : la voiture revient au dernier bon endroit ;
+- **un coup de pouce invisible** (`aimant`) : volant au bon cran et voiture à moins de 95 cm du bon chemin, elle y glisse doucement. Au doigt, personne ne vise à 25 cm près ;
+- **là où l'on peut rouler** : `aires` dans `lecons.js`, une par manœuvre (`horsAire`). Le test vérifie que tout le bon chemin y tient ;
+- le haut-parleur réécoute la phrase et le conseil ; le bilan se lit et se réécoute aussi. Les écarts sont en mètres (« Il manquait 3 m »).
+
+Sans aide, il faut avoir regardé derrière soi (« Regarder », au bas de l'image), un piéton peut passer, et Plot freine avant qu'on touche quoi que ce soit.
 
 | Fichier | Ce qu'il fait |
 |---|---|
@@ -541,9 +558,9 @@ Chaque leçon se fait en trois fois : **on regarde Plot**, **on le fait avec lui
 | `src/engine/piste.js` | la piste en 3D : parking, rue, carrefour, ville, route, côte ; la vue d'en haut, la vue du siège, les vrais rétroviseurs |
 | `src/engine/habitacle.js` | l'intérieur, vu du siège : planche de bord, compteurs qui marchent, volant qui tourne, capot, rétroviseur du milieu |
 | `src/app/vibre.js` | les vibrations (voir plus bas) |
-| `src/app/commandes.js` | le volant, les pédales (elles restent où on les laisse, sauf l'accélérateur), le levier, le frein à main |
-| `src/app/auvolant.js` | l'onglet, les trois étapes, le choix de la boîte |
-| `tests/piste.test.mjs`, `tests/ressenti.test.mjs` | rien n'est touché, les repères tombent juste, les phrases suivent la boîte ; les sensations restent justes et jamais brutales |
+| `src/app/commandes.js` | le volant, les pédales (elles viennent au doigt, restent où on les laisse, sauf l'accélérateur ; deux à la fois), la grande pédale, le levier, le frein à main, le doigt qui montre |
+| `src/app/auvolant.js` | l'onglet, les trois étapes, les erreurs et « Reprendre », le bilan, le choix de la boîte |
+| `tests/piste.test.mjs`, `tests/ressenti.test.mjs`, `tests/guide.test.mjs` | rien n'est touché, les repères tombent juste, les phrases suivent la boîte ; les sensations restent justes et jamais brutales ; on comprend quoi faire et on a le temps |
 
 **Au volant.** Dans les leçons sur route (`siege: true`), on conduit de sa place ; pour se garer, on commence vu d'en haut. Le bouton en haut à droite change de vue, et le choix est gardé sur la route (`conduite.dehors`). Le bruit du moteur, des pneus et des freins est fabriqué dans `sound.js` (`moteur`, `regime`, `roule`), assez haut pour un haut-parleur de téléphone.
 
