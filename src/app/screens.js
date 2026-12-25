@@ -131,7 +131,7 @@ function renderHome(encore = false) {
   // au retour d'une absence et autour de l'examen : ni ronds vides, ni flamme
   { const l = joursActifs(), sem = $('#ncSem'), html = semaine(new Set(l)); sem.hidden = !!s.sobre; if (s.sobre) $('#stkPill').hidden = true; sem.innerHTML = `<ol class="sr-sem" aria-hidden="true">${html}</ol>`; sem.setAttribute('aria-label', direSemaine((html.match(/class="on/g) || []).length, activeToday())); }
   // au retour d'une absence, quelques questions d'abord : on dit quelle leçon l'attend juste après
-  { const b = $('#ncSuite'), C = s.retour ? chemin() : null, l = C && C.i >= 0 ? C.L[C.i] : null; b.hidden = !l; b.innerHTML = l ? ensuite(l) : ''; if (l) { const vers = id => show('parcours', { arg: id }); $('[data-apres]', b).addEventListener('click', () => { haptic(); Sound.ui('tap'); vers(l.id); }); $('[data-tout]', b).addEventListener('click', () => { haptic(); Sound.ui('tap'); ouvreParcours(vers); }); } }
+  { const b = $('#ncSuite'), C = s.retour ? chemin() : null, l = C && C.i >= 0 ? C.L[C.i] : null; b.hidden = !l; b.innerHTML = l ? ensuite(l, undefined, 'la pratique') : ''; if (l) { const vers = id => show('parcours', { arg: id }); $('[data-apres]', b).addEventListener('click', () => { haptic(); Sound.ui('tap'); vers(l.id); }); $('[data-tout]', b).addEventListener('click', () => { haptic(); Sound.ui('tap'); ouvreParcours(vers); }); } }
   { const b = $('#plBtn'); b.hidden = !doneCount() && !i; b.setAttribute('aria-label', !i ? 'Mon planning' : i.s && i.reste.length ? `Mon planning, ${i.reste.length} à faire aujourd’hui` : 'Mon planning, rien à faire aujourd’hui'); }
   if (MONDE && MONDE.humeur) MONDE.humeur(s.fini ? 'fait' : s.retour ? 'retour' : 'faire');
 }
@@ -163,9 +163,9 @@ function poseArret(i, C = chemin(), fini = false) {   // fini : la coche vient d
   poseFrise($('#pvCarte'), { etape: e, la: C.la, vu: l.id, choisir: va });
   $('#pvK').innerHTML = `<span>Étape ${e.num} · ${esc(e.nom)}</span>${compteHTML(compte(C.L))}`;
   const t = $('#pvT'); t.textContent = c ? c.titre : 'Le bilan'; if (change) { t.classList.remove('neuf'); void t.offsetWidth; t.classList.add('neuf'); } ajuste(t);
-  $('#pvPas').innerHTML = c ? pasDe(c, l) : `<p class="note">${fini ? 'Étape validée&nbsp;!' : fr(`${N_BILAN} questions sur toute l’étape. Il en faut ${BILAN_OK}.`)}</p>`; if (c) lierPas($('#pvPas'), c); $('#pvCarte').classList.toggle('fete', fini);
+  $('#pvPas').innerHTML = c ? pasDe(c, l) : `<p class="note">${fini ? 'Étape validée&nbsp;!' : fr(`${N_BILAN} questions sur toute l’étape. Il en faut ${BILAN_OK}.`)}</p>`; if (c) lierPas($('#pvPas'), c); $('#pvCarte').classList.toggle('coche', fini);
   $('#pvGo').textContent = g ? g.mot : l.deux || l.refaire ? 'Refaire le bilan' : 'Commencer';
-  $('#pvSuite').innerHTML = ensuite(suit || { id: 'blanc', titre: 'Examen blanc' }); $$('#pvSuite [data-apres]').forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tap'); if (b.dataset.apres === 'blanc') Exos.run('x-exam-blanc', 'parcours'); else va(b.dataset.apres); })); $('#pvSuite [data-tout]').addEventListener('click', () => { haptic(); Sound.ui('tap'); ouvreParcours(); });
+  $('#pvSuite').innerHTML = ensuite(suit || { id: 'blanc', titre: 'Examen blanc', bilan: true }, undefined, 'la pratique'); $$('#pvSuite [data-apres]').forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tap'); if (b.dataset.apres === 'blanc') Exos.run('x-exam-blanc', 'parcours'); else va(b.dataset.apres); })); $('#pvSuite [data-tout]').addEventListener('click', () => { haptic(); Sound.ui('tap'); ouvreParcours(); });
   $('#pvIci').hidden = C.i < 0 || l.id === C.la; $('#pvFiche').hidden = !c;
 }
 /* aller à un arrêt : la route défile jusqu'à lui */

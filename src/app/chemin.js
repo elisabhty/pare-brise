@@ -38,7 +38,8 @@ export function deuxTemps(noms, l, sous = []) {
   return `<div class="pas2" role="group" aria-label="Cette leçon se fait en deux temps">${[1, 2].map(k => `${k === 2 ? `<s${l.un || l.deux ? ' class="fait"' : ''} aria-hidden="true"></s>` : ''}<button type="button" class="${e(k)}" data-temps="${k}" aria-label="${k}, ${noms[k - 1]}, ${mot[e(k)]}"><i aria-hidden="true">${e(k) === 'fait' ? COCHE : DESSIN[noms[k - 1]] || k}</i><span>${noms[k - 1]}${sous[k - 1] ? `<small>${sous[k - 1]}</small>` : ''}</span></button>`).join('')}</div>`;
 }
 /* ce qui vient après (on y va d'un toucher), et la porte vers tout le reste */
-export const ensuite = (l, mot = 'Tout voir') => `<div class="ensuite">${l ? `<button type="button" class="en-l" data-apres="${l.id}"><small>Ensuite</small><b>${esc(l.titre === 'Bilan' ? 'Le bilan de l’étape' : l.titre)}</b></button>` : '<span></span>'}<button type="button" class="en-t" data-tout>${mot}${CHEV}</button></div>`;
+/* « second » : le nom du deuxième temps, dit quand la leçon d'après est déjà à moitié faite (Tom : « ensuite, S'installer ? je l'ai déjà faite ») */
+export const ensuite = (l, mot = 'Tout voir', second = '') => `<div class="ensuite">${l ? `<button type="button" class="en-l" data-apres="${l.id}"><small>Ensuite${second && !l.bilan && etat(l) === 'moitie' ? `, ${second}` : ''}</small><b>${esc(l.titre === 'Bilan' ? 'Le bilan de l’étape' : l.titre)}</b></button>` : '<span></span>'}<button type="button" class="en-t" data-tout>${mot}${CHEV}</button></div>`;
 
 /* « Tout voir » : toutes les étapes, dans l'ordre ; celle où l'on est, ouverte, avec sa route et ses leçons.
    o : { titre, etapes, la, noms, choisir(id), pied : { t, fait() } } */

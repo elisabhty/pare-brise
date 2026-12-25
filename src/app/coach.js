@@ -20,7 +20,7 @@ import { getProfil } from './profil.js';
 import { conseil, aFeter, atteints } from './coach-core.js';
 import { MONDE } from './parcours3d.js';
 import { serieDuJour, amorceSerie } from './fete.js';
-import { Voice, lire } from './voice.js';
+import { Voice, lire, taire } from './voice.js';
 
 let cfg = { minutes: () => 5 };
 
@@ -79,9 +79,9 @@ export function renderCoachAccueil(apres) {
 export function rappelAccueil() {
   const host = $('#homeCoach'), l = rappels(); if (!host || !l.length) return;
   if (rang === null) rang = Math.floor(today().getTime() / 86400000) * 7;
-  const { m } = l[rang++ % l.length], t = `${m.texte}${m.tag ? ` : ${m.tag}` : ''}`;
+  const { m } = l[rang++ % l.length], t = m.tag ? `${m.texte.replace(/\s*:\s*/g, ', ')} : ${m.tag}` : m.texte;   // un seul « deux-points » par phrase
   host.hidden = false; host.innerHTML = `<button class="bulle">${m.panneau ? `<i>${sign(m.panneau)}</i>` : ''}<span>${fr(t)}</span></button>`;
-  $('.bulle', host).addEventListener('click', () => { host.hidden = true; }); if (Voice.on) lire(t);
+  $('.bulle', host).addEventListener('click', () => { host.hidden = true; taire(); }); if (Voice.on) lire(t);   // la bulle fermée, la voix s'arrête aussi
 }
 
 /* ---------- un mot aux étapes clés : un bandeau en haut de l'écran, jamais par-dessus ce qu'on fait ---------- */

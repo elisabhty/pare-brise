@@ -4,9 +4,10 @@
 import { $, $$, esc, store, haptic, but } from './util.js';
 import { COURSES, EXOS, SERIES, ETAPES, course, courseNumber, etapeDe } from './content.js';
 import { N_BILAN } from './chemin-core.js';
+import { reste as resteDuChemin } from './parcours.js';
 import { courseState, seriesBest, NIVEAU } from './progress.js';
 import { iso, fromIso, today, addD, wd, diffD, JL, longJour, relJour } from './dates.js';
-import { buildOrder, replan, lateItems, sessionOf, lastDay, preview, refDe, partieDe } from './planning-core.js';
+import { buildOrder, selonChemin, replan, lateItems, sessionOf, lastDay, preview, refDe, partieDe } from './planning-core.js';
 import { CHEV, COCHE, CROIX, tete } from './nu.js';
 import { Sound } from './sound.js';
 import { rangeBandeau } from './nav.js';
@@ -24,6 +25,8 @@ export const order = () => ORDER || (ORDER = buildOrder(COURSES, {
   bilanDe: c => { const e = etapeDe(c); return e && e.cours[e.cours.length - 1] === c ? e.id : null; },
   minCours: c => cfg.minutesCours(c), minSerie: s => Math.max(3, Math.round(s.questions.length * 0.45)), minExo: e => parseInt(e.duree, 10) || 3
 }));
+/* ce qui reste à ranger, dans l'ordre de la route : le planning, l'accueil et « Cours » proposent toujours la même chose */
+const file = () => selonChemin(order(), resteDuChemin());
 const minOf = id => (order().find(o => o.id === id) || { min: 0 }).min;
 const exoRuns = () => store.get('exoRuns', {}) || {};
 const exoBest = id => (store.get('exoBest', {}) || {})[id];
@@ -67,10 +70,17 @@ export function getPlan() {
   const p = store.get('plan', null); if (!p) return null;
   const ids = new Set(order().map(o => o.id)), sig = [...ids].reduce((h, id) => { for (const c of id) h = (Math.imul(h, 33) ^ c.charCodeAt(0)) >>> 0; return h; }, 5381).toString(36);
   // l'ordre des cours a changé : ce qui reste est replacé dans le nouvel ordre, ce qui est fait reste à sa date
-  if (p.ordre !== sig && !(p.sessions || []).some(s => s.items.some(id => !ids.has(id)))) { const n = Object.assign(replan(p, order(), isDone, today()), { ordre: sig }); store.set('plan', n); return n; }
+  if (p.ordre !== sig && !(p.sessions || []).some(s => s.items.some(id => !ids.has(id)))) { const n = Object.assign(replan(p, file(), isDone, today()), { ordre: sig }); store.set('plan', n); return n; }
   // un plan fait avant l'ajout de cours (ou d'une pratique) est refait : rien de nouveau ne doit rester hors planning
   const planned = new Set((p.sessions || []).flatMap(s => s.items));
-  if ((p.sessions || []).some(s => s.items.some(id => !ids.has(id))) || order().some(o => !planned.has(o.id) && !isDone(o.id))) { const n = Object.assign(replan(Object.assign({}, p, { sessions: [] }), order(), isDone, today()), { ordre: sig }); store.set('plan', n); return n; }
+  if ((p.sessions || []).some(s => s.items.some(id => !ids.has(id))) || order().some(o => !planned.has(o.id) && !isDone(o.id))) { const n = Object.assign(replan(Object.assign({}, p, { sessions: [] }), file(), isDone, today()), { ordre: sig }); store.set('plan', n); return n; }
+  // il a pris un autre chemin que prévu (une leçon sautée, un bilan laissé en route) : ce qui reste suit la route ; ce qui est fait ne bouge pas,
+  // et ce qu'il a fait aujourd'hui compte dans la séance du jour
+  const F = file(), prevu = (p.sessions || []).flatMap(s => s.items).filter(id => !isDone(id)), attendu = F.filter(o => !isDone(o.id)).map(o => o.id);
+  if ((p.jours || []).length && prevu.join() !== attendu.join()) {
+    const t = iso(today()), S = (p.sessions || []).filter(s => s.d < t), auj = (p.sessions || []).find(s => s.d === t), faits = [...new Set([...(auj ? auj.items.filter(isDone) : []), ...duJour(p.minutes)])];
+    const n = replan(Object.assign({}, p, { sessions: S.concat(faits.length ? [{ d: t, items: faits }] : []) }), F, isDone, today()); store.set('plan', n); return n;
+  }
   return p;
 }
 function savePlan(p) { store.set('plan', p); refreshBadge(); }
@@ -79,13 +89,13 @@ const faitA = id => { const r = refDe(id); return (id[0] === 'c' ? courseState(r
 const faitLe = id => { const t = faitA(id); return t ? iso(new Date(t)) : null; };
 /* ce qui a déjà été fait aujourd'hui compte dans la séance du jour : un planning créé après la première activité ne redonne pas tout.
    La séance garde la durée choisie : au-delà, le travail le plus ancien est fait, hors calendrier (Julien : « 12 activités, 90 min ») */
+const duJour = minutes => { const t = iso(today()); let m = 0; return order().filter(o => isDone(o.id) && faitLe(o.id) === t).sort((a, b) => faitA(b.id) - faitA(a.id)).filter(o => { if (m >= minutes) return false; m += o.min; return true; }).map(o => o.id).reverse(); };
 const planPour = ({ jours, minutes, examen }) => {
-  const t = iso(today()); let m = 0;
-  const faits = order().filter(o => isDone(o.id) && faitLe(o.id) === t).sort((a, b) => faitA(b.id) - faitA(a.id)).filter(o => { if (m >= minutes) return false; m += o.min; return true; }).map(o => o.id).reverse();
-  return replan({ jours: jours.slice().sort(), minutes, examen: examen || null, cree: Date.now(), sessions: faits.length ? [{ d: t, items: faits }] : [] }, order(), isDone, today());
+  const t = iso(today()), faits = duJour(minutes);
+  return replan({ jours: jours.slice().sort(), minutes, examen: examen || null, cree: Date.now(), sessions: faits.length ? [{ d: t, items: faits }] : [] }, file(), isDone, today());
 };
 export function createPlan(d) { const p = planPour(d); savePlan(p); return p; }
-export function adaptPlan(opts = {}) { const p = getPlan(); if (!p) return null; const n = replan(Object.assign({}, p, opts), order(), isDone, today()); savePlan(n); return n; }
+export function adaptPlan(opts = {}) { const p = getPlan(); if (!p) return null; const n = replan(Object.assign({}, p, opts), file(), isDone, today()); savePlan(n); return n; }
 export const deletePlan = () => { store.set('plan', null); refreshBadge(); };
 export function stats() {
   const o = order(), done = o.filter(x => isDone(x.id)).length;
@@ -101,7 +111,7 @@ export function todayInfo() {
 export function nextItem() {
   const i = todayInfo();
   if (i) return i.late[0] || i.reste[0] || (i.next && i.next.items.find(id => !isDone(id))) || null;
-  const o = order().find(x => !isDone(x.id)); return o ? o.id : null;
+  const o = file().find(x => !isDone(x.id)); return o ? o.id : null;
 }
 export function refreshBadge() {
   const b = $('#plBadge'); if (!b) return;
@@ -130,7 +140,7 @@ const dateTxt = d => (d.examen ? jourMois(fromIso(d.examen)) : 'Pas de date');
 export function previewHTML(d) {
   if (!d.jours.length) return '<p class="rf-warn">Choisis un jour.</p>';
   // l'aperçu et le planning sont le même calcul : la date promise est celle qu'on obtient
-  const pv = preview(order(), isDone, d, today()), actuel = getPlan(); pv.fin = lastDay(actuel ? replan(Object.assign({}, actuel, { jours: d.jours.slice().sort(), minutes: d.minutes, examen: d.examen || null }), order(), isDone, today()) : planPour(d)) || pv.fin;
+  const pv = preview(file(), isDone, d, today()), actuel = getPlan(); pv.fin = lastDay(actuel ? replan(Object.assign({}, actuel, { jours: d.jours.slice().sort(), minutes: d.minutes, examen: d.examen || null }), file(), isDone, today()) : planPour(d)) || pv.fin;
   if (!pv.activites) return '<p class="rf-fin">Tout est fait</p>';
   let ex = '';
   if (d.examen && d.examen < iso(today())) ex = '<p class="rf-warn">Cette date est passée.</p>';

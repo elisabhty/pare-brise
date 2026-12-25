@@ -400,7 +400,7 @@ html,body,#app{touch-action:pan-x pan-y}
 html.grand .cmds:has(>.cmd:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))}html.grand .cmd>span{hyphens:manual;overflow-wrap:normal}
 html.grand #s-cours .ovt .nums.n3 b{font-size:30px}html.grand #s-cours .ovt .nums.n4 b{font-size:24px}html.grand #s-cours .ovt .nums:is(.n3,.n4) small{display:block;margin:1px 0 0;font-size:14px}
 /* le bouton du planning reste sous le pouce, au-dessus des onglets */
-#plCreate,#s-planning #plBody>.btn:last-of-type{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 86px);z-index:4;box-shadow:0 0 0 10px var(--bleu),0 44px 0 10px var(--bleu),0 -14px 14px 8px var(--bleu);background:var(--bleu)!important}.pl-jour .num{white-space:nowrap}
+#plCreate{margin-top:34px!important}#plCreate,#s-planning #plBody>.btn:last-of-type{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 86px);z-index:4;box-shadow:0 0 0 10px var(--bleu),0 44px 0 10px var(--bleu),0 -14px 14px 8px var(--bleu);background:var(--bleu)!important}.pl-jour .num{white-space:nowrap}
 @media(max-height:700px){#s-planning.neuf #v-planning{min-height:112px;height:112px}}
 /* les outils ouverts : on garde la phrase sous les yeux, et aucune étiquette par-dessus */
 #app:has(#s-cours.active #cRail:not([hidden])) #labels{opacity:0}
@@ -540,7 +540,7 @@ html.grand .pi-dit{font-size:22px;line-height:27px;min-height:81px}html.grand .p
 .xcard.feux .xc-in{gap:14px}
 /* le planning tient sur un écran : la route prend la place qui reste, jamais plus */
 #s-planning.neuf #v-planning{flex:1 1 112px;min-height:112px}
-@media(max-height:620px){#s-planning.neuf #v-planning{min-height:88px;height:88px}#s-planning.neuf .rf{gap:10px}#s-planning.neuf .rf-q{gap:6px}#s-planning.neuf .rf-ex{min-height:46px}#s-planning.neuf #plBody>.btn{margin-top:14px;min-height:54px}#s-planning.neuf #plBody>.titre:first-child{margin-bottom:6px}}
+@media(max-height:620px){#s-planning.neuf #v-planning{min-height:70px;height:70px}#s-planning.neuf #plBody>.titre:first-child{font-size:27px}#plCreate{margin-top:26px!important}#s-planning.neuf .rf{gap:9px}#s-planning.neuf .rf-q{gap:6px}#s-planning.neuf .rf-ex{min-height:46px}#s-planning.neuf #plBody>.btn{margin-top:14px;min-height:54px}#s-planning.neuf #plBody>.titre:first-child{margin-bottom:6px}}
 /* « Toutes ces phrases sont fausses » : dit une fois, en haut ; chaque ligne porte sa croix. Collée au bord, la liste défilait au-dessus d'elle. */
 #pgFaux>.note{position:static;margin-top:6px}
 
@@ -656,6 +656,11 @@ html.grand .pi-dit{font-size:22px;line-height:27px;min-height:81px}html.grand .p
 #chapters .rg-n svg{width:15px;height:15px}#chapters li.seen .rg-n{background:var(--bleu);color:#fff}
 #s-cours.active~.gtoast.bas{bottom:calc(var(--planche,280px) + 30px)}
 @media(prefers-reduced-motion:reduce){#cRateN.neuf{animation:none}}
-#pvCarte.fete :is(#pvGo,#pvSuite){visibility:hidden}
+#pvCarte.coche :is(#pvGo,#pvSuite){visibility:hidden}
 .tracktip b:empty{display:none}
 #eCmds:has(.cmd:nth-child(5)) .cmd{min-width:0}
+/* « S'installer » : cinq réglages, une seule ligne, même en lecture facile */
+.cmds.in-c,html.grand .pi-bord .cmds.in-c.in-c{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 0}html.grand .in-c .cmd>span{font-size:14px;letter-spacing:0}.in-c .cmd.vu>i{box-shadow:inset 0 0 0 2.5px rgba(255,255,255,.92)}.in-c .cmd.vu.ici>i{box-shadow:none}
+.pi-bil.in-bil{gap:7px}.in-bil li,.pi-bil.in-bil li.ko{align-items:center}
+@media(max-height:620px){.pi-bil.in-bil{gap:4px;margin-top:8px}.pi-bil.in-bil li:nth-child(n+4){display:grid}.pi-bil.in-bil li{font-size:16px}.pi-bil.in-bil i{width:22px;height:22px}}
+.pi-lien svg{width:13px;height:13px;margin-left:3px;vertical-align:-1px}

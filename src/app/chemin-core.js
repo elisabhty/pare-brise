@@ -25,6 +25,12 @@ export function apres(L, i, la = ici(L)) {
   if (i !== la) return L.slice(i + 1).find(l => !l.deux) || null;
   const M = L.map((l, k) => (k === i ? { ...l, un: true, deux: true, refaire: false, encours: false } : l)), j = ici(M); return j >= 0 ? L[j] : null;
 }
+/* tout ce qui reste, dans l'ordre où il sera proposé : d'ici jusqu'au bout. Le planning suit ce fil (Mireille : « il me met deux bilans avant mon cours »). */
+export function fil(L, i = ici(L)) {
+  const R = []; let M = L, k = i;
+  while (k >= 0 && !R.includes(M[k].id)) { R.push(M[k].id); M = M.map((l, j) => (j === k ? { ...l, un: true, deux: true, refaire: false, encours: false } : l)); k = ici(M); }
+  return R;
+}
 /* le compte, le même partout : combien de leçons sont faites (les deux temps), sur combien ; les bilans n'en sont pas */
 export const compte = L => { const V = L.filter(l => !l.bilan); return { n: V.filter(l => l.deux).length, sur: V.length }; };
 

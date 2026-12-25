@@ -3,7 +3,7 @@
 import { store } from './util.js';
 import { COURSES, ETAPES, EXOS, course, courseNumber, question } from './content.js';
 import { courseState, erreurs, NIVEAU, boite } from './progress.js';
-import { ici, etapes, apres, compte, questionsBilan, N_BILAN, BILAN_OK } from './chemin-core.js';
+import { ici, etapes, apres, fil, compte, questionsBilan, N_BILAN, BILAN_OK } from './chemin-core.js';
 
 const pratique = cid => EXOS.find(e => e.id === 'p-' + cid) || null, meilleur = id => (store.get('exoBest', {}) || {})[id] || null;
 const enRoute = id => { const p = (store.get('pratiques', {}) || {})[id]; return p && p.rep && p.rep.length ? p : null; };
@@ -28,6 +28,8 @@ export const posePriorite = f => { priorite = f; };
 /* tout, en une fois : { L (les arrêts), i (où il en est, -1 : tout est fait), la (son id), E (les étapes) } */
 export function chemin() { const L = arrets(), p = priorite(), j = p ? L.findIndex(l => l.id === p) : -1, i = j >= 0 ? j : ici(L); return { L, i, la: i >= 0 ? L[i].id : null, E: etapes(E_IDS, L, i) }; }
 export const suivant = (C, id) => apres(C.L, C.L.findIndex(l => l.id === id), C.i);
+/* les arrêts qui restent, dans l'ordre où ils seront proposés */
+export const reste = () => { const C = chemin(); return fil(C.L, C.i); };
 /* combien de cours sont faits pour de vrai : la vidéo et la pratique. Le seul compte de l'appli (« Cours », « Tout voir », « Mon examen », les fêtes). */
 export const faits = () => compte(arrets()).n;
 /* le cours où il en est : celui du chemin ; au bilan, le premier qui vient après */

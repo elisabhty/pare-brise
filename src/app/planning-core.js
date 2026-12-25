@@ -44,6 +44,18 @@ export function buildOrder(courses, { seriesOf, exosOf, minCours, minSerie, minE
   return out;
 }
 
+/* L'ordre de ce qui reste, celui de la route : la leçon où il en est d'abord, un bilan laissé en route à la fin. fil : les arrêts qui restent,
+   dans l'ordre (« cours », « bilan:étape »). Un examen blanc garde sa place entre deux leçons, mais ne passe jamais devant celle du moment. */
+export function selonChemin(order, fil) {
+  const cle = o => { const r = refDe(o.id), k = o.id[0]; return k === 'c' ? r : k === 'x' ? r.replace(/^p-/, '') : k === 'e' ? 'bilan:' + r : null; };
+  const reste = new Set(fil), pos = new Map(order.map((o, i) => [o.id, i])), libres = order.filter(o => !cle(o)), out = order.filter(o => cle(o) && !reste.has(cle(o)));
+  fil.map(id => order.filter(o => cle(o) === id)).filter(g => g.length).forEach((g, k) => {
+    if (k && g[0].id[0] !== 'e') while (libres.length && pos.get(libres[0].id) < pos.get(g[0].id)) out.push(libres.shift());
+    out.push(...g);
+  });
+  return out.concat(libres);
+}
+
 /* ---------- Répartition dans les jours choisis ---------- */
 /* Une séance se remplit jusqu'à la durée voulue (10 % de marge) ; une activité plus longue que la séance a la sienne. */
 export function pack(items, { start, jours, minutes, deja = 0, premier = null }) {

@@ -8,12 +8,12 @@
 import { $, $$, esc, fr, store, haptic, calme, wait, appui } from './util.js';
 import { vibre, touche } from './vibre.js';
 import { toucher } from '../engine/ressenti.js';
-import { register, show, currentScreen, glideRegion } from './nav.js';
+import { register, show, currentScreen, glideRegion, syncRegion } from './nav.js';
 import { has3D, Engine } from './world.js';
 import { Sound } from './sound.js';
 import { Voice, lire, taire } from './voice.js';
 import { openSheet } from './planning.js';
-import { cmd, poseJauge, tete, ajuste, COCHE, HP } from './nu.js';
+import { cmd, poseJauge, tete, ajuste, COCHE, HP, CHEV } from './nu.js';
 import { markActive } from './streak.js';
 import { ICO } from './icones.js';
 import { commandes } from './commandes.js';
@@ -71,8 +71,8 @@ function rendre() {
   const h = $('#cdT'); h.textContent = l.titre; if (change) { h.classList.remove('neuf'); void h.offsetWidth; h.classList.add('neuf'); } ajuste(h);
   const lance = phase => { haptic(); Sound.init(); Sound.ui('tap'); Voice.unlock(); if (l.bilan) lancePermis(); else ouvrir(l.id, phase, true); };
   $('#cdPas').innerHTML = l.bilan ? '' : deuxTemps(NOMS, l); $$('#cdPas [data-temps]').forEach(b => b.addEventListener('click', () => lance(b.dataset.temps === '2' ? 'seul' : debut(L0))));
-  const go = $('#piGo'); go.textContent = l.bilan ? (l.deux || l.refaire ? 'Repasser' : 'Commencer') : t === 1 ? 'Commencer' : l.deux ? 'Refaire sans aide' : l.refaire ? 'Refaire sans aide' : 'Conduire sans aide'; go.onclick = () => lance(t === 1 && L0 ? debut(L0) : 'seul'); if (neuf) touche(go);
-  $('#cdSuite').innerHTML = ensuite(apres(C.L, C.L.indexOf(l), C.i)); $$('#cdSuite [data-apres]').forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tap'); va(b.dataset.apres); })); $('#cdSuite [data-tout]').addEventListener('click', () => { haptic(); Sound.ui('tap'); ouvreLecons(m); });
+  const go = $('#piGo'); go.textContent = l.bilan ? (l.deux || l.refaire ? 'Repasser' : 'Commencer') : t === 1 ? 'Commencer' : l.deux ? 'Refaire sans aide' : l.refaire ? 'Refaire sans aide' : L0 && L0.installe ? 'M’installer sans aide' : 'Conduire sans aide'; go.onclick = () => lance(t === 1 && L0 ? debut(L0) : 'seul'); if (neuf) touche(go);
+  $('#cdSuite').innerHTML = ensuite(apres(C.L, C.L.indexOf(l), C.i), undefined, 'sans aide'); $$('#cdSuite [data-apres]').forEach(b => b.addEventListener('click', () => { haptic(); Sound.ui('tap'); va(b.dataset.apres); })); $('#cdSuite [data-tout]').addEventListener('click', () => { haptic(); Sound.ui('tap'); ouvreLecons(m); });
   $('#cdBoite').innerHTML = `${LEVIER[m]}${m === 'auto' ? 'Auto' : 'Manuelle'}`; $('#cdBoite').setAttribute('aria-label', `${BOITES[m]}. Changer`); $('#cdIci').hidden = C.i < 0 || l.id === C.la;
   vitrine(lecon(L0 ? l.id : 'creneau', m));
 }
@@ -109,19 +109,21 @@ export function ouvrir(id, phase = 'avec', lu = false) { if (!has3D) return; cho
 
 /* la planche a tout de suite la hauteur de la plus longue phrase de la leçon : la route ne bouge pas quand le texte change, et il n'y a pas de vide */
 function hauteurTexte(S, T) { const p = $('#piDit'); p.style.minHeight = '0'; const avant = p.innerHTML; let h = 0; for (const t of T) { p.innerHTML = fr(t); h = Math.max(h, p.offsetHeight); } p.innerHTML = avant; p.style.minHeight = h + 'px'; }
-function commence(id, phase, vraies = false, lu = false) {
-  arrete(); PISTE().mains = true; const m = boite() || 'auto', L = lecon(id, m) || lecon('demarrer', m), W = PISTE(), V = mecanique(m), S = { L, m, W, V, phase, i: -1, tok: 0, offs: [], J: null, pret: false, temps: 1, but: 1, simple: !L.route && !vraies, debut: lu ? false : undefined }; run = S; choisie = L.id; S.blanc = phase === 'seul' && permis && permis.L[permis.k] === L.id ? permis : null; if (S.blanc) choisie = PERMIS; if (L.installe) { assis(S); return; }
+/* la planche n'a pas la même hauteur d'un temps à l'autre : la fenêtre 3D se recale tout de suite, sous le fondu (Awa : le premier « sans aide » cachait la moitié des rétros) */
+const recale = S => { syncRegion(); requestAnimationFrame(() => { if (vif(S)) syncRegion(); }); };
+function commence(id, phase, vraies = false, lu = false, repris = null) {
+  arrete(); PISTE().mains = true; const m = boite() || 'auto', L = lecon(id, m) || lecon('demarrer', m), W = PISTE(), V = mecanique(m), S = { L, m, W, V, phase, i: -1, tok: 0, offs: [], J: null, pret: false, temps: 1, but: 1, simple: !L.route && !vraies, debut: lu ? false : undefined }; run = S; choisie = L.id; S.blanc = phase === 'seul' && permis && permis.L[permis.k] === L.id ? permis : null; if (S.blanc) choisie = PERMIS; if (L.installe) { S.repris = repris; assis(S); recale(S); return; }
   { const b = $('#piInd'); b.hidden = true; b.onclick = null; $('#piDit').textContent = $('#piAide').textContent = ''; $('#piDit').classList.remove('al'); }
   S.main = toucher(); W.charger(L); Engine.passager && Engine.passager().net(); entete(S); pupitre(S); hauteurTexte(S, phase === 'seul' ? [L.seul || SEUL[L.id], 'Calé. Embrayage à fond, et on repart.', 'Quelqu’un passe derrière toi : laisse-le passer.'] : [L.but, ...L.gestes.map(g => g.dit)]);
-  S.offs.push(W.onTick(dt => pas(S, dt))); Sound.moteur(true); S.yeux = 0; if (L.siege && phase !== 'regarde' && !etat().dehors) assoit(S, true); remet(S); ({ regarde, avec, seul })[phase](S);
+  S.offs.push(W.onTick(dt => pas(S, dt))); Sound.moteur(true); S.yeux = 0; if (L.siege && phase !== 'regarde' && !etat().dehors) assoit(S, true); remet(S); ({ regarde, avec, seul })[phase](S); recale(S);
 }
 /* « S'installer » : ni pédales, ni volant ; l'écran devient l'habitacle, on règle au doigt */
 const RIEN = new Proxy({}, { get: () => () => {} });
 function assis(S) {
   { const b = $('#piInd'); b.hidden = true; b.onclick = null; $('#piDit').textContent = $('#piAide').textContent = ''; $('#piDit').classList.remove('al'); } S.P = { ...S.L.depart }; S.main = toucher();
   S.W.charger(S.L); S.W.vue('bord'); S.W.moteur({ v: 0, w: 0, tours: 0, rap: S.m === 'auto' ? 'P' : 'N', fam: true, cale: false, mode: 'auto', emb: 0, gaz: 0, frein: 0 }); Engine.passager && Engine.passager().net(); $('#piOeil').hidden = $('#piVue').hidden = $('#piCompt').hidden = true; $('#piFin').hidden = true; $('#piHaut').hidden = $('#piBord').hidden = false; $('#piPied').classList.remove('fini', 'frisee'); { const f = $('#piPied>.frise'); if (f) f.remove(); } poseJauge($('#piPied'), null); $('#piPied').style.minHeight = ''; $('#s-piste').classList.remove('roule'); $('#s-piste').classList.add('siege');
-  hauteurTexte(S, ['Rétro gauche : l’horizon au milieu, et un petit bout de ta voiture.']); passer(S, S.phase === 'avec' ? () => { commence(S.L.id, 'seul', false, true); } : null, 'Sans aide'); Sound.moteur(false);
-  S.C = RIEN; S.inst = installe({ W: S.W, seul: S.phase === 'seul', sur: surSeul(S), vif: () => vif(S), dire: (t, sur) => dire(S, t, { sur }), aide: t => petite(S, t, true), fini: B => { if (B) { if (B.ok) { note(S.m, S.L.id, { avec: true, etoiles: B.etoiles }); markActive(); } } else note(S.m, S.L.id, { avec: true }); fin(S, B); } });
+  hauteurTexte(S, S.phase === 'avec' ? ['Rétro gauche : l’horizon au milieu, et un petit bout de ta voiture.', 'C’est bon. Dans ta voiture : souvent un bouton, sur ta portière.'] : ['Installe-toi, puis touche « Prêt à partir ».']); passer(S, S.phase === 'avec' ? () => { commence(S.L.id, 'seul', false, true); } : null, 'Sans aide'); Sound.moteur(false);
+  S.C = RIEN; S.inst = installe({ W: S.W, seul: S.phase === 'seul', sur: surSeul(S), repris: S.repris, vif: () => vif(S), dire: (t, sur) => dire(S, t, { sur }), aide: t => petite(S, t, true), fini: B => { if (B) { if (B.ok) { note(S.m, S.L.id, { avec: true, etoiles: B.etoiles }); markActive(); } } else note(S.m, S.L.id, { avec: true }); fin(S, B); } });
 }
 function arrete() { const S = run; if (!S) return; run = null; S.tok++; S.offs.forEach(f => f()); if (S.inst) { S.inst.jette(); S.inst = null; } if (S.C) S.C.jette(); taire(); Sound.moteur(false); Sound.fort = 1; if (S.W) { S.W.temps = 1; S.W.aide(null); S.W.retro(null); S.W.arret(null); S.W.tete(null); } if (Engine.passager) Engine.passager().net(); }
 const vif = S => run === S;
@@ -255,7 +257,7 @@ async function regarde(S) {
   S.suit = null; S.W.arret(null); poseJauge($('#piPied'), 1); await wait(900); if (ok()) fin(S);
 }
 const tourneVol = (S, v, ms) => new Promise(r => { const a = S.C.vol; let t = 0; const off = S.W.onTick(dt => { t += dt * 1000; const u = Math.min(1, t / ms), e = u * u * (3 - 2 * u); S.C.tourne(a + (v - a) * e); if (u >= 1 || !vif(S)) { off(); r(); } }); });
-const passer = (S, f, t = 'Recommencer') => { const b = $('#piPasser'); b.hidden = !f; b.textContent = t; b.onclick = f ? () => { haptic(); Sound.ui('tap'); f(); } : null; };
+const passer = (S, f, t = 'Recommencer') => { const b = $('#piPasser'); b.hidden = !f; b.innerHTML = `${esc(t)}${t === 'Recommencer' ? '' : CHEV}`; b.onclick = f ? () => { haptic(); Sound.ui('tap'); f(); } : null; };
 /* à 30, l'allure est tenue toute seule tant qu'on n'a touché aucune pédale */
 async function croisiere(S, repere, avec) {
   const V = S.V, v = S.L.etat.v, libre = () => S.C.frein > 0.04 || S.C.emb > 0.04 || S.C.gaz > 0.04; S.croise = true; S.pilote = () => { if (libre()) { S.pilote = null; S.croise = false; versV(S); return; } V.v = v; V.w = 230; V.gaz = V.frein = 0; };
@@ -490,12 +492,14 @@ async function seul(S) {
 const enM = d => `${Math.max(1, Math.round(d || 1))} m`;
 /* ce qui a manqué, puis le geste qui le corrige : jamais une croix toute seule */
 const RATE = {
-  Siège: ['Siège mal réglé', 'Poignets en haut du volant, dos collé au siège.'], 'Rétro du milieu': ['Rétro du milieu mal réglé', 'On doit voir toute la vitre arrière.'], 'Rétros de côté': ['Rétros de côté mal réglés', 'L’horizon au milieu, et un petit bout de ta voiture.'], Ceinture: ['Ceinture oubliée', 'On s’attache avant de démarrer.'], 'Dans l’ordre': ['Siège bougé en dernier', 'Commence par le siège : il change ce que tu vois dans les rétros.'],
+  'Dans l’ordre': ['Siège bougé en dernier', 'Commence par le siège : il change ce que tu vois dans les rétros.'],
   'Dans la place': ['Tu dépasses de la place', 'Regarde tes rétros avant de t’arrêter.'], Droit: ['De travers', 'Remets le volant au milieu un peu plus tôt.'], 'Près du trottoir': ['Trop loin du trottoir', 'Rapproche-toi un peu plus avant de te redresser.'],
   'Dans ta voie': ['Hors de ta voie', 'Regarde loin devant, au milieu de ta voie.'], 'Sans rien toucher': J => ['Trop près', J.simple ? 'Lâche la pédale pour t’arrêter, puis regarde.' : 'Va au pas, et arrête-toi pour regarder.'], 'Regardé avant de reculer': J => (J.tard ? ['Regardé trop tard', 'Touche « Regarder » avant de commencer à reculer.'] : ['Pas regardé avant de reculer', 'Touche « Regarder » avant chaque marche arrière.']),
   'Troisième passée': ['Troisième pas passée', 'Accélère jusqu’à 35, puis passe la troisième.'], 'Au bon régime': ['Vitesse passée au mauvais moment', 'Change vers 2 500 tours.'], 'Sans reculer': { auto: ['Tu as reculé', 'Accélère dès que tu lâches le frein.'], manuelle: ['Tu as reculé', 'Remonte l’embrayage avant de lâcher le frein à main.'] },
   'Sans caler': J => ['Calé', CALE[J && J.cale] ? CALE[J.cale][1] : CALE.lache[1]], 'En douceur': { frein: ['Freinage un peu brusque', 'N’appuie pas jusqu’en bas : freine à moitié.'], emb: ['Embrayage un peu brusque', 'Relâche-le plus doucement.'] }, 'Laissé passer le piéton': ['Piéton pas laissé passer', 'Arrête-toi dès que quelqu’un passe derrière.'], 'Trop court': (J, d) => ['Arrêté trop tôt', `Il manquait ${enM(d)} : freine un peu plus tard.`], 'Trop loin': (J, d) => ['Arrêté trop tard', `${enM(d)} de trop : freine un peu plus tôt.`]
 };
+/* « S'installer » : tout ce qui est à reprendre, une ligne chacun, avec le sens du doigt ; et ce qui est bon, d'un mot */
+const lignesInst = B => { const ko = B.lignes.filter(l => !l[1]), ok = B.lignes.length - ko.length; return ko.map(([t, , d]) => `<li class="ko"><i>!</i><span>${fr(`${t} : ${d}`)}</span></li>`).join('') + (ko.length ? (ok ? `<li class="ok"><i>${COCHE}</i>Le reste est bon</li>` : '') : B.lignes.map(([t]) => `<li class="ok"><i>${COCHE}</i>${fr(t)}</li>`).join('')); };
 /* d'abord ce qui est à reprendre, avec le conseil ; quatre lignes au plus */
 const lignesFin = (B, m, J) => { const ko = B.lignes.filter(l => !l[1]).slice(0, 2), ok = B.lignes.filter(l => l[1]).slice(0, Math.max(0, (ko.length > 1 ? 3 : 4) - ko.length + (ko.length ? 0 : 1))); return ko.map(([t, , d]) => { const f = RATE[t], r = typeof f === 'function' ? f(J, d) : f || [t, ''], q = Array.isArray(r) ? r : r[m] || r[(J && J.sec) || 'frein']; return `<li class="ko"><i>!</i><span>${fr(q[0])}${q[1] ? `<small>${fr(q[1])}</small>` : ''}</span></li>`; }).concat(ok.map(([t]) => `<li class="ok"><i>${COCHE}</i>${fr(t)}</li>`)).join(''); };
 /* ============================== la fin de chaque étape : un seul bouton ============================== */
@@ -511,8 +515,8 @@ function fin(S, B = null) {
   else {
     // une étoile : la leçon n'est pas encore faite, et on le dit ici, pas seulement dans la liste ; la suite est celle du chemin, leçons sautées comprises
     const C2 = cheminC(m), li = C2.L.find(x => x.id === L.id), court = B.ok && !(li && li.deux), sv = C2.i >= 0 && C2.L[C2.i].id !== L.id ? C2.L[C2.i] : apres(C2.L, C2.L.indexOf(li), C2.i), saut = sv && !sv.bilan && li && sv.num !== li.num + 1, mot = court ? 'Presque' : B.ok ? (B.etoiles === 3 ? (L.decor.place ? 'Garé. Parfait' : 'Parfait') : L.decor.place ? 'Garé' : L.installe ? 'Bien installé' : 'C’est fait') : 'Presque';
-    h = `<p class="sur">${esc(L.nom)} ${etoiles(B.ok ? B.etoiles : 0)}${court ? '<span class="vo">Il en faut deux.</span>' : ''}</p><h1 class="titre">${mot}</h1><ul class="pi-bil">${lignesFin(B, m, S.J)}</ul><button class="btn">${court ? 'Refaire' : B.ok ? (!sv ? 'Terminer' : sv.bilan ? 'Le permis blanc' : saut ? `Leçon ${sv.num}` : 'Leçon suivante') : 'Réessayer'}</button>`;
-    const encore = va('seul', L.id, !S.simple && !L.route && !L.installe), plusLoin = !sv || sv.bilan ? () => { choisie = sv ? sv.id : null; show('conduire'); } : va(sv.un ? 'seul' : debut(leconsDe(m).find(x => x.id === sv.id)), sv.id);
+    h = `<p class="sur">${esc(L.nom)} ${etoiles(B.ok ? B.etoiles : 0)}${court ? '<span class="vo">Il en faut deux.</span>' : ''}</p><h1 class="titre">${mot}</h1><ul class="pi-bil${L.installe ? ' in-bil' : ''}">${L.installe ? lignesInst(B) : lignesFin(B, m, S.J)}</ul><button class="btn">${L.installe && B.etoiles < 3 && (court || !B.ok) ? 'Corriger' : court ? 'Refaire' : B.ok ? (!sv ? 'Terminer' : sv.bilan ? 'Le permis blanc' : saut ? `Leçon ${sv.num}` : 'Leçon suivante') : 'Réessayer'}</button>`;
+    const encore = L.installe && B.v ? () => { haptic(); Sound.ui('tap'); if (Engine.xfade) Engine.xfade(420); commence(L.id, 'seul', false, true, B.v); } : va('seul', L.id, !S.simple && !L.route && !L.installe), plusLoin = !sv || sv.bilan ? () => { choisie = sv ? sv.id : null; show('conduire'); } : va(sv.un ? 'seul' : debut(leconsDe(m).find(x => x.id === sv.id)), sv.id);
     go = B.ok && !court ? plusLoin : encore; C = court ? [['Refaire guidé', ICO.main, va('avec')], ...(sv ? [[sv.bilan ? 'Permis blanc' : `Leçon ${sv.num}`, ICO.fini, plusLoin]] : [])] : B.ok ? [['Refaire', ICO.refaire, va('seul', L.id, !S.simple && !L.route && !L.installe)]] : [['Refaire guidé', ICO.volant, va('avec')]]; if (!L.route && !L.installe && !B.ok) C.push(['Revoir', ICO.film, va('regarde')]); if (!L.route && !L.installe && B.ok && S.simple && B.etoiles >= 2) C.push(['Vraies pédales', ICO.boite || LEVIER[m], va('seul', L.id, true)]);
     if (B.ok) { Sound.ui('ok'); haptic('ok'); const P = Engine.passager && Engine.passager(); if (P) { P.arrive(); setTimeout(() => { if (vif(S)) P.content(B.etoiles === 3 ? 'joie' : 'pouce'); }, 560); /* puis il s'écarte : on voit la voiture, garée */ setTimeout(() => { if (vif(S)) P.sort(); }, 2700); } }
   }
