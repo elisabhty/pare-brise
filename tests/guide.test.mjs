@@ -80,6 +80,17 @@ test('feu orange : un feu à la fois, et le verdict dit ce qui vient de se passe
 test('un défi quitté s’arrête net : ni voix ni scène derrière, et on revient sur la liste', () => { const i = exos.indexOf('function stopRun'); assert.ok(i > 0); assert.match(exos.slice(i, i + 600), /taire\(\)/); assert.match(exos, /pb:defis/); assert.match(lis('src/app/screens.js'), /pb:defis/); });
 test('aux croisements : un square, pas une maquette vide ; et chaque variable a sa déclaration', () => { assert.match(sim, /this\.parc\(S\)/); assert.match(sim, /\bparc\(S, w = 7\)/); assert.match(sim, /const but = grossit\(\), cam = K\.camera\(\)/); assert.match(piste, /let D = null, bouee = null/); });
 
+test('aucun bout de code avalé par un commentaire en milieu de ligne', () => {
+  // arrivé deux fois : « Regarder » restait caché, une leçon restait bloquée, et rien ne le disait
+  const dans = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.name === 'vendor' ? [] : e.isDirectory() ? dans(`${d}/${e.name}`) : e.name.endsWith('.js') ? [`${d}/${e.name}`] : []));
+  for (const f of dans('src')) lis(f).split('\n').forEach((l, i) => { const m = l.match(/(?<!:)\/\/(?!\/)(.*)$/); if (!m || l.trim().startsWith('//')) return; assert.ok(!/\$\('|=> |\bconst \w+ =|\breturn [\w(!]|\bif \([!\w]|\.classList|\.hidden =/.test(m[1]), `${f}:${i + 1} ${m[1].slice(0, 90)}`); });
+});
+test('avec Plot, « Regarder » n’apparaît que quand il faut regarder', () => { assert.match(app, /classList\.toggle\('attend', S\.phase === 'avec'\)/); assert.match(app, /\$\('#piOeil'\)\.hidden = !!S\.L\.route \|\| S\.L\.id === 'tourner' \|\| S\.phase === 'regarde'/); assert.match(css, /#piOeil\.attend:not\(\.vise\):not\(\.on\)\{opacity:0;visibility:hidden/); });
+
+test('partout où la voix parle, on peut la faire répéter ; la couper se fait en haut, d’un seul geste', () => {
+  assert.match(exos, /Voice\.on \? 'Réécouter' : 'Écouter'/); assert.ok(!/Voice\.on \? 'Couper' :/.test(exos)); assert.match(exos, /\$\{body \? redire\(\) : ''\}<button class="btn" id="xNext">Continuer/); assert.match(css, /#s-exo\.enq #xPas,#s-exo\.enq\.examen #xVoix\{display:none\}/); assert.match(html, /id="piRe" aria-label="Réécouter"/); assert.match(html, /id="sLire" aria-label="Écouter la question"/);
+});
+
 /* ---------- les petits iPhone ---------- */
 test('petit écran : l’accueil, l’arrivée et « Mon examen » laissent la place au texte', () => { assert.match(css, /@media\(max-height:620px\)\{#v-salle\{min-height:165px\}\}/); assert.match(css, /@media\(max-height:620px\)\{#v-jourj\{min-height:130px\}\}/); assert.match(css, /#s-bienvenue\[data-step="but"\] \.but\{min-height:50px/); });
 test('rien de fait : pas de point orange collé au bord', () => { assert.match(lis('src/app/nu.js'), /classList\.toggle\('vide', but === 0/); assert.match(css, /\.jaugee\.vide>\.j-p/); });

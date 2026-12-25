@@ -104,7 +104,7 @@ const OEIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const SIEGE = ICO.volant, AVION = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7.5" y="3.5" width="9" height="17" rx="3.6"/><path d="M8 9.2h8M8.6 16h6.8"/></svg>';
 function entete(S) {
   $('#piVue').innerHTML = SIEGE; $('#piVue').setAttribute('aria-label', 'Voir de ma place'); $('#piVue').setAttribute('aria-pressed', 'false'); S.vue = S.W.base; $('#s-piste').classList.remove('siege');
-  $('#piOeil').innerHTML = `${OEIL}<span>Regarder</span>`; $('#piOeil').setAttribute('aria-label', 'Regarder'); $('#piOeil').classList.remove('vu'); $('#piOeil').hidden = !!S.L.route || S.L.id === 'tourner' || S.phase === 'regarde'; $('#piOeil').classList.toggle('g', !!S.L.decor.retroHaut); $('#piVue').hidden = false;
+  $('#piOeil').innerHTML = `${OEIL}<span>Regarder</span>`; $('#piOeil').setAttribute('aria-label', 'Regarder'); $('#piOeil').classList.remove('vu', 'vise', 'on'); $('#piOeil').classList.toggle('attend', S.phase === 'avec'); /* avec Plot, il n'apparaît que quand il faut regarder */ $('#piOeil').hidden = !!S.L.route || S.L.id === 'tourner' || S.phase === 'regarde'; $('#piOeil').classList.toggle('g', !!S.L.decor.retroHaut); $('#piVue').hidden = false;
   const c = $('#piCompt'); c.hidden = !S.L.route; const tr = S.L.id === 'vitesses'; c.classList.toggle('tours', tr); c.innerHTML = `<b class="num">0</b><span>km/h</span>${tr ? '<em class="num">0</em><span>tours</span>' : S.m === 'manuelle' ? '<i aria-hidden="true"><u></u></i>' : ''}`;
 }
 function pupitre(S) {

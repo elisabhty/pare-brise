@@ -159,7 +159,7 @@ function makeX(ex) {
     /* le verdict, avec sa phrase et « Continuer » */
     verdict(ok, title, body, extra = '') {
       return new Promise((res, rej) => {
-        const c = X.card(`<div class="xd"><p class="xver ${ok ? 'ok' : 'ko'}">${marque(ok, !ok)}${esc(title)}</p><div class="xd-p">${body}</div>${extra}</div><div class="xbtns"><button class="btn" id="xNext">Continuer</button></div>`, 'xverdict xdefi');
+        const c = X.card(`<div class="xd"><p class="xver ${ok ? 'ok' : 'ko'}">${marque(ok, !ok)}${esc(title)}</p><div class="xd-p">${body}</div>${extra}</div><div class="xbtns">${body ? redire() : ''}<button class="btn" id="xNext">Continuer</button></div>`, 'xverdict xdefi'); ecoute(c, () => { const e = $('.xd-p', c).cloneNode(true); $$('.vo', e).forEach(v => v.remove()); return $$('.xli>span', e).length ? $$('.xli>span', e).map(v => v.textContent.trim().replace(/([^.!?…])\s+(?=[A-ZÉÈÀÔÎ])/, '$1. ')).join(' ') : e.textContent.trim(); });
         $('#v-exo').style.bottom = Math.round(c.offsetHeight + ARC * 0.5) + 'px'; if (Engine.tiens) Engine.tiens(true); glideRegion(500);   // la planche monte, la scène glisse avec elle : ni zoom, ni recadrage
         $('#xNext', c).addEventListener('click', () => { haptic(); Sound.ui('tap'); res(); }, { once: true });   // la planche reste : la situation suivante y prend place
         const off = W.onTick(() => { if (!alive) { off(); rej(new Abort()); } }); unsubs.push(off);
@@ -632,13 +632,15 @@ function carteQ(sc, ordre, ou, { muet = false, blanc = false } = {}) {
   return `${blanc ? CHRONO : ''}<p class="sur num"><span class="vo">Question </span>${ou}${sc.bonnes.length > 1 ? ' · Plusieurs réponses' : muet ? ' · 1 réponse' : ''}</p>
     <div class="xq">${sc.contexte ? `<p class="xq-ctx">${fr(sc.contexte)}</p>` : ''}<b>${fr(sc.q)}</b></div>
     ${answers}
-    <div class="xbtns">${blanc ? '' : `<button class="cmdi" id="xLire"></button>`}<button class="cmdi" id="xRej" aria-label="Revoir la scène" hidden>${FLECHE}<small aria-hidden="true">Revoir</small></button><button class="btn" id="xOk" disabled>Valider</button></div>`;
+    <div class="xbtns">${blanc ? '' : redire()}<button class="cmdi" id="xRej" aria-label="Revoir la scène" hidden>${FLECHE}<small aria-hidden="true">Revoir</small></button><button class="btn" id="xOk" disabled>Valider</button></div>`;
 }
-/* « Écouter » lit une fois ; quand la voix lit tout, le même bouton la coupe */
+/* « Réécouter » : la question, puis l'explication une fois la réponse donnée. Partout où la voix parle, on peut la faire répéter (Elisa,
+   25 décembre 2026). Pour la couper tout à fait : le haut-parleur du bandeau. */
+const redire = () => `<button class="cmdi" id="xLire">${HP}<small></small></button>`;
 function ecoute(c, texte) {
   const b = $('#xLire', c); if (!b) return;
-  const peint = () => { b.innerHTML = `${Voice.on ? MUET : HP}<small aria-hidden="true">${Voice.on ? 'Couper' : 'Écouter'}</small>`; b.setAttribute('aria-label', Voice.on ? 'Couper la voix' : 'Écouter'); }; peint();
-  b.addEventListener('click', () => { haptic(); if (Voice.on) { Voice.setOn(false); taire(); peint(); } else lire(texte(), true); });
+  const peint = () => { const t = Voice.on ? 'Réécouter' : 'Écouter'; $('small', b).textContent = t; b.setAttribute('aria-label', t); }, suit = () => { if (b.isConnected) peint(); else document.removeEventListener('pb:voix', suit); }; peint(); document.addEventListener('pb:voix', suit);
+  b.addEventListener('click', () => { haptic(); b.classList.add('on'); lire(texte(), true).then(() => b.classList.remove('on')); });
 }
 /* pendant la vidéo : la planche s'abaisse, il n'en reste que la situation en une phrase et la vitesse ; la route prend presque tout l'écran.
    Quand la question remonte, l'image glisse avec elle, à la même allure : ni la caméra ni l'échelle ne bougent. */
@@ -657,7 +659,7 @@ MECA.examen = async (ex, X) => {
   const garde = !blanc && !ex.extrait, cle = test ? cleTest(ex.id) : ex.id, deja = garde && X.reprise ? X.reprise : null, rep = deja ? deja.rep.slice() : [];
   let suite = deja ? deja.suite : 0, maxi = deja ? deja.maxi : 0;
   if (rep.length) { X.step(Math.min(rep.length + 1, n), n); rep.forEach((r, k) => X.mark(k, muet ? 'vu' : r[0] ? 'ok' : 'ko')); }
-  $('#s-exo').classList.add('enq');
+  $('#s-exo').classList.add('enq'); $('#s-exo').classList.toggle('examen', blanc);
   // Plot garde la même taille d'une question de cours à l'autre : celle qui va avec la plus haute des planches
   let hP = 0; const tenue = () => { if (!hP) { const H = $('#app').offsetHeight, m = Math.max(...ex.situations.filter(q => modeOf(q) === 'qcm').map(q => mesure(carteQ(q, (q.panneauxChoix || q.choix).map((_, k) => k), '1 sur 1', { muet, blanc }), 'xask xqcm'))); hP = Math.max(H * 0.3, H - m - 60); } return hP; };
   // une étiquette ne passe jamais sur la carte de la question (elle grandit avec l'explication)
@@ -749,7 +751,7 @@ MECA.examen = async (ex, X) => {
       await X.premier($('#xNext', c), () => { if (busy || performance.now() - tR < 380) return false; haptic(); Sound.ui('tap'); });
       taire(); X.loupe(null); Labels.clear(); W.setAnchors([]); chezPlot('net');
     }
-  } finally { offL(); taire(); chezPlot('net'); $('#s-exo').classList.remove('enq'); if (!X.live()) { v3.style.bottom = v3.style.top = ''; if (Engine.tiens) Engine.tiens(false); if (Engine.scenePlot) Engine.scenePlot(false); if (Engine.hidden) Engine.hidden(false); $('#s-exo').classList.remove('qcm'); } }
+  } finally { offL(); taire(); chezPlot('net'); $('#s-exo').classList.remove('enq', 'examen'); if (!X.live()) { v3.style.bottom = v3.style.top = ''; if (Engine.tiens) Engine.tiens(false); if (Engine.scenePlot) Engine.scenePlot(false); if (Engine.hidden) Engine.hidden(false); $('#s-exo').classList.remove('qcm'); } }
   if (garde) garder(cle, null);
   if (test) garder(ex.id, null);   // le test remplace une pratique laissée en route
   const res = rep.map(([ok, c], k) => ligneDe(ex.situations[k], ok, c));

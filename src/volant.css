@@ -151,7 +151,7 @@ html,body{background:var(--bleu)}
 :is(.xcard,#sRun) .lx{color:inherit;text-decoration-color:rgba(255,255,255,.6)}
 .xpl{background:#fff}
 .cmdi{flex:0 0 54px;width:54px;height:60px;display:grid;justify-items:center;align-content:center;gap:3px;padding:0;border:0;background:none;color:#fff}
-.cmdi[hidden]{display:none}.cmdi svg{width:25px;height:25px}.cmdi small{font-size:12px;font-weight:600}.cmdi:active{opacity:.6}
+.cmdi[hidden]{display:none}.cmdi.on svg{color:#FFC48A}#xLire{flex-basis:60px;width:60px}#xLire+.btn{margin-left:4px}.cmdi svg{width:25px;height:25px}.cmdi small{font-size:12px;font-weight:600}.cmdi:active{opacity:.6}
 .xbtns .btn,.s-act .btn{flex:1;min-width:0;margin-left:6px}
 #s-exo .btn[disabled],#s-serie .btn[disabled]{background:none!important;color:var(--second)}
 .xcard .xtimer{background:var(--touche)}.xcard .xtimer i{background:#fff}
@@ -161,7 +161,7 @@ html,body{background:var(--bleu)}
 .xq b,.xans,.xcard .xbtns>*{transition:opacity .26s ease .14s}.xcard.regarde :is(.xq b,.xans,.xbtns>*){transition:opacity .14s ease}
 .xcard.regarde .xans,.xcard.regarde .xbtns>*,.xcard.regarde .xq b{opacity:0;pointer-events:none}
 /* en question, une seule chose sur la vitre : la croix ; et « Aa » */
-#s-exo.enq :is(#xPas,#xVoix){display:none}
+#s-exo.enq #xPas,#s-exo.enq.examen #xVoix{display:none}
 #s-exo.enq .xspeed{top:calc(env(safe-area-inset-top) + 12px);display:flex;align-items:baseline;gap:5px;height:48px;padding:0 16px;border-radius:24px;box-shadow:0 1px 6px rgba(10,22,54,.16)}#s-exo.enq .xspeed[hidden]{display:none}#s-exo.enq .xspeed b{font-size:26px;line-height:48px}#s-exo.enq .xspeed span{font-size:13px}
 .xzoom{top:calc(env(safe-area-inset-top) + 72px)}
 .xvignette{display:none}
@@ -477,6 +477,7 @@ html.grand #s-cours .ovt .nums.n3 b{font-size:30px}html.grand #s-cours .ovt .num
 .pi-compt i{align-self:center;width:44px;height:8px;margin-left:5px;border-radius:4px;background:#DDE4F0;overflow:hidden}.pi-compt u{display:block;height:100%;border-radius:4px;background:var(--bleu);transform-origin:0 50%;transform:scaleX(var(--r,0))}.pi-compt u.haut{background:#E8791A}
 /* « Regarder » : en bas de l'image, sous le pouce, du côté opposé au rétroviseur */
 #v-piste{position:relative}#piOeil{position:absolute;right:var(--marge);bottom:26px;z-index:4;pointer-events:auto}#piOeil.g{right:auto;left:var(--marge)}#piOeil[hidden]{display:none}
+#piOeil{transition:opacity .3s}#piOeil.attend:not(.vise):not(.on){opacity:0;visibility:hidden;pointer-events:none}
 #piOeil.on{background:var(--bleu);color:#fff}
 /* il a regardé : il ne reste que l'œil, au même coin, et la place se voit en entier. Le mot revient quand il faut regarder encore */
 #piOeil.vu:not(.vise):not(.on){width:48px;padding:0;gap:0;justify-content:center}#piOeil.vu:not(.vise):not(.on) span{display:none}
