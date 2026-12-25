@@ -1027,7 +1027,6 @@ html,body{font-family:var(--f);font-feature-settings:"ss01","cv11"}
 /* progression : le temps de part et d'autre de la barre, un curseur rond au bout */
 #s-cours .dock>.scrub{display:grid;grid-template-columns:34px minmax(0,1fr) 34px;align-items:center;column-gap:10px;row-gap:0;height:18px}
 #s-cours .dock .tm{font-size:12px;font-weight:600;color:var(--label2);}
-#s-cours .dock #tTot{text-align:right}
 #s-cours .dock .track{height:4px;background:rgba(20,28,48,.1)}
 #s-cours .dock .track.scrub{height:8px}
 #s-cours .dock .track .fill{box-shadow:none;background:var(--accent)}

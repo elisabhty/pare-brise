@@ -153,7 +153,7 @@ Deux relecteurs **simulés** (une IA joue chaque rôle) ont repris toute l'appli
 
 ## Le chemin : quoi, dans quel ordre, où j'en suis (25 décembre 2026)
 
-Elisa : « c'est pas clair du tout, le suivi des leçons, l'ordre ». Les 35 cours se suivaient sans ordre visible, et chaque écran disait à sa façon où l'on en était. Il y a maintenant **un seul chemin**, et la même règle partout : accueil, « Cours », « Mon parcours », fiche, planning, et « Conduire ».
+Elisa : « c'est pas clair du tout, le suivi des leçons, l'ordre ». Les 35 cours se suivaient sans ordre visible, et chaque écran disait à sa façon où l'on en était. Il y a maintenant **un seul chemin**, et la même règle partout : accueil, « Cours », « Tout voir », fiche, planning, et « Conduire ».
 
 - **Huit étapes** (`content/parcours.json`), dans l'ordre où l'on apprend : lire la route, les carrefours, rouler, partager la route, nuit-pluie-montagne, toi et tes passagers, ta voiture, tes papiers. Le numéro d'un cours est sa place sur le chemin.
 - **Deux temps par leçon** : la vidéo, puis la pratique (au volant : guidé, puis sans aide). L'anneau autour du numéro se remplit à moitié, puis en entier. Réussir la pratique sans la vidéo vaut pour les deux.
@@ -161,16 +161,30 @@ Elisa : « c'est pas clair du tout, le suivi des leçons, l'ordre ». Les 35 cou
 - **Un bilan ferme chaque étape** : dix questions tirées dans toute l'étape, celles qu'il a ratées d'abord, une par cours au moins. Il en faut huit. Un bilan raté ne bloque pas la suite.
 - **Quand une leçon est finie**, la coche saute, puis la voiture roule jusqu'à la borne suivante. Chaque étape a son paysage ; la route finit à la mer.
 - **Où il en est** (`ici`, dans `chemin-core.js`) : ce qu'il a commencé pour de vrai, sinon la première leçon pas faite. Une pratique ratée ne retient personne : elle revient à l'accueil le lendemain.
+- **Un seul compte** (`compte`, `faits`) : les leçons faites pour de vrai, les deux temps, sans les bilans. Il s'écrit pareil partout, « ✓ 7 sur 35 ». Les chiffres dans un rond sont toujours le numéro d'une leçon ; les étapes, la vidéo et la pratique ont un dessin (`ICO_ETAPE`, `app/icones.js`).
+- **« Ensuite »** (`apres`) : ce qui sera vraiment proposé après, donc aussi une leçon sautée. **Le planning suit le même fil** (`fil`, puis `selonChemin` dans `planning-core.js`) : la leçon du moment d'abord, un bilan laissé en route à la fin. S'il prend un autre chemin que prévu, ce qui reste est rangé à nouveau, sans toucher à ce qui est fait.
 - **Mêmes couleurs partout** : le bleu et la coche pour ce qui est fait, l'orange pour maintenant. Le rouge et le vert ne servent qu'à dire faux ou juste.
 
 | Fichier | Ce qu'il fait |
 |---|---|
 | `content/parcours.json` | l'ordre, et rien d'autre |
 | `src/app/chemin-core.js` | la règle, sans page ni image : état d'une leçon, où l'on en est, ce qui suit, questions d'un bilan |
-| `src/app/chemin.js` | les pièces à l'écran : la frise sur la courbe, « Vidéo, puis Pratique », « Ensuite », la feuille « Mon parcours » |
+| `src/app/chemin.js` | les pièces à l'écran : la frise sur la courbe, « Vidéo, puis Pratique », « Ensuite », la feuille « Tout voir » |
 | `src/app/parcours.js` | le parcours du code tel que l'élève l'a fait ; tout le monde lit ici |
 | `src/engine/monde.js` | la route : 43 bornes, un paysage par étape, les portiques, la voiture dans sa voie |
-| `tests/chemin.test.mjs` | l'ordre, la règle, les bilans, et « une seule réponse à : où j'en suis ? » |
+| `src/app/planning-core.js` | `selonChemin` : le planning range ce qui reste dans l'ordre de la route |
+| `tests/chemin.test.mjs`, `tests/cinq.test.mjs` | l'ordre, la règle, les bilans, et « une seule réponse à : où j'en suis ? » |
+
+## Cinq apprenants (25 décembre 2026)
+
+Cinq élèves **simulés** (une IA joue chaque rôle, avec un téléphone simulé et rien d'autre que l'écran) ont essayé l'application : `gen/cinq-apprenants/decisions.md` dit ce qui les a arrêtés et ce qui a changé. Les règles sont gardées par `tests/cinq.test.mjs`. Celles qu'on oublierait :
+
+- **Ce qui est écrit en haut d'une question ne donne jamais la réponse** : la vitesse se cache quand elle est l'un des choix (`vendu`, `app/exos.js`).
+- **Faux : la règle entière tout de suite.** « Pourquoi ? » ne reste que pour une réponse juste.
+- **Un score est celui de ce qu'on vient de faire.** Ses erreurs refaites : « 3 sur 3 », pas « 10 sur 10 ».
+- **Un conseil ne coupe pas la consigne** qu'on est en train d'entendre (`S.parle`, `app/auvolant.js`) ; un danger, si.
+- **On ne parle d'un doigt, d'une ligne ou d'une zone que s'ils sont à l'écran** (`zoneDe`, `pasEncore`).
+- **La fenêtre 3D se recale quand la planche change de hauteur** (`recale`), sinon le tableau cache ce qu'on doit régler.
 
 ## Structure
 
@@ -367,7 +381,8 @@ La leçon reste une leçon (aucune question), mais on peut s'en servir :
 - **Ralenti** : la mise en situation se rejoue sans la voix, à 0,35 ×.
 - **Retenir** : l'étoile garde le passage ; il apparaît sur la barre, dans le texte, en fin de cours et dans la fiche du cours.
 - **Texte** : toutes les phrases du cours, celle qui est dite en surbrillance ; toucher une phrase y emmène.
-- **Barre** : scènes et chapitres marqués ; en glissant, un aperçu montre la scène visée.
+- **Barre** : c'est le bord du tableau. Il se remplit, « reste 3 min » est écrit dessus ; en glissant, un aperçu montre la scène visée. Un saut
+  loin dit où l'on arrive, avec « Revenir ». Les chapitres vus ont une coche ; la fin dit lesquels ont été sautés.
 - **Gestes** : toucher l'image = plein écran ; double toucher à gauche ou à droite = phrase précédente ou suivante ;
   au clavier : espace, flèches, Échap.
 - **Démarrage sans écran vide** : l'app affiche un écran de chargement dès la première image (le moteur 3D se construit
@@ -560,9 +575,9 @@ Un onglet à part, sans une seule question. La boîte se choisit à l'arrivée (
 
 Chaque leçon se fait en trois fois : **on regarde Plot** (les manœuvres seulement), **on le fait avec lui**, puis **sans aide** (bilan de trois à cinq lignes, de une à trois étoiles). Qui conduit déjà va droit à « Sans aide » depuis l'onglet.
 
-**« S'installer »** ouvre le chemin (`installer.js`, `installer-core.js`) : au doigt, on règle le siège, le rétro du milieu, les deux rétros de côté (de vrais reflets), puis on tire sa ceinture. Guidé, puis sans aide, avec « Prêt à partir » : le bilan dit ce qui est mal réglé.
+**« S'installer »** ouvre le chemin (`installer.js`, `installer-core.js`) : au doigt, on règle le siège, le rétro du milieu, les deux rétros de côté (de vrais reflets), puis on tire sa ceinture. L'image suit le doigt dans les trois rétros (`GAIN`). Guidé, chaque réglage trouvé reste deux secondes à l'écran, le temps de dire où il se fait dans une vraie voiture. Sans aide, avec « Prêt à partir » : le bilan dit chaque erreur et dans quel sens la corriger (`conseil`), et « Corriger » garde ce qui est bon.
 
-**Le permis blanc** (`lancePermis`, dans `auvolant.js`) : quatre exercices tirés au sort (s'installer, l'arrêt, une place, une manœuvre), sans aide, une seule chance. Il en faut trois. La première faute arrête l'exercice, avec sa cause, et on passe au suivant.
+**Le permis blanc** (`lancePermis`, dans `auvolant.js`) : quatre exercices tirés au sort (s'installer, l'arrêt, une place, une manœuvre), sans aide, une seule chance. Il en faut trois. La première faute arrête l'exercice, avec sa cause, et on passe au suivant. Perdu avant la fin, on le dit tout de suite : « Repasser », ou « Finir quand même ». On confirme avant de quitter. À l'arrêt de précision, la voiture roule déjà : c'est l'élève qui donne le départ, en touchant la route.
 
 **On comprend quoi faire, et rien ne va trop vite** (Elisa, 25 décembre 2026 : « on comprend pas trop ce qu'on doit faire, ça va trop vite » ; dix élèves simulés ont essayé, leurs remarques sont dans `tests/guide.test.mjs`) :
 

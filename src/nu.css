@@ -100,7 +100,7 @@ html,body,#app{background:var(--fond)}
 
 /* ---------- les feuilles ---------- */
 .bsheet{background:#fff;padding-left:var(--marge);padding-right:var(--marge)}
-.bs-head{margin:0 0 10px;padding-right:52px}
+.bs-head,.bsheet .bs-head{margin:0 0 10px;padding-right:0}.bs-head h2{padding-right:56px}.bs-head p{text-wrap:pretty}
 .bs-head h2{margin:0;font-family:var(--fd);font-size:28px;font-weight:700;line-height:1.12;color:var(--encre-n)}
 .bs-head p{margin:8px 0 0;font-size:17px;line-height:1.45;color:var(--gris)}
 .bs-x{background:#EEF3FB;box-shadow:none}

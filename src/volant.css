@@ -125,7 +125,7 @@ html,body{background:var(--bleu)}
 #s-decodeur #decRes{color:#fff}#decRes p{color:var(--second)}#s-decodeur #decRes :is(h2,b){color:#fff}
 
 /* ============================== LA QUESTION ============================== */
-.xcard,.xcard.xqcm,#s-exo .xcard.xqcm{display:flex;flex-direction:column;left:0;right:0;top:auto;bottom:0;height:auto;max-height:min(64%,calc(100% - env(safe-area-inset-top) - 170px));padding:0;border-radius:0;overflow:visible;gap:0;transition:transform .42s cubic-bezier(.32,.72,0,1);opacity:1;transform:translateY(calc(100% + 30px))}
+.xcard,.xcard.xqcm,#s-exo .xcard.xqcm{display:flex;flex-direction:column;left:0;right:0;top:auto;bottom:0;height:auto;max-height:calc(100% - env(safe-area-inset-top) - 170px);padding:0;border-radius:0;overflow:visible;gap:0;transition:transform .42s cubic-bezier(.32,.72,0,1);opacity:1;transform:translateY(calc(100% + 30px))}
 .xcard[hidden]{display:none!important}
 .xcard.on,#s-exo .xcard.on,#s-exo .xcard.xqcm.on{transform:none}
 .xc-in{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:12px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px var(--marge) 4px}
@@ -194,7 +194,7 @@ html,body{background:var(--bleu)}
 #s-cours .caption.long,#s-cours .caption.xlong{font-size:18px}
 #s-cours .caption[hidden]{display:none}
 .dock .scrub{position:absolute;left:0;right:0;bottom:calc(100% - 24px);height:44px;display:block}
-.dock .scrub .tm{position:absolute;top:28px;font-size:13px;font-weight:600;color:var(--second)!important}.dock .scrub #tCur{left:var(--marge)}.dock .scrub #tTot{right:var(--marge)}
+.dock .scrub .tm{position:absolute;top:28px;font-size:13px;font-weight:600;color:var(--second)!important}.dock .scrub #tCur{left:var(--marge)}
 #s-cours .dock>.scrub{position:absolute;left:0;right:0;bottom:calc(100% - 26px);z-index:3;display:block;height:48px}
 #s-cours .dock .track,#s-cours .dock .track.scrub{position:absolute;inset:0;height:auto;background:none;border-radius:0;touch-action:none}
 #s-cours .dock .track .tick{top:auto;bottom:25px;width:8px;height:8px;margin:0 0 -4px -4px;border-radius:50%;background:#fff;transform:translateY(var(--y,0))}
@@ -246,7 +246,7 @@ html,body{background:var(--bleu)}
 
 /* petits écrans : tout tient, la route garde sa place */
 @media (max-width:359px){.pied .titre,.xcard .titre{font-size:30px}.cmds{gap:12px 2px}.cmd>i{width:50px;height:50px}.cmd>i svg{width:24px;height:24px}.cmd>span,.cmd>small{font-size:12px}}
-@media (max-height:640px){#v-serie{min-height:150px}#s-serie.sansimage #v-serie{min-height:130px}#sRun{max-height:calc(100% - 170px)}.xc-in{gap:10px}.xan,.xcard.xqcm .xan,.ex-opt{min-height:52px;padding:7px 14px}.xcard .xbtns,.s-act{padding-top:8px;padding-bottom:calc(env(safe-area-inset-bottom) + 10px)}.xcard,.xcard.xqcm,#s-exo .xcard.xqcm{max-height:min(68%,calc(100% - 170px))}.score-n b{font-size:64px}.xcard.xresult .cmds{margin-top:14px}}
+@media (max-height:640px){#v-serie{min-height:150px}#s-serie.sansimage #v-serie{min-height:130px}#sRun{max-height:calc(100% - 170px)}.xc-in{gap:10px}.xan,.xcard.xqcm .xan,.ex-opt{min-height:52px;padding:7px 14px}.xcard .xbtns,.s-act{padding-top:8px;padding-bottom:calc(env(safe-area-inset-bottom) + 10px)}.xcard,.xcard.xqcm,#s-exo .xcard.xqcm{max-height:calc(100% - 122px)}.score-n b{font-size:64px}.xcard.xresult .cmds{margin-top:14px}}
 .btn{white-space:nowrap}.xcard .xbtns>.btn{transition:opacity .26s ease .14s,transform .09s ease}
 html.grand .btn{font-size:17px;padding:0 38px 0 16px}
 .no3d #v-planning{background:var(--plot-scene) center 34%/cover no-repeat}.no3d #v-dec{background:#EAF1FF}
@@ -610,7 +610,7 @@ html.grand .pi-dit{font-size:22px;line-height:27px;min-height:81px}html.grand .p
 
 /* ---------- « Mon parcours » ---------- */
 .ch-h p{display:flex;align-items:center;gap:12px;font-weight:600}.ch-b{flex:1;height:8px;border-radius:4px;background:#E3EAF6;overflow:hidden}.ch-b i{display:block;height:100%;border-radius:4px;background:var(--bleu)}.ch-h p>span:last-child{flex:none}
-.bs-head.ch-h{padding-right:0;margin-bottom:6px}.ch-h h2{padding-right:56px}
+.bs-head.ch-h{padding-right:0;margin-bottom:6px}
 .chemin h3{margin:0;font:inherit}.chemin section+section{border-top:1px solid var(--filet-n)}
 .ch-t{width:100%;min-height:68px;display:flex;align-items:center;gap:14px;padding:10px 0;border:0;background:none;color:var(--encre-b);font:inherit;text-align:left}
 .ch-t>span{flex:1;min-width:0;display:grid;gap:1px}.ch-t b{font-family:var(--fd);font-size:21px;font-weight:700;line-height:1.15}.ch-t small{font-size:15px;font-weight:500;color:var(--gris)}
@@ -657,7 +657,6 @@ html.grand .pi-dit{font-size:22px;line-height:27px;min-height:81px}html.grand .p
 #s-cours.active~.gtoast.bas{bottom:calc(var(--planche,280px) + 30px)}
 @media(prefers-reduced-motion:reduce){#cRateN.neuf{animation:none}}
 #pvCarte.coche :is(#pvGo,#pvSuite){visibility:hidden}
-.tracktip b:empty{display:none}
 #eCmds:has(.cmd:nth-child(5)) .cmd{min-width:0}
 /* « S'installer » : cinq réglages, une seule ligne, même en lecture facile */
 .cmds.in-c,html.grand .pi-bord .cmds.in-c.in-c{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 0}html.grand .in-c .cmd>span{font-size:14px;letter-spacing:0}.in-c .cmd.vu>i{box-shadow:inset 0 0 0 2.5px rgba(255,255,255,.92)}.in-c .cmd.vu.ici>i{box-shadow:none}
@@ -672,3 +671,14 @@ html.grand .pi-dit{font-size:22px;line-height:27px;min-height:81px}html.grand .p
 .ob-card.roule>.btn{opacity:0!important;animation:none!important;pointer-events:none;transition:opacity .22s}
 /* les six raisons de venir tiennent toutes à l'écran, même en lecture facile sur un petit iPhone (Awa ne voyait que la moitié de la dernière) */
 @media(max-height:620px){#s-bienvenue[data-step="but"] #v-bienv{min-height:120px;height:120px}}
+/* le temps qui reste, posé sur la ligne, à droite : dessous, il se collait aux sous-titres */
+.dock .scrub .c-reste{position:absolute;right:var(--marge);bottom:calc(100% + 1px);z-index:1;font-size:14px;font-weight:700;line-height:1.2;color:#fff;text-shadow:var(--lisere);white-space:nowrap;pointer-events:none;transition:opacity .2s}
+#s-cours.feuille .c-reste,#s-cours.explore .c-reste,.dock .scrub:has(#trackTip:not([hidden])) .c-reste,#s-cours:has(#cRail:not([hidden])) .c-reste,#app:has(.gtoast.bas.on) .c-reste{opacity:0}
+/* l'étiquette sous le doigt : son titre était blanc sur blanc */
+.tracktip{gap:2px;padding:9px 14px 10px;border-radius:14px}.tracktip span{font-size:13px}.tracktip b{font-size:16px;color:var(--encre-n)}.tracktip em{font-size:13px}.tracktip b:empty{display:none}
+/* « reste 3 min » d'un seul tenant */
+.pas2 small{white-space:nowrap}@media(max-width:350px){.pas2{gap:7px}.pas2>button{gap:7px}.pas2 i{width:27px;height:27px}html.grand .pas2 span{font-size:16px}}
+/* « S'entraîner » : les cinq commandes restent au-dessus de la barre, même en lecture facile sur un petit écran */
+@media(max-height:700px){html.grand #v-ent{min-height:168px}}@media(max-height:620px){html.grand #v-ent{min-height:104px}html.grand #eCmds{gap:8px 4px;margin-top:14px}}
+/* petit écran : la loupe du panneau se range à côté de la croix, dans le ciel ; sous elle, la planche la coupait */
+@media(max-height:640px){#s-exo .xzoom{top:calc(env(safe-area-inset-top) + 9px);left:78px}#s-exo .xzoom span,#s-exo .xzoom.petite span{width:54px}#s-exo .xzoom.multi span{width:46px}#s-exo .xzoom span svg{max-height:54px}}

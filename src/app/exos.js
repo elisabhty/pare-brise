@@ -741,11 +741,12 @@ MECA.examen = async (ex, X) => {
       $('.xq', c).innerHTML = verdict(ok, attendu, ok || sc.explication.length > 260 ? dit : explique(sc.explication, pc ? [] : sc.bonnes.map(k => sc.choix[k]), true));
       // une question sans route : le dessin du cours vient juste après l'explication, lue en premier (Suzanne)
       if (qcm && sc.planche && PLANCHES[sc.planche]) $('.xans', c).insertAdjacentHTML('beforebegin', `<figure class="xpl"><svg viewBox="0 0 340 208" role="img" aria-label="Le dessin du cours">${PLANCHES[sc.planche]()}</svg></figure>`);
-      { const p = $('.xe-plus', c); if (p) p.addEventListener('click', () => { haptic(); const a = c.offsetHeight; c.style.height = ''; $('.xexp p[hidden]', c).hidden = false; p.remove(); if (c.offsetHeight < a) c.style.height = a + 'px'; else hauteur(c, a); }, { once: true }); }
+      { const p = $('.xe-plus', c); if (p) p.addEventListener('click', () => { haptic(); const a = c.offsetHeight; c.style.height = c.style.maxHeight = ''; $('.xexp p[hidden]', c).hidden = false; p.remove(); if (c.offsetHeight < a) c.style.height = a + 'px'; else hauteur(c, a); }, { once: true }); }
       $$('.xexp p', c).forEach(souligne);
       $('.xbtns', c).insertAdjacentHTML('beforeend', `<button class="btn" id="xNext">${i + 1 < n ? 'Suivant' : 'Résultat'}</button>`);
       montreBonne($('.xc-in', c));
-      { const p = c.style; p.height = ''; const h1 = c.offsetHeight; if (h1 < h0) p.height = h0 + 'px'; else { if (h1 > h0 + 60) X.haut = h1; hauteur(c, h0); if (qcm && h1 > h0 + 4) { if (Engine.xfade) Engine.xfade(380); fenetre(h1, tenue()); } } }
+      // la question avait droit à toute la place qu'il lui faut, pour qu'aucune réponse ne se cache ; la correction, elle, laisse voir la route
+      { const p = c.style; p.height = ''; const H = $('#app').offsetHeight; p.maxHeight = Math.max(h0, Math.round(H > 640 ? H * 0.72 : H - 122)) + 'px'; const h1 = c.offsetHeight; if (h1 < h0) p.height = h0 + 'px'; else { if (h1 > h0 + 60) X.haut = h1; hauteur(c, h0); if (qcm && h1 > h0 + 4) { if (Engine.xfade) Engine.xfade(380); fenetre(h1, tenue()); } } }
       // la règle se dessine sur l'image arrêtée, qu'on ait juste ou faux ; le geste complet se joue si on le demande
       const bouge = st && sc.apres && !['aucune', 'attendre'].includes(sc.apres.action), rejoue = st && sc.apres && sc.apres.action !== 'aucune'; let enGeste = false;
       const f = st && !ok && !calme() && has3D ? siFaux(sc, [...chosen]) : null;
@@ -1332,4 +1333,4 @@ export function setupExos() {
 export const Exos = { run: runExo, liste: runListe, list: () => EXOS };
 
 /* pour les tests automatisés de fluidité */
-if (typeof window !== 'undefined' && window.__expose) window.__exo = { Engine, SIM, run: runExo, ex: exoDe, stage: (sc, T = 0) => stageScene(SIM, sc, T) };
+if (typeof window !== 'undefined' && window.__expose) window.__exo = { Engine, SIM, mesure, carteQ, verdict, explique, modeOf, run: runExo, ex: exoDe, stage: (sc, T = 0) => stageScene(SIM, sc, T) };

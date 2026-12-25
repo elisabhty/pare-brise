@@ -13,7 +13,7 @@ export const ligne = (nom, o) => rang(nom, o).replace(/^<li>|<\/li>$/g, '');
 /* une ligne qui se déplie sur place */
 export const pli = (nom, corps, { droite = '', ouvert = false } = {}) => `<details class="pli"${ouvert ? ' open' : ''}><summary class="rang"><b>${esc(nom)}</b>${droite !== '' ? `<span>${esc(droite)}</span>` : ''}${CHEV}</summary><div class="pli-c">${corps}</div></details>`;
 /* le haut d'une feuille : un titre, et une phrase seulement si on en a besoin */
-export const tete = (t, s = '') => `<div class="bs-head"><h2>${t}</h2>${s ? `<p>${s}</p>` : ''}</div>`;
+export const tete = (t, s = '') => `<div class="bs-head"><h2>${t.replace(/ ([?!:;»])/g, '&nbsp;$1')}</h2>${s ? `<p>${s}</p>` : ''}</div>`;
 /* le bord bombé du tableau de bord : c'est aussi la jauge. Une ligne fine pour ce qui reste, une ligne épaisse pour ce qui est fait, et un
    point orange là où on en est ; le chiffre est toujours écrit à côté. */
 const BORD = 20, courbe = t => [400 * t, BORD * (1 - t) * (1 - t) - 2 * (1 - t) * t * (BORD - 4) + BORD * t * t];
