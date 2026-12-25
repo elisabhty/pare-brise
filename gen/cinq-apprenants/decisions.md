@@ -46,4 +46,40 @@ Tous donnent 4 sur 5 à « ça fait une vraie appli », et tous reviendraient le
 - Le rétro droit reste en bas à gauche pendant une marche arrière : à droite, il cacherait la place.
 - Le choix de la date en anglais : sans doute le téléphone simulé. À vérifier sur un vrai iPhone.
 
+## La deuxième visite
+
+Les cinq mêmes sont revenus sur la version corrigée : ils l'ont utilisée comme d'habitude, puis ont repris un par un leurs anciens reproches. Presque tous étaient réglés. Voici ce qui restait, ou qu'ils voyaient mieux une fois le reste réparé. Les notes sont d'avant ces nouvelles corrections.
+
+| Qui | « Je sais où j'en suis » | « Je comprends quoi faire » | Le rythme |
+|---|---|---|---|
+| Lina | 4 (3,5 la première fois) | 4 | 3 |
+| Karim | 3 (2) | 4 | 4 |
+| Awa | 4,5 (3,5) | 3 | 4 |
+| Tom | 4 (3) | 3 | 4 |
+| Mireille | 4 (3) | 3 | 4 |
+
+| Ce qui les a arrêtés | Ce qui est fait |
+|---|---|
+| L'accueil propose ses erreurs, « Cours » propose le bilan (Karim) | Une seule règle : ses erreurs d'un autre jour d'abord, partout, avec le même bouton |
+| 5 secondes de vidéo avant chaque question, sans rien à faire (Lina, Karim, Mireille) | La question se lit dès le début ; « Répondre » passe la fin |
+| Un grand balayage saute un cours (Lina) | Un balayage, un cours |
+| Le point de la vidéo ne suit pas le doigt ; « reste 1 min », et elle finit trois secondes après (Lina) | Il suit le doigt ; à la fin, on compte en secondes ; la carte et la vidéo disent le même chiffre |
+| Le planning se rouvre sur le dernier jour lu : elle a lancé le cours 10 (Mireille) | Il s'ouvre toujours sur aujourd'hui, et une vidéo lancée de là y revient |
+| Le bilan de l'étape 1 semble oublié (Mireille) | Il revient à la fin de l'étape 2, avant le sien |
+| Un bilan quitté repart de zéro, sans le dire (Karim) | Il se reprend à la même question |
+| « 2 sur 10 » au-dessus de « Faux » se lit comme une note (Mireille) | « Question 2 sur 10 » |
+| La même question revient tout de suite, réponses à la même place (Karim) | Les réponses changent de place ; « On te les repose demain » |
+| Calé deux fois, et « C'est fait » (Tom) | « Calé 2 fois », et la leçon est à refaire |
+| Après un calage : deux ordres à l'écran, trois phrases qui se coupent (Tom) | La raison en grand, une seule chose à faire dessous, une phrase à la fois |
+| Garé juste, mais l'arrière dépasse de la zone bleue (Tom) | La zone peinte contient toute la voiture |
+| « Ensuite : Le créneau », alors qu'il en est aux vitesses (Tom) | « Tu en es là : Passer les vitesses » |
+| Siège poussé trop loin, l'appli dit toujours « Avance » (Awa) | « Trop près : glisse un peu vers le bas », pendant qu'elle glisse |
+| Le sens de la correction disparaît quand on corrige (Awa) | Une flèche par réglage, et le sens redit devant le rétro |
+| Le doigt posé trop tôt sur le frein : rien ne freine (Awa) | La pédale suit le doigt dès qu'elle se réveille |
+| Permis blanc : la règle arrive après l'échec ; « Tu n'as rien réglé » reste affiché (Karim) | La règle d'abord ; le message s'en va dès qu'on touche un réglage ; tout ce qui a manqué est dit |
+
+Trouvé en vérifiant : arrêté avant la zone bleue, l'appli disait de passer au point mort, donc d'échouer (elle dit de repartir) ; les réponses se voyaient une demi-seconde avant de se laisser toucher ; la voix annonçait « les carrefours » sous le titre « Feux et giratoires » (sept cours corrigés).
+
+Gardé : pas de bouton « Écouter » sur « Conduire » ni « Tout voir » (Awa). Ces écrans se lisent en trois mots, et un bouton de plus irait contre « trop de cadres ».
+
 Tests : `tests/cinq.test.mjs`.

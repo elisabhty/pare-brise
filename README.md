@@ -160,9 +160,11 @@ Elisa : « c'est pas clair du tout, le suivi des leçons, l'ordre ». Les 35 cou
 - **Une borne = une leçon** sur la route 3D : bleue et cochée, c'est fait ; à moitié bleue, la vidéo est vue ; orange, c'est maintenant ; pâle, c'est pour plus tard. Rien n'est fermé : on peut aller où l'on veut.
 - **Un bilan ferme chaque étape** : dix questions tirées dans toute l'étape, celles qu'il a ratées d'abord, une par cours au moins. Il en faut huit. Un bilan raté ne bloque pas la suite.
 - **Quand une leçon est finie**, la coche saute, puis la voiture roule jusqu'à la borne suivante. Chaque étape a son paysage ; la route finit à la mer.
-- **Où il en est** (`ici`, dans `chemin-core.js`) : ce qu'il a commencé pour de vrai, sinon la première leçon pas faite. Une pratique ratée ne retient personne : elle revient à l'accueil le lendemain.
+- **Où il en est** (`ici`, dans `chemin-core.js`) : ce qu'il a commencé pour de vrai ; sinon la pratique ratée un autre jour (`relance`, une fois par jour, ses erreurs seulement) ; sinon la première leçon pas faite. L'accueil, « Cours » et « S'entraîner » proposent donc la même chose, avec le même bouton. Une pratique ratée ne retient personne : reprise aujourd'hui, même ratée, elle laisse passer la suite.
 - **Un seul compte** (`compte`, `faits`) : les leçons faites pour de vrai, les deux temps, sans les bilans. Il s'écrit pareil partout, « ✓ 7 sur 35 ». Les chiffres dans un rond sont toujours le numéro d'une leçon ; les étapes, la vidéo et la pratique ont un dessin (`ICO_ETAPE`, `app/icones.js`).
-- **« Ensuite »** (`apres`) : ce qui sera vraiment proposé après, donc aussi une leçon sautée. **Le planning suit le même fil** (`fil`, puis `selonChemin` dans `planning-core.js`) : la leçon du moment d'abord, un bilan laissé en route à la fin. S'il prend un autre chemin que prévu, ce qui reste est rangé à nouveau, sans toucher à ce qui est fait.
+- **« Ensuite »** (`apres`) : ce qui sera vraiment proposé après, donc aussi une leçon sautée. **Le planning suit le même fil** (`fil`, puis `selonChemin` dans `planning-core.js`) : la leçon du moment d'abord ; un bilan laissé en route revient à la fin de l'étape d'après, avant le sien. S'il prend un autre chemin que prévu, ce qui reste est rangé à nouveau, sans toucher à ce qui est fait.
+- **Il regarde une autre leçon ?** La ligne du bas ne dit plus « Ensuite » mais « Tu en es là », et l'y ramène ; l'orange reste sur la sienne, jamais sur celle qu'il regarde. Sur la route, un balayage de côté avance d'un cours, même fort (`page`, `engine/monde.js`).
+- **Ce qui est commencé se reprend, et le dit** : une vidéo (« reste 4 min », le chiffre écrit dans la vidéo elle-même, gardé dans `reste`), une pratique ou un bilan (« reste 7 questions »). Une vidéo finie en sautant des chapitres le dit aussi, sous la coche.
 - **Mêmes couleurs partout** : le bleu et la coche pour ce qui est fait, l'orange pour maintenant. Le rouge et le vert ne servent qu'à dire faux ou juste.
 
 | Fichier | Ce qu'il fait |
@@ -185,6 +187,17 @@ Cinq élèves **simulés** (une IA joue chaque rôle, avec un téléphone simul�
 - **Un conseil ne coupe pas la consigne** qu'on est en train d'entendre (`S.parle`, `app/auvolant.js`) ; un danger, si.
 - **On ne parle d'un doigt, d'une ligne ou d'une zone que s'ils sont à l'écran** (`zoneDe`, `pasEncore`).
 - **La fenêtre 3D se recale quand la planche change de hauteur** (`recale`), sinon le tableau cache ce qu'on doit régler.
+
+Les mêmes sont revenus sur la version corrigée. Ce que cette deuxième visite a appris :
+
+- **Pendant la vidéo d'une question, la question se lit déjà** : on sait ce qu'on regarde. « Répondre » passe la fin, et les réponses se touchent dès qu'elles se voient (`playScene`, `app/exos.js`).
+- **Une même question ne revient jamais avec la même première réponse** (`autreOrdre`), et corrigée aujourd'hui, elle est reposée demain ; l'écran le dit.
+- **La raison en grand, une seule chose à faire dessous** (`CALE`, `app/auvolant.js`) ; une phrase à la fois pour la voix, jamais un geste déjà fait (`dejaFait`, `memeMot`), et un petit mot ne survit pas au geste dont il parle (`aideGeste`).
+- **Calé deux fois, la leçon est à refaire** (`nCale`, `bilan` dans `app/lecons.js`). Arrêté avant la zone bleue, on repart : on ne finit pas là.
+- **La zone bleue peinte contient toute la voiture** quand l'arrêt est bon (`ZONE`, `engine/conduite-core.js`).
+- **Le temps arrêté se voit** : le signe pause, à la place de la vitesse.
+- **Une pédale touchée trop tôt suit le doigt dès qu'elle se réveille** (`_reveille`, `app/commandes.js`).
+- **« S'installer » : trop près se dit pendant qu'on glisse** ; à la fin, une flèche par réglage, et le sens est redit devant le rétro.
 
 ## Structure
 
